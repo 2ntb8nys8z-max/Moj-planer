@@ -1,7 +1,7 @@
 'use strict';
 const $ = id=>document.getElementById(id);
 const data = window.parent.ownerPaperData;
-const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="1.4" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="tick" stroke-width="2.7" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg>';
+const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="1.4" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="tick" pathLength="1" stroke-width="2.7" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg>';
 let lists=[], active=0, busy=false, refreshing=false, changeVersion=0, toastTimer;
 const card=()=>lists[active];
 const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -41,24 +41,24 @@ async function mutate(change){
   close();await reload();
 }
 async function markItem(c,item,button){
-  const label=button.querySelector('.name'),start=label.getBoundingClientRect();
-  await data.change(c.id,{type:'mark',id:item.id,done:!item.done,fingerprint:item.fingerprint});
-  if(card().id!==c.id)return;
-  if(!reducedMotion.matches && typeof label.animate==='function'){
-    label.classList.toggle('inking',!item.done);
-    await label.animate([{opacity:1},{opacity:.45}],{duration:170}).finished.catch(()=>{});
+  const restoring=item.done;
+  const ink=shoppingInk.draw(button,restoring);
+  try{
+    const targetId=await data.change(c.id,{type:'mark',id:item.id,done:!restoring,fingerprint:item.fingerprint});
+    await ink;
+    if(card().id!==c.id||!button.isConnected)return;
+    const start=shoppingInk.capture(button.querySelector('.name'));
+    await reload();
+    if(card().id!==c.id)return;
+    const rows=$(restoring?'rows':'bought');
+    const dest=[...rows.children].find(row=>row.dataset.rowId===(targetId||item.id));
+    if(!dest)return;
+    const folded=!restoring&&!$('finished').open;
+    const target=folded?$('boughtLabel'):dest.querySelector('.name');
+    await shoppingInk.fly(start,target,folded?target:dest,restoring,$('paperContent'),restoring?470:780);
+  }finally{
+    button.classList.remove('is-marking','is-unmarking');
   }
-  await reload();
-  if(card().id!==c.id||reducedMotion.matches||typeof label.animate!=='function')return;
-  const dest=[...$(item.done?'rows':'bought').children].find(row=>row.dataset.rowId===item.id);
-  const landing=dest?.getBoundingClientRect().height?dest.querySelector('.name'):$('boughtLabel');
-  const end=landing.getBoundingClientRect(),fly=node('span',item.text,'flying-product');
-  Object.assign(fly.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px'});
-  document.body.append(fly);
-  const animation=fly.animate([{transform:'translate(0,0)',opacity:.85},
-    {transform:'translate('+(end.left-start.left)+'px,'+(end.top-start.top)+'px)',opacity:.05}],
-    {duration:440,easing:'ease-in-out'});
-  animation.finished.finally(()=>fly.remove()).catch(()=>{});
 }
 function render(){
   const c=card();
