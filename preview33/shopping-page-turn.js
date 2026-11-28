@@ -7,11 +7,14 @@ function pageTurnFrames(width, height) {
   const reach = 4 * Math.hypot(width, height);
   const point = (x,y) => x.toFixed(2)+'px '+y.toFixed(2)+'px';
   for (let i=0; i<=48; i++) {
-    const t=i/48, swing=t*t*(3-2*t);
+    const t=i/48;
+    // Lift the lower corner first, then sweep up the left margin early
+    // enough to uncover the incoming handwriting while the leaf is moving.
+    const sweep=Math.min(1,t/.26), swing=sweep*sweep*(3-2*sweep);
     const angle=(-48+41*swing)*Math.PI/180;
     const nx=Math.cos(angle), ny=Math.sin(angle);
     const span=nx*width-ny*height;
-    const distance=-width*.035+(span+width*.075)*Math.pow(t,1.24);
+    const distance=-width*.035+(span+width*.075)*t;
     const x=distance*nx, y=height+distance*ny;
     const ax=x-ny*reach, ay=y+nx*reach, bx=x+ny*reach, by=y-nx*reach;
     const mask=side=>'polygon('+[point(ax,ay),point(bx,by),

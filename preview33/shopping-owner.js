@@ -271,9 +271,7 @@ function select(index, placingNew=false, interactive=false) {
           }
           await Promise.allSettled(animations.map(a => a.finished));
           if (number !== transitionNumber) return;
-          if (commit) {
-            render();
-          } else {
+          if (!commit) {
             active = oldIndex;
             stackOrder = previousOrder;
             render();
