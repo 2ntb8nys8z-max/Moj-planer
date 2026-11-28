@@ -40,6 +40,32 @@ async function mutate(change){
   await data.change(id,change);
   close();await reload();
 }
+// Use paper coordinates so scrolling or the sheet's resting angle does not
+// change the distance that neighboring rows have to travel.
+function paperPositions() {
+  const positions = new Map();
+  for (const el of document.querySelectorAll('#rows .row, #bought .row, #boughtLabel')) {
+    if (!el.getClientRects().length) continue;
+    let top = 0;
+    for (let ancestor = el; ancestor; ancestor = ancestor.offsetParent) top += ancestor.offsetTop;
+    positions.set(el.dataset.rowId ?? el.id, {el, top});
+  }
+  return positions;
+}
+
+function moveNeighbors(previous, destination, duration) {
+  const animations = [];
+  for (const [id, {el, top}] of paperPositions()) {
+    const before = previous.get(id);
+    if (!before || el === destination || top === before.top) continue;
+    animations.push(el.animate([
+      {transform: 'translateY(' + (before.top - top) + 'px)'},
+      {transform: 'translateY(0)'}
+    ], {duration, easing: 'cubic-bezier(.42, 0, .58, 1)'}).finished.catch(() => {}));
+  }
+  return Promise.all(animations);
+}
+
 async function markItem(c,item,button){
   const restoring=item.done;
   const ink=shoppingInk.draw(button,restoring);
@@ -48,6 +74,7 @@ async function markItem(c,item,button){
     await ink;
     if(card().id!==c.id||!button.isConnected)return;
     const start=shoppingInk.capture(button.querySelector('.name'));
+    const previous=reducedMotion.matches ? null : paperPositions();
     await reload();
     if(card().id!==c.id)return;
     const rows=$(restoring?'rows':'bought');
@@ -55,7 +82,11 @@ async function markItem(c,item,button){
     if(!dest)return;
     const folded=!restoring&&!$('finished').open;
     const target=folded?$('boughtLabel'):dest.querySelector('.name');
-    await shoppingInk.fly(start,target,folded?target:dest,restoring,$('paperContent'),restoring?470:780);
+    const duration=restoring?470:780;
+    await Promise.all([
+      previous && moveNeighbors(previous,dest,duration),
+      shoppingInk.fly(start,target,folded?target:dest,restoring,$('paperContent'),duration)
+    ]);
   }finally{
     button.classList.remove('is-marking','is-unmarking');
   }
