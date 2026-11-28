@@ -56,6 +56,8 @@ try{
   await page.emulateMedia({reducedMotion:'no-preference'});
   async function checkPurchaseMotion(restoring){
     const source=paper.locator(restoring?'#bought .row':'#rows .row').filter({hasText:'Herbata'});
+    const label=paper.locator('#boughtLabel');
+    const labelStart=await label.evaluate(el=>el.getBoundingClientRect().top);
     await source.tap();
     const drawing=paper.locator(restoring?'.is-unmarking .tick':'.is-marking .tick');
     await drawing.waitFor({state:'attached'});
@@ -73,6 +75,15 @@ try{
     const dest=paper.locator((restoring?'#rows':'#bought')+' .landing .name');
     assert.equal(await dest.textContent(),'Herbata');
     assert.equal(await dest.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    const middle=await label.evaluate(el=>new Promise((resolve,reject)=>{
+      function sample(){
+        const progress=el.getAnimations()[0]?.effect.getComputedTiming().progress;
+        if(progress>0.3 && progress<0.85)return resolve(el.getBoundingClientRect().top);
+        if(!el.ownerDocument.querySelector('.item-flight'))return reject(Error('Missing concurrent row motion'));
+        requestAnimationFrame(sample);
+      }
+      sample();
+    }));
     const travel=await flight.evaluate(el=>new Promise(resolve=>{
       const start=el.getBoundingClientRect().top;
       let last=start;
@@ -83,6 +94,8 @@ try{
       }
       sample();
     }));
+    const labelEnd=await label.evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok((middle-labelStart)*(labelEnd-middle)>0,'heading moves through an intermediate position during flight');
     assert.ok(restoring?travel < -10:travel > 10,'visible travel in the correct direction');
     await paper.locator((restoring?'#rows':'#bought')+' .name').filter({hasText:'Herbata'}).waitFor();
   }
