@@ -17,24 +17,23 @@ function pageTurnFrames(width, height) {
     const distance=-width*.035+(span+width*.075)*t;
     const x=distance*nx, y=height+distance*ny;
     const ax=x-ny*reach, ay=y+nx*reach, bx=x+ny*reach, by=y-nx*reach;
-    const mask=side=>'polygon('+[point(ax,ay),point(bx,by),
-      point(bx+side*reach*nx,by+side*reach*ny),point(ax+side*reach*nx,ay+side*reach*ny)].join(',')+')';
-    front.push({clipPath:mask(1)});
+    const mask='polygon('+[point(ax,ay),point(bx,by),
+      point(bx+reach*nx,by+reach*ny),point(ax+reach*nx,ay+reach*ny)].join(',')+')';
+    front.push({clipPath:mask});
 
     // Foreshorten the reverse face as the leaf tips up past the far edge.
     const k=.91-.85*Math.pow(t,3), scale=1+k;
     const intercept=distance+ny*height;
     const matrix=[1-scale*nx*nx,-scale*nx*ny,-scale*nx*ny,1-scale*ny*ny,
       scale*intercept*nx,scale*intercept*ny];
-    back.push({clipPath:mask(-1),transform:'matrix('+matrix.join(',')+')'});
+    back.push({transform:'matrix('+matrix.join(',')+')'});
 
     const lift=Math.sin(Math.PI*t), band=width*(.035+.13*lift);
     const stop=f=>(distance-band*f).toFixed(2)+'px';
     lighting.push({backgroundImage:'linear-gradient('+(90+angle*180/Math.PI)+'deg,'+
       'rgba(109,85,56,.04) '+stop(1)+',rgba(110,85,55,.21) '+stop(.53)+
       ',rgba(255,249,232,.40) '+stop(.16)+',rgba(232,217,194,.12) '+stop(0)+')'});
-    const fade=Math.min(1,(1-t)/.18);
-    shadow.push({opacity:fade,filter:'drop-shadow('+(-2-5*lift)+'px '+(1+6*lift)+'px '+
+    shadow.push({filter:'drop-shadow('+(-2-5*lift)+'px '+(1+6*lift)+'px '+
       (1+6*lift)+'px rgba(53,38,24,.37))'});
   }
   return {front,back,lighting,shadow};
@@ -56,12 +55,17 @@ function makePageTurn(previous, pose, duration) {
   previous.replaceWith(wrapper);
   previous.classList.replace('departing','turn-front');
   previous.style.transform='none';
-  wrapper.append(previous,shadow);
+  // Clip the printed face and the reverse with one physical edge. A
+  // separate animated clip on the reflected face can drift on mobile Safari.
+  const leaf=document.createElement('div');
+  leaf.className='turn-leaf';
+  wrapper.append(leaf);
+  leaf.append(previous,shadow);
   shadow.append(back);
   back.append(light);
   scroller.scrollTop=scroll;
   const frames=pageTurnFrames(wrapper.clientWidth,wrapper.clientHeight);
   const timing={duration,fill:'both',easing:'linear'};
-  return [previous.animate(frames.front,timing),back.animate(frames.back,timing),
-    light.animate(frames.lighting,timing),shadow.animate(frames.shadow,timing)];
+  return [leaf.animate(frames.front,timing),back.animate(frames.back,timing),
+    light.animate(frames.lighting,timing),wrapper.animate(frames.shadow,timing)];
 }
