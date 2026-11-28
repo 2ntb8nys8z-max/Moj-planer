@@ -53,6 +53,41 @@ try{
   await paper.locator('#rows').getByText('Mleko').click();
   await paper.locator('#bought .row').waitFor({state:'attached'});
   assert.equal(await paper.locator('#bought').getByText('Mleko').isVisible(),true,'first purchase is shown automatically');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  async function checkPurchaseMotion(restoring){
+    const source=paper.locator(restoring?'#bought .row':'#rows .row').filter({hasText:'Herbata'});
+    await source.tap();
+    const drawing=paper.locator(restoring?'.is-unmarking .tick':'.is-marking .tick');
+    await drawing.waitFor({state:'attached'});
+    await drawing.evaluate(el=>new Promise((resolve,reject)=>{
+      function sample(){
+        const offset=parseFloat(getComputedStyle(el).strokeDashoffset);
+        if(offset>0 && offset<1)return resolve();
+        if(!el.isConnected)return reject(Error('Missing intermediate ink stroke'));
+        requestAnimationFrame(sample);
+      }
+      sample();
+    }));
+    const flight=paper.locator('.item-flight');
+    await flight.waitFor();
+    const dest=paper.locator((restoring?'#rows':'#bought')+' .landing .name');
+    assert.equal(await dest.textContent(),'Herbata');
+    assert.equal(await dest.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    const travel=await flight.evaluate(el=>new Promise(resolve=>{
+      const start=el.getBoundingClientRect().top;
+      let last=start;
+      function sample(){
+        if(!el.isConnected)return resolve(last-start);
+        last=el.getBoundingClientRect().top;
+        requestAnimationFrame(sample);
+      }
+      sample();
+    }));
+    assert.ok(restoring?travel < -10:travel > 10,'visible travel in the correct direction');
+    await paper.locator((restoring?'#rows':'#bought')+' .name').filter({hasText:'Herbata'}).waitFor();
+  }
+  await checkPurchaseMotion(false);await checkPurchaseMotion(true);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await menu();await button('＋ Nowa lista wspólna').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
   await button('Dalej').click();await paper.getByLabel(/Herbata/).check();await button('Utwórz z zaznaczonymi').click();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
