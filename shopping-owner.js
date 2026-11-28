@@ -251,7 +251,7 @@ function select(index, placingNew=false, interactive=false) {
       {transform:target}
     ],640);
   } else {
-    const duration = 940;
+    const duration = 1470;
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
     motion.push(...makePageTurn(previous, startingPose, duration));
     if (interactive) {

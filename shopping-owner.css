@@ -51,12 +51,6 @@ html,body{overflow-x:clip}
   :is(#share,.snapshot-share) svg{width:16px}
 }
 .deck .paper-turn{height:100%;transform-origin:center}
-.turn-leaf,.turn-front,.turn-shadow,.turn-back,.turn-light{position:absolute;inset:0;pointer-events:none}
-.turn-front{z-index:0}
-.turn-shadow{z-index:1}
-.turn-back{transform-origin:0 0;isolation:isolate}
-.turn-back::before{content:"";position:absolute;inset:0 -3%;background:var(--paper-texture)}
-.turn-light{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);border-radius:1.5%}
 .corner-grip{position:absolute;z-index:4;bottom:0;left:0;width:46px;height:46px;touch-action:none;cursor:grab;clip-path:polygon(0 0,0 100%,100% 100%)}
 .corner-grip:active{cursor:grabbing}
 
