@@ -357,7 +357,7 @@ function startPull(event) {
   const neighbor=offset=>lists.indexOf(openLists[(current+offset+openLists.length)%openLists.length]);
   const gesture={id:event.pointerId,x:event.clientX,y:event.clientY,mode:grip?'corner':'waiting',
     direction:grip?direction:0,neighbor,next:neighbor(direction),distance:pageTravelDistance(sheet.offsetWidth),
-    threshold:Math.min(86,Math.max(48,sheet.clientWidth*.17)),progress:0,turn:null,
+    threshold:window.innerWidth/2,progress:0,turn:null,
     lastX:event.clientX,lastTime:event.timeStamp,movedAt:performance.now(),velocity:0,frame:0};
   pull=gesture;
   if(grip){
@@ -451,9 +451,8 @@ window.addEventListener('pointerup',event=>{
   if (pull?.id!==event.pointerId) return;
   trackPull(event);
   if(pull){
-    const distance=pull.progress*pull.distance;
-    const flick=distance>=38 && recentSpeed(pull)*pull.direction>.85;
-    finishPull(distance>=pull.threshold || flick);
+    const horizontalDistance=(event.clientX-pull.x)*pull.direction;
+    finishPull(horizontalDistance>pull.threshold);
   }
 });
 window.addEventListener('pointercancel',event=>{if(pull?.id===event.pointerId)finishPull()});

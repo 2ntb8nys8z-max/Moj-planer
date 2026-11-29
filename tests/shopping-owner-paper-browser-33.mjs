@@ -153,7 +153,7 @@ try{
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
   const grip=await paper.locator('#cornerGrip').boundingBox();
   const x=grip.x+5,y=grip.y+grip.height-6;
-  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+175,y-120,{steps:14});await page.mouse.up();
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+212,y-120,{steps:14});await page.mouse.up();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   async function pullLeft(distance) {
     const corner=await paper.locator('#rightCornerGrip').boundingBox();
@@ -312,6 +312,7 @@ try{
   await sendTouch('touchMove',finger.x+122,finger.y-3);
   const advance=(await coverX())-firstX;
   assert.ok(Math.abs(advance-82)<4,'paper follows an 82px drag; measured '+advance+'px');
+  await sendTouch('touchMove',finger.x+210,finger.y-3);
   await sendTouch('touchEnd');
   await cover.waitFor({state:'detached'});
   assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
@@ -330,11 +331,11 @@ try{
       });
     });
   });
-  async function measureSwipe(direction,interval,accelerate=false){
+  async function measureSwipe(direction,interval,{accelerate=false,finishMoves=[]}={}){
     const row=paper.locator('#sheet .row:visible').first();
     await row.scrollIntoViewIfNeeded();
     const rect=await row.boundingBox();
-    const x=rect.x+rect.width*(direction<0?.75:.25),y=rect.y+rect.height/2;
+    const x=Math.round(rect.x+rect.width*(direction<0?.75:.25)),y=Math.round(rect.y+rect.height/2);
     let time=Date.now()/1000-1;
     const event=(type,delta)=>touch.send('Input.dispatchTouchEvent',{type,timestamp:time,
       touchPoints:type==='touchEnd'?[]:[{x:x+direction*delta,y,radiusX:3,radiusY:3}]});
@@ -346,17 +347,31 @@ try{
       if(i===4)sample=await cover.getAttribute('data-sample');
     }
     const end=JSON.parse(await cover.getAttribute('data-sample'));
-    await event('touchEnd',112);
+    for(const delta of finishMoves){
+      time+=interval/1000;
+      await event('touchMove',delta);
+    }
+    await event('touchEnd',finishMoves.at(-1) ?? 112);
     await cover.waitFor({state:'detached'});
     return {middle:JSON.parse(sample),end};
   }
-  const slowLeft=await measureSwipe(-1,120);
+  const halfWidth=page.viewportSize().width/2;
+  const slowLeft=await measureSwipe(-1,120,{finishMoves:[halfWidth+1]});
   assert.ok(Math.abs(slowLeft.end.slope)<.09 && !slowLeft.end.back,'slow left swipe stays flat');
   assert.equal(await paper.locator('#title').textContent(),privateTitle);
   const fastRight=await measureSwipe(1,8);
   assert.ok(fastRight.end.slope<-.12 && fastRight.end.back>.8,'fast right swipe curls the right edge');
+  assert.equal(await paper.locator('#title').textContent(),privateTitle,'a fast short swipe only peeks');
+  for(const direction of [-1,1]){
+    for(const finishMoves of [[halfWidth-1],[halfWidth],[halfWidth+15,halfWidth-4]]){
+      await measureSwipe(direction,8,{finishMoves});
+      assert.equal(await paper.locator('#title').textContent(),privateTitle,
+        'release at or below half the viewport restores the same list');
+    }
+  }
+  await measureSwipe(1,120,{finishMoves:[halfWidth+1]});
   assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
-  const changingLeft=await measureSwipe(-1,120,true);
+  const changingLeft=await measureSwipe(-1,120,{accelerate:true,finishMoves:[halfWidth+1]});
   assert.ok(Math.abs(changingLeft.middle.slope)<.09 && changingLeft.end.slope>.12 && changingLeft.end.back>.8,
     'accelerating within a left swipe lifts the left edge');
   assert.equal(await paper.locator('#title').textContent(),privateTitle);
