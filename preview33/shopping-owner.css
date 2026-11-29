@@ -52,9 +52,6 @@ html,body{overflow-x:clip}
 }
 .deck .arriving{position:absolute;inset:0;width:100%;pointer-events:none}
 .deck .paper-turn{height:100%;transform-origin:center}
-.corner-grip{position:absolute;z-index:4;bottom:0;left:0;width:46px;height:46px;touch-action:none;cursor:grab;clip-path:polygon(0 0,0 100%,100% 100%)}
-.corner-grip.right-grip{left:auto;right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
-.corner-grip:active{cursor:grabbing}
 
 .nav-actions{display:flex;align-items:center}.nav-actions button{justify-content:center;min-width:40px}
 #exit,.snapshot-exit{font-size:1.65rem}.row .buyer{color:#953939}
@@ -77,22 +74,6 @@ html,body{overflow-x:clip}
   text-decoration-thickness: 2px;
 }
 
-/* A held sheet turns horizontally; the product region still scrolls vertically. */
+/* Reserve horizontal swipes for lists and let the browser scroll products vertically. */
 #sheet,#paperContent{touch-action:pan-y pinch-zoom}
 #sheet.turnable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#sheet::before{
-  clip-path:polygon(-5% -5%,105% -5%,105% 100%,100% 105%,90% 107%,-5% 107%);
-  transition:clip-path 150ms ease-out;
-}
-#sheet.held-corner::before,.paper.held-corner::before{
-  clip-path:polygon(-5% -5%,105% -5%,105% calc(100% - 65px),97.17% calc(100% - 30px),calc(97.17% - 30px) 100%,-5% 100%);
-}
-#sheet::after,.paper.held-corner::after{
-  content:"";position:absolute;right:0;bottom:0;width:30px;height:30px;z-index:3;pointer-events:none;
-  background:linear-gradient(137deg,#b2a28d 0%,#ded4c5 24%,#fffaf0 56%,#e1d5c1 88%);
-  clip-path:polygon(100% 0,90% 22%,59% 56%,0 100%,12% 65%,15% 24%,27% 16%,63% 11%);
-  transform-origin:100% 100%;transform:scale(.04);opacity:0;
-  transition:transform 150ms cubic-bezier(.22,.65,.32,1),opacity 110ms ease-out;
-}
-#sheet.held-corner::after,.paper.held-corner::after{transform:scale(1);opacity:1}
-@media(prefers-reduced-motion:reduce){#sheet::before,#sheet::after{transition:none}}

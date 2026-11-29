@@ -4,7 +4,7 @@ function pageTravelDistance(width) {
   return (innerWidth+width)/2+48;
 }
 
-function makePageTurn(paper,pose,duration,direction=1,{arrival=null,swipe=false}={}) {
+function makePageTurn(paper,pose,duration,direction=1,{arrival=null,curl=1}={}) {
   const w=paper.offsetWidth,h=paper.offsetHeight;
   const wrap=document.createElement('div');
   wrap.className=arrival ? 'arriving paper-turn' : 'departing paper-turn';
@@ -18,6 +18,10 @@ function makePageTurn(paper,pose,duration,direction=1,{arrival=null,swipe=false}
   wrap.append(paper);
   if(scrollTop)content.scrollTop=scrollTop;
   paper.style.transform='none';
+  if (!arrival && curl === 0) {
+    return [wrap.animate([{transform:pose},{transform:'translateX('+(direction*(innerWidth+w)*.64)+'px) '+pose}],
+      {duration,fill:'both',easing:'cubic-bezier(.32,.05,.44,1)'})];
+  }
   // The flat body and the curved strips use the same paper and lettering.
   // Beyond a vertical tangent, the unprinted reverse becomes visible.
   const start=.72*w, count=Math.min(36,Math.max(12,Math.ceil((w-start)/6))), step=(w-start)/count;
@@ -46,10 +50,9 @@ function makePageTurn(paper,pose,duration,direction=1,{arrival=null,swipe=false}
     // Incoming sheets hold their leading lip up through the visible flight.
     // Ease it flat over the final half as the horizontal motion settles.
     const landing=Math.max(0,Math.min(1,(t-.40)/.60));
-    // The swipe controller seeks this curvature timeline independently of the translation.
-    const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*(swipe?t:strength);
+    const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*curl*strength;
     if (!arrival) {
-      const x=swipe ? pageTravelDistance(w)*t : (innerWidth+w)*.64*slide;
+      const x=(innerWidth+w)*.64*slide;
       moves.push({transform:'translateX('+(direction*x)+'px) '+pose});
     }
     for(let j=0;j<count;j++){

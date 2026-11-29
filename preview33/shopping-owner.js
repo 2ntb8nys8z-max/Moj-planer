@@ -169,8 +169,6 @@ function layers() {
   const fan = count ? Math.min(1, 2 / count) : 0;
   sheet.style.transform = paperPose(active);
   sheet.classList.toggle('turnable',count>0);
-  $('cornerGrip').hidden = count === 0;
-  $('rightCornerGrip').hidden = count === 0;
   $('underlays').replaceChildren();
   for (let depth=count; depth>0; depth--) {
     const distance = depth * fan;
@@ -246,7 +244,7 @@ function takeSnapshot(source=sheet) {
   return copy;
 }
 
-function select(index, placingNew=false, interactive=false, direction=1) {
+function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   close();
   if (index === active) return;
   settle();
@@ -259,12 +257,8 @@ function select(index, placingNew=false, interactive=false, direction=1) {
     lists[index].tilt = -restingAngle(index);
   }
   const previous = animate ? takeSnapshot() : null;
-  if(interactive)previous?.classList.remove('held-corner');
-  sheet.classList.remove('held-corner');
   const content = $('paperContent');
   const previousScroll = content.scrollTop;
-  const wasExpanded = $('finished').open;
-  const previousOrder = stackOrder;
   active = index;
   $('finished').open = true;
   render();
@@ -282,202 +276,86 @@ function select(index, placingNew=false, interactive=false, direction=1) {
     move(previous,[{transform:startingPose},{transform:tucked}],510);
     liftIncomingEdge(sheet,2.16,arrivalPath(sheet,target));
   } else {
-    const duration = 1470;
-    const landing=move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
-    const [slide,...curl]=makePageTurn(previous,startingPose,duration,direction,{swipe:interactive});
-    motion.push(slide,...curl);
-    if (interactive) {
-      const travel=[landing,slide];
-      for (const animation of motion) {
-        animation.pause();
-        animation.currentTime=0;
-      }
-      return {
-        drag(progress) {
-          for(const animation of travel)animation.currentTime=progress*duration;
-        },
-        bend(amount) {
-          for(const animation of curl)animation.currentTime=amount*duration;
-        },
-        async release(commit,speed=0) {
-          // Retain the last bend on the way out. On cancellation flatten it as the paper returns.
-          if (commit || slide.currentTime>0) {
-            const rate=commit ? 1.65+Math.min(1.6,speed) : -2.2;
-            if(!commit && curl[0].currentTime>0){
-              const returnTime=Math.max(1,slide.currentTime/Math.abs(rate));
-              const flattenRate=-curl[0].currentTime/returnTime;
-              for(const animation of curl){animation.playbackRate=flattenRate;animation.play();}
-            }
-            for(const animation of travel){animation.playbackRate=rate;animation.play();}
-            await Promise.allSettled(travel.map(animation=>animation.finished));
-          }
-          if (number !== transitionNumber) return;
-          if (!commit) {
-            active = oldIndex;
-            stackOrder = previousOrder;
-            render();
-            layers();
-            $('finished').open = wasExpanded;
-            content.scrollTop = previousScroll;
-          }
-          settle();
-        }
-      };
-    }
+    const duration = swipeSpeed === null ? 1470 : 550;
+    const curl = swipeSpeed === null ? 1 : Math.max(0,Math.min(1,(swipeSpeed-.16)/.95));
+    move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
+    motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl}));
   }
   whenSettled(number);
 }
 
-const holdDelay=350;
-const holdSlop=9;
-let pull=null;
-let suppressTap=false;
+let swipe = null;
+let suppressTap = false;
 
-function finishPull(commit=false) {
-  const ending=pull;
-  if (!ending) return;
-  pull=null;
-  clearTimeout(ending.timer);
-  cancelAnimationFrame(ending.frame);
-  sheet.classList.remove('held-corner');
-  if (document.body.hasPointerCapture(ending.id)) document.body.releasePointerCapture(ending.id);
-  if (ending.turn) ending.turn.release(commit,Math.abs(recentSpeed(ending)));
-  else if (commit) select(ending.next);
+function clearSwipe() {
+  const previous = swipe;
+  swipe = null;
+  if (previous && sheet.hasPointerCapture(previous.id)) sheet.releasePointerCapture(previous.id);
 }
 
-function startPull(event) {
-  if (pull || deck.inert || !event.isPrimary || event.button!==0) return;
+sheet.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || deck.inert || !sheet.classList.contains('turnable')) return;
   if (event.target.closest('nav,footer,summary,button:not(.row),a,input,textarea,select')) return;
-  const openLists=lists.filter(list=>!list.archived);
-  const current=openLists.indexOf(card());
-  if (current<0 || openLists.length<2) return;
-
-  const grip=event.target.closest('.corner-grip');
-  const direction=grip?.id==='rightCornerGrip' ? -1 : 1;
-  const neighbor=offset=>lists.indexOf(openLists[(current+offset+openLists.length)%openLists.length]);
-  const gesture={id:event.pointerId,x:event.clientX,y:event.clientY,mode:grip?'corner':'waiting',
-    direction:grip?direction:0,neighbor,next:neighbor(direction),distance:pageTravelDistance(sheet.offsetWidth),
-    threshold:window.innerWidth/2,progress:0,turn:null,
-    lastX:event.clientX,lastTime:event.timeStamp,movedAt:performance.now(),velocity:0,frame:0};
-  pull=gesture;
-  if(grip){
-    event.preventDefault();
-    document.body.setPointerCapture(gesture.id);
-  }
-  gesture.timer=setTimeout(()=>{
-    if(pull!==gesture || gesture.turn || deck.inert)return;
-    armSwipe(gesture);
-    sheet.classList.add('held-corner');
-  },holdDelay);
-}
-
-function armSwipe(gesture){
-  gesture.mode='swipe';
-  gesture.direction=0;
-  suppressTap=true;
-  document.body.setPointerCapture(gesture.id);
-}
-
-function sampleSpeed(gesture,event){
-  const dx=event.clientX-gesture.lastX;
-  if(!dx)return;
-  const dt=Math.max(1,event.timeStamp-gesture.lastTime);
-  // px/ms, smoothed over time so the response is similar on 60 and 120 Hz screens.
-  const sample=Math.max(-3,Math.min(3,dx/Math.max(8,dt)));
-  gesture.velocity+=(sample-gesture.velocity)*(1-Math.exp(-dt/38));
-  gesture.lastX=event.clientX;
-  gesture.lastTime=event.timeStamp;
-  gesture.movedAt=performance.now();
-}
-
-function recentSpeed(gesture){
-  const idle=Math.max(0,performance.now()-gesture.movedAt-45);
-  return gesture.velocity*Math.exp(-idle/65);
-}
-
-function updateBend(gesture){
-  cancelAnimationFrame(gesture.frame);
-  const speed=Math.abs(recentSpeed(gesture));
-  const u=Math.max(0,Math.min(1,(speed-.16)/.95));
-  const start=Math.min(1,gesture.progress*gesture.distance/30);
-  gesture.turn.bend(start*u*u*(3-2*u));
-  if(u>0)gesture.frame=requestAnimationFrame(()=>updateBend(gesture));
-}
-
-function trackPull(event) {
-  const gesture=pull;
-  if(!gesture || event.pointerId!==gesture.id)return;
-  const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
-  const horizontal=Math.abs(dx),vertical=Math.abs(dy);
-  for(const sample of event.getCoalescedEvents?.() || [])sampleSpeed(gesture,sample);
-  sampleSpeed(gesture,event);
-  if(Math.hypot(dx,dy)>holdSlop){
-    clearTimeout(gesture.timer);
-    if(gesture.mode==='waiting'){
-      if(horizontal<vertical*1.35){suppressTap=true;finishPull();return;}
-      armSwipe(gesture);
-    }
-  }
-  if(gesture.mode==='waiting')return;
-  if(gesture.mode==='swipe'){
-    if(!gesture.direction && (horizontal<5 || horizontal<vertical*.9))return;
-    const direction=Math.sign(dx);
-    if(direction!==gesture.direction && horizontal>5){
-      // Crossing the starting point exposes the neighbor on the other side.
-      if(gesture.turn){
-        cancelAnimationFrame(gesture.frame);
-        gesture.turn.drag(0);
-        gesture.turn.release(false);
-        gesture.turn=null;
-      }
-      gesture.direction=direction;
-      gesture.next=gesture.neighbor(direction);
-    }
-  }
-  const travel=gesture.mode==='corner' ? .82*gesture.direction*dx-.57*dy : gesture.direction*dx;
-  gesture.progress=Math.max(0,Math.min(.99,travel/gesture.distance));
-  if(!gesture.turn && travel>5 && !reducedMotion.matches && typeof sheet.animate==='function'){
-    gesture.turn=select(gesture.next,false,true,gesture.direction);
-  }
-  if(gesture.turn){
-    gesture.turn.drag(gesture.progress);
-    updateBend(gesture);
-  }
-}
-
-sheet.addEventListener('pointerdown',startPull);
-window.addEventListener('pointermove',trackPull);
-window.addEventListener('pointerup',event=>{
-  if (pull?.id!==event.pointerId) return;
-  trackPull(event);
-  if(pull){
-    const horizontalDistance=(event.clientX-pull.x)*pull.direction;
-    finishPull(horizontalDistance>pull.threshold);
-  }
+  swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, time:event.timeStamp,
+    threshold:window.innerWidth / 2, horizontal:false};
 });
-window.addEventListener('pointercancel',event=>{if(pull?.id===event.pointerId)finishPull()});
-document.body.addEventListener('lostpointercapture',event=>{
-  if(event.target===document.body && pull?.id===event.pointerId)finishPull();
+
+window.addEventListener('pointermove', event => {
+  if (swipe?.id !== event.pointerId || swipe.horizontal) return;
+  const dx = Math.abs(event.clientX - swipe.x);
+  const dy = Math.abs(event.clientY - swipe.y);
+  if (Math.max(dx,dy) <= 9) return;
+  suppressTap = true;
+  if (dx < dy * 1.35) {
+    clearSwipe();
+    return;
+  }
+  swipe.horizontal = true;
+  sheet.setPointerCapture(event.pointerId);
 });
-window.addEventListener('blur',()=>finishPull());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPull()});
-document.addEventListener('pointerdown',event=>{
-  if(event.isPrimary)suppressTap=false;
-  else finishPull();
-},true);
-document.addEventListener('click',event=>{
-  if (suppressTap && event.detail!==0) {
-    suppressTap=false;
+
+window.addEventListener('pointerup', event => {
+  if (swipe?.id !== event.pointerId) return;
+  const {x,y,time,threshold} = swipe;
+  clearSwipe();
+  const dx = event.clientX - x;
+  const distance = Math.abs(dx);
+  const elapsed = event.timeStamp - time;
+  if (Math.max(distance,Math.abs(event.clientY-y)) > 9 || elapsed >= 350) suppressTap = true;
+  if (distance <= threshold || distance < 1.35 * Math.abs(event.clientY-y) || deck.inert) return;
+
+  const open = lists.filter(list => !list.archived);
+  const current = open.indexOf(card());
+  if (current < 0 || open.length < 2) return;
+  const direction = Math.sign(dx);
+  const next = open[(current + direction + open.length) % open.length];
+  const speed = distance / Math.max(1,elapsed);
+  select(lists.indexOf(next), false, direction, speed);
+});
+
+window.addEventListener('pointercancel', event => {
+  if (swipe?.id === event.pointerId) clearSwipe();
+});
+sheet.addEventListener('lostpointercapture', event => {
+  if (event.target === sheet && swipe?.id === event.pointerId) clearSwipe();
+});
+document.addEventListener('pointerdown', event => {
+  if (event.isPrimary) suppressTap = false;
+  else {
+    suppressTap = true;
+    clearSwipe();
+  }
+}, true);
+window.addEventListener('blur', clearSwipe);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearSwipe(); });
+document.addEventListener('click', event => {
+  if (suppressTap && event.detail !== 0) {
     event.preventDefault();
     event.stopImmediatePropagation();
+    suppressTap = false;
   }
-},true);
-document.addEventListener('contextmenu',event=>{
-  if(pull && (pull.mode==='swipe' || sheet.contains(event.target)))event.preventDefault();
-});
-sheet.addEventListener('touchmove',event=>{
-  if(pull?.mode==='swipe' && event.touches.length===1 && event.cancelable)event.preventDefault();
-},{passive:false});
+}, true);
+sheet.addEventListener('contextmenu', event => { if (swipe) event.preventDefault(); });
 
 function choose(archived=false){
   panel(archived?'Archiwum':'Wybierz listę');
@@ -548,14 +426,14 @@ function more(){
   },{danger:true});
 }
 async function refresh(){
-  if(refreshing||busy||!card()||document.hidden||deck.inert||pull||$('panel').open)return;
+  if(refreshing||busy||!card()||document.hidden||deck.inert||swipe||$('panel').open)return;
   const before=JSON.stringify(lists,(key,value)=>key==='tilt'?undefined:value);
   const id=card().id,version=changeVersion;
   refreshing=true;
   try{
     if(card().shared&&!card().legacy&&!card().archived)await data.refresh(id);
     const fresh=await data.list();
-    if(version===changeVersion&&!busy&&!pull&&!deck.inert&&!$('panel').open&&card().id===id&&JSON.stringify(fresh)!==before){
+    if(version===changeVersion&&!busy&&!swipe&&!deck.inert&&!$('panel').open&&card().id===id&&JSON.stringify(fresh)!==before){
       const old=card().members||[];
       update(fresh);render();layers();
       const joined=(card().members||[]).find(m=>!old.some(prior=>prior.id===m.id));

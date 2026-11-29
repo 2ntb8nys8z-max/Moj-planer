@@ -151,23 +151,21 @@ try{
   await paper.getByRole('button',{name:/Moja lista.*Prywatna/}).click();
   await paper.locator('.paper-turn').waitFor({state:'attached'});await paper.locator('.paper-turn').waitFor({state:'detached'});
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
-  const grip=await paper.locator('#cornerGrip').boundingBox();
-  const x=grip.x+5,y=grip.y+grip.height-6;
-  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+212,y-120,{steps:14});await page.mouse.up();
-  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
-  async function pullLeft(distance) {
-    const corner=await paper.locator('#rightCornerGrip').boundingBox();
-    const x=corner.x+corner.width-6,y=corner.y+corner.height-8;
+  async function mouseSwipe(direction,distance){
+    const row=await paper.locator('#sheet .row:visible').first().boundingBox();
+    const x=row.x+row.width*(direction<0?.80:.20),y=row.y+row.height/2;
     await page.mouse.move(x,y);await page.mouse.down();
-    await page.mouse.move(x-distance,y-8,{steps:8});
-    await paper.locator('.paper-turn').waitFor({state:'attached'});
+    await page.mouse.move(x+direction*distance,y,{steps:8});
+    assert.equal(await paper.locator('.paper-turn').count(),0);
     await page.mouse.up();await paper.locator('.paper-turn').waitFor({state:'detached'});
   }
-  await pullLeft(24);
+  await mouseSwipe(1,212);
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
-  await pullLeft(215);
+  await mouseSwipe(-1,24);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await mouseSwipe(-1,215);
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
-  await pullLeft(215);
+  await mouseSwipe(-1,215);
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await more();await button('Usuń produkt').click();await button('Herbata').click();await paper.getByText('Lista jest pusta.').waitFor();
   await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
@@ -277,104 +275,67 @@ try{
   await content.evaluate(el=>el.scrollTop=0);
   assert.equal(await paper.locator('#title').textContent(),privateTitle);
 
-  async function holdProduct() {
+  const cover=paper.locator('#deck > .departing.paper-turn');
+  const title=paper.locator('#title');
+  async function swipeList(direction,moves,{interval=24,end='touchEnd',hold=false}={}) {
     const product=paper.locator('#sheet .row:visible').first();
     await product.scrollIntoViewIfNeeded();
-    const box=await product.boundingBox();
-    const x=Math.round(box.x+box.width*.30),y=Math.round(box.y+box.height/2);
-    await sendTouch('touchStart',x,y);
-    await paper.locator('#sheet.held-corner').waitFor({state:'attached'});
-    const opacity=await sheet.evaluate(el=>new Promise(resolve=>{
-      function sample(){const value=Number(getComputedStyle(el,'::after').opacity);
-        if(value>.85||!el.classList.contains('held-corner'))return resolve(value);
-        requestAnimationFrame(sample);
-      }
-      sample();
-    }));
-    assert.ok(opacity>.85,'a held product raises the corner before movement');
-    return {x,y};
-  }
-  await holdProduct();
-  await sendTouch('touchEnd');
-  assert.equal(await paper.locator('#bought .row').count(),boughtBefore,'hold alone does not mark an item');
-  assert.equal(await paper.locator('#title').textContent(),privateTitle);
-  let finger=await holdProduct();
-  await sendTouch('touchMove',finger.x+27,finger.y);
-  await sendTouch('touchEnd');
-  await paper.locator('.paper-turn').waitFor({state:'detached'});
-  assert.equal(await paper.locator('#title').textContent(),privateTitle,'short drag restores the current sheet');
-  finger=await holdProduct();
-  await sendTouch('touchMove',finger.x+40,finger.y);
-  const cover=paper.locator('#deck > .departing.paper-turn');
-  const coverX=()=>cover.evaluate(el=>new Promise(resolve=>
-    requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(el.getBoundingClientRect().x)))));
-  const firstX=await coverX();
-  await sendTouch('touchMove',finger.x+122,finger.y-3);
-  const advance=(await coverX())-firstX;
-  assert.ok(Math.abs(advance-82)<4,'paper follows an 82px drag; measured '+advance+'px');
-  await sendTouch('touchMove',finger.x+210,finger.y-3);
-  await sendTouch('touchEnd');
-  await cover.waitFor({state:'detached'});
-  assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
-  assert.equal(await paper.locator('#rows .name').first().textContent(),'Bułki');
-  // Compare the visible edge at the same distance with two input velocities.
-  // Capture on pointermove to sample before the idle relaxation starts.
-  await sheet.evaluate(el=>{
-    const doc=el.ownerDocument;
-    doc.defaultView.addEventListener('pointermove',()=>{
-      const cover=doc.querySelector('#deck > .departing.paper-turn');
-      if(!cover)return;
-      const edge=cover.lastElementChild;
-      cover.dataset.sample=JSON.stringify({
-        slope:new DOMMatrix(getComputedStyle(edge).transform).b,
-        back:Number(getComputedStyle(edge.children[1]).opacity)
-      });
-    });
-  });
-  async function measureSwipe(direction,interval,{accelerate=false,finishMoves=[]}={}){
-    const row=paper.locator('#sheet .row:visible').first();
-    await row.scrollIntoViewIfNeeded();
-    const rect=await row.boundingBox();
-    const x=Math.round(rect.x+rect.width*(direction<0?.75:.25)),y=Math.round(rect.y+rect.height/2);
-    let time=Date.now()/1000-1;
-    const event=(type,delta)=>touch.send('Input.dispatchTouchEvent',{type,timestamp:time,
-      touchPoints:type==='touchEnd'?[]:[{x:x+direction*delta,y,radiusX:3,radiusY:3}]});
-    await event('touchStart',0);
-    let sample;
-    for(let i=1;i<=8;i++){
-      time+=(accelerate && i>4?7:interval)/1000;
-      await event('touchMove',i*14);
-      if(i===4)sample=await cover.getAttribute('data-sample');
+    const rect=await product.boundingBox();
+    const x=Math.round(rect.x+rect.width*(direction<0?.80:.20));
+    const y=Math.round(rect.y+rect.height/2);
+    const before=await title.textContent();
+    const pose=await sheet.evaluate(el=>el.getBoundingClientRect().x);
+    let stamp=Date.now()/1000;
+    function send(type,delta){
+      return touch.send('Input.dispatchTouchEvent',{type,...(hold?{}:{timestamp:stamp}),
+        touchPoints:type==='touchStart'||type==='touchMove'?[{x:x+direction*delta,y}]:[]});
     }
-    const end=JSON.parse(await cover.getAttribute('data-sample'));
-    for(const delta of finishMoves){
-      time+=interval/1000;
-      await event('touchMove',delta);
+    await send('touchStart',0);
+    if(hold){
+      await page.waitForTimeout(470);
+      assert.equal(await sheet.evaluate(el=>getComputedStyle(el,'::after').content),'none');
     }
-    await event('touchEnd',finishMoves.at(-1) ?? 112);
-    await cover.waitFor({state:'detached'});
-    return {middle:JSON.parse(sample),end};
+    for(const delta of moves){
+      stamp+=interval/1000;
+      await send('touchMove',delta);
+      assert.equal(await cover.count(),0,'no live preview while touching the sheet');
+      assert.equal(await title.textContent(),before);
+      assert.equal(await sheet.evaluate(el=>el.getBoundingClientRect().x),pose);
+    }
+    await send(end,0);
   }
+  await swipeList(1,[],{hold:true});
+  assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
   const halfWidth=page.viewportSize().width/2;
-  const slowLeft=await measureSwipe(-1,120,{finishMoves:[halfWidth+1]});
-  assert.ok(Math.abs(slowLeft.end.slope)<.09 && !slowLeft.end.back,'slow left swipe stays flat');
-  assert.equal(await paper.locator('#title').textContent(),privateTitle);
-  const fastRight=await measureSwipe(1,8);
-  assert.ok(fastRight.end.slope<-.12 && fastRight.end.back>.8,'fast right swipe curls the right edge');
-  assert.equal(await paper.locator('#title').textContent(),privateTitle,'a fast short swipe only peeks');
   for(const direction of [-1,1]){
-    for(const finishMoves of [[halfWidth-1],[halfWidth],[halfWidth+15,halfWidth-4]]){
-      await measureSwipe(direction,8,{finishMoves});
-      assert.equal(await paper.locator('#title').textContent(),privateTitle,
-        'release at or below half the viewport restores the same list');
+    for(const moves of [[35],[halfWidth-1],[halfWidth],[halfWidth+18,halfWidth-1]]){
+      await swipeList(direction,moves);
+      assert.equal(await cover.count(),0);
+      assert.equal(await title.textContent(),privateTitle);
     }
+    await swipeList(direction,[24,halfWidth+8],{end:'touchCancel'});
+    assert.equal(await cover.count(),0);
+    assert.equal(await title.textContent(),privateTitle);
   }
-  await measureSwipe(1,120,{finishMoves:[halfWidth+1]});
-  assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
-  const changingLeft=await measureSwipe(-1,120,{accelerate:true,finishMoves:[halfWidth+1]});
-  assert.ok(Math.abs(changingLeft.middle.slope)<.09 && changingLeft.end.slope>.12 && changingLeft.end.back>.8,
-    'accelerating within a left swipe lifts the left edge');
-  assert.equal(await paper.locator('#title').textContent(),privateTitle);
+  assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
+  async function checkReleasedTurn(direction,expected){
+    await swipeList(direction,[25,88,halfWidth+1]);
+    const travel=await cover.evaluate(el=>{
+      const slide=el.getAnimations()[0].effect.getKeyframes();
+      const edge=el.lastElementChild.getAnimations()[0].effect.getKeyframes();
+      return {distance:new DOMMatrix(slide.at(-1).transform).e,slope:new DOMMatrix(edge.at(-1).transform).b};
+    });
+    assert.ok(direction*travel.distance>halfWidth,'sheet exits toward the swipe');
+    assert.ok(direction*travel.slope<-.1,'fast swipe lifts the edge in the direction of travel');
+    await cover.waitFor({state:'detached'});
+    assert.equal(await title.textContent(),expected);
+  }
+  await checkReleasedTurn(1,'Do piekarni');
+  await checkReleasedTurn(-1,privateTitle);
+  await swipeList(-1,[35,90,halfWidth+1],{interval:500});
+  assert.equal(await cover.locator(':scope > *').count(),1,'slow turn slides the flat sheet');
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do warzywniaka');
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}
