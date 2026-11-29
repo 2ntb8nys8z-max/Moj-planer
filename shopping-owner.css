@@ -52,6 +52,7 @@ html,body{overflow-x:clip}
 }
 .deck .paper-turn{height:100%;transform-origin:center}
 .corner-grip{position:absolute;z-index:4;bottom:0;left:0;width:46px;height:46px;touch-action:none;cursor:grab;clip-path:polygon(0 0,0 100%,100% 100%)}
+.corner-grip.right-grip{left:auto;right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
 .corner-grip:active{cursor:grabbing}
 
 .nav-actions{display:flex;align-items:center}.nav-actions button{justify-content:center;min-width:40px}

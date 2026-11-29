@@ -160,6 +160,7 @@ function layers() {
   const fan = count ? Math.min(1, 2 / count) : 0;
   sheet.style.transform = paperPose(active);
   $('cornerGrip').hidden = count === 0;
+  $('rightCornerGrip').hidden = count === 0;
   $('underlays').replaceChildren();
   for (let depth=count; depth>0; depth--) {
     const layer = node('div', undefined, 'underlay');
@@ -213,7 +214,7 @@ function takeSnapshot() {
   return copy;
 }
 
-function select(index, placingNew=false, interactive=false) {
+function select(index, placingNew=false, interactive=false, direction=1) {
   close();
   if (index === active) return;
   settle();
@@ -253,7 +254,7 @@ function select(index, placingNew=false, interactive=false) {
   } else {
     const duration = 1470;
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
-    motion.push(...makePageTurn(previous, startingPose, duration));
+    motion.push(...makePageTurn(previous, startingPose, duration, direction));
     if (interactive) {
       const animations = motion.slice();
       for (const animation of animations) {
@@ -287,24 +288,29 @@ function select(index, placingNew=false, interactive=false) {
   whenSettled(number);
 }
 
-// Only the corner is a drag target. The rest of the sheet keeps native
+// Only the two bottom corners are drag targets. The rest of the sheet keeps native
 // vertical scrolling, and switching by name remains available in the menu.
 let pull = null;
-$('cornerGrip').addEventListener('pointerdown', event => {
+function startPull(event) {
   if (pull || deck.inert || !event.isPrimary || event.button !== 0) return;
-  const next = stackOrder.find(i => i !== active && !lists[i].archived);
-  if (next === undefined) return;
+  const direction = event.currentTarget.id === 'cornerGrip' ? 1 : -1;
+  const openLists = lists.filter(list => !list.archived);
+  const current = openLists.indexOf(card());
+  if (current === -1 || openLists.length < 2) return;
+  const neighbor = (current - direction + openLists.length) % openLists.length;
+  const next = lists.indexOf(openLists[neighbor]);
   event.preventDefault();
   document.body.setPointerCapture(event.pointerId);
-  pull = {id:event.pointerId, x:event.clientX, y:event.clientY, next,
+  pull = {id:event.pointerId, x:event.clientX, y:event.clientY, next, direction,
     distance:.84*sheet.clientWidth+.14*sheet.clientHeight, progress:0, turn:null};
-});
+}
+for (const grip of [$('cornerGrip'), $('rightCornerGrip')]) grip.addEventListener('pointerdown', startPull);
 function trackPull(event) {
   if (!pull || event.pointerId !== pull.id) return;
-  const travel = .82*(event.clientX-pull.x)+.57*(pull.y-event.clientY);
+  const travel = .82*pull.direction*(event.clientX-pull.x)+.57*(pull.y-event.clientY);
   pull.progress = Math.max(0,Math.min(.99,travel/pull.distance));
   if (!pull.turn && travel>5 && !reducedMotion.matches && typeof sheet.animate==='function') {
-    pull.turn = select(pull.next,false,true);
+    pull.turn = select(pull.next,false,true,pull.direction);
   }
   pull.turn?.drag(pull.progress);
 }

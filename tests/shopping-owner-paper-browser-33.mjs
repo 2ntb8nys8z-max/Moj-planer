@@ -124,6 +124,20 @@ try{
   const x=grip.x+5,y=grip.y+grip.height-6;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+175,y-120,{steps:14});await page.mouse.up();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
+  async function pullLeft(distance) {
+    const corner=await paper.locator('#rightCornerGrip').boundingBox();
+    const x=corner.x+corner.width-6,y=corner.y+corner.height-8;
+    await page.mouse.move(x,y);await page.mouse.down();
+    await page.mouse.move(x-distance,y-8,{steps:8});
+    await paper.locator('.paper-turn').waitFor({state:'attached'});
+    await page.mouse.up();await paper.locator('.paper-turn').waitFor({state:'detached'});
+  }
+  await pullLeft(24);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await pullLeft(215);
+  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await pullLeft(215);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await more();await button('Usuń produkt').click();await button('Herbata').click();await paper.getByText('Lista jest pusta.').waitFor();
   await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
