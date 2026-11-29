@@ -218,7 +218,7 @@ function liftIncomingEdge(layer,lift,frames) {
   layer.before(paper);
   if(onTop)paper.querySelector('.paper-content').scrollTop=$('paperContent').scrollTop;
   const tone=onTop ? '' : 'brightness('+layer.style.getPropertyValue('--paper-shade')+') ';
-  motion.push(...makePageTurn(paper,target,arrivalDuration,1,{frames,lift,onTop,tone}));
+  motion.push(...makePageTurn(paper,target,arrivalDuration,1,{arrival:{frames,lift,onTop,tone}}));
   motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),{duration:arrivalDuration,fill:'both'}));
 }
 
@@ -246,7 +246,7 @@ function takeSnapshot(source=sheet) {
   return copy;
 }
 
-function select(index, placingNew=false, interactive=false, direction=1, followFinger=false) {
+function select(index, placingNew=false, interactive=false, direction=1) {
   close();
   if (index === active) return;
   settle();
@@ -259,6 +259,7 @@ function select(index, placingNew=false, interactive=false, direction=1, followF
     lists[index].tilt = -restingAngle(index);
   }
   const previous = animate ? takeSnapshot() : null;
+  if(interactive)previous?.classList.remove('held-corner');
   sheet.classList.remove('held-corner');
   const content = $('paperContent');
   const previousScroll = content.scrollTop;
@@ -282,26 +283,33 @@ function select(index, placingNew=false, interactive=false, direction=1, followF
     liftIncomingEdge(sheet,2.16,arrivalPath(sheet,target));
   } else {
     const duration = 1470;
-    move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
-    motion.push(...makePageTurn(previous, startingPose, duration, direction, null, followFinger));
+    const landing=move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
+    const [slide,...curl]=makePageTurn(previous,startingPose,duration,direction,{swipe:interactive});
+    motion.push(slide,...curl);
     if (interactive) {
-      const animations = motion.slice();
-      for (const animation of animations) {
+      const travel=[landing,slide];
+      for (const animation of motion) {
         animation.pause();
-        animation.currentTime = 0;
+        animation.currentTime=0;
       }
       return {
         drag(progress) {
-          for (const animation of animations) animation.currentTime = progress * duration;
+          for(const animation of travel)animation.currentTime=progress*duration;
         },
-        async release(commit) {
-          // A reversed animation played at zero would restart from its far end.
-          if (commit || animations[0].currentTime>0) {
-            for (const animation of animations) {
-              animation.playbackRate = commit ? 1.45 : -2.2;
-              animation.play();
+        bend(amount) {
+          for(const animation of curl)animation.currentTime=amount*duration;
+        },
+        async release(commit,speed=0) {
+          // Retain the last bend on the way out. On cancellation flatten it as the paper returns.
+          if (commit || slide.currentTime>0) {
+            const rate=commit ? 1.65+Math.min(1.6,speed) : -2.2;
+            if(!commit && curl[0].currentTime>0){
+              const returnTime=Math.max(1,slide.currentTime/Math.abs(rate));
+              const flattenRate=-curl[0].currentTime/returnTime;
+              for(const animation of curl){animation.playbackRate=flattenRate;animation.play();}
             }
-            await Promise.allSettled(animations.map(a => a.finished));
+            for(const animation of travel){animation.playbackRate=rate;animation.play();}
+            await Promise.allSettled(travel.map(animation=>animation.finished));
           }
           if (number !== transitionNumber) return;
           if (!commit) {
@@ -330,9 +338,10 @@ function finishPull(commit=false) {
   if (!ending) return;
   pull=null;
   clearTimeout(ending.timer);
+  cancelAnimationFrame(ending.frame);
   sheet.classList.remove('held-corner');
   if (document.body.hasPointerCapture(ending.id)) document.body.releasePointerCapture(ending.id);
-  if (ending.turn) ending.turn.release(commit);
+  if (ending.turn) ending.turn.release(commit,Math.abs(recentSpeed(ending)));
   else if (commit) select(ending.next);
 }
 
@@ -347,50 +356,93 @@ function startPull(event) {
   const direction=grip?.id==='rightCornerGrip' ? -1 : 1;
   const neighbor=offset=>lists.indexOf(openLists[(current+offset+openLists.length)%openLists.length]);
   const gesture={id:event.pointerId,x:event.clientX,y:event.clientY,mode:grip?'corner':'waiting',
-    direction,next:neighbor(-direction),distance:.84*sheet.clientWidth+.14*sheet.clientHeight,
-    threshold:0,progress:0,turn:null};
-  gesture.threshold=gesture.distance*.22;
+    direction:grip?direction:0,neighbor,next:neighbor(direction),distance:pageTravelDistance(sheet.offsetWidth),
+    threshold:Math.min(86,Math.max(48,sheet.clientWidth*.17)),progress:0,turn:null,
+    lastX:event.clientX,lastTime:event.timeStamp,movedAt:performance.now(),velocity:0,frame:0};
   pull=gesture;
-  if (grip) {
+  if(grip){
     event.preventDefault();
     document.body.setPointerCapture(gesture.id);
   }
   gesture.timer=setTimeout(()=>{
-    if (pull!==gesture || gesture.turn || deck.inert) return;
-    gesture.mode='held';
-    gesture.direction=1;
-    gesture.next=neighbor(1);
-    gesture.distance=pageTravelDistance(sheet.offsetWidth);
-    gesture.threshold=Math.min(86,Math.max(48,sheet.clientWidth*.17));
-    suppressTap=true;
-    document.body.setPointerCapture(gesture.id);
+    if(pull!==gesture || gesture.turn || deck.inert)return;
+    armSwipe(gesture);
     sheet.classList.add('held-corner');
   },holdDelay);
 }
 
+function armSwipe(gesture){
+  gesture.mode='swipe';
+  gesture.direction=0;
+  suppressTap=true;
+  document.body.setPointerCapture(gesture.id);
+}
+
+function sampleSpeed(gesture,event){
+  const dx=event.clientX-gesture.lastX;
+  if(!dx)return;
+  const dt=Math.max(1,event.timeStamp-gesture.lastTime);
+  // px/ms, smoothed over time so the response is similar on 60 and 120 Hz screens.
+  const sample=Math.max(-3,Math.min(3,dx/Math.max(8,dt)));
+  gesture.velocity+=(sample-gesture.velocity)*(1-Math.exp(-dt/38));
+  gesture.lastX=event.clientX;
+  gesture.lastTime=event.timeStamp;
+  gesture.movedAt=performance.now();
+}
+
+function recentSpeed(gesture){
+  const idle=Math.max(0,performance.now()-gesture.movedAt-45);
+  return gesture.velocity*Math.exp(-idle/65);
+}
+
+function updateBend(gesture){
+  cancelAnimationFrame(gesture.frame);
+  const speed=Math.abs(recentSpeed(gesture));
+  const u=Math.max(0,Math.min(1,(speed-.16)/.95));
+  const start=Math.min(1,gesture.progress*gesture.distance/30);
+  gesture.turn.bend(start*u*u*(3-2*u));
+  if(u>0)gesture.frame=requestAnimationFrame(()=>updateBend(gesture));
+}
+
 function trackPull(event) {
-  if (!pull || event.pointerId!==pull.id) return;
-  const dx=event.clientX-pull.x,dy=event.clientY-pull.y;
-  if (Math.hypot(dx,dy)>holdSlop) {
-    clearTimeout(pull.timer);
-    if (pull.mode==='waiting') {
-      suppressTap=true;
-      finishPull();
-      return;
+  const gesture=pull;
+  if(!gesture || event.pointerId!==gesture.id)return;
+  const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+  const horizontal=Math.abs(dx),vertical=Math.abs(dy);
+  for(const sample of event.getCoalescedEvents?.() || [])sampleSpeed(gesture,sample);
+  sampleSpeed(gesture,event);
+  if(Math.hypot(dx,dy)>holdSlop){
+    clearTimeout(gesture.timer);
+    if(gesture.mode==='waiting'){
+      if(horizontal<vertical*1.35){suppressTap=true;finishPull();return;}
+      armSwipe(gesture);
     }
   }
-  if (pull.mode==='waiting') return;
-  const held=pull.mode==='held';
-  const travel=held ? dx : .82*pull.direction*dx-.57*dy;
-  if (held && !pull.turn && dx<Math.abs(dy)*.8) {
-    pull.progress=0;
-    return;
+  if(gesture.mode==='waiting')return;
+  if(gesture.mode==='swipe'){
+    if(!gesture.direction && (horizontal<5 || horizontal<vertical*.9))return;
+    const direction=Math.sign(dx);
+    if(direction!==gesture.direction && horizontal>5){
+      // Crossing the starting point exposes the neighbor on the other side.
+      if(gesture.turn){
+        cancelAnimationFrame(gesture.frame);
+        gesture.turn.drag(0);
+        gesture.turn.release(false);
+        gesture.turn=null;
+      }
+      gesture.direction=direction;
+      gesture.next=gesture.neighbor(direction);
+    }
   }
-  pull.progress=Math.max(0,Math.min(.99,travel/pull.distance));
-  if (!pull.turn && travel>5 && !reducedMotion.matches && typeof sheet.animate==='function') {
-    pull.turn=select(pull.next,false,true,pull.direction,held);
+  const travel=gesture.mode==='corner' ? .82*gesture.direction*dx-.57*dy : gesture.direction*dx;
+  gesture.progress=Math.max(0,Math.min(.99,travel/gesture.distance));
+  if(!gesture.turn && travel>5 && !reducedMotion.matches && typeof sheet.animate==='function'){
+    gesture.turn=select(gesture.next,false,true,gesture.direction);
   }
-  pull.turn?.drag(pull.progress);
+  if(gesture.turn){
+    gesture.turn.drag(gesture.progress);
+    updateBend(gesture);
+  }
 }
 
 sheet.addEventListener('pointerdown',startPull);
@@ -398,7 +450,11 @@ window.addEventListener('pointermove',trackPull);
 window.addEventListener('pointerup',event=>{
   if (pull?.id!==event.pointerId) return;
   trackPull(event);
-  if (pull) finishPull(pull.progress*pull.distance>=pull.threshold);
+  if(pull){
+    const distance=pull.progress*pull.distance;
+    const flick=distance>=38 && recentSpeed(pull)*pull.direction>.85;
+    finishPull(distance>=pull.threshold || flick);
+  }
 });
 window.addEventListener('pointercancel',event=>{if(pull?.id===event.pointerId)finishPull()});
 document.body.addEventListener('lostpointercapture',event=>{
@@ -418,10 +474,10 @@ document.addEventListener('click',event=>{
   }
 },true);
 document.addEventListener('contextmenu',event=>{
-  if(pull && (pull.mode==='held' || sheet.contains(event.target)))event.preventDefault();
+  if(pull && (pull.mode==='swipe' || sheet.contains(event.target)))event.preventDefault();
 });
 sheet.addEventListener('touchmove',event=>{
-  if(pull?.mode==='held' && event.touches.length===1 && event.cancelable)event.preventDefault();
+  if(pull?.mode==='swipe' && event.touches.length===1 && event.cancelable)event.preventDefault();
 },{passive:false});
 
 function choose(archived=false){

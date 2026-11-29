@@ -316,6 +316,50 @@ try{
   await cover.waitFor({state:'detached'});
   assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
   assert.equal(await paper.locator('#rows .name').first().textContent(),'Bułki');
+  // Compare the visible edge at the same distance with two input velocities.
+  // Capture on pointermove to sample before the idle relaxation starts.
+  await sheet.evaluate(el=>{
+    const doc=el.ownerDocument;
+    doc.defaultView.addEventListener('pointermove',()=>{
+      const cover=doc.querySelector('#deck > .departing.paper-turn');
+      if(!cover)return;
+      const edge=cover.lastElementChild;
+      cover.dataset.sample=JSON.stringify({
+        slope:new DOMMatrix(getComputedStyle(edge).transform).b,
+        back:Number(getComputedStyle(edge.children[1]).opacity)
+      });
+    });
+  });
+  async function measureSwipe(direction,interval,accelerate=false){
+    const row=paper.locator('#sheet .row:visible').first();
+    await row.scrollIntoViewIfNeeded();
+    const rect=await row.boundingBox();
+    const x=rect.x+rect.width*(direction<0?.75:.25),y=rect.y+rect.height/2;
+    let time=Date.now()/1000-1;
+    const event=(type,delta)=>touch.send('Input.dispatchTouchEvent',{type,timestamp:time,
+      touchPoints:type==='touchEnd'?[]:[{x:x+direction*delta,y,radiusX:3,radiusY:3}]});
+    await event('touchStart',0);
+    let sample;
+    for(let i=1;i<=8;i++){
+      time+=(accelerate && i>4?7:interval)/1000;
+      await event('touchMove',i*14);
+      if(i===4)sample=await cover.getAttribute('data-sample');
+    }
+    const end=JSON.parse(await cover.getAttribute('data-sample'));
+    await event('touchEnd',112);
+    await cover.waitFor({state:'detached'});
+    return {middle:JSON.parse(sample),end};
+  }
+  const slowLeft=await measureSwipe(-1,120);
+  assert.ok(Math.abs(slowLeft.end.slope)<.09 && !slowLeft.end.back,'slow left swipe stays flat');
+  assert.equal(await paper.locator('#title').textContent(),privateTitle);
+  const fastRight=await measureSwipe(1,8);
+  assert.ok(fastRight.end.slope<-.12 && fastRight.end.back>.8,'fast right swipe curls the right edge');
+  assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
+  const changingLeft=await measureSwipe(-1,120,true);
+  assert.ok(Math.abs(changingLeft.middle.slope)<.09 && changingLeft.end.slope>.12 && changingLeft.end.back>.8,
+    'accelerating within a left swipe lifts the left edge');
+  assert.equal(await paper.locator('#title').textContent(),privateTitle);
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}

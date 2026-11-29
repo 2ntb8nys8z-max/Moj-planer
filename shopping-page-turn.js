@@ -4,7 +4,7 @@ function pageTravelDistance(width) {
   return (innerWidth+width)/2+48;
 }
 
-function makePageTurn(paper,pose,duration,direction=1,arrival=null,followFinger=false) {
+function makePageTurn(paper,pose,duration,direction=1,{arrival=null,swipe=false}={}) {
   const w=paper.offsetWidth,h=paper.offsetHeight;
   const wrap=document.createElement('div');
   wrap.className=arrival ? 'arriving paper-turn' : 'departing paper-turn';
@@ -46,9 +46,10 @@ function makePageTurn(paper,pose,duration,direction=1,arrival=null,followFinger=
     // Incoming sheets hold their leading lip up through the visible flight.
     // Ease it flat over the final half as the horizontal motion settles.
     const landing=Math.max(0,Math.min(1,(t-.40)/.60));
-    const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*strength;
+    // The swipe controller seeks this curvature timeline independently of the translation.
+    const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*(swipe?t:strength);
     if (!arrival) {
-      const x=followFinger ? pageTravelDistance(w)*t : (innerWidth+w)*.64*slide;
+      const x=swipe ? pageTravelDistance(w)*t : (innerWidth+w)*.64*slide;
       moves.push({transform:'translateX('+(direction*x)+'px) '+pose});
     }
     for(let j=0;j<count;j++){
