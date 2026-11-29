@@ -260,6 +260,62 @@ try{
   }
   await flight.waitFor({state:'detached'});
   assert.equal(await paper.locator('#underlays > .underlay').count(),2);
+  const touch=await page.context().newCDPSession(page);
+  const sendTouch=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,radiusX:3,radiusY:3}]
+  });
+  const content=paper.locator('#paperContent');
+  const bounds=await content.boundingBox();
+  const center={x:Math.round(bounds.x+bounds.width*.34),y:Math.round(bounds.y+bounds.height*.54)};
+  const privateTitle=await paper.locator('#title').textContent();
+  const boughtBefore=await paper.locator('#bought .row').count();
+  await sendTouch('touchStart',center.x,center.y);
+  for(let i=1;i<=7;i++)await sendTouch('touchMove',center.x,center.y-i*19);
+  await sendTouch('touchEnd');
+  await content.evaluate(el=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  assert.ok(await content.evaluate(el=>el.scrollTop)>0,'a vertical gesture scrolls the product list');
+  await content.evaluate(el=>el.scrollTop=0);
+  assert.equal(await paper.locator('#title').textContent(),privateTitle);
+
+  async function holdProduct() {
+    const product=paper.locator('#sheet .row:visible').first();
+    await product.scrollIntoViewIfNeeded();
+    const box=await product.boundingBox();
+    const x=Math.round(box.x+box.width*.30),y=Math.round(box.y+box.height/2);
+    await sendTouch('touchStart',x,y);
+    await paper.locator('#sheet.held-corner').waitFor({state:'attached'});
+    const opacity=await sheet.evaluate(el=>new Promise(resolve=>{
+      function sample(){const value=Number(getComputedStyle(el,'::after').opacity);
+        if(value>.85||!el.classList.contains('held-corner'))return resolve(value);
+        requestAnimationFrame(sample);
+      }
+      sample();
+    }));
+    assert.ok(opacity>.85,'a held product raises the corner before movement');
+    return {x,y};
+  }
+  await holdProduct();
+  await sendTouch('touchEnd');
+  assert.equal(await paper.locator('#bought .row').count(),boughtBefore,'hold alone does not mark an item');
+  assert.equal(await paper.locator('#title').textContent(),privateTitle);
+  let finger=await holdProduct();
+  await sendTouch('touchMove',finger.x+27,finger.y);
+  await sendTouch('touchEnd');
+  await paper.locator('.paper-turn').waitFor({state:'detached'});
+  assert.equal(await paper.locator('#title').textContent(),privateTitle,'short drag restores the current sheet');
+  finger=await holdProduct();
+  await sendTouch('touchMove',finger.x+40,finger.y);
+  const cover=paper.locator('#deck > .departing.paper-turn');
+  const coverX=()=>cover.evaluate(el=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(el.getBoundingClientRect().x)))));
+  const firstX=await coverX();
+  await sendTouch('touchMove',finger.x+122,finger.y-3);
+  const advance=(await coverX())-firstX;
+  assert.ok(Math.abs(advance-82)<4,'paper follows an 82px drag; measured '+advance+'px');
+  await sendTouch('touchEnd');
+  await cover.waitFor({state:'detached'});
+  assert.equal(await paper.locator('#title').textContent(),'Do piekarni');
+  assert.equal(await paper.locator('#rows .name').first().textContent(),'Bułki');
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}

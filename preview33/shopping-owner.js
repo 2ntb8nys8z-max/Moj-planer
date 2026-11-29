@@ -168,6 +168,7 @@ function layers() {
   const count = underneath.length;
   const fan = count ? Math.min(1, 2 / count) : 0;
   sheet.style.transform = paperPose(active);
+  sheet.classList.toggle('turnable',count>0);
   $('cornerGrip').hidden = count === 0;
   $('rightCornerGrip').hidden = count === 0;
   $('underlays').replaceChildren();
@@ -199,7 +200,7 @@ async function whenSettled(number) {
 const arrivalDuration=860;
 
 function arrivalPath(element,target='translate(0px,0px)') {
-  const distance=(innerWidth+element.offsetWidth)/2+48;
+  const distance=pageTravelDistance(element.offsetWidth);
   return [
     {transform:'translate('+(-distance)+'px,-14px) rotate(-3deg) '+target,easing:'cubic-bezier(.24,.50,.48,.91)'},
     {transform:'translate(-16px,-4px) rotate(-.8deg) '+target,offset:.62,easing:'ease-out'},
@@ -245,7 +246,7 @@ function takeSnapshot(source=sheet) {
   return copy;
 }
 
-function select(index, placingNew=false, interactive=false, direction=1) {
+function select(index, placingNew=false, interactive=false, direction=1, followFinger=false) {
   close();
   if (index === active) return;
   settle();
@@ -258,6 +259,7 @@ function select(index, placingNew=false, interactive=false, direction=1) {
     lists[index].tilt = -restingAngle(index);
   }
   const previous = animate ? takeSnapshot() : null;
+  sheet.classList.remove('held-corner');
   const content = $('paperContent');
   const previousScroll = content.scrollTop;
   const wasExpanded = $('finished').open;
@@ -281,7 +283,7 @@ function select(index, placingNew=false, interactive=false, direction=1) {
   } else {
     const duration = 1470;
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
-    motion.push(...makePageTurn(previous, startingPose, duration, direction));
+    motion.push(...makePageTurn(previous, startingPose, duration, direction, null, followFinger));
     if (interactive) {
       const animations = motion.slice();
       for (const animation of animations) {
@@ -293,11 +295,14 @@ function select(index, placingNew=false, interactive=false, direction=1) {
           for (const animation of animations) animation.currentTime = progress * duration;
         },
         async release(commit) {
-          for (const animation of animations) {
-            animation.playbackRate = commit ? 1.45 : -2.2;
-            animation.play();
+          // A reversed animation played at zero would restart from its far end.
+          if (commit || animations[0].currentTime>0) {
+            for (const animation of animations) {
+              animation.playbackRate = commit ? 1.45 : -2.2;
+              animation.play();
+            }
+            await Promise.allSettled(animations.map(a => a.finished));
           }
-          await Promise.allSettled(animations.map(a => a.finished));
           if (number !== transitionNumber) return;
           if (!commit) {
             active = oldIndex;
@@ -315,46 +320,109 @@ function select(index, placingNew=false, interactive=false, direction=1) {
   whenSettled(number);
 }
 
-// Only the two bottom corners are drag targets. The rest of the sheet keeps native
-// vertical scrolling, and switching by name remains available in the menu.
-let pull = null;
-function startPull(event) {
-  if (pull || deck.inert || !event.isPrimary || event.button !== 0) return;
-  const direction = event.currentTarget.id === 'cornerGrip' ? 1 : -1;
-  const openLists = lists.filter(list => !list.archived);
-  const current = openLists.indexOf(card());
-  if (current === -1 || openLists.length < 2) return;
-  const neighbor = (current - direction + openLists.length) % openLists.length;
-  const next = lists.indexOf(openLists[neighbor]);
-  event.preventDefault();
-  document.body.setPointerCapture(event.pointerId);
-  pull = {id:event.pointerId, x:event.clientX, y:event.clientY, next, direction,
-    distance:.84*sheet.clientWidth+.14*sheet.clientHeight, progress:0, turn:null};
+const holdDelay=350;
+const holdSlop=9;
+let pull=null;
+let suppressTap=false;
+
+function finishPull(commit=false) {
+  const ending=pull;
+  if (!ending) return;
+  pull=null;
+  clearTimeout(ending.timer);
+  sheet.classList.remove('held-corner');
+  if (document.body.hasPointerCapture(ending.id)) document.body.releasePointerCapture(ending.id);
+  if (ending.turn) ending.turn.release(commit);
+  else if (commit) select(ending.next);
 }
-for (const grip of [$('cornerGrip'), $('rightCornerGrip')]) grip.addEventListener('pointerdown', startPull);
+
+function startPull(event) {
+  if (pull || deck.inert || !event.isPrimary || event.button!==0) return;
+  if (event.target.closest('nav,footer,summary,button:not(.row),a,input,textarea,select')) return;
+  const openLists=lists.filter(list=>!list.archived);
+  const current=openLists.indexOf(card());
+  if (current<0 || openLists.length<2) return;
+
+  const grip=event.target.closest('.corner-grip');
+  const direction=grip?.id==='rightCornerGrip' ? -1 : 1;
+  const neighbor=offset=>lists.indexOf(openLists[(current+offset+openLists.length)%openLists.length]);
+  const gesture={id:event.pointerId,x:event.clientX,y:event.clientY,mode:grip?'corner':'waiting',
+    direction,next:neighbor(-direction),distance:.84*sheet.clientWidth+.14*sheet.clientHeight,
+    threshold:0,progress:0,turn:null};
+  gesture.threshold=gesture.distance*.22;
+  pull=gesture;
+  if (grip) {
+    event.preventDefault();
+    document.body.setPointerCapture(gesture.id);
+  }
+  gesture.timer=setTimeout(()=>{
+    if (pull!==gesture || gesture.turn || deck.inert) return;
+    gesture.mode='held';
+    gesture.direction=1;
+    gesture.next=neighbor(1);
+    gesture.distance=pageTravelDistance(sheet.offsetWidth);
+    gesture.threshold=Math.min(86,Math.max(48,sheet.clientWidth*.17));
+    suppressTap=true;
+    document.body.setPointerCapture(gesture.id);
+    sheet.classList.add('held-corner');
+  },holdDelay);
+}
+
 function trackPull(event) {
-  if (!pull || event.pointerId !== pull.id) return;
-  const travel = .82*pull.direction*(event.clientX-pull.x)+.57*(pull.y-event.clientY);
-  pull.progress = Math.max(0,Math.min(.99,travel/pull.distance));
+  if (!pull || event.pointerId!==pull.id) return;
+  const dx=event.clientX-pull.x,dy=event.clientY-pull.y;
+  if (Math.hypot(dx,dy)>holdSlop) {
+    clearTimeout(pull.timer);
+    if (pull.mode==='waiting') {
+      suppressTap=true;
+      finishPull();
+      return;
+    }
+  }
+  if (pull.mode==='waiting') return;
+  const held=pull.mode==='held';
+  const travel=held ? dx : .82*pull.direction*dx-.57*dy;
+  if (held && !pull.turn && dx<Math.abs(dy)*.8) {
+    pull.progress=0;
+    return;
+  }
+  pull.progress=Math.max(0,Math.min(.99,travel/pull.distance));
   if (!pull.turn && travel>5 && !reducedMotion.matches && typeof sheet.animate==='function') {
-    pull.turn = select(pull.next,false,true,pull.direction);
+    pull.turn=select(pull.next,false,true,pull.direction,held);
   }
   pull.turn?.drag(pull.progress);
 }
-function releasePull(event) {
-  if (!pull || event.pointerId !== pull.id) return;
-  if (event.type==='pointerup') trackPull(event);
-  const ending = pull;
-  pull = null;
-  const commit = event.type==='pointerup' && ending.progress>=.22;
-  if (ending.turn) ending.turn.release(commit);
-  else if (commit) select(ending.next);
-  if (document.body.hasPointerCapture(ending.id)) document.body.releasePointerCapture(ending.id);
-}
+
+sheet.addEventListener('pointerdown',startPull);
 window.addEventListener('pointermove',trackPull);
-window.addEventListener('pointerup',releasePull);
-window.addEventListener('pointercancel',releasePull);
-document.body.addEventListener('lostpointercapture',releasePull);
+window.addEventListener('pointerup',event=>{
+  if (pull?.id!==event.pointerId) return;
+  trackPull(event);
+  if (pull) finishPull(pull.progress*pull.distance>=pull.threshold);
+});
+window.addEventListener('pointercancel',event=>{if(pull?.id===event.pointerId)finishPull()});
+document.body.addEventListener('lostpointercapture',event=>{
+  if(event.target===document.body && pull?.id===event.pointerId)finishPull();
+});
+window.addEventListener('blur',()=>finishPull());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPull()});
+document.addEventListener('pointerdown',event=>{
+  if(event.isPrimary)suppressTap=false;
+  else finishPull();
+},true);
+document.addEventListener('click',event=>{
+  if (suppressTap && event.detail!==0) {
+    suppressTap=false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+},true);
+document.addEventListener('contextmenu',event=>{
+  if(pull && (pull.mode==='held' || sheet.contains(event.target)))event.preventDefault();
+});
+sheet.addEventListener('touchmove',event=>{
+  if(pull?.mode==='held' && event.touches.length===1 && event.cancelable)event.preventDefault();
+},{passive:false});
 
 function choose(archived=false){
   panel(archived?'Archiwum':'Wybierz listę');

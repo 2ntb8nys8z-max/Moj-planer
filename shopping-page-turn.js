@@ -1,6 +1,10 @@
 'use strict';
 
-function makePageTurn(paper,pose,duration,direction=1,arrival=null) {
+function pageTravelDistance(width) {
+  return (innerWidth+width)/2+48;
+}
+
+function makePageTurn(paper,pose,duration,direction=1,arrival=null,followFinger=false) {
   const w=paper.offsetWidth,h=paper.offsetHeight;
   const wrap=document.createElement('div');
   wrap.className=arrival ? 'arriving paper-turn' : 'departing paper-turn';
@@ -43,7 +47,10 @@ function makePageTurn(paper,pose,duration,direction=1,arrival=null) {
     // Ease it flat over the final half as the horizontal motion settles.
     const landing=Math.max(0,Math.min(1,(t-.40)/.60));
     const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*strength;
-    if(!arrival)moves.push({transform:'translateX('+(direction*(innerWidth+w)*.64*slide)+'px) '+pose});
+    if (!arrival) {
+      const x=followFinger ? pageTravelDistance(w)*t : (innerWidth+w)*.64*slide;
+      moves.push({transform:'translateX('+(direction*x)+'px) '+pose});
+    }
     for(let j=0;j<count;j++){
       const u=j/count, a=u*phi, b=(j+1)/count*phi;
       const R=(w-start)/(phi||1);
