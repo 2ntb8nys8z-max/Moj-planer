@@ -217,6 +217,49 @@ try{
   await paper.locator('#boughtLabel').getByText('Kupione (24)').waitFor();
   assert.equal(await visibleBought(),initiallyVisible,'finishing the last pending row shows purchases again');
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
+  await button('Zamknij zakupy').click();
+  await page.evaluate(async()=>{
+    for(const [title,text] of [['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]){
+      const id=await ownerPaperData.create(title,[]);
+      await ownerPaperData.change(id,{type:'add',id:crypto.randomUUID(),text});
+    }
+  });
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#phoneShopping').tap();
+  const flight=paper.locator('#deck > .arriving');
+  const stack=await flight.evaluate(wrapper=>{
+    const deck=wrapper.parentElement;
+    const travel=deck.getAnimations()[0];
+    const animations=deck.getAnimations({subtree:true});
+    for(const a of animations)a.pause();
+    const layers=[...deck.querySelectorAll('#underlays > .underlay')];
+    const actualSheets=[...layers,wrapper];
+    function positions(time){
+      for(const a of animations)a.currentTime=time;
+      return actualSheets.map(s=>{
+        const rect=s.getBoundingClientRect();
+        return rect.x+rect.width/2;
+      });
+    }
+    const duration=travel.effect.getTiming().duration;
+    const start=positions(0),mid=positions(duration*.43),end=positions(duration);
+    const labels=layers.map(s=>[s.querySelector('.snapshot-title').textContent,s.querySelector('.name')?.textContent]);
+    const curled=deck.querySelector('#underlays > .arriving .snapshot-title')?.textContent;
+    for(const a of animations)a.play();
+    return {start,mid,end,labels,curled};
+  });
+  assert.deepEqual(stack.labels.sort(),[['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]);
+  assert.ok(stack.labels.some(([title])=>title===stack.curled),'curled lower sheet keeps its own list content');
+  assert.ok(stack.start.every(x=>x<0) && stack.end.every(x=>x>100));
+  const front=stack.start.length-1;
+  for(let i=0;i<front;i++){
+    for(const frame of [stack.mid,stack.end]){
+      const drift=(frame[i]-stack.start[i])-(frame[front]-stack.start[front]);
+      assert.ok(Math.abs(drift)<4,'each lower sheet travels with the front sheet');
+    }
+  }
+  await flight.waitFor({state:'detached'});
+  assert.equal(await paper.locator('#underlays > .underlay').count(),2);
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}

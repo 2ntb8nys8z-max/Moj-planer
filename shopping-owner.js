@@ -92,14 +92,22 @@ async function markItem(c,item,button){
   }
 }
 function render(){
-  const c=card();
-  data.activate(c.id);
-  const hadPurchases=$('bought').childElementCount>0;
-  const hadPending=!!$('rows').querySelector('.row');
-  $('title').textContent=c.title;$('people').textContent=peopleLabel(c);$('people').disabled=!!(c.private||c.archived||c.loading);
-  $('add').disabled=$('share').disabled=!!c.loading;
-  $('rows').replaceChildren();$('bought').replaceChildren();let count=0;
+  data.activate(card().id);
+  paintList(card(),$,true);
+}
+function paintList(c,field,interactive){
+  const rows=field('rows'),bought=field('bought');
+  // Covered sheets only need ink for the visible portion of each section.
+  const visibleRows=Math.ceil(innerHeight/44)+1;
+  const hadPurchases=bought.childElementCount>0;
+  const hadPending=!!rows.querySelector('.row');
+  field('title').textContent=c.title;field('people').textContent=peopleLabel(c);field('people').disabled=!!(c.private||c.archived||c.loading);
+  field('add').disabled=field('share').disabled=!!c.loading;
+  rows.replaceChildren();bought.replaceChildren();let count=0;
   for(const item of c.items){
+    const destination=item.done?bought:rows;
+    if(item.done)count++;
+    if(!interactive && destination.childElementCount>=visibleRows)continue;
     const b=node('button',undefined,'row'+(item.done?' done':''));
     b.innerHTML=box;b.append(node('span',item.text,'name'));b.setAttribute('aria-pressed',String(item.done));
     b.disabled=c.archived||(item.done&&item.canUndo===false);
@@ -114,19 +122,20 @@ function render(){
       }
     }
     b.dataset.rowId=item.id;
-    b.onclick=()=>run(()=>markItem(c,item,b));
-    (item.done?$('bought'):$('rows')).append(b);if(item.done)count++;
+    if(interactive)b.onclick=()=>run(()=>markItem(c,item,b));
+    destination.append(b);
   }
-  if(c.error || !c.items.length)$('rows').append(node('p',c.error||(c.loading?'Wczytywanie listy…':'Lista jest pusta.'),'blank'));
+  if(c.error || !c.items.length)rows.append(node('p',c.error||(c.loading?'Wczytywanie listy…':'Lista jest pusta.'),'blank'));
   // Rows to buy come first in the same scroll area. Purchases use the space
   // below them, including when the title or an individual row wraps.
-  const finished=$('finished');
+  const finished=field('finished');
   if(!count)finished.open=false;
   else if(!hadPurchases || (hadPending && count===c.items.length))finished.open=true;
-  $('boughtLabel').textContent='Kupione ('+count+')';$('foot').hidden=!!c.archived;$('closed').hidden=!c.archived;
+  field('boughtLabel').textContent='Kupione ('+count+')';field('foot').hidden=!!c.archived;field('closed').hidden=!c.archived;
 }
 const deck = $('deck');
 const sheet = $('sheet');
+const emptyPaper = sheet.cloneNode(true);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motion = [];
 let transitionNumber = 0;
@@ -163,9 +172,11 @@ function layers() {
   $('rightCornerGrip').hidden = count === 0;
   $('underlays').replaceChildren();
   for (let depth=count; depth>0; depth--) {
-    const layer = node('div', undefined, 'underlay');
     const distance = depth * fan;
     const index = underneath[depth-1];
+    const layer = takeSnapshot(emptyPaper);
+    layer.classList.replace('departing','underlay');
+    paintList(lists[index],id=>layer.querySelector('.snapshot-'+id),false);
     layer.dataset.listIndex = index;
     layer.style.transform = paperPose(index, distance);
     layer.style.setProperty('--paper-shade', Math.max(.81, .97-.037*distance));
@@ -185,46 +196,44 @@ async function whenSettled(number) {
   if (number === transitionNumber) settle();
 }
 
-function flyIn(layer, delay, lift) {
-  const target=layer.style.transform;
-  const onTop=layer===sheet;
-  const distance=(innerWidth+layer.offsetWidth)/2+48;
-  const frames=[
+const arrivalDuration=860;
+
+function arrivalPath(element,target='translate(0px,0px)') {
+  const distance=(innerWidth+element.offsetWidth)/2+48;
+  return [
     {transform:'translate('+(-distance)+'px,-14px) rotate(-3deg) '+target,easing:'cubic-bezier(.24,.50,.48,.91)'},
     {transform:'translate(-16px,-4px) rotate(-.8deg) '+target,offset:.62,easing:'ease-out'},
     {transform:'translate(3px,0) rotate(.18deg) '+target,offset:.84,easing:'ease-in-out'},
     {transform:target}
   ];
-  const duration=onTop ? 860 : 750;
-  const timing={duration,delay,fill:'both'};
-  if (!lift) {
-    motion.push(layer.animate(frames,timing));
-    return;
-  }
-  const paper=onTop ? takeSnapshot() : node('div',undefined,'departing paper');
+}
+
+function liftIncomingEdge(layer,lift,frames) {
+  const onTop=layer===sheet;
+  const target=layer.style.transform;
+  // On opening, the deck supplies all travel. Only a newly created list flies on its own.
+  frames ??= [{transform:target},{transform:target}];
+  const paper=takeSnapshot(layer);
   layer.before(paper);
   if(onTop)paper.querySelector('.paper-content').scrollTop=$('paperContent').scrollTop;
   const tone=onTop ? '' : 'brightness('+layer.style.getPropertyValue('--paper-shade')+') ';
-  motion.push(...makePageTurn(paper,target,duration,1,{frames,delay,lift,onTop,tone}));
-  // Keep the live controls at the same coordinates as their moving artwork.
-  motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),timing));
+  motion.push(...makePageTurn(paper,target,arrivalDuration,1,{frames,lift,onTop,tone}));
+  motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),{duration:arrivalDuration,fill:'both'}));
 }
 
 function arrive() {
   layers();
   if (reducedMotion.matches || typeof sheet.animate !== 'function') return;
-  const displayed = [...$('underlays').children, sheet];
-  const last=displayed.length-1;
-  displayed.forEach((layer,index)=>{
-    const delay=last ? Math.round(Math.min(360,last*145)*index/last) : 0;
-    const lift=layer===sheet ? 2.16 : index===last-2 ? 1.76 : 0;
-    flyIn(layer,delay,lift);
-  });
+  motion.push(deck.animate(arrivalPath(deck),{duration:arrivalDuration,fill:'both'}));
+  const lower=$('underlays').children;
+  if(lower.length>=2)liftIncomingEdge(lower[lower.length-2],1.76);
+  liftIncomingEdge(sheet,2.16);
   whenSettled(transitionNumber);
 }
 
-function takeSnapshot() {
-  const copy = sheet.cloneNode(true);
+function takeSnapshot(source=sheet) {
+  const copy = source.cloneNode(true);
+  copy.classList.remove('underlay');
   copy.removeAttribute('id');
   copy.classList.add('departing');
   copy.setAttribute('aria-hidden','true');
@@ -268,7 +277,7 @@ function select(index, placingNew=false, interactive=false, direction=1) {
     const tucked = $('underlays').querySelector('[data-list-index="'+oldIndex+'"]')?.style.transform || startingPose;
     previous.classList.add('under-new');
     move(previous,[{transform:startingPose},{transform:tucked}],510);
-    flyIn(sheet,0,2.16);
+    liftIncomingEdge(sheet,2.16,arrivalPath(sheet,target));
   } else {
     const duration = 1470;
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
