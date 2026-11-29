@@ -301,6 +301,10 @@ try{
       await send('touchMove',dx,dy);
       assert.equal(await cover.count(),0,'no live preview while touching the sheet');
       assert.equal(await title.textContent(),before);
+      if (dx>=12 && dx>Math.abs(dy)) {
+        assert.equal(await sheet.getAttribute('data-swipe-edge'),direction>0?'right':'left');
+        assert.equal(await sheet.evaluate(el=>el.hasAttribute('data-swipe-ready')),dx>page.viewportSize().width/2);
+      }
       assert.equal(await sheet.evaluate(el=>el.getBoundingClientRect().x),pose);
     }
     await send(end,0);
@@ -322,6 +326,9 @@ try{
   async function checkReleasedTurn(direction,expected){
     await swipeList(direction,[25,88,halfWidth+1]);
     const travel=await cover.evaluate(el=>{
+      if (el.querySelectorAll('.paper-content').length!==1 || el.getAnimations({subtree:true}).length>2) {
+        throw Error('A swipe must composite one sheet and one edge, even on a long list');
+      }
       const slide=el.getAnimations()[0].effect.getKeyframes();
       const edge=el.lastElementChild.getAnimations()[0].effect.getKeyframes();
       return {distance:new DOMMatrix(slide.at(-1).transform).e,slope:new DOMMatrix(edge.at(-1).transform).b};
@@ -354,6 +361,19 @@ try{
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the list chooser');
   assert.equal(await paper.locator('#panel').isVisible(),false,'a swipe on a button does not activate it');
+  // The next touch starts while the first sheet is still flying over the deck.
+  const quickSwipe=async()=>{
+    await sendTouch('touchStart',52,280);
+    await sendTouch('touchMove',80,282);
+    await sendTouch('touchMove',282,283);
+    await sendTouch('touchEnd');
+  };
+  await quickSwipe();
+  assert.equal(await title.textContent(),privateTitle);
+  assert.ok(await cover.count(),'second gesture starts during flight');
+  await quickSwipe();
+  await paper.getByRole('heading',{name:'Do piekarni',exact:true}).waitFor();
+  await cover.waitFor({state:'detached'});
   await paper.locator('#choose').tap();
   await paper.locator('#panel').waitFor();
   assert.deepEqual(errors,[]);
