@@ -27,7 +27,34 @@ try{
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
   const more=()=>paper.locator('#more').click();
-  await page.locator('#phoneShopping').tap();await paper.locator('#rows').getByText('Herbata').waitFor();
+  async function checkArrival() {
+    const flight=paper.locator('#deck > .arriving');
+    const samples=await flight.evaluate(wrapper=>{
+      const animations=wrapper.ownerDocument.getAnimations();
+      const edge=wrapper.lastElementChild;
+      const timing=wrapper.getAnimations()[0].effect.getTiming();
+      for(const animation of animations)animation.pause();
+      function sample(fraction){
+        for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
+        return {x:wrapper.getBoundingClientRect().x,
+          slope:new DOMMatrix(getComputedStyle(edge).transform).b,
+          reverse:Number(getComputedStyle(edge.children[1]).opacity)};
+      }
+      const values=[sample(0),sample(.44),sample(.98)];
+      for(const animation of animations)animation.play();
+      return values;
+    });
+    assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x);
+    assert.ok(samples[1].slope < -.15 && samples[1].reverse > .9,'right edge lifts and shows the unprinted back');
+    assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse===0,'edge flattens at landing');
+    await flight.waitFor({state:'detached'});
+    assert.equal(await sheet.evaluate(el=>getComputedStyle(el).opacity),'1');
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#phoneShopping').tap();
+  await checkArrival();
+  await paper.locator('#rows').getByText('Herbata').waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
   const focused=()=>sheet.evaluate(el=>el.ownerDocument.activeElement.id);
   async function checkKeyboardIndicator(id){
     await page.keyboard.press('Tab');
@@ -102,7 +129,11 @@ try{
   await checkPurchaseMotion(false);await checkPurchaseMotion(true);
   await page.emulateMedia({reducedMotion:'reduce'});
   await menu();await button('＋ Nowa lista wspólna').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
-  await button('Dalej').click();await paper.getByLabel(/Herbata/).check();await button('Utwórz z zaznaczonymi').click();
+  await button('Dalej').click();await paper.getByLabel(/Herbata/).check();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await button('Utwórz z zaznaczonymi').click();
+  await checkArrival();
+  await page.emulateMedia({reducedMotion:'reduce'});
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
   assert.equal(await paper.locator('.underlay').count(),1);
@@ -120,10 +151,22 @@ try{
   await paper.getByRole('button',{name:/Moja lista.*Prywatna/}).click();
   await paper.locator('.paper-turn').waitFor({state:'attached'});await paper.locator('.paper-turn').waitFor({state:'detached'});
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
-  const grip=await paper.locator('#cornerGrip').boundingBox();
-  const x=grip.x+5,y=grip.y+grip.height-6;
-  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+175,y-120,{steps:14});await page.mouse.up();
-  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
+  async function mouseSwipe(direction,distance){
+    const row=await paper.locator('#sheet .row:visible').first().boundingBox();
+    const x=row.x+row.width*(direction<0?.80:.20),y=row.y+row.height/2;
+    await page.mouse.move(x,y);await page.mouse.down();
+    await page.mouse.move(x+direction*distance,y,{steps:8});
+    assert.equal(await paper.locator('.paper-turn').count(),0);
+    await page.mouse.up();await paper.locator('.paper-turn').waitFor({state:'detached'});
+  }
+  await mouseSwipe(1,212);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await mouseSwipe(-1,24);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await mouseSwipe(-1,215);
+  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await mouseSwipe(-1,215);
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await more();await button('Usuń produkt').click();await button('Herbata').click();await paper.getByText('Lista jest pusta.').waitFor();
   await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
@@ -172,6 +215,147 @@ try{
   await paper.locator('#boughtLabel').getByText('Kupione (24)').waitFor();
   assert.equal(await visibleBought(),initiallyVisible,'finishing the last pending row shows purchases again');
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
+  await button('Zamknij zakupy').click();
+  await page.evaluate(async()=>{
+    for(const [title,text] of [['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]){
+      const id=await ownerPaperData.create(title,[]);
+      await ownerPaperData.change(id,{type:'add',id:crypto.randomUUID(),text});
+    }
+  });
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#phoneShopping').tap();
+  const flight=paper.locator('#deck > .arriving');
+  const stack=await flight.evaluate(wrapper=>{
+    const deck=wrapper.parentElement;
+    const travel=deck.getAnimations()[0];
+    const animations=deck.getAnimations({subtree:true});
+    for(const a of animations)a.pause();
+    const layers=[...deck.querySelectorAll('#underlays > .underlay')];
+    const actualSheets=[...layers,wrapper];
+    function positions(time){
+      for(const a of animations)a.currentTime=time;
+      return actualSheets.map(s=>{
+        const rect=s.getBoundingClientRect();
+        return rect.x+rect.width/2;
+      });
+    }
+    const duration=travel.effect.getTiming().duration;
+    const start=positions(0),mid=positions(duration*.43),end=positions(duration);
+    const labels=layers.map(s=>[s.querySelector('.snapshot-title').textContent,s.querySelector('.name')?.textContent]);
+    const curled=deck.querySelector('#underlays > .arriving .snapshot-title')?.textContent;
+    for(const a of animations)a.play();
+    return {start,mid,end,labels,curled};
+  });
+  assert.deepEqual(stack.labels.sort(),[['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]);
+  assert.ok(stack.labels.some(([title])=>title===stack.curled),'curled lower sheet keeps its own list content');
+  assert.ok(stack.start.every(x=>x<0) && stack.end.every(x=>x>100));
+  const front=stack.start.length-1;
+  for(let i=0;i<front;i++){
+    for(const frame of [stack.mid,stack.end]){
+      const drift=(frame[i]-stack.start[i])-(frame[front]-stack.start[front]);
+      assert.ok(Math.abs(drift)<4,'each lower sheet travels with the front sheet');
+    }
+  }
+  await flight.waitFor({state:'detached'});
+  assert.equal(await paper.locator('#underlays > .underlay').count(),2);
+  const touch=await page.context().newCDPSession(page);
+  const sendTouch=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,radiusX:3,radiusY:3}]
+  });
+  const content=paper.locator('#paperContent');
+  const bounds=await content.boundingBox();
+  const center={x:Math.round(bounds.x+bounds.width*.34),y:Math.round(bounds.y+bounds.height*.54)};
+  const privateTitle=await paper.locator('#title').textContent();
+  const boughtBefore=await paper.locator('#bought .row').count();
+  await sendTouch('touchStart',center.x,center.y);
+  for(let i=1;i<=7;i++)await sendTouch('touchMove',center.x,center.y-i*19);
+  await sendTouch('touchEnd');
+  await content.evaluate(el=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  assert.ok(await content.evaluate(el=>el.scrollTop)>0,'a vertical gesture scrolls the product list');
+  await content.evaluate(el=>el.scrollTop=0);
+  assert.equal(await paper.locator('#title').textContent(),privateTitle);
+
+  const cover=paper.locator('#deck > .departing.paper-turn');
+  const title=paper.locator('#title');
+  async function swipeList(direction,moves,{interval=24,end='touchEnd',hold=false,target='#sheet .row:visible'}={}) {
+    const product=paper.locator(target).first();
+    await product.scrollIntoViewIfNeeded();
+    const rect=await product.boundingBox();
+    const x=Math.round(rect.x+rect.width*(direction<0?.80:.20));
+    const y=Math.round(rect.y+rect.height/2);
+    const before=await title.textContent();
+    const pose=await sheet.evaluate(el=>el.getBoundingClientRect().x);
+    let stamp=Date.now()/1000;
+    function send(type,delta,dy=0){
+      return touch.send('Input.dispatchTouchEvent',{type,...(hold?{}:{timestamp:stamp}),
+        touchPoints:type==='touchStart'||type==='touchMove'?[{x:x+direction*delta,y:y+dy}]:[]});
+    }
+    await send('touchStart',0);
+    if(hold){
+      await page.waitForTimeout(470);
+      assert.equal(await sheet.evaluate(el=>getComputedStyle(el,'::after').content),'none');
+    }
+    for(const move of moves){
+      const [dx,dy]=Array.isArray(move)?move:[move,0];
+      stamp+=interval/1000;
+      await send('touchMove',dx,dy);
+      assert.equal(await cover.count(),0,'no live preview while touching the sheet');
+      assert.equal(await title.textContent(),before);
+      assert.equal(await sheet.evaluate(el=>el.getBoundingClientRect().x),pose);
+    }
+    await send(end,0);
+  }
+  await swipeList(1,[],{hold:true});
+  assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
+  const halfWidth=page.viewportSize().width/2;
+  for(const direction of [-1,1]){
+    for(const moves of [[35],[halfWidth-1],[halfWidth],[halfWidth+18,halfWidth-1]]){
+      await swipeList(direction,moves);
+      assert.equal(await cover.count(),0);
+      assert.equal(await title.textContent(),privateTitle);
+    }
+    await swipeList(direction,[24,halfWidth+8],{end:'touchCancel'});
+    assert.equal(await cover.count(),0);
+    assert.equal(await title.textContent(),privateTitle);
+  }
+  assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
+  async function checkReleasedTurn(direction,expected){
+    await swipeList(direction,[25,88,halfWidth+1]);
+    const travel=await cover.evaluate(el=>{
+      const slide=el.getAnimations()[0].effect.getKeyframes();
+      const edge=el.lastElementChild.getAnimations()[0].effect.getKeyframes();
+      return {distance:new DOMMatrix(slide.at(-1).transform).e,slope:new DOMMatrix(edge.at(-1).transform).b};
+    });
+    assert.ok(direction*travel.distance>halfWidth,'sheet exits toward the swipe');
+    assert.ok(direction*travel.slope<-.1,'fast swipe lifts the edge in the direction of travel');
+    await cover.waitFor({state:'detached'});
+    assert.equal(await title.textContent(),expected);
+  }
+  await checkReleasedTurn(1,'Do piekarni');
+  await checkReleasedTurn(-1,privateTitle);
+  await swipeList(-1,[35,90,halfWidth+1],{interval:500});
+  assert.equal(await cover.locator(':scope > *').count(),1,'slow turn slides the flat sheet');
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do warzywniaka');
+  // Touch Events can outlive the corresponding pointer stream in a scrolling sheet.
+  await sheet.evaluate(el=>{
+    el.ownerDocument.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch')event.stopImmediatePropagation();
+    },true);
+  });
+  const diagonal=[[12,10],[62,13],[halfWidth+3,16]];
+  await swipeList(1,diagonal);
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),privateTitle,'slight initial diagonal is still a horizontal swipe');
+  await swipeList(1,[25,halfWidth+2],{target:'#boughtLabel'});
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do piekarni','touch can start on the purchased heading');
+  await swipeList(1,[26,halfWidth+4],{target:'#choose'});
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the list chooser');
+  assert.equal(await paper.locator('#panel').isVisible(),false,'a swipe on a button does not activate it');
+  await paper.locator('#choose').tap();
+  await paper.locator('#panel').waitFor();
   assert.deepEqual(errors,[]);
-  console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
+  console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}

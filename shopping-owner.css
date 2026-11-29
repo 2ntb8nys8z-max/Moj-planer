@@ -50,15 +50,8 @@ html,body{overflow-x:clip}
   :is(#add,.snapshot-add) img{width:26px;height:26px}
   :is(#share,.snapshot-share) svg{width:16px}
 }
+.deck .arriving{position:absolute;inset:0;width:100%;pointer-events:none}
 .deck .paper-turn{height:100%;transform-origin:center}
-.turn-leaf,.turn-front,.turn-shadow,.turn-back,.turn-light{position:absolute;inset:0;pointer-events:none}
-.turn-front{z-index:0}
-.turn-shadow{z-index:1}
-.turn-back{transform-origin:0 0;isolation:isolate}
-.turn-back::before{content:"";position:absolute;inset:0 -3%;background:var(--paper-texture)}
-.turn-light{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);border-radius:1.5%}
-.corner-grip{position:absolute;z-index:4;bottom:0;left:0;width:46px;height:46px;touch-action:none;cursor:grab;clip-path:polygon(0 0,0 100%,100% 100%)}
-.corner-grip:active{cursor:grabbing}
 
 .nav-actions{display:flex;align-items:center}.nav-actions button{justify-content:center;min-width:40px}
 #exit,.snapshot-exit{font-size:1.65rem}.row .buyer{color:#953939}
@@ -80,3 +73,8 @@ html,body{overflow-x:clip}
   text-underline-offset: .18em;
   text-decoration-thickness: 2px;
 }
+
+/* Reserve horizontal swipes for lists and let the browser scroll products vertically. */
+#sheet,#paperContent{touch-action:pan-y pinch-zoom}
+#sheet.turnable button:disabled{pointer-events:none}
+#sheet.turnable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
