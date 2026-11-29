@@ -1,19 +1,21 @@
 'use strict';
 
-function makePageTurn(paper,pose,duration,direction=1) {
+function makePageTurn(paper,pose,duration,direction=1,arrival=null) {
   const w=paper.offsetWidth,h=paper.offsetHeight;
   const wrap=document.createElement('div');
-  wrap.className='departing paper-turn';
+  wrap.className=arrival ? 'arriving paper-turn' : 'departing paper-turn';
   wrap.style.cssText='height:100%;pointer-events:none;transform:'+pose;
-  const scrollTop=paper.querySelector('.paper-content').scrollTop;
+  if(arrival)wrap.style.zIndex=arrival.onTop?'2':'auto';
+  const content=paper.querySelector('.paper-content');
+  const scrollTop=content?.scrollTop || 0;
   wrap.inert=true;
   wrap.setAttribute('aria-hidden','true');
   paper.replaceWith(wrap);
   wrap.append(paper);
-  paper.querySelector('.paper-content').scrollTop=scrollTop;
+  if(scrollTop)content.scrollTop=scrollTop;
   paper.style.transform='none';
-  // Keep signatures and lettering on the flat part. The right quarter bends
-  // along a cylindrical arc; once its tangent passes vertical we see its back.
+  // The flat body and the curved strips use the same paper and lettering.
+  // Beyond a vertical tangent, the unprinted reverse becomes visible.
   const start=.72*w, count=Math.min(36,Math.max(12,Math.ceil((w-start)/6))), step=(w-start)/count;
   const strips=document.createDocumentFragment();
   const reverse=paper.cloneNode(false);
@@ -37,8 +39,11 @@ function makePageTurn(paper,pose,duration,direction=1) {
   for(let i=0;i<=48;i++){
     const t=i/48, bend=Math.min(1,t/.43), strength=bend*bend*(3-2*bend);
     const drift=Math.max(0,(t-.13)/.87);const slide=.025*t+.975*drift*drift*drift*(4-3*drift);
-    const phi=2.78*strength;
-    moves.push({transform:'translateX('+(direction*(innerWidth+w)*.64*slide)+'px) '+pose});
+    // Incoming sheets hold their leading lip up through the visible flight.
+    // Ease it flat over the final half as the horizontal motion settles.
+    const landing=Math.max(0,Math.min(1,(t-.40)/.60));
+    const phi=arrival ? arrival.lift*(1-landing*landing*(3-2*landing)) : 2.78*strength;
+    if(!arrival)moves.push({transform:'translateX('+(direction*(innerWidth+w)*.64*slide)+'px) '+pose});
     for(let j=0;j<count;j++){
       const u=j/count, a=u*phi, b=(j+1)/count*phi;
       const R=(w-start)/(phi||1);
@@ -50,9 +55,9 @@ function makePageTurn(paper,pose,duration,direction=1) {
       sets[j].shade.push({opacity:.19*Math.sin(a)**2});
     }
   }
-  const opts={duration,fill:'both',easing:'linear'};
-  const animations=[wrap.animate(moves,opts)];
-  wrap.style.filter='drop-shadow(-2px 5px 4px #47352248)';
+  const opts={duration,delay:arrival?.delay || 0,fill:'both',easing:'linear'};
+  const animations=[wrap.animate(arrival ? arrival.frames : moves,opts)];
+  wrap.style.filter=(arrival?.tone || '')+'drop-shadow(-2px 5px 4px #47352248)';
   parts.forEach(({strip,back,shade},i)=>animations.push(strip.animate(sets[i].face,opts),back.animate(sets[i].back,opts),shade.animate(sets[i].shade,opts)));
   return animations;
 }

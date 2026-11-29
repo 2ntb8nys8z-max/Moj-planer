@@ -50,6 +50,7 @@ html,body{overflow-x:clip}
   :is(#add,.snapshot-add) img{width:26px;height:26px}
   :is(#share,.snapshot-share) svg{width:16px}
 }
+.deck .arriving{position:absolute;inset:0;width:100%;pointer-events:none}
 .deck .paper-turn{height:100%;transform-origin:center}
 .corner-grip{position:absolute;z-index:4;bottom:0;left:0;width:46px;height:46px;touch-action:none;cursor:grab;clip-path:polygon(0 0,0 100%,100% 100%)}
 .corner-grip.right-grip{left:auto;right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}

@@ -147,7 +147,7 @@ function settle() {
   ++transitionNumber;
   for (const animation of motion) animation.cancel();
   motion = [];
-  deck.querySelector('.departing')?.remove();
+  for(const surface of deck.querySelectorAll('.arriving,.departing'))surface.remove();
   deck.inert = false;
   if(card()?.legacy)queueMicrotask(refresh);
 }
@@ -185,18 +185,40 @@ async function whenSettled(number) {
   if (number === transitionNumber) settle();
 }
 
+function flyIn(layer, delay, lift) {
+  const target=layer.style.transform;
+  const onTop=layer===sheet;
+  const distance=(innerWidth+layer.offsetWidth)/2+48;
+  const frames=[
+    {transform:'translate('+(-distance)+'px,-14px) rotate(-3deg) '+target,easing:'cubic-bezier(.24,.50,.48,.91)'},
+    {transform:'translate(-16px,-4px) rotate(-.8deg) '+target,offset:.62,easing:'ease-out'},
+    {transform:'translate(3px,0) rotate(.18deg) '+target,offset:.84,easing:'ease-in-out'},
+    {transform:target}
+  ];
+  const duration=onTop ? 860 : 750;
+  const timing={duration,delay,fill:'both'};
+  if (!lift) {
+    motion.push(layer.animate(frames,timing));
+    return;
+  }
+  const paper=onTop ? takeSnapshot() : node('div',undefined,'departing paper');
+  layer.before(paper);
+  if(onTop)paper.querySelector('.paper-content').scrollTop=$('paperContent').scrollTop;
+  const tone=onTop ? '' : 'brightness('+layer.style.getPropertyValue('--paper-shade')+') ';
+  motion.push(...makePageTurn(paper,target,duration,1,{frames,delay,lift,onTop,tone}));
+  // Keep the live controls at the same coordinates as their moving artwork.
+  motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),timing));
+}
+
 function arrive() {
   layers();
   if (reducedMotion.matches || typeof sheet.animate !== 'function') return;
   const displayed = [...$('underlays').children, sheet];
-  displayed.forEach((layer, index) => {
-    const target = layer.style.transform || 'translate(0,0) rotate(0deg)';
-    const extra = (displayed.length-1-index) / Math.max(1,displayed.length-1);
-    move(layer, [
-      {transform:'translate(-105vw,-24vh) rotate(-9deg) '+target},
-      {transform:'translate(6px,1px) rotate(.6deg) '+target,offset:.82},
-      {transform:target}
-    ], 570, Math.round(125*(1-extra)));
+  const last=displayed.length-1;
+  displayed.forEach((layer,index)=>{
+    const delay=last ? Math.round(Math.min(360,last*145)*index/last) : 0;
+    const lift=layer===sheet ? 2.16 : index===last-2 ? 1.76 : 0;
+    flyIn(layer,delay,lift);
   });
   whenSettled(transitionNumber);
 }
@@ -246,11 +268,7 @@ function select(index, placingNew=false, interactive=false, direction=1) {
     const tucked = $('underlays').querySelector('[data-list-index="'+oldIndex+'"]')?.style.transform || startingPose;
     previous.classList.add('under-new');
     move(previous,[{transform:startingPose},{transform:tucked}],510);
-    move(sheet,[
-      {transform:'translate(-106vw,-19vh) rotate(-10deg) '+target},
-      {transform:'translate(5px,2px) rotate(.6deg) '+target,offset:.82},
-      {transform:target}
-    ],640);
+    flyIn(sheet,0,2.16);
   } else {
     const duration = 1470;
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);

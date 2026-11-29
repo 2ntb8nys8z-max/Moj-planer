@@ -27,7 +27,34 @@ try{
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
   const more=()=>paper.locator('#more').click();
-  await page.locator('#phoneShopping').tap();await paper.locator('#rows').getByText('Herbata').waitFor();
+  async function checkArrival() {
+    const flight=paper.locator('#deck > .arriving');
+    const samples=await flight.evaluate(wrapper=>{
+      const animations=wrapper.ownerDocument.getAnimations();
+      const edge=wrapper.lastElementChild;
+      const timing=wrapper.getAnimations()[0].effect.getTiming();
+      for(const animation of animations)animation.pause();
+      function sample(fraction){
+        for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
+        return {x:wrapper.getBoundingClientRect().x,
+          slope:new DOMMatrix(getComputedStyle(edge).transform).b,
+          reverse:Number(getComputedStyle(edge.children[1]).opacity)};
+      }
+      const values=[sample(0),sample(.44),sample(.98)];
+      for(const animation of animations)animation.play();
+      return values;
+    });
+    assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x);
+    assert.ok(samples[1].slope < -.15 && samples[1].reverse > .9,'right edge lifts and shows the unprinted back');
+    assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse===0,'edge flattens at landing');
+    await flight.waitFor({state:'detached'});
+    assert.equal(await sheet.evaluate(el=>getComputedStyle(el).opacity),'1');
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#phoneShopping').tap();
+  await checkArrival();
+  await paper.locator('#rows').getByText('Herbata').waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
   const focused=()=>sheet.evaluate(el=>el.ownerDocument.activeElement.id);
   async function checkKeyboardIndicator(id){
     await page.keyboard.press('Tab');
@@ -102,7 +129,11 @@ try{
   await checkPurchaseMotion(false);await checkPurchaseMotion(true);
   await page.emulateMedia({reducedMotion:'reduce'});
   await menu();await button('＋ Nowa lista wspólna').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
-  await button('Dalej').click();await paper.getByLabel(/Herbata/).check();await button('Utwórz z zaznaczonymi').click();
+  await button('Dalej').click();await paper.getByLabel(/Herbata/).check();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await button('Utwórz z zaznaczonymi').click();
+  await checkArrival();
+  await page.emulateMedia({reducedMotion:'reduce'});
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
   assert.equal(await paper.locator('.underlay').count(),1);
@@ -187,5 +218,5 @@ try{
   assert.equal(await visibleBought(),initiallyVisible,'finishing the last pending row shows purchases again');
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
   assert.deepEqual(errors,[]);
-  console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
+  console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}
