@@ -290,72 +290,103 @@ let suppressTap = false;
 function clearSwipe() {
   const previous = swipe;
   swipe = null;
-  if (previous && sheet.hasPointerCapture(previous.id)) sheet.releasePointerCapture(previous.id);
+  if (previous?.source === 'pointer' && sheet.hasPointerCapture(previous.id)) {
+    sheet.releasePointerCapture(previous.id);
+  }
 }
 
-sheet.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || deck.inert || !sheet.classList.contains('turnable')) return;
-  if (event.target.closest('nav,footer,summary,button:not(.row),a,input,textarea,select')) return;
-  swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, time:event.timeStamp,
-    threshold:window.innerWidth / 2, horizontal:false};
-});
+function startSwipe(source,id,point,event) {
+  if (deck.inert || !sheet.classList.contains('turnable')) return;
+  if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,
+    threshold:(window.visualViewport?.width || window.innerWidth)/2};
+}
 
-window.addEventListener('pointermove', event => {
-  if (swipe?.id !== event.pointerId || swipe.horizontal) return;
-  const dx = Math.abs(event.clientX - swipe.x);
-  const dy = Math.abs(event.clientY - swipe.y);
-  if (Math.max(dx,dy) <= 9) return;
-  suppressTap = true;
-  if (dx < dy * 1.35) {
+function trackSwipe(point) {
+  if (swipe.horizontal) return;
+  const dx = Math.abs(point.clientX - swipe.x);
+  const dy = Math.abs(point.clientY - swipe.y);
+  if (Math.max(dx,dy) < 7) return;
+  if (dx > dy) {
+    swipe.horizontal = true;
+    suppressTap = true;
+    if (swipe.source === 'pointer') sheet.setPointerCapture(swipe.id);
+  } else if (dy >= 12 && dy > dx * 1.6) {
+    suppressTap = true;
     clearSwipe();
-    return;
   }
-  swipe.horizontal = true;
-  sheet.setPointerCapture(event.pointerId);
-});
+}
 
-window.addEventListener('pointerup', event => {
-  if (swipe?.id !== event.pointerId) return;
+function finishSwipe(point,event) {
   const {x,y,time,threshold} = swipe;
   clearSwipe();
-  const dx = event.clientX - x;
+  const dx = point.clientX - x;
+  const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
-  if (Math.max(distance,Math.abs(event.clientY-y)) > 9 || elapsed >= 350) suppressTap = true;
-  if (distance <= threshold || distance < 1.35 * Math.abs(event.clientY-y) || deck.inert) return;
-
+  if (Math.max(distance,dy) > 9 || elapsed >= 350) suppressTap = true;
+  if (distance <= threshold || distance <= dy || deck.inert) return;
   const open = lists.filter(list => !list.archived);
   const current = open.indexOf(card());
   if (current < 0 || open.length < 2) return;
   const direction = Math.sign(dx);
   const next = open[(current + direction + open.length) % open.length];
-  const speed = distance / Math.max(1,elapsed);
-  select(lists.indexOf(next), false, direction, speed);
-});
+  select(lists.indexOf(next),false,direction,distance/Math.max(1,elapsed));
+}
 
-window.addEventListener('pointercancel', event => {
-  if (swipe?.id === event.pointerId) clearSwipe();
-});
-sheet.addEventListener('lostpointercapture', event => {
-  if (event.target === sheet && swipe?.id === event.pointerId) clearSwipe();
-});
-document.addEventListener('pointerdown', event => {
-  if (event.isPrimary) suppressTap = false;
-  else {
-    suppressTap = true;
-    clearSwipe();
+// A touch sequence stays attached to its original target even if the browser
+// cancels or retargets the parallel pointer events in the scrolling list.
+document.addEventListener('touchstart',event=>{
+  suppressTap = event.touches.length > 1;
+  if (suppressTap) clearSwipe();
+},{capture:true,passive:true});
+sheet.addEventListener('touchstart',event=>{
+  if (event.touches.length !== 1) return;
+  const finger = event.touches[0];
+  startSwipe('touch',finger.identifier,finger,event);
+},{passive:true});
+sheet.addEventListener('touchmove',event=>{
+  const finger = event.touches[0];
+  if (swipe?.source !== 'touch' || event.touches.length !== 1 || finger.identifier !== swipe.id) return;
+  trackSwipe(finger);
+  if (swipe?.horizontal && event.cancelable) event.preventDefault();
+},{passive:false});
+sheet.addEventListener('touchend',event=>{
+  const finger = event.changedTouches[0];
+  if (swipe?.source !== 'touch' || finger?.identifier !== swipe.id) return;
+  finishSwipe(finger,event);
+  if (suppressTap && event.cancelable) event.preventDefault();
+},{passive:false});
+sheet.addEventListener('touchcancel',clearSwipe,{passive:true});
+
+sheet.addEventListener('pointerdown',event=>{
+  if (event.isPrimary && event.button === 0 && swipe?.source !== 'touch') {
+    startSwipe('pointer',event.pointerId,event,event);
   }
-}, true);
-window.addEventListener('blur', clearSwipe);
-document.addEventListener('visibilitychange', () => { if (document.hidden) clearSwipe(); });
-document.addEventListener('click', event => {
+});
+function ownsPointer(event) {
+  return swipe?.source === 'pointer' && swipe.id === event.pointerId;
+}
+window.addEventListener('pointermove',event=>{ if (ownsPointer(event)) trackSwipe(event); });
+window.addEventListener('pointerup',event=>{ if (ownsPointer(event)) finishSwipe(event,event); });
+window.addEventListener('pointercancel',event=>{ if (ownsPointer(event)) clearSwipe(); });
+sheet.addEventListener('lostpointercapture',event=>{
+  if (event.target === sheet && ownsPointer(event)) clearSwipe();
+});
+document.addEventListener('pointerdown',event=>{
+  suppressTap = !event.isPrimary;
+  if (suppressTap) clearSwipe();
+},true);
+window.addEventListener('blur',clearSwipe);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) clearSwipe(); });
+document.addEventListener('click',event=>{
   if (suppressTap && event.detail !== 0) {
     event.preventDefault();
     event.stopImmediatePropagation();
     suppressTap = false;
   }
-}, true);
-sheet.addEventListener('contextmenu', event => { if (swipe) event.preventDefault(); });
+},true);
+sheet.addEventListener('contextmenu',event=>{ if (swipe) event.preventDefault(); });
 
 function choose(archived=false){
   panel(archived?'Archiwum':'Wybierz listę');

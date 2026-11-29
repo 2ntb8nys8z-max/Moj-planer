@@ -76,4 +76,5 @@ html,body{overflow-x:clip}
 
 /* Reserve horizontal swipes for lists and let the browser scroll products vertically. */
 #sheet,#paperContent{touch-action:pan-y pinch-zoom}
+#sheet.turnable button:disabled{pointer-events:none}
 #sheet.turnable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

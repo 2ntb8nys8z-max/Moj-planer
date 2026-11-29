@@ -277,8 +277,8 @@ try{
 
   const cover=paper.locator('#deck > .departing.paper-turn');
   const title=paper.locator('#title');
-  async function swipeList(direction,moves,{interval=24,end='touchEnd',hold=false}={}) {
-    const product=paper.locator('#sheet .row:visible').first();
+  async function swipeList(direction,moves,{interval=24,end='touchEnd',hold=false,target='#sheet .row:visible'}={}) {
+    const product=paper.locator(target).first();
     await product.scrollIntoViewIfNeeded();
     const rect=await product.boundingBox();
     const x=Math.round(rect.x+rect.width*(direction<0?.80:.20));
@@ -286,18 +286,19 @@ try{
     const before=await title.textContent();
     const pose=await sheet.evaluate(el=>el.getBoundingClientRect().x);
     let stamp=Date.now()/1000;
-    function send(type,delta){
+    function send(type,delta,dy=0){
       return touch.send('Input.dispatchTouchEvent',{type,...(hold?{}:{timestamp:stamp}),
-        touchPoints:type==='touchStart'||type==='touchMove'?[{x:x+direction*delta,y}]:[]});
+        touchPoints:type==='touchStart'||type==='touchMove'?[{x:x+direction*delta,y:y+dy}]:[]});
     }
     await send('touchStart',0);
     if(hold){
       await page.waitForTimeout(470);
       assert.equal(await sheet.evaluate(el=>getComputedStyle(el,'::after').content),'none');
     }
-    for(const delta of moves){
+    for(const move of moves){
+      const [dx,dy]=Array.isArray(move)?move:[move,0];
       stamp+=interval/1000;
-      await send('touchMove',delta);
+      await send('touchMove',dx,dy);
       assert.equal(await cover.count(),0,'no live preview while touching the sheet');
       assert.equal(await title.textContent(),before);
       assert.equal(await sheet.evaluate(el=>el.getBoundingClientRect().x),pose);
@@ -336,6 +337,25 @@ try{
   assert.equal(await cover.locator(':scope > *').count(),1,'slow turn slides the flat sheet');
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do warzywniaka');
+  // Touch Events can outlive the corresponding pointer stream in a scrolling sheet.
+  await sheet.evaluate(el=>{
+    el.ownerDocument.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch')event.stopImmediatePropagation();
+    },true);
+  });
+  const diagonal=[[12,10],[62,13],[halfWidth+3,16]];
+  await swipeList(1,diagonal);
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),privateTitle,'slight initial diagonal is still a horizontal swipe');
+  await swipeList(1,[25,halfWidth+2],{target:'#boughtLabel'});
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do piekarni','touch can start on the purchased heading');
+  await swipeList(1,[26,halfWidth+4],{target:'#choose'});
+  await cover.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the list chooser');
+  assert.equal(await paper.locator('#panel').isVisible(),false,'a swipe on a button does not activate it');
+  await paper.locator('#choose').tap();
+  await paper.locator('#panel').waitFor();
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}
