@@ -139,6 +139,7 @@ const emptyPaper = sheet.cloneNode(true);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motion = [];
 let transitionNumber = 0;
+const queuedSwipes = [];
 let stackOrder = lists.map((_, index) => index);
 // Each list keeps its own resting angle when it changes position in the pile.
 const restingAngles = [-0.7, 1.6, -1.9, 0.95, -1.35, 1.85];
@@ -192,7 +193,10 @@ function move(element, frames, duration, delay=0) {
 
 async function whenSettled(number) {
   await Promise.allSettled(motion.map(a => a.finished));
-  if (number === transitionNumber) settle();
+  if (number !== transitionNumber) return;
+  settle();
+  const next = queuedSwipes.shift();
+  if (next) turnBySwipe(next.direction,next.speed);
 }
 
 const arrivalDuration=860;
@@ -213,8 +217,16 @@ function liftIncomingEdge(layer,lift,frames) {
   // On opening, the deck supplies all travel. Only a newly created list flies on its own.
   frames ??= [{transform:target},{transform:target}];
   const paper=takeSnapshot(layer);
+  const scrollTop=onTop ? $('paperContent').scrollTop : 0;
+  if (!scrollTop) {
+    // The flying face only shows the viewport. Avoid copying offscreen ink into every curved strip.
+    const limit=Math.ceil(innerHeight/44)+1;
+    for (const rows of paper.querySelectorAll('.snapshot-rows,.snapshot-bought')) {
+      while (rows.childElementCount>limit) rows.lastElementChild.remove();
+    }
+  }
   layer.before(paper);
-  if(onTop)paper.querySelector('.paper-content').scrollTop=$('paperContent').scrollTop;
+  if(scrollTop)paper.querySelector('.paper-content').scrollTop=scrollTop;
   const tone=onTop ? '' : 'brightness('+layer.style.getPropertyValue('--paper-shade')+') ';
   motion.push(...makePageTurn(paper,target,arrivalDuration,1,{arrival:{frames,lift,onTop,tone}}));
   motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),{duration:arrivalDuration,fill:'both'}));
@@ -246,6 +258,7 @@ function takeSnapshot(source=sheet) {
 
 function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   close();
+  if (swipeSpeed === null) queuedSwipes.length = 0;
   if (index === active) return;
   settle();
   const number = transitionNumber;
@@ -276,10 +289,10 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
     move(previous,[{transform:startingPose},{transform:tucked}],510);
     liftIncomingEdge(sheet,2.16,arrivalPath(sheet,target));
   } else {
-    const duration = swipeSpeed === null ? 1470 : 550;
+    const duration = swipeSpeed === null ? 1470 : 320;
     const curl = swipeSpeed === null ? 1 : Math.max(0,Math.min(1,(swipeSpeed-.16)/.95));
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
-    motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl}));
+    motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl,swipe:swipeSpeed !== null}));
   }
   whenSettled(number);
 }
@@ -290,31 +303,57 @@ let suppressTap = false;
 function clearSwipe() {
   const previous = swipe;
   swipe = null;
-  if (previous?.source === 'pointer' && sheet.hasPointerCapture(previous.id)) {
-    sheet.releasePointerCapture(previous.id);
+  delete sheet.dataset.swipeEdge;
+  delete sheet.dataset.swipeReady;
+  if (previous?.source === 'pointer' && document.body.hasPointerCapture(previous.id)) {
+    document.body.releasePointerCapture(previous.id);
   }
 }
 
 function startSwipe(source,id,point,event) {
-  if (deck.inert || !sheet.classList.contains('turnable')) return;
+  if (!card() || card().archived || $('panel').open) return;
   if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
   swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,
-    threshold:(window.visualViewport?.width || window.innerWidth)/2};
+    scrollTop:$('paperContent').scrollTop,threshold:(window.visualViewport?.width || window.innerWidth)/2};
 }
 
 function trackSwipe(point) {
-  if (swipe.horizontal) return;
-  const dx = Math.abs(point.clientX - swipe.x);
+  const dx = point.clientX - swipe.x;
+  const distance = Math.abs(dx);
   const dy = Math.abs(point.clientY - swipe.y);
-  if (Math.max(dx,dy) < 7) return;
-  if (dx > dy) {
+  if (!swipe.horizontal) {
+    if (Math.abs($('paperContent').scrollTop-swipe.scrollTop)>5 && dy>distance) {
+      suppressTap = true;
+      clearSwipe();
+      return;
+    }
+    if (distance < 7 || distance <= dy) return;
     swipe.horizontal = true;
     suppressTap = true;
-    if (swipe.source === 'pointer') sheet.setPointerCapture(swipe.id);
-  } else if (dy >= 12 && dy > dx * 1.6) {
-    suppressTap = true;
-    clearSwipe();
+    if (swipe.source === 'pointer') document.body.setPointerCapture(swipe.id);
   }
+  if (!sheet.classList.contains('turnable')) return;
+  if (distance < 7) {
+    delete sheet.dataset.swipeEdge;
+    delete sheet.dataset.swipeReady;
+    return;
+  }
+  const edge = dx > 0 ? 'right' : 'left';
+  if (sheet.dataset.swipeEdge !== edge) sheet.dataset.swipeEdge = edge;
+  sheet.toggleAttribute('data-swipe-ready',distance > swipe.threshold && distance > dy);
+}
+
+function turnBySwipe(direction,speed) {
+  const open = lists.filter(list => !list.archived);
+  const current = open.indexOf(card());
+  if (current < 0 || open.length < 2) return;
+  if (deck.inert) {
+    queuedSwipes.push({direction,speed});
+    for (const animation of motion) animation.playbackRate = 2;
+    return;
+  }
+  const next = open[(current + direction + open.length) % open.length];
+  select(lists.indexOf(next),false,direction,speed);
 }
 
 function finishSwipe(point,event) {
@@ -325,13 +364,12 @@ function finishSwipe(point,event) {
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
   if (Math.max(distance,dy) > 9 || elapsed >= 350) suppressTap = true;
-  if (distance <= threshold || distance <= dy || deck.inert) return;
-  const open = lists.filter(list => !list.archived);
-  const current = open.indexOf(card());
-  if (current < 0 || open.length < 2) return;
-  const direction = Math.sign(dx);
-  const next = open[(current + direction + open.length) % open.length];
-  select(lists.indexOf(next),false,direction,distance/Math.max(1,elapsed));
+  if (distance <= dy) return;
+  if (!sheet.classList.contains('turnable')) {
+    if (distance > 45) notice('Masz jedną otwartą listę zakupów.');
+    return;
+  }
+  if (distance > threshold) turnBySwipe(Math.sign(dx),distance/Math.max(1,elapsed));
 }
 
 // A touch sequence stays attached to its original target even if the browser
@@ -340,26 +378,26 @@ document.addEventListener('touchstart',event=>{
   suppressTap = event.touches.length > 1;
   if (suppressTap) clearSwipe();
 },{capture:true,passive:true});
-sheet.addEventListener('touchstart',event=>{
+document.addEventListener('touchstart',event=>{
   if (event.touches.length !== 1) return;
   const finger = event.touches[0];
   startSwipe('touch',finger.identifier,finger,event);
 },{passive:true});
-sheet.addEventListener('touchmove',event=>{
+document.addEventListener('touchmove',event=>{
   const finger = event.touches[0];
   if (swipe?.source !== 'touch' || event.touches.length !== 1 || finger.identifier !== swipe.id) return;
   trackSwipe(finger);
   if (swipe?.horizontal && event.cancelable) event.preventDefault();
 },{passive:false});
-sheet.addEventListener('touchend',event=>{
+document.addEventListener('touchend',event=>{
   const finger = event.changedTouches[0];
   if (swipe?.source !== 'touch' || finger?.identifier !== swipe.id) return;
   finishSwipe(finger,event);
   if (suppressTap && event.cancelable) event.preventDefault();
 },{passive:false});
-sheet.addEventListener('touchcancel',clearSwipe,{passive:true});
+document.addEventListener('touchcancel',clearSwipe,{passive:true});
 
-sheet.addEventListener('pointerdown',event=>{
+document.addEventListener('pointerdown',event=>{
   if (event.isPrimary && event.button === 0 && swipe?.source !== 'touch') {
     startSwipe('pointer',event.pointerId,event,event);
   }
@@ -370,8 +408,8 @@ function ownsPointer(event) {
 window.addEventListener('pointermove',event=>{ if (ownsPointer(event)) trackSwipe(event); });
 window.addEventListener('pointerup',event=>{ if (ownsPointer(event)) finishSwipe(event,event); });
 window.addEventListener('pointercancel',event=>{ if (ownsPointer(event)) clearSwipe(); });
-sheet.addEventListener('lostpointercapture',event=>{
-  if (event.target === sheet && ownsPointer(event)) clearSwipe();
+document.body.addEventListener('lostpointercapture',event=>{
+  if (event.target === document.body && ownsPointer(event)) clearSwipe();
 });
 document.addEventListener('pointerdown',event=>{
   suppressTap = !event.isPrimary;

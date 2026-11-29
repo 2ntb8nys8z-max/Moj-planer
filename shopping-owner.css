@@ -75,6 +75,18 @@ html,body{overflow-x:clip}
 }
 
 /* Reserve horizontal swipes for lists and let the browser scroll products vertically. */
-#sheet,#paperContent{touch-action:pan-y pinch-zoom}
+body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 #sheet.turnable button:disabled{pointer-events:none}
 #sheet.turnable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* A small change in the paper edge acknowledges the gesture before release. */
+#sheet[data-swipe-edge]::after,.swipe-lip{
+  content:"";position:absolute;top:3%;bottom:3%;pointer-events:none;
+  border-radius:40% 25% 35% 30% / 3% 6% 7% 5%;
+  background:linear-gradient(var(--lip-angle),#5a493400,#8c755934 38%,#fff7e5c9 74%,#b6a58b91);
+}
+#sheet[data-swipe-edge]::after{width:10px;opacity:.62;z-index:2}
+#sheet[data-swipe-ready]::after{opacity:1;width:15px}
+#sheet[data-swipe-edge="right"]::after,.swipe-lip.right{right:0;--lip-angle:90deg;transform-origin:right center}
+#sheet[data-swipe-edge="left"]::after,.swipe-lip.left{left:0;--lip-angle:270deg;transform-origin:left center}
+.swipe-lip{z-index:4;width:6%;will-change:transform,opacity}
