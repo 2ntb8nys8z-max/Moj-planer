@@ -188,10 +188,13 @@ html.reading-task { overflow: hidden; }
   --sweep:0deg; position:relative; width:min(92%,18rem,51vh); min-width:min(185px,88%);
   aspect-ratio:1; container-type:inline-size; user-select:none; -webkit-user-select:none;
 }
-.timer-mechanism {
-  position:absolute; inset:0; pointer-events:none;
+.timer-mechanism {position:absolute; inset:0; pointer-events:none;}
+/* Sample only the photographed rail. Its centre and baked-in shadow must never show beneath the moving cap. */
+.timer-mechanism::before {
+  content:''; position:absolute; inset:0;
   background:var(--dial-art) center/100% 100% no-repeat;
-  transition:transform 155ms cubic-bezier(.15,.82,.22,1.12),filter 140ms;
+  -webkit-mask:radial-gradient(closest-side,transparent 74%,#000 78%,#000 92.4%,transparent 93.6%);
+  mask:radial-gradient(closest-side,transparent 74%,#000 78%,#000 92.4%,transparent 93.6%);
 }
 .timer-ring,.timer-button {position:absolute; border-radius:50%; -webkit-tap-highlight-color:transparent;}
 .timer-ring {inset:0; cursor:grab; touch-action:none;}
@@ -205,30 +208,39 @@ html.reading-task { overflow: hidden; }
   box-shadow:inset 0 1.5px 1px #ffffffe8,inset 0 -1.5px 1px #9a8d7566,1px 3px 4px #30271f4a;
 }
 .timer-glint {
-  position:absolute; inset:2.1%; pointer-events:none; border-radius:50%;
-  background:conic-gradient(transparent 0deg 322deg,color-mix(in srgb,var(--accent) 14%,transparent) 330deg,
-    var(--accent) 350deg,color-mix(in srgb,var(--accent) 60%,white) 357deg,#fff7ed 359deg,transparent);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.2px),#000 calc(100% - 2.3px),#000 calc(100% - .8px),transparent);
-  mask:radial-gradient(farthest-side,transparent calc(100% - 3.2px),#000 calc(100% - 2.3px),#000 calc(100% - .8px),transparent);
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
   opacity:0; transition:opacity .15s;
 }
 .timer-dial:is([data-mode=running],[data-mode=paused]) .timer-glint {opacity:1;}
-@media(prefers-reduced-motion:reduce) {.timer-glint {transition:none;}}
-.timer-button,.timer-face {position:absolute; inset:18%; width:64%; height:64%; margin:0; border-radius:50%;}
+.timer-button,.timer-face {
+  position:absolute; inset:var(--cap-inset,18%); margin:0; border-radius:50%;
+}
 .timer-button {
   z-index:2; clip-path:circle(50%); opacity:0;
+  width:calc(100% - 2 * var(--cap-inset,18%)); height:calc(100% - 2 * var(--cap-inset,18%));
   touch-action:manipulation; cursor:pointer; padding:0;
 }
-.timer-face {color:var(--face-ink);}
-.timer-dial:is(.pressing,.tap-depth) .timer-mechanism {
-  transform:translateY(6px) scale(.95); filter:brightness(.91); transition-duration:42ms;
+.timer-face {
+  color:var(--face-ink);
+  background:var(--dial-art) center/var(--cap-texture,156.25%) var(--cap-texture,156.25%) no-repeat;
+  --cast:color-mix(in srgb,var(--accent) 62%,#312018);
+  box-shadow:2px 6px 6px -1px color-mix(in srgb,var(--cast) 34%,transparent),
+             4px 10px 12px -2px color-mix(in srgb,var(--cast) 24%,transparent);
+  transition:transform 155ms cubic-bezier(.15,.82,.22,1.08),box-shadow 145ms,filter 145ms;
+}
+.detail-paper:is([data-tone=blue],[data-tone=plum]) {--cap-inset:18.6%; --cap-texture:159.24%;}
+.timer-dial:is(.pressing,.tap-depth) .timer-face {
+  transform:translate(1px,5px) scale(.964); filter:brightness(.95);
+  box-shadow:0 1px 2px color-mix(in srgb,var(--cast) 30%,transparent);
+  transition-duration:42ms;
 }
 .timer-button:disabled {cursor:default;}
 .timer-button:focus-visible ~ .timer-mechanism .timer-value {text-decoration:underline; text-underline-offset:.12em;}
-.timer-ring:focus-visible {outline:2px solid var(--accent); outline-offset:2px;}
+.timer-ring:focus {outline:none;}
+.timer-ring:focus-visible ~ .timer-mechanism .timer-hand::after {outline:2px solid var(--accent); outline-offset:2px;}
 @media(prefers-reduced-motion:reduce) {
-  .timer-dial:is(.pressing,.tap-depth) .timer-mechanism {transform:none;}
-  .timer-mechanism {transition:none;}
+  .timer-dial:is(.pressing,.tap-depth) .timer-face {transform:none;}
+  .timer-face,.timer-glint {transition:none;}
 }
 .timer-value,.timer-unit,.timer-action {position:absolute; left:50%; transform:translate(-50%,-50%); white-space:nowrap;}
 .timer-value {top:36.4%; font-size:clamp(26px,14.4cqw,44px); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1;}
