@@ -20,6 +20,47 @@ try {
   await permissions.dismissInitialPermissions(page);
   const open = () => page.locator('#phoneTasks').tap();
   const board = page.frameLocator('#taskBoardDialog iframe');
+  const bar = page.getByRole('navigation',{name:'Główna nawigacja'});
+  const calendarFont = await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
+  const originalBar = await bar.elementHandle();
+  const barBox = await bar.boundingBox();
+  await page.locator('#phoneCalendar').tap();
+  assert.equal(await page.locator('.app').getAttribute('data-phone-view'),'week');
+  await open();
+  assert.equal(await bar.evaluate((el,original)=>el===original, originalBar),true);
+  assert.deepEqual(await bar.boundingBox(),barBox);
+  assert.equal(await page.locator('#phoneTasks').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#phoneCalendar').getAttribute('aria-current'),null);
+  const frameBox=await page.locator('#taskBoardDialog iframe').boundingBox();
+  assert.ok(frameBox.y+frameBox.height<=barBox.y+1,'The board fits above the actual navigation');
+  for(const button of await bar.getByRole('button').all()){
+    assert.equal(await button.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),true);
+  }
+  const phoneSize=page.viewportSize();
+  for(const size of [{width:320,height:568},{width:844,height:390},phoneSize]){
+    await page.setViewportSize(size);
+    await page.waitForFunction(()=>{
+      const board=document.querySelector('#taskBoardDialog iframe').getBoundingClientRect();
+      const nav=document.querySelector('.phone-bottom-bar').getBoundingClientRect();
+      return board.height>100 && Math.abs(board.bottom-nav.top)<2 && nav.bottom<=innerHeight+1;
+    });
+  }
+  await bar.getByRole('button',{name:'Ustawienia'}).tap();
+  await page.locator('#phoneSettingsModal[open]').getByRole('button',{name:'Zamknij ustawienia'}).tap();
+  await page.locator('#phoneShopping').tap();
+  await page.locator('#ownerPaperDialog[open]').waitFor();
+  await page.frameLocator('#ownerPaperDialog iframe').getByRole('button',{name:'Zamknij zakupy'}).tap();
+  await page.locator('#ownerPaperDialog').waitFor({state:'hidden'});
+  await page.locator('#phoneCalendar').tap();
+  assert.equal(await page.locator('.app').getAttribute('data-phone-view'),'week');
+  assert.equal(await page.locator('#taskBoardDialog').isVisible(),false);
+  await open();
+  await page.locator('#phoneEntries').tap();
+  assert.equal(await page.locator('#ideasView').isVisible(),true);
+  assert.equal(await page.locator('#phoneEntries').getAttribute('aria-current'),'page');
   await open();
   await board.locator('#first-note').tap();
   await board.locator('#name').fill('Lista zakupów: przygotować jadłospis');
@@ -27,6 +68,20 @@ try {
   await board.locator('#compose .accent').tap();
   const note = board.locator('.note');
   await note.waitFor();
+  const type = await note.locator('.title').evaluate(async el=>{
+    const d=el.ownerDocument;
+    await d.fonts.ready;
+    return {family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight,
+      loaded:[...d.fonts].some(f=>f.family.includes('Okti Nunito')&&f.status==='loaded')};
+  });
+  assert.equal(type.family,calendarFont);
+  assert.equal(type.weight,'550');
+  assert.equal(type.loaded,true);
+  await note.tap();
+  assert.equal(await board.locator('#detail-title').evaluate(el=>getComputedStyle(el).fontFamily),calendarFont);
+  await page.locator('#phoneEntries').tap();
+  assert.equal(await page.locator('#ideasView').isVisible(),true);
+  await open();
   await board.locator('#back').tap();
   await page.evaluate(() => {
     addIdea({text:'Lista zakupów: jabłka'});

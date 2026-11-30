@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.398</title>
+<title>Mój Planer — test integracji 33.399</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -235,10 +235,14 @@ body.okti-weather-open{overflow:hidden}
 </style>
 <style>
 #taskBoardDialog[open],#ownerPaperDialog[open]{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#89684c;overflow:hidden}#taskBoardDialog iframe,#ownerPaperDialog iframe{display:block;width:100%;height:100%;border:0}
+.phone-layout .app[data-phone-section="tasks"] > :not(#taskBoardDialog):not(.phone-bottom-bar){display:none!important}
+.phone-layout .app > #taskBoardDialog[open]{z-index:1;background:#f3f2ea}
+.phone-layout .app > #taskBoardDialog iframe{height:calc(100% - var(--board-nav-space,0px))}
+
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.398</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.398</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.11.30.33.398-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.399</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.399</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.11.30.33.399-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -352,7 +356,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.11.30.33.398-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.11.30.33.399-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -674,6 +678,7 @@ const oktiTaskBoard = (() => {
     if (!dialog.open) return;
     dialog.close();
     dialog.replaceChildren();
+    dialog.dispatchEvent(new Event('taskboardchange'));
     opener?.focus({preventScroll:true});
   }
   function open(idea = null) {
@@ -686,9 +691,11 @@ const oktiTaskBoard = (() => {
     const frame = document.createElement('iframe');
     frame.title = 'Tablica zadań Okti';
     const target = isTaskPaper(idea) ? '#' + encodeURIComponent(JSON.stringify(idea.id)) : '';
-    frame.src = 'task-board/index.html?v=7b026a81cd' + target;
+    frame.src = 'task-board/index.html?v=f5cafb7ad7' + target;
     dialog.replaceChildren(frame);
-    dialog.showModal();
+    if (dialog.parentElement.classList.contains('app')) dialog.show();
+    else dialog.showModal();
+    dialog.dispatchEvent(new Event('taskboardchange'));
   }
   function validPosition(p) {
     return p && Number.isFinite(p.x) && p.x >= 0 && p.x <= 1 &&
@@ -4882,7 +4889,25 @@ function initializePhoneSkin(){
  const memoControls=document.createElement('div');memoControls.className='row';for(const id of ['stopMemo','cancelMemo','memoHint','photoNoteStatus'])memoControls.append($(id));voiceArea.before(memoControls);settings.append($('photoNoteLocation').closest('label'));settings.append($('toolsArea'));
  const manual=$('manualCard');manual.classList.add('hidden');const closeManual=entryButton('Zamknij formularz',()=>manual.classList.add('hidden'),'secondary');manual.prepend(closeManual);
  const controls=$('voice').parentElement,copy=document.createElement('span');copy.className='phone-command-copy';copy.innerHTML='<small>POWIEDZ, CO CHCESZ ZROBIĆ</small><strong>Utwórz wydarzenie</strong>';controls.append(copy);const mic=document.createElement('span');mic.className='phone-command-icon';mic.innerHTML=entryIcon('mic');controls.append(mic);for(const [id,icon,label] of [['createPhotoNote','camera','Zrób zdjęcie'],['recordMemo','recorder','Nagraj notatkę']]){const button=$(id);button.innerHTML=entryIcon(icon);button.title=label;button.setAttribute('aria-label',label);controls.append(button)}controls.append($('recordCancel'));actions.remove();const phoneHint=$('voiceHint');controls.before(phoneHint);function updatePhoneHint(){phoneHint.classList.toggle('phone-idle-hint',phoneHint.textContent==='Naciśnij mikrofon i powiedz, co dodać do Planera')}new MutationObserver(updatePhoneHint).observe(phoneHint,{childList:true,characterData:true,subtree:true});updatePhoneHint();const hints=['Utwórz wydarzenie','Zrób notatkę','Ustaw minutnik','Co mam do kupienia?','Wyszukaj listy zakupów','Ustaw przypomnienie'];let hintIndex=0;setInterval(()=>{copy.querySelector('strong').textContent=hints[++hintIndex%hints.length]},4000);$('voice').setAttribute('aria-label','Powiedz polecenie głosowe');
- let calendarView='day',phoneSection='plan';const originalShowView=showView;function syncPhoneBottomBar(){app.dataset.phoneView=calendarView;app.dataset.phoneSection=phoneSection;const labels={day:'Dzień',week:'Tydzień',month:'Miesiąc'},plan=$('phoneCalendar');plan.querySelector('.phone-calendar-label').textContent=labels[calendarView];plan.setAttribute('aria-label','Widok '+labels[calendarView].toLowerCase());for(const [id,section] of [['phoneCalendar','plan'],['phoneTasks','tasks'],['phoneEntries','entries']])$(id).classList.toggle('active',phoneSection===section)}showView=function(view){if(view==="tasks")return oktiTaskBoard.open();if(!settingsModal.classList.contains('hidden'))closeSettings();const entries=view==='ideas'||view==='tasks';if(!entries){calendarView=view;phoneSection='plan'}else if(phoneSection==='plan')phoneSection='entries';originalShowView(view);tabs.classList.add('hidden');$('journalCalendarNavigation').hidden=!entries;manual.classList.add('hidden');if(entries){$('ideasHeading').textContent=phoneSection==='tasks'?'Zadania':'Wpisy';$('ideasDescription').textContent=phoneSection==='tasks'?'Rzeczy do zrobienia w jednym miejscu.':'Wszystkie wpisy w jednym miejscu.'}syncPhoneBottomBar();requestAnimationFrame(journal.fitBottom);};$('phoneCalendar').onclick=()=>{if(phoneSection!=='plan'){phoneSection='plan';showView(calendarView);return}showView(calendarView==='day'?'week':calendarView==='week'?'month':'day')};$('phoneTasks').onclick=()=>oktiTaskBoard.open();$('phoneEntries').onclick=()=>{phoneSection='entries';journal.kind='all';showView('ideas')};
+ const boardView=$('taskBoardDialog');
+ app.append(boardView);
+ function fitBoardAboveBar(){
+   if(!boardView.open)return;
+   const space=Math.max(0,Math.ceil(boardView.getBoundingClientRect().bottom-notebook.getBoundingClientRect().top));
+   boardView.style.setProperty('--board-nav-space',space+'px');
+ }
+ boardView.addEventListener('taskboardchange',()=>{syncPhoneBottomBar();fitBoardAboveBar()});
+ if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(fitBoardAboveBar);
+   observer.observe(notebook);
+   observer.observe(boardView);
+ }
+ window.addEventListener('resize',fitBoardAboveBar);
+ let calendarView='day',phoneSection='plan';const originalShowView=showView;function syncPhoneBottomBar(){app.dataset.phoneView=calendarView;const activeSection=boardView.open?'tasks':phoneSection;app.dataset.phoneSection=activeSection;const labels={day:'Dzień',week:'Tydzień',month:'Miesiąc'},plan=$('phoneCalendar');plan.querySelector('.phone-calendar-label').textContent=labels[calendarView];plan.setAttribute('aria-label','Widok '+labels[calendarView].toLowerCase());for(const [id,section] of [['phoneCalendar','plan'],['phoneTasks','tasks'],['phoneEntries','entries']]){
+   const button=$(id),active=activeSection===section;
+   button.classList.toggle('active',active);
+   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ }}showView=function(view){if(view==="tasks")return oktiTaskBoard.open();if(boardView.open)oktiTaskBoard.close();if(!settingsModal.classList.contains('hidden'))closeSettings();const entries=view==='ideas'||view==='tasks';if(!entries){calendarView=view;phoneSection='plan'}else if(phoneSection==='plan')phoneSection='entries';originalShowView(view);tabs.classList.add('hidden');$('journalCalendarNavigation').hidden=!entries;manual.classList.add('hidden');if(entries){$('ideasHeading').textContent=phoneSection==='tasks'?'Zadania':'Wpisy';$('ideasDescription').textContent=phoneSection==='tasks'?'Rzeczy do zrobienia w jednym miejscu.':'Wszystkie wpisy w jednym miejscu.'}syncPhoneBottomBar();requestAnimationFrame(journal.fitBottom);};$('phoneCalendar').onclick=()=>{if(boardView.open||phoneSection!=='plan'){phoneSection='plan';showView(calendarView);return}showView(calendarView==='day'?'week':calendarView==='week'?'month':'day')};$('phoneTasks').onclick=()=>oktiTaskBoard.open();$('phoneEntries').onclick=()=>{phoneSection='entries';journal.kind='all';showView('ideas')};
  for(const [id,view] of [['tabDay','day'],['tabWeek','week'],['tabMonth','month']])$(id).onclick=()=>showView(view);
  const oldStartTimer=startTimer;startTimer=function(...args){const result=oldStartTimer(...args);if(!args[2]){openSettings();$('toolsArea').scrollIntoView({behavior:'smooth',block:'start'})}return result};
  const strip=document.createElement('div');strip.className='phone-week-strip';$('dayTitle').closest('.daybar').after(strip);const heading=document.createElement('div');heading.className='phone-plan-heading';heading.innerHTML='<h3>Plan dnia</h3>';const todayContainer=$('todayBtn').parentElement;heading.append($('todayBtn'));todayContainer.remove();$('taskList').before(heading);calendarMeta.append($('todayBtn'));
