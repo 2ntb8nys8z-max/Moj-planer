@@ -171,9 +171,7 @@ const taskDetail = (() => {
     list.hidden = !list.childElementCount;
     paper.style.setProperty('--surface', source.style.getPropertyValue('--surface'));
     paper.style.setProperty('--shade', source.style.getPropertyValue('--shade'));
-    compact.dataset.index = source.dataset.index;
-    compact.replaceChildren(...['img','.title','.minutes'].map(selector =>
-      source.querySelector(':scope > ' + selector).cloneNode(true)));
+    taskPaperCard.copyFace(source,compact);
   }
 
   // Use the resting slot to measure the full sheet, even mid-animation.

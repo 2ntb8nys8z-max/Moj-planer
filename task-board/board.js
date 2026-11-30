@@ -5,7 +5,8 @@ const compose = document.querySelector('#compose');
 const empty = document.querySelector('#empty');
 const api = parent.oktiTaskBoard;
 const cards = new Map();
-const angles = [-3, 2.3, 1.35, -2.1, 3.4, -.8, -3.5, 1.9];
+const rowOffsets = [0,.055,.12,.02,.08,.14];
+const columnOffsets = [0,-.018,.034,.014,-.027,.023];
 let completed = false;
 let drag = null;
 let suppressClick = false;
@@ -18,32 +19,6 @@ function reportErrorToUser(error) {
   target.textContent = error.message || 'Nie udało się zapisać zmiany. Spróbuj ponownie.';
 }
 
-function makeCard(task, variant) {
-  const note = document.createElement('button');
-  note.type = 'button';
-  note.className = 'note';
-  note.dataset.id = task.id;
-  note.setAttribute('aria-haspopup', 'dialog');
-  note.setAttribute('aria-controls', 'task-detail');
-  note.setAttribute('aria-expanded', 'false');
-  note.toggleAttribute('data-completed', task.done);
-  note.style.setProperty('--angle', angles[variant] + 'deg');
-  note.style.setProperty('--surface', 'url(sheet-' + variant + '.webp)');
-  note.style.setProperty('--shade', 'url(shade-' + variant + '.webp)');
-  note.dataset.index = String(variant);
-  const icon = new Image();
-  icon.src = 'icon-' + task.icon + '.png';
-  icon.alt = '';
-  icon.draggable = false;
-  const title = document.createElement('span');
-  title.className = 'title';
-  title.textContent = task.title;
-  const time = document.createElement('span');
-  time.className = 'minutes';
-  note.append(icon, title, time);
-  return {task, note, position: task.position};
-}
-
 function render() {
   finish(true);
   const all = api.list();
@@ -52,8 +27,7 @@ function render() {
   cards.clear();
   board.replaceChildren();
   visible.forEach((task, i) => {
-    const card = makeCard(task, task.surface);
-    card.index = i;
+    const card = {task, note:taskPaperCard.create(task), index:i, position:task.position};
     cards.set(task.id, card);
     board.append(card.note);
   });
@@ -72,13 +46,16 @@ function geometry(card) {
   const width = card.note.offsetWidth, height = card.note.offsetHeight;
   const columns = board.clientWidth >= 520 ? 3 : 2;
   const row = Math.floor(card.index / columns);
-  const stride = height + 15;
-  return {stride, rangeX: Math.max(1, board.clientWidth-width-12),
+  // The saved row coordinate uses a common pitch, independent of each sheet's proportions.
+  const stride = Math.round(Math.min(158,board.clientWidth*.43)*154/158) + 15;
+  const offset = card.index % rowOffsets.length;
+  return {width, height, stride, rangeX: Math.max(1, board.clientWidth-width-12),
     rangeY: Math.max(1, board.clientHeight-height-16),
-    home: {x:.045 + .91 * (card.index % columns) / (columns-1), row:row + (card.index % 3) * .026, z:0}};
+    home: {x:.045 + .91 * (card.index % columns) / (columns-1) + columnOffsets[offset], row:row + rowOffsets[offset], z:0}};
 }
 function translateCard(card, x, y) {
-  card.note.style.translate = x + 'px ' + y + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  card.note.style.translate = Math.round(x*dpr)/dpr + 'px ' + Math.round(y*dpr)/dpr + 'px';
 }
 function place(card, position, g = geometry(card)) {
   const p = position || g.home;
@@ -86,7 +63,24 @@ function place(card, position, g = geometry(card)) {
   const y = 8 + clamp(p.row * g.stride, 0, g.rangeY);
   translateCard(card,x,y);
   card.note.style.zIndex = p.z || 0;
+  card.box = {x,y,right:x+g.width,bottom:y+g.height,z:p.z || 0};
   return {x,y};
+}
+// Update the resting shadows at layout or drop, outside the pointer-move loop.
+function updateStacks() {
+  const ordered = [...cards.values()].sort((a,b)=>a.box.y-b.box.y);
+  const stacked = new Set();
+  for (let i=0; i<ordered.length; i++) {
+    const card = ordered[i], a = card.box;
+    for (let j=i+1; j<ordered.length; j++) {
+      const other = ordered[j], b = other.box;
+      if (b.y >= a.bottom-3) break;
+      if (b.x >= a.right-3 || a.x >= b.right-3) continue;
+      const above = a.z === b.z ? card.index > other.index : a.z > b.z;
+      stacked.add(above ? card : other);
+    }
+  }
+  for (const card of ordered) card.note.toggleAttribute('data-stacked',stacked.has(card));
 }
 function layout() {
   const first = cards.values().next().value;
@@ -101,13 +95,16 @@ function layout() {
     topLayer = Math.max(topLayer, card.position?.z || 0);
     place(card,card.position);
   }
+  updateStacks();
 }
 function moved(g,x,y) {
   return {x:clamp((x-6)/g.rangeX,0,1),row:clamp(y-8,0,g.rangeY)/g.stride,z:topLayer};
 }
-function savePosition(card, p) {
+function savePosition(card, p, bounds) {
   try { api.savePaper(card.task.id,'position',p); card.position = p; }
-  catch (error) { reportErrorToUser(error); place(card,card.position); }
+  catch (error) { reportErrorToUser(error); }
+  place(card,card.position,bounds);
+  updateStacks();
 }
 // Keep the initial grab point under the finger throughout the lift and carry.
 function followFinger(g, scroll) {
@@ -162,7 +159,7 @@ function finish(cancelled) {
   } else {
     // A fast release may arrive before the queued frame. Commit its exact coordinates.
     followFinger(g,window.scrollY);
-    savePosition(g.card,moved(g.bounds,g.lastX,g.lastY));
+    savePosition(g.card,moved(g.bounds,g.lastX,g.lastY),g.bounds);
   }
   n.classList.remove('lift');
   paperPeel.stick(n);
@@ -229,7 +226,7 @@ board.addEventListener('keydown', e => {
   const card = cards.get(note.dataset.id), bounds = geometry(card), start = place(card,card.position,bounds);
   topLayer++;
   const p = moved(bounds,start.x + step[0]*20,start.y + step[1]*20);
-  place(card,p,bounds); savePosition(card,p);
+  savePosition(card,p,bounds);
 });
 document.querySelector('#todo').onclick = () => { completed = false; render(); };
 document.querySelector('#done').onclick = () => { completed = true; render(); };

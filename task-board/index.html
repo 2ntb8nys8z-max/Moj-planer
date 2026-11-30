@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f4ee">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=649b641059">
+  <link rel="stylesheet" href="board.css?v=22e9813802">
 </head>
 <body class="adhesive">
+  <template id="task-paper-card">
+    <button class="note" type="button" aria-haspopup="dialog" aria-controls="task-detail" aria-expanded="false">
+      <span class="paper-tape" data-paper-part aria-hidden="true"></span>
+      <span class="note-glyph" data-paper-part aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13.5 20.5H4.6a1.1 1.1 0 0 1-1.1-1.1V3.9a1.1 1.1 0 0 1 1.1-1.1h10.5l3.2 3.3v2M14.4 3v3.8h3.5M7 8.3h4.5M7 11.6h3.5"/>
+        <path d="m11.9 18.5 1-3.5 6.7-6.7a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1 0 1.4l-6.7 6.7-3.4 1.1Zm5.9-8.3 2.4 2.4"/>
+      </svg></span>
+      <span class="title" data-paper-part></span>
+      <span class="minutes" data-paper-part></span>
+    </button>
+  </template>
   <main>
     <header>
       <div class="heading"><button id="back" class="back" type="button" aria-label="Wróć do Okti">‹ Okti</button><button id="add" class="accent" type="button">+ Dodaj zadanie</button></div>
@@ -16,7 +27,7 @@
       <nav aria-label="Stan zadań"><button id="todo" aria-pressed="true">Do zrobienia</button><button id="done" aria-pressed="false">Wykonane</button></nav>
     </header>
     <div id="empty" hidden>
-      <button id="first-note" type="button"><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
+      <button id="first-note" type="button"><i class="paper-tape" aria-hidden="true"></i><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
       <p id="empty-text"></p>
     </div>
     <section id="board" aria-label="Tablica zadań" aria-describedby="hint"></section>
@@ -92,10 +103,11 @@
       </article>
     </div>
   </dialog>
-  <script src="odklejanie.js?v=9a696c457c"></script>
+  <script src="kartka.js?v=f7b977ef1c"></script>
+  <script src="odklejanie.js?v=c62f4d8855"></script>
   <script src="minutnik.js?v=12aee7b045"></script>
   <script src="celebration.js?v=7411b889d4"></script>
-  <script src="szczegoly.js?v=47d34828ad"></script>
-  <script src="board.js?v=e196e2ecf3"></script>
+  <script src="szczegoly.js?v=506ed59481"></script>
+  <script src="board.js?v=bd2810adb6"></script>
 </body>
 </html>
