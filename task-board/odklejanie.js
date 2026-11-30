@@ -43,7 +43,7 @@ const paperPeel = (() => {
       }
       panels[panels.length-1].append(part);
       shadow.append(silhouette);
-      bands.push({start, end, part, silhouette});
+      bands.push({part, silhouette});
     }
     note.append(shadow, face);
     note.style.setProperty('--peel-direction', Math.atan2(dx, -dy) + 'rad');
@@ -124,7 +124,8 @@ const paperPeel = (() => {
     const bounded = n => 8*Math.tanh(n/8)*s.amount;
     const x=bounded(s.horizontal.offset), y=bounded(s.vertical.offset);
     const tipX=bounded(s.horizontal.tip), tipY=bounded(s.vertical.tip);
-    s.shadow.style.transform='translate('+(.32*tipX)+'px,'+(.32*tipY+.08*Math.abs(tipX))+'px) skewX('+(.11*tipX)+'deg)';
+    // Keep both the blurred shadow and the paper panels composited in WebKit.
+    s.shadow.style.transform='translateZ(0) translate('+(.32*tipX)+'px,'+(.32*tipY+.08*Math.abs(tipX))+'px) skewX('+(.11*tipX)+'deg)';
     for (const p of s.edges) {
       const flexX=p.weight*(x+(tipX-x)*p.reach), flexY=p.weight*(y+(tipY-y)*p.reach);
       const rise=-.55*flexY-.4*s.dx*flexX;
@@ -138,7 +139,7 @@ const paperPeel = (() => {
     const gripY=lo.flexY+(hi.flexY-lo.flexY)*fraction;
     for (let i=0;i<s.panels.length;i++) {
       const a=s.edges[i], b=s.edges[i+1];
-      s.panels[i].style.transform=matrix(s,a.normal,b.normal-a.normal,
+      s.panels[i].style.transform='translateZ(0) '+matrix(s,a.normal,b.normal-a.normal,
         a.flexX-gripX,a.flexY-gripY,b.flexX-gripX,b.flexY-gripY);
     }
   }
