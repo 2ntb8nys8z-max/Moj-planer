@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {chromium, devices} from 'playwright';
+import {chromium, webkit, devices} from 'playwright';
 import permissions from './permission-fixture.cjs';
 
-const browser = await chromium.launch(process.env.PLANNER_CHROMIUM ? {executablePath:process.env.PLANNER_CHROMIUM} : {});
+const useWebKit=process.env.OKTI_BROWSER==='webkit';
+const executablePath=useWebKit ? process.env.PLANNER_WEBKIT : process.env.PLANNER_CHROMIUM;
+const browser=await (useWebKit ? webkit : chromium).launch(executablePath ? {executablePath} : {});
 const origin = 'https://2ntb8nys8z-max.github.io';
 try {
-  const page = await browser.newPage({...devices['iPhone 13'], serviceWorkers:'block'});
-  await page.route('**/*', route => {
+  const context = await browser.newContext({...devices['iPhone 13'], serviceWorkers:'block'});
+  const page = await context.newPage();
+  await context.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
+    if (url.protocol==='blob:' || url.protocol==='data:') return route.continue();
+    if (url.origin !== origin || !url.pathname.startsWith('/Moj-planer/') || route.request().method() !== 'GET') return route.abort();
     return route.fulfill({path:path.resolve(url.pathname.slice('/Moj-planer/'.length) || 'index.html')});
   });
   await page.goto(origin+'/Moj-planer/');
@@ -27,10 +31,14 @@ try {
   await page.evaluate(() => {
     addIdea({text:'Lista zakupów: jabłka'});
     addIdea({text:'Wizyta',status:'calendar'});
+    addIdea({text:'Zadzwonić jutro',status:'todo'});
+    addIdea({text:'Starsza notatka',entryType:'task'});
   });
   await open();
   await note.waitFor();
   assert.equal(await note.count(),1);
+  assert.equal(await board.locator('.pushpin, .pin-hardware, .pin-head').count(),0);
+  assert.equal(await board.locator('body.adhesive').count(),1);
   await note.tap();
   assert.match(await board.locator('.detail-description').innerText(),/zapasy/);
   const ring = board.locator('.timer-ring');
@@ -42,13 +50,24 @@ try {
   await board.locator('#task-detail[open]').waitFor({state:'hidden'});
 
   const before = await note.boundingBox();
-  const touch = await page.context().newCDPSession(page);
-  const point = {x:before.x+before.width/2,y:before.y+before.height/2};
-  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
-  await board.locator('.note.peeling').waitFor();
-  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+48,y:point.y+60}]});
-  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const point={x:before.x+before.width/2,y:before.y+before.height/2};
+  if (useWebKit) {
+    await page.mouse.move(point.x,point.y);
+    await page.mouse.down();
+    await board.locator('.note.peeling .peel-face .paper-strip').first().waitFor({state:'attached'});
+    assert.equal(await board.locator('.note.peeling .pushpin').count(),0);
+    await page.mouse.move(point.x+48,point.y+60,{steps:5});
+    await page.mouse.up();
+  } else {
+    const touch=await context.newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await board.locator('.note.peeling .peel-face .paper-strip').first().waitFor({state:'attached'});
+    assert.equal(await board.locator('.note.peeling .pushpin').count(),0);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+48,y:point.y+60}]});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
   await board.locator('.note.peeling').waitFor({state:'detached'});
+  assert.equal(await board.locator('.peel-face, .peel-shadow, .paper-strip').count(),0);
   assert.equal(await board.locator('#task-detail[open]').count(),0);
   const moved = await note.boundingBox();
   assert.ok(moved.x>before.x+40 && moved.y>before.y+50);
@@ -71,7 +90,52 @@ try {
   await board.locator('#entry').tap();
   assert.equal(await page.locator('#ideaModal').isVisible(),true);
   assert.match(await page.locator('#entryTitle').innerText(),/przygotować jadłospis/);
-  console.log('Task board: journal integration, touch peeling, saved layout, timer and completion verified.');
+  // Reopen the same persistent timer from the journal, including completed tasks.
+  await page.locator('#entryMore').tap();
+  await page.getByRole('button',{name:'Otwórz karteczkę'}).tap();
+  await board.locator('#task-detail[open]').waitFor();
+  assert.equal(await board.locator('.timer-action').innerText(),'Wznów');
+  await board.locator('#task-finished').uncheck();
+  await board.locator('.detail-close').tap();
+  await board.locator('#task-detail[open]').waitFor({state:'hidden'});
+  await board.locator('#todo').tap();
+  await note.tap();
+  // Inject a controlled wall clock in the board frame. Wall time survives PWA closure.
+  const epoch = Date.UTC(2026,10,30,18);
+  const clock = () => page.evaluate(() => JSON.parse(localStorage.getItem('moj-planer-data-v1')).data.ideas.find(x=>x.taskPaper).taskPaper.clock);
+  const setTime = time => board.locator('body').evaluate((body,now)=>{body.ownerDocument.defaultView.Date.now=()=>now;},time);
+  const clockBefore = await clock();
+  await setTime(epoch);
+  await board.locator('.timer-button').tap();
+  assert.deepEqual(await clock(),{minutes:6,deadline:epoch+clockBefore.left,left:null});
+  await setTime(epoch+12345);
+  await board.locator('.timer-button').tap();
+  const paused = await clock();
+  assert.equal(paused.left,clockBefore.left-12345);
+  await page.reload();
+  await permissions.dismissInitialPermissions(page);
+  await open(); await note.tap();
+  assert.equal(await board.locator('.timer-action').innerText(),'Wznów');
+  assert.deepEqual(await clock(),paused);
+  await setTime(epoch+8*3600000);
+  await board.locator('.timer-button').tap();
+  const running=await clock();
+  assert.equal(running.deadline,epoch+8*3600000+paused.left);
+  // A new top-level page in the same context uses the actual same origin storage.
+  const next=await page.context().newPage();
+  const stateBeforeClose=await page.evaluate(()=>localStorage.getItem('moj-planer-data-v1'));
+  await page.close();
+  await next.addInitScript(now=>{Date.now=()=>now;},running.deadline+1);
+  await next.goto(origin+'/Moj-planer/');
+  await permissions.dismissInitialPermissions(next);
+  await next.locator('#phoneTasks').tap();
+  const returned=next.frameLocator('#taskBoardDialog iframe');
+  await returned.locator('.note').tap();
+  assert.equal(await returned.locator('.timer-value').innerText(),'00:00');
+  assert.equal(await returned.locator('.timer-action').innerText(),'Od nowa');
+  assert.equal(await returned.locator('#task-finished').isChecked(),false);
+  assert.equal(await next.evaluate(()=>localStorage.getItem('moj-planer-data-v1')),stateBeforeClose);
+  console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();
 }

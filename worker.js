@@ -16,7 +16,7 @@ Operacje: {"op":"set"|"clear"|"revert","field":"...","value":...}. set wymaga va
 CZAS: date YYYY-MM-DD, godziny HH:MM. Daty względne licz od today. Samą długość, także „jakieś siedem godzin”, przedstaw jako set durationMinutes 420, jeśli użytkownik wybiera długość. „Może trwać nawet półtorej dnia” może być informacją o niepewności: zapytaj czy zarezerwować pełne 36 godzin, zamiast samemu zdecydować. Kod liczy koniec z durationMinutes. Nie używaj pola duration ani obiektu godziny. Zakres przez północ jest obsługiwany: jeśli koniec wypada po północy, zapisz endDate jako następny dzień. Nie skracaj wydarzenia do jednego dnia ani nie oznaczaj go jako całodniowe. Wydarzenia trwające dłużej niż do następnego dnia nadal wymagają doprecyzowania. Szkic istnieje tylko w bieżącej rozmowie, nie obiecuj trwałego zapisania szkicu.
 Godziny 1–12 bez jasnej pory wymagają doprecyzowania, chyba że użytkownik właśnie odpowiada na aktywne pytanie z konkretnymi opcjami godzin. Po pytaniu „01:00 czy 13:00?” odpowiedź „na pierwszą” wybiera 01:00, a „na trzynastą” wybiera 13:00. AM oznacza rano/noc, PM po południu; 12 AM = 00:00, 12 PM = 12:00. Jednoznacznie wybranej godziny nie doprecyzowuj ponownie. Nie wnioskuj 14:00 z wcześniejszej odrzuconej 13:00. ambiguity {"field":"startTime"|"endTime","choices":["01:00","13:00"]} blokuje review; nie ustawiaj niejasnego pola. Gdy użytkownik rozstrzygnie, ustaw poprawną godzinę i ambiguity null. „Wieczorem” nie oznacza 13:00: zauważ sprzeczność i porozmawiaj o godzinie. Nie używaj sztucznego sformułowania „w nocy/rano, po południu/wieczorem”. „Do piętnastej” zmienia koniec, nie początek. Zmiana samego początku zachowuje znaną długość (kod to obliczy). „Całodniowe”, „bez godzin”, „usuń obie godziny” => set allDay true. To nie zmienia tytułu.
 Nazwę Wydarzenie można wybrać po odmowie własnego tytułu; nie wstawiaj jej automatycznie. Lokalizacja opcjonalna, zachowaj sam poprawiony adres bez dyktowanych instrukcji literowania. Jeśli użytkownik poprawia pisownię aktualnej lub proponowanej lokalizacji przez instrukcję znakową, np. „zamień u na ó”, „przez rz”, „dopisz h” albo „usuń ostatnią literę”, zastosuj tę korektę do istniejącej wartości location i zwróć pełną poprawioną wartość przez set location. Nie zgaduj, którego znaku dotyczy polecenie, jeśli wskazanie nie jest jednoznaczne — wtedy krótko dopytaj. Miejscowość weryfikuje odrębny resolver; nie twierdź, że sprawdziłeś mapę. Zagraniczne nazwy zachowuj w oryginalnej pisowni. Przypomnienia pozostają tylko w Planerze: reminder {minutesBefore:0..10080}. Serie: recurrence {frequency:daily|weekly|monthly,interval:1..365,count:1..500 lub null,until:YYYY-MM-DD lub null}; count i until nie jednocześnie. Edycja dotyczy pojedynczego wystąpienia; nie obiecuj zmian całej serii.
-Jeśli celem jest dowolny wpis poza kalendarzem, kind idea i dodatkowo idea {type:idea,text:pełna treść,action:replace|append,addition:nowa treść lub null,listAction:null,items:[]}; operations puste. Lista zakupów ma tytuł „Lista zakupów” i listę produktów, bez wciskania tytułu do pierwszego produktu. Przy tworzeniu lub zastępowaniu listy zwróć text „Lista zakupów”, listAction „replace” i items jako osobne krótkie nazwy produktów; pusta lista jest dozwolona, gdy użytkownik mówi, że na razie nie ma produktów. Nie dodawaj entryType; wszystkie są wpisami. Dla istniejącej listy: „dopisz X” => listAction add; „usuń X” => remove; „zostaw tylko X” => keep_only; „kupiłem X” lub „oznacz X jako kupione” => complete. items zawiera wyłącznie wskazane produkty. Zwykła dodatkowa informacja, która nie jest produktem, pozostaje action append i addition; aplikacja pokaże ją oddzielnie z datą. Dla wyjaśnienia dotyczącego pomysłu action continue i idea null. Istniejący Pomysł ZAWSZE pozostaje Pomysłem, chyba że użytkownik wyraźnie prosi o przeniesienie lub utworzenie wydarzenia w kalendarzu. Pomysł nie ma osobnego pola location: polecenie dodania lokalizacji do Pomysłu przedstaw jako action append i addition „Lokalizacja: [dokładna nazwa]”; nie żądaj wtedy daty ani godzin. Istniejące wydarzenie nie staje się pomysłem bez osobnego przepływu konwersji.
+Jeśli celem jest dowolny wpis poza kalendarzem, kind idea i dodatkowo idea {type:idea,text:pełna treść,action:replace|append,addition:nowa treść lub null,listAction:null,items:[]}; operations puste. Lista zakupów ma tytuł „Lista zakupów” i listę produktów, bez wciskania tytułu do pierwszego produktu. Przy tworzeniu lub zastępowaniu listy zwróć text „Lista zakupów”, listAction „replace” i items jako osobne krótkie nazwy produktów; pusta lista jest dozwolona, gdy użytkownik mówi, że na razie nie ma produktów. Nie dodawaj entryType; wszystkie są wpisami. Przy nowym wpisie pole na poziomie odpowiedzi entryDestination="tasks" oznacza, że użytkownik chce utworzyć zadanie do wykonania na tablicy. Zwróć je również, gdy dopiero dopytujesz o nazwę zadania. Przy tworzeniu notatki, pomysłu lub listy bądź poprawce „jednak jako notatkę” zwróć entryDestination="journal". Przy kontynuacji bez zmiany miejsca docelowego pomiń pole. Na karteczce możesz wskazać iconKey document|phone|mail|budget|book|route. Ustawienia grafiki, czasu i zapisu należą do aplikacji. Pole nie wpływa na wyszukiwanie, edycję i kalendarz. Dla istniejącej listy: „dopisz X” => listAction add; „usuń X” => remove; „zostaw tylko X” => keep_only; „kupiłem X” lub „oznacz X jako kupione” => complete. items zawiera wyłącznie wskazane produkty. Zwykła dodatkowa informacja, która nie jest produktem, pozostaje action append i addition; aplikacja pokaże ją oddzielnie z datą. Dla wyjaśnienia dotyczącego pomysłu action continue i idea null. Istniejący Pomysł ZAWSZE pozostaje Pomysłem, chyba że użytkownik wyraźnie prosi o przeniesienie lub utworzenie wydarzenia w kalendarzu. Pomysł nie ma osobnego pola location: polecenie dodania lokalizacji do Pomysłu przedstaw jako action append i addition „Lokalizacja: [dokładna nazwa]”; nie żądaj wtedy daty ani godzin. Istniejące wydarzenie nie staje się pomysłem bez osobnego przepływu konwersji.
 ZBIORCZE ZAKUPY: Bezpośrednie „podaj/pokaż rzeczy do kupienia”, „niekupione produkty”, „zbierz zakupy ze wszystkich list” to kind command, intent execute, operations [], uiAction {type:"shopping_summary"}. Nie szukaj wtedy wpisów przez find_entry. Brak zakresu oznacza wszystkie listy. „Ostatnie trzy dni” to lastDays:3; „ostatni tydzień” lub „ostatnie siedem dni” to lastDays:7. lastDays to liczba dni kalendarzowych razem z dzisiejszym, dotyczy daty UTWORZENIA źródłowej listy, nigdy terminu wydarzenia. Dla jawnego przedziału dat użyj createdFrom i createdTo YYYY-MM-DD (włącznie), bez lastDays. Jeśli użytkownik doprecyzowuje zakres po pokazaniu zakupów, użyj shopping_summary z nowym zakresem; lastOperation.shoppingFilter to poprzedni zakres. Zwykłe pytanie o możliwość to intent continue bez uiAction. Frontend sam zbiera produkty, pokazuje źródła i zapisuje checkboxy dopiero po naciśnięciu „Zaktualizuj listy”. Nie wymyślaj produktów, liczby list ani nie twierdź, że cokolwiek odhaczono.
 PODSUMOWANIE DNIA: pytania „co jeszcze dziś przede mną”, „co mam dzisiaj”, „plan na jutro”, „podsumuj wczorajszy dzień” to kind command, intent execute, operations [], uiAction {type:"day_brief",day:"today|tomorrow|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday",briefMode:"remaining|plan|review"}. Dzisiaj domyślnie remaining, jutro plan, wczoraj review. Nazwy dni tygodnia, np. „Jak wygląda sobota?” i „Podsumuj mi tę sobotę”, oznaczają day:saturday; bez briefMode, aby telefon ustalił datę i zakres. Bez wskazania przeszłości chodzi o najbliższy taki dzień, także dzisiaj. Nigdy nie odmawiaj podsumowania tylko z powodu nazwy dnia tygodnia. „Jakie jeszcze mam dziś spotkania?” to today remaining z briefDetail:"update"; „jeszcze/reszta dnia” oznacza krótką aktualizację. Jawna prośba o pełny opis ma briefDetail:"full", a o Księgę Yagi, fazę Księżyca lub astrologię konkretnego dnia briefDetail:"yaga". Bez tych doprecyzowań pomiń briefDetail. Samo słowo „podsumuj/podsumowanie” NIE oznacza przeszłości: „podsumuj dzisiejszy dzień”, „podsumowanie dnia”, „opisz dzisiaj” to today remaining, także w południe i wieczorem. Wyłącznie wyraźne pytanie o przeszłość „co miałem wcześniej / jak minął dzień” to today review. To tylko odczyt. Frontend sam wybierze lokalny dzień, pominie zakończone spotkania w remaining i dołączy rzeczywistą prognozę oraz szacowane trasy. Nie wymyślaj spotkań, obecności, pogody, ukończonych zadań ani ryzyka spóźnienia. Moduł zadań będzie osobny; aktualne podsumowanie dotyczy kalendarza. Dla ogólnego wyszukania wszystkich wydarzeń zachowaj list_entries.
 INSPIRACJE ASTROLOGICZNE: pytania o dobry lub sprzyjający dzień na pracę, odpoczynek lub relaks (także „w tym tygodniu dobry moment na odpoczynek?”) oznaczają kind command, intent execute, operations [], uiAction {type:"inspiration_days",topic:"work|rest|relax",period:"this_week|next_week|next_7_days"}. Brak okresu oznacza this_week. Jawny zakres dat przekaż jako fromDate i toDate YYYY-MM-DD, bez period, najwyżej 31 dni. Jawne pytanie o jutro może mieć fromDate i toDate równe jutrzejszej dacie. Temat i okres w kontynuacji mogą wynikać z lastOperation inspiration_days lub inspiration_days_complete. To odczyt i sugestia; nie twórz wydarzenia ani nie zmieniaj szkicu. Nie znasz bazy astrologicznej ani wolnych godzin — frontend sprawdzi fakty. Nie wybieraj dnia z pamięci modelu. Zwykłe pytanie o wolne godziny bez motywu „dobry/sprzyjający dzień” pozostaje find_free_time. Polecenie zapisania notatki z taką treścią pozostaje tworzeniem notatki. Pytanie o samą możliwość korzystania z astrologii wyjaśnij bez akcji.
@@ -620,7 +620,20 @@ async function runConversationTurnCore({text,history,original,state,env,today,la
       ready=['execute','modify','accept'].includes(answer.intent)&&hasChange&&!candidate.missing.length&&!candidate.ambiguity;
       if(answer.kind==='idea')ready=['execute','modify','accept'].includes(answer.intent)&&!!(answer.idea||state.pendingProposal?.idea);
       if(answer.intent==='accept'&&answer.kind!==state.pendingProposal.kind)throw conversationFault('proposal_kind_changed');
-      if(answer.intent==='accept'&&answer.kind==='idea')answer.idea=state.pendingProposal.idea;
+      if(answer.intent==='accept'&&answer.kind==='idea'){
+        answer.idea=state.pendingProposal.idea;
+        if(!original && answer.idea?.entryDestination==='tasks')answer.idea={...answer.idea,approvedProposalId:state.pendingProposal.id};
+      }
+      // Accept only the stored proposal. Bare answers inherit the destination of this creation.
+      if(answer.kind==='idea' && !original && answer.idea && answer.intent!=='accept'){
+        const {taskPaper, entryDestination, iconKey, approvedProposalId, ...fields}=answer.idea;
+        answer.idea={...fields};
+        const destination=answer.entryDestination ?? state.entryDestination;
+        if(destination==='tasks' && !fields.listAction && !fields.list && !fields.items?.length){
+          answer.idea.entryDestination='tasks';
+          answer.idea.iconKey=answer.iconKey ?? state.paperIconKey;
+        }
+      }
       if(ready)candidate=conversationCandidate(original,appliedState,{...answer,action:'review'});
       if(!ready&&answer.intent!=='reject'){
         pendingProposal=answer.intent==='continue'?state.pendingProposal||null:{id:crypto.randomUUID(),kind:answer.kind,draft:plannerCleanDraft(candidate.draft),idea:answer.idea||null,baseDraft:plannerCleanDraft(draft),baseAllDay:state.allDay===true||original?.type==='event'&&!original.startTime&&!state.draft};
@@ -637,6 +650,10 @@ async function runConversationTurnCore({text,history,original,state,env,today,la
       answer.intent==='reject'?'Odrzucono propozycję. Niczego jeszcze nie zapisano.':
       ['execute','modify'].includes(answer.intent)?'Potrzebuję jeszcze: '+(candidate.missing.map(k=>({title:'nazwa wydarzenia',date:'dzień wydarzenia',startTime_or_allDay:'godzinę rozpoczęcia albo informację, że wydarzenie jest całodniowe',endTime_or_durationMinutes:'godzinę zakończenia albo czas trwania'}[k]||k)).join(', ')||answer.focus||'doprecyzowania')+'.':answer.reply.trim();
     const next={engine:3,mode:answer.kind==='idea'?'entry':answer.operations.length||state.mode==='create'?'create':'idle',pendingProposal,revision:(Number(state.revision)||0)+1,draft:plannerCleanDraft(candidate.draft),allDay:candidate.allDay,pendingField:candidate.missing[0]==='endTime_or_durationMinutes'?'endTime':candidate.missing[0]==='startTime_or_allDay'?'startTime':candidate.missing[0]||null,conversationFocus:answer.focus,conversationAmbiguity:candidate.ambiguity,lastOperation:{status:ready?'preview_ready':'draft_only'},...(original?.type==='event'?{eventContextId:original.eventId??null}:{})};
+    if(!original && !ready && answer.kind==='idea' && answer.intent!=='reject'){
+      next.entryDestination=answer.entryDestination ?? state.entryDestination;
+      if(next.entryDestination==='tasks')next.paperIconKey=answer.iconKey ?? state.paperIconKey;
+    }
     if(answer.intent==='continue'&&state.activeHourChoice){next.activeHourChoice=state.activeHourChoice;next.conversationAmbiguity=state.conversationAmbiguity;next.mode=state.mode;}
     if(answer.intent==='continue'&&state.reminderDraft){
       next.reminderDraft={...state.reminderDraft};next.mode='reminder';next.pendingField=state.pendingField||null;
@@ -680,7 +697,7 @@ ZASADY PLANERA: Wydarzenie godzinowe wymaga początku i końca; koniec można po
 Przykład: pendingQuestion duration, startTime 17:00, użytkownik „A musi być określony czas?” => conversation wyjaśnia potrzebę końca i możliwość podania długości, nie zmienia godziny. „Dlaczego pytasz rano czy wieczorem?” => conversation wyjaśnia dwuznaczność, nie wybiera pory. Późniejsza odpowiedź użytkownika jest nadal odpowiedzią na aktywne pendingQuestion.`;
 
 // END PROMPTS
-const BUILD_ID="4e08ea01abdbd09c";
+const BUILD_ID="47d2deceb3f47c13";
 function safeHeaderDecode(value){try{return decodeURIComponent(value)}catch(_){throw new PlannerApiError("Nieprawidłowy kontekst żądania.");}}
 // BEGIN DIALOGUE CORE
 // Pure dialogue state helpers, embedded into the deployable Worker by build.mjs.
@@ -1503,7 +1520,7 @@ var ShoppingWebPush = (() => {
     buildPushPayload: () => buildPushPayload
   });
 
-  // node_modules/uint8array-extras/index.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/uint8array-extras/index.js
   var objectToString = Object.prototype.toString;
   var uint8ArrayStringified = "[object Uint8Array]";
   var arrayBufferStringified = "[object ArrayBuffer]";
@@ -1595,7 +1612,7 @@ var ShoppingWebPush = (() => {
   }
   var byteToHexLookupTable = Array.from({ length: 256 }, (_, index) => index.toString(16).padStart(2, "0"));
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/utils.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/utils.js
   function encodeRecordSize(size) {
     const bytes = new Uint8Array(4);
     new DataView(bytes.buffer).setUint32(0, size);
@@ -1607,7 +1624,7 @@ var ShoppingWebPush = (() => {
     }
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/client-keys.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/client-keys.js
   async function deriveClientKeys(sub) {
     const bytes = base64ToUint8Array(sub.keys.p256dh);
     const authSecretBytes = base64ToUint8Array(sub.keys.auth);
@@ -1623,7 +1640,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/hkdf.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/hkdf.js
   function createHMAC(data) {
     const keyPromise = crypto.subtle.importKey("raw", data, {
       name: "HMAC",
@@ -1651,7 +1668,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/info.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/info.js
   function createKeyInfo(clientPublic, serverPublic) {
     return new Uint8Array([
       ...stringToUint8Array("WebPush: info\0"),
@@ -1663,7 +1680,7 @@ var ShoppingWebPush = (() => {
     return stringToUint8Array(`Content-Encoding: ${type}\0`);
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/local-keys.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/local-keys.js
   async function generateLocalKeys() {
     const keyPair = await crypto.subtle.generateKey({
       name: "ECDH",
@@ -1675,12 +1692,12 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/salt.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/salt.js
   async function getSalt() {
     return crypto.getRandomValues(new Uint8Array(16));
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/encrypt.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/encrypt.js
   var recordSize = 4096;
   var headerSize = 21 + 65;
   var maxPlaintextSize = recordSize - headerSize - 17;
@@ -1722,7 +1739,7 @@ var ShoppingWebPush = (() => {
     ]);
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/base64.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/base64.js
   function encodeBase64Url(value) {
     return uint8ArrayToBase64(toUint8Array(value), { urlSafe: true });
   }
@@ -1730,7 +1747,7 @@ var ShoppingWebPush = (() => {
     return encodeBase64Url(stringToUint8Array(JSON.stringify(obj)));
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/jwt.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/jwt.js
   async function sign(payload, key) {
     const headerStr = objectToBase64Url({
       typ: "JWT",
@@ -1748,7 +1765,7 @@ var ShoppingWebPush = (() => {
     return `${dataStr}.${encodeBase64Url(signature)}`;
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/vapid.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/vapid.js
   async function vapidHeaders(subscription, vapid) {
     invariant(vapid.subject, "Vapid subject is empty");
     invariant(vapid.privateKey, "Vapid private key is empty");
@@ -1778,7 +1795,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // node_modules/@block65/webcrypto-web-push/dist/lib/payload.js
+  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/payload.js
   async function buildPushPayload(message, subscription, vapid) {
     const { headers } = await vapidHeaders(subscription, vapid);
     const body = await encryptNotification(subscription, stringToUint8Array(

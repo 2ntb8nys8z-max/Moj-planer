@@ -19,11 +19,6 @@ function reportErrorToUser(error) {
   target.textContent = error.message || 'Nie udało się zapisać zmiany. Spróbuj ponownie.';
 }
 
-function iconFor(title) {
-  const categories = [/dzwon|telefon|przychodni/i,/mail|wiadomoś|wysłać/i,/cen[aę]|budżet|faktur|rachun|koszt/i,/czyta|książ|nauk|lekcj|angiel/i,/tras[ęa]|dojazd|map[ęa]|podróż/i];
-  return categories.findIndex(pattern => pattern.test(title)) + 1;
-}
-
 function makeCard(task, variant) {
   const note = document.createElement('button');
   note.type = 'button';
@@ -36,7 +31,7 @@ function makeCard(task, variant) {
   note.style.setProperty('--angle', angles[variant] + 'deg');
   note.style.setProperty('--surface', 'url(sheet-' + variant + '.webp)');
   note.style.setProperty('--shade', 'url(shade-' + variant + '.webp)');
-  task.icon = iconFor(task.title);
+  note.dataset.index = String(variant);
   const icon = new Image();
   icon.src = 'icon-' + task.icon + '.png';
   icon.alt = '';
@@ -219,5 +214,11 @@ window.addEventListener('keydown', e => {
 new ResizeObserver(() => {
   if (board.clientWidth !== lastWidth) { lastWidth = board.clientWidth; finish(true); layout(); }
 }).observe(board);
-if (api) render();
+if (api) {
+  const key = decodeURIComponent(location.hash.slice(1));
+  completed = api.list().find(task => task.id === key)?.done === true;
+  render();
+  const card = cards.get(key);
+  if (card) taskDetail.open(card.note,card.task);
+}
 else { empty.hidden = false; empty.textContent = 'Otwórz tablicę w aplikacji Okti.'; }
