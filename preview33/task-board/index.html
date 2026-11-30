@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>Zadania · Okti</title>
+  <link rel="stylesheet" href="board.css?v=398">
+</head>
+<body class="adhesive">
+  <main>
+    <header>
+      <div class="heading"><button id="back" class="back" type="button" aria-label="Wróć do Okti">‹ Okti</button><button id="add" class="accent" type="button">+ Dodaj zadanie</button></div>
+      <h1>Zadania</h1>
+      <p id="hint">Stuknij, żeby otworzyć. Przytrzymaj, żeby odkleić i przesunąć.</p>
+      <nav aria-label="Stan zadań"><button id="todo" aria-pressed="true">Do zrobienia</button><button id="done" aria-pressed="false">Wykonane</button></nav>
+    </header>
+    <div id="empty" hidden>
+      <button id="first-note" type="button"><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
+      <p id="empty-text"></p>
+    </div>
+    <section id="board" aria-label="Tablica zadań" aria-describedby="hint"></section>
+    <p id="feedback" role="status"></p>
+  </main>
+  <dialog id="compose" aria-labelledby="compose-title">
+    <form>
+      <h2 id="compose-title">Nowe zadanie</h2>
+      <label for="name">Co chcesz zrobić?</label>
+      <input id="name" required autofocus autocomplete="off">
+      <label for="body">Szczegóły (opcjonalnie)</label>
+      <textarea id="body" rows="3"></textarea>
+      <div class="actions"><button id="cancel-add" type="button">Anuluj</button><button class="accent">Dodaj kartkę</button></div>
+      <p class="error" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog id="task-detail" aria-labelledby="detail-title">
+    <div class="detail-veil" aria-hidden="true"></div>
+    <div class="detail-slot">
+      <article class="detail-paper">
+        <div class="detail-compact" aria-hidden="true"></div>
+        <div class="detail-scroll">
+          <div class="detail-copy">
+            <img class="detail-icon" alt="" width="32" height="32">
+            <h2 id="detail-title"></h2>
+            <div class="detail-timer">
+              <div class="timer-dial">
+                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint">
+                  <span class="timer-track"></span><span class="timer-hand"></span>
+                </div>
+                <button class="timer-button" type="button" aria-describedby="timer-readout">
+                  <span class="timer-unit" aria-hidden="true">godz. : min</span>
+                  <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
+                  <span class="timer-action"></span>
+                </button>
+              </div>
+              <div class="timer-caption">
+                <strong>Minutnik</strong>
+                <p id="timer-hint">Przesuń palcem po obwodzie, żeby ustawić minuty.</p>
+                <span class="timer-notice" role="status"></span>
+              </div>
+            </div>
+            <p class="detail-description"></p>
+            <ul class="detail-steps"></ul>
+            <div class="task-finish">
+              <label class="finish-label">
+                <input type="checkbox" id="task-finished">
+                <span id="finish-label">Oznacz jako wykonane</span>
+              </label>
+              <button id="entry" type="button">Otwórz pełny wpis</button>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+        <button class="detail-close" type="button" aria-label="Zamknij kartkę" autofocus>×</button>
+      </article>
+    </div>
+  </dialog>
+  <script src="odklejanie.js?v=398"></script>
+  <script src="minutnik.js?v=398"></script>
+  <script src="szczegoly.js?v=398"></script>
+  <script src="board.js?v=398"></script>
+</body>
+</html>
