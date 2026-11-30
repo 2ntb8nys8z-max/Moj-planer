@@ -101,14 +101,19 @@ try {
   await ring.press('PageUp');
   assert.equal(await board.locator('.timer-value').innerText(),'00:06');
   const center=board.locator('.timer-button');
-  const face=board.locator('.timer-mechanism');
-  assert.equal(await face.evaluate(el=>[el.parentElement,...el.querySelectorAll('.timer-face')].every(layer=>getComputedStyle(layer).backgroundImage==='none')),true);
-  assert.equal(await face.locator('.timer-value, .timer-hand, .timer-glint').count(),3);
+  const face=board.locator('.timer-face');
+  const hand=board.locator('.timer-hand');
+  assert.equal(await ring.evaluate(el=>getComputedStyle(el).outlineStyle),'none','No circle around the rail after focusing it');
+  assert.equal(await hand.evaluate(el=>getComputedStyle(el,'::after').outlineStyle),'solid','The keyboard focus indicator belongs to the handle');
+  assert.equal(await face.locator('.timer-value, .timer-unit, .timer-action').count(),3);
+  assert.equal(await face.locator('.timer-hand, .timer-glint').count(),0);
+  const restingShadow=await face.evaluate(el=>getComputedStyle(el).boxShadow);
   assert.equal(await center.getAttribute('switch'),'');
   assert.equal(await center.isChecked(),false);
   await center.scrollIntoViewIfNeeded();
   const centerBounds=await center.boundingBox();
   await page.mouse.move(centerBounds.x+centerBounds.width/2,centerBounds.y+centerBounds.height/2);
+  const fixedHand=await hand.boundingBox(), fixedRail=await ring.boundingBox();
   await page.mouse.down();
   await face.evaluate(el=>new Promise((resolve,reject)=>{
     const deadline=performance.now()+1200;
@@ -116,12 +121,15 @@ try {
       const css=getComputedStyle(el);
       const scale=new DOMMatrix(css.transform).a;
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced ? css.filter.includes('0.91') : scale<.97 && scale>.90) return resolve();
+      if (reduced ? css.filter.includes('0.95') : scale<.97 && scale>.90) return resolve();
       if (performance.now()>deadline) return reject(Error('Held face: '+[css.transform,css.filter,reduced,el.parentElement.className]));
       requestAnimationFrame(inspect);
     }
     inspect();
   }));
+  assert.deepEqual(await hand.boundingBox(),fixedHand);
+  assert.deepEqual(await ring.boundingBox(),fixedRail);
+  assert.notEqual(await face.evaluate(el=>getComputedStyle(el).boxShadow),restingShadow);
   await page.mouse.up();
   assert.equal(await center.isChecked(),true);
   await board.locator('.detail-close').tap();

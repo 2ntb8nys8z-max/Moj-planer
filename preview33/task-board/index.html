@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f4ee">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=0dac2344fe">
+  <link rel="stylesheet" href="board.css?v=649b641059">
 </head>
 <body class="adhesive">
   <main>
@@ -49,7 +49,18 @@
                 <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint"></div>
                 <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
                 <div class="timer-mechanism">
-                  <span class="timer-glint" aria-hidden="true"></span>
+                  <svg class="timer-glint" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id="orbit-light" gradientUnits="userSpaceOnUse" x1="13" y1="110" x2="141" y2="7">
+                        <stop stop-color="var(--accent)" stop-opacity="0"/>
+                        <stop offset=".38" stop-color="var(--accent)" stop-opacity=".55"/>
+                        <stop offset=".76" stop-color="var(--accent)"/>
+                        <stop offset=".94" stop-color="var(--paper-light)"/>
+                        <stop offset="1" stop-color="#fffdf3"/>
+                      </linearGradient>
+                    </defs>
+                    <path fill="url(#orbit-light)" d="M8.2 112.6C22 49 81 3 139.5 2.8C145 2.8 145 11.6 139.5 11.6C83.8 11.5 27 52.3 8.2 112.6Z"/>
+                  </svg>
                   <span class="timer-hand" aria-hidden="true"></span>
                   <div class="timer-face">
                     <span class="timer-unit" aria-hidden="true">godz. : min</span>
@@ -83,7 +94,7 @@
   </dialog>
   <script src="odklejanie.js?v=9a696c457c"></script>
   <script src="minutnik.js?v=12aee7b045"></script>
-  <script src="celebration.js?v=62ae9e8787"></script>
+  <script src="celebration.js?v=7411b889d4"></script>
   <script src="szczegoly.js?v=47d34828ad"></script>
   <script src="board.js?v=e196e2ecf3"></script>
 </body>
