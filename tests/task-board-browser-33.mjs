@@ -106,11 +106,51 @@ try {
 
   const before = await note.boundingBox();
   const point={x:before.x+before.width/2,y:before.y+before.height/2};
+  // Several input samples may arrive before the display draws its next frame.
+  // Read the inputs' effect before and after that frame, including a reversal.
+  await note.evaluate(el=>el.addEventListener('pointerdown', e=>{
+    el.probePointer={pointerId:e.pointerId,pointerType:e.pointerType,x:e.clientX,y:e.clientY};
+  },{once:true}));
+  async function checkCarry(){
+    const sample=await note.evaluate(async el=>{
+      const w=el.ownerDocument.defaultView;
+      const p=el.probePointer, start=el.getBoundingClientRect();
+      let reads=0;
+      const restore=[];
+      for(const [proto,keys] of [[w.HTMLElement.prototype,['offsetWidth','offsetHeight']],
+                                  [w.Element.prototype,['clientWidth','clientHeight']]]){
+        for(const key of keys){
+          const desc=Object.getOwnPropertyDescriptor(proto,key);
+          Object.defineProperty(proto,key,{...desc,get(){reads++;return desc.get.call(this)}});
+          restore.push(()=>Object.defineProperty(proto,key,desc));
+        }
+      }
+      const changes=new w.MutationObserver(()=>{});
+      changes.observe(el,{attributes:true,attributeFilter:['style']});
+      const move=(dx,dy)=>el.dispatchEvent(new w.PointerEvent('pointermove',{
+        bubbles:true,pointerId:p.pointerId,pointerType:p.pointerType,isPrimary:true,buttons:1,
+        clientX:p.x+dx,clientY:p.y+dy
+      }));
+      try {
+        for(let x=1;x<=32;x++)move(x,x/2);
+        for(let x=31;x>=16;x--)move(x,x/2);
+        const writes=changes.takeRecords().length;
+        await new Promise(resolve=>w.requestAnimationFrame(resolve));
+        const end=el.getBoundingClientRect();
+        return {reads,writes,dx:end.left-start.left,dy:end.top-start.top};
+      } finally { changes.disconnect();for(const reset of restore)reset(); }
+    });
+    console.log('48 input samples during drag:',JSON.stringify(sample));
+    assert.equal(sample.reads,0,'Movement uses the board bounds measured at lift');
+    assert.equal(sample.writes,0,'Input samples wait for one display update');
+    assert.ok(Math.abs(sample.dx-16)<1 && Math.abs(sample.dy-8)<1,'Frame follows the latest finger position');
+  }
   if (useWebKit) {
     await page.mouse.move(point.x,point.y);
     await page.mouse.down();
     await board.locator('.note.peeling .peel-face .paper-strip').first().waitFor({state:'attached'});
     assert.equal(await board.locator('.note.peeling .pushpin').count(),0);
+    await checkCarry();
     await page.mouse.move(point.x+48,point.y+60,{steps:5});
     await page.mouse.up();
   } else {
@@ -118,6 +158,7 @@ try {
     await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await board.locator('.note.peeling .peel-face .paper-strip').first().waitFor({state:'attached'});
     assert.equal(await board.locator('.note.peeling .pushpin').count(),0);
+    await checkCarry();
     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+48,y:point.y+60}]});
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
@@ -190,6 +231,62 @@ try {
   assert.equal(await returned.locator('.timer-action').innerText(),'Od nowa');
   assert.equal(await returned.locator('#task-finished').isChecked(),false);
   assert.equal(await next.evaluate(()=>localStorage.getItem('moj-planer-data-v1')),stateBeforeClose);
+  // On a long board the grab point stays under the pointer while the page scrolls.
+  await next.locator('#phoneCalendar').tap();
+  await next.evaluate(()=>{
+    for(let i=0;i<14;i++) oktiTaskBoard.add('Zadanie '+i,'');
+    window.positionWrites=0;
+    const save=oktiTaskBoard.savePaper;
+    oktiTaskBoard.savePaper=(id,field,value)=>{
+      if(field==='position')window.positionWrites++;
+      return save(id,field,value);
+    };
+  });
+  await next.locator('#phoneTasks').tap();
+  const first=returned.locator('.note').first();
+  await first.waitFor();
+  const originBox=await first.boundingBox();
+  const anchor={x:originBox.x+originBox.width/2,y:originBox.y+originBox.height/2};
+  await first.evaluate(el=>el.addEventListener('pointerdown', e=>{
+    el.probePointer={pointerId:e.pointerId,x:e.clientX,y:e.clientY};
+  }));
+  async function pickUp(){
+    await next.mouse.move(anchor.x,anchor.y);
+    await next.mouse.down();
+    await returned.locator('.note.lift').waitFor();
+  }
+  await pickUp();
+  const viewport=await next.locator('#taskBoardDialog iframe').boundingBox();
+  const edge=viewport.y+viewport.height-6;
+  await next.mouse.move(anchor.x+10,edge);
+  const frame=next.frames().find(f=>f.url().includes('/task-board/'));
+  await frame.waitForFunction(()=>window.scrollY>35,{},{timeout:5000});
+  const atEdge=await first.boundingBox();
+  assert.ok(Math.abs((atEdge.y+atEdge.height/2)-edge)<3,'Edge scroll preserves the grab point');
+  assert.equal(await next.evaluate(()=>window.positionWrites),0);
+  await first.evaluate(el=>el.dispatchEvent(new PointerEvent('pointercancel',{
+    bubbles:true,pointerId:el.probePointer.pointerId
+  })));
+  await next.mouse.up();
+  await frame.evaluate(()=>window.scrollTo(0,0));
+  await returned.locator('.note.peeling').waitFor({state:'detached'});
+  assert.equal(await next.evaluate(()=>window.positionWrites),0);
+  const rolledBack=await first.boundingBox();
+  assert.ok(Math.abs(rolledBack.x-originBox.x)<1 && Math.abs(rolledBack.y-originBox.y)<1);
+  // Release after reversal in the same event-loop turn, before the next animation frame.
+  await pickUp();
+  await first.evaluate(el=>{
+    const {pointerId,x,y}=el.probePointer;
+    for(const [type,dx,dy] of [['pointermove',70,50],['pointerup',28,32]]){
+      el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId,isPrimary:true,
+        pointerType:'mouse',clientX:x+dx,clientY:y+dy}));
+    }
+  });
+  await next.mouse.up();
+  await returned.locator('.note.peeling').waitFor({state:'detached'});
+  assert.equal(await next.evaluate(()=>window.positionWrites),1);
+  const dropped=await first.boundingBox();
+  assert.ok(Math.abs(dropped.x-originBox.x-28)<1 && Math.abs(dropped.y-originBox.y-32)<1);
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();
