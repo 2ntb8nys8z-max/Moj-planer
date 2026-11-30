@@ -64,8 +64,14 @@ const taskClocks = (() => {
     ring.setAttribute('aria-valuetext', minutes ? spokenTime(minutes) : 'Czas minął');
     digits.setAttribute('aria-label', spokenTime(minutes));
     setText(digits, format(minutes));
+    const dial = ring.parentElement;
+    const finished = current.task.done;
+    dial.dataset.mode = finished ? 'finished' : mode;
+    button.disabled = finished;
+    ring.tabIndex = finished ? -1 : 0;
+    ring.setAttribute('aria-disabled', String(finished));
     setText(action, modes[mode][0]);
-    button.setAttribute('aria-label', modes[mode][1]);
+    button.setAttribute('aria-label', finished ? 'Zadanie zakończone' : modes[mode][1]);
     setText(notice, !turn && mode === 'done' ? 'Czas minął.' : '');
   }
   function refresh() {
@@ -90,7 +96,7 @@ const taskClocks = (() => {
     if (Number.isFinite(delay) && !document.hidden) tick = setTimeout(refresh, delay + 8);
   }
   button.addEventListener('click', () => {
-    if (!current || turn) return;
+    if (!current || current.task.done || turn) return;
     const s = current.state, now = Date.now();
     const {ms, mode} = snapshot(s, now);
     if (mode === 'running') save(current, {...s, deadline: null, left: ms});
@@ -112,7 +118,7 @@ const taskClocks = (() => {
   }
   const distance = (to, from) => ((to - from + 90) % 60) - 30;
   ring.addEventListener('pointerdown', e => {
-    if (!current || turn || !e.isPrimary || e.button !== 0) return;
+    if (!current || current.task.done || turn || !e.isPrimary || e.button !== 0) return;
     const box = ring.getBoundingClientRect();
     const center = {x: box.left + box.width / 2, y: box.top + box.height / 2, radius: box.width / 2};
     const angle = angleAt(e, center);
@@ -157,7 +163,7 @@ const taskClocks = (() => {
     ring.addEventListener(type, e => { if (turn?.id === e.pointerId) endTurn(false); });
   }
   ring.addEventListener('keydown', e => {
-    if (!current || turn) return;
+    if (!current || current.task.done || turn) return;
     const value = Math.ceil(snapshot(current.state, Date.now()).ms / MINUTE);
     const values = {ArrowRight:value+1, ArrowUp:value+1, ArrowLeft:value-1, ArrowDown:value-1,
                     PageUp:value+5, PageDown:value-5, Home:1, End:LIMIT};
@@ -177,7 +183,7 @@ const taskClocks = (() => {
         entries.set(task.id, item);
       });
     },
-    show(task) { current = entries.get(task.id); refresh(); },
+    show(task) { endTurn(false); current = entries.get(task.id); current.state = read(current); refresh(); },
     hide() { endTurn(false); current = null; },
     refresh
   };
