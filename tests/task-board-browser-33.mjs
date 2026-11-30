@@ -68,6 +68,9 @@ try {
   await board.locator('#compose .accent').tap();
   const note = board.locator('.note');
   await note.waitFor();
+  assert.equal(await note.locator(':scope > .paper-tape').count(),1);
+  assert.equal(await note.locator(':scope > .note-glyph svg').count(),1);
+  assert.equal(await note.locator('.minutes').evaluate(el=>getComputedStyle(el).fontVariantNumeric),'tabular-nums');
   const type = await note.locator('.title').evaluate(async el=>{
     const d=el.ownerDocument;
     await d.fonts.ready;
@@ -143,6 +146,8 @@ try {
     el.probePointer={pointerId:e.pointerId,pointerType:e.pointerType,x:e.clientX,y:e.clientY};
   },{once:true}));
   async function checkCarry(){
+    assert.equal(await note.locator('.peel-face .title, .peel-face .minutes').count(),0,'The bending paper never duplicates text across strips');
+    assert.equal(await note.locator(':scope > .title').isVisible(),true);
     const sample=await note.evaluate(async el=>{
       const w=el.ownerDocument.defaultView;
       const p=el.probePointer, start=el.getBoundingClientRect();
@@ -423,6 +428,23 @@ try {
   assert.equal(await returned.locator('.peel-face, .peel-shadow').count(),0);
   assert.ok(await first.evaluate(el=>Number(getComputedStyle(el,'::before').opacity)>.3));
   await next.mouse.up();
+  // Move two existing tasks into a stack, then lift the lower task through the keyboard path.
+  const second=returned.locator('.note').nth(1);
+  const stackKeys=await Promise.all([first,second].map(el=>el.getAttribute('data-id')));
+  await next.evaluate(keys=>{
+    keys.forEach((key,i)=>oktiTaskBoard.savePaper(key,'position',{x:.3,row:.45,z:10+i}));
+  },stackKeys);
+  await next.locator('#phoneCalendar').tap();
+  await next.locator('#phoneTasks').tap();
+  assert.equal(await second.getAttribute('data-stacked'),'');
+  await first.press('ArrowRight');
+  assert.equal(await first.getAttribute('data-stacked'),'');
+  assert.ok(await first.evaluate(el=>Number(el.style.zIndex))>await second.evaluate(el=>Number(el.style.zIndex)));
+  await next.reload();
+  await permissions.dismissInitialPermissions(next);
+  await next.locator('#phoneTasks').tap();
+  assert.equal(await first.getAttribute('data-stacked'),'');
+  assert.ok(await first.evaluate(el=>Number(el.style.zIndex))>await second.evaluate(el=>Number(el.style.zIndex)));
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();
