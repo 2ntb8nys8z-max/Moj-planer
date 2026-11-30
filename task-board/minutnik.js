@@ -68,10 +68,11 @@ const taskClocks = (() => {
     const finished = current.task.done;
     dial.dataset.mode = finished ? 'finished' : mode;
     button.disabled = finished;
+    button.checked = !finished && mode === 'running';
     ring.tabIndex = finished ? -1 : 0;
     ring.setAttribute('aria-disabled', String(finished));
     setText(action, modes[mode][0]);
-    button.setAttribute('aria-label', finished ? 'Zadanie zakończone' : modes[mode][1]);
+    button.title = finished ? 'Zadanie zakończone' : modes[mode][1];
     setText(notice, !turn && mode === 'done' ? 'Czas minął.' : '');
   }
   function refresh() {
@@ -95,8 +96,29 @@ const taskClocks = (() => {
     // The timestamp, rather than the number of callbacks, measures elapsed time.
     if (Number.isFinite(delay) && !document.hidden) tick = setTimeout(refresh, delay + 8);
   }
-  button.addEventListener('click', () => {
-    if (!current || current.task.done || turn) return;
+  const dial = ring.parentElement;
+  let rebound;
+  function clearPress() {
+    clearTimeout(rebound);
+    dial.classList.remove('pressing','tap-depth');
+  }
+  button.addEventListener('pointerdown', e => {
+    if (!button.disabled && e.isPrimary && e.button === 0) dial.classList.add('pressing');
+  });
+  const lift = () => dial.classList.remove('pressing');
+  window.addEventListener('pointerup',lift);
+  window.addEventListener('pointercancel',clearPress);
+  window.addEventListener('blur',clearPress);
+  button.addEventListener('keydown', e => { if (e.key === ' ') dial.classList.add('pressing'); });
+  button.addEventListener('keyup',lift);
+  button.addEventListener('blur',clearPress);
+  button.addEventListener('change', e => {
+    if (!current || current.task.done || turn) { refresh(); return; }
+    // A real switch toggle supplies the native iPhone tap. Other touch browsers may expose vibration.
+    if (e.isTrusted && !('switch' in button) && navigator.vibrate) navigator.vibrate(12);
+    clearPress();
+    dial.classList.add('tap-depth');
+    rebound = setTimeout(() => dial.classList.remove('tap-depth'),110);
     const s = current.state, now = Date.now();
     const {ms, mode} = snapshot(s, now);
     if (mode === 'running') save(current, {...s, deadline: null, left: ms});
@@ -184,7 +206,7 @@ const taskClocks = (() => {
       });
     },
     show(task) { endTurn(false); current = entries.get(task.id); current.state = read(current); refresh(); },
-    hide() { endTurn(false); current = null; },
+    hide() { clearPress(); endTurn(false); current = null; },
     refresh
   };
 })();

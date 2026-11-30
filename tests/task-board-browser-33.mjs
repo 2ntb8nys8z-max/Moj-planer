@@ -100,7 +100,28 @@ try {
   await ring.press('Home');
   await ring.press('PageUp');
   assert.equal(await board.locator('.timer-value').innerText(),'00:06');
-  await board.locator('.timer-button').tap();
+  const center=board.locator('.timer-button');
+  const face=board.locator('.timer-face');
+  assert.equal(await center.getAttribute('switch'),'');
+  assert.equal(await center.isChecked(),false);
+  await center.scrollIntoViewIfNeeded();
+  const centerBounds=await center.boundingBox();
+  await page.mouse.move(centerBounds.x+centerBounds.width/2,centerBounds.y+centerBounds.height/2);
+  await page.mouse.down();
+  await face.evaluate(el=>new Promise((resolve,reject)=>{
+    const deadline=performance.now()+1200;
+    function inspect() {
+      const css=getComputedStyle(el);
+      const scale=new DOMMatrix(css.transform).a;
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced ? css.filter.includes('0.91') : scale<.97 && scale>.90) return resolve();
+      if (performance.now()>deadline) return reject(Error('Held face: '+[css.transform,css.filter,reduced,el.parentElement.className]));
+      requestAnimationFrame(inspect);
+    }
+    inspect();
+  }));
+  await page.mouse.up();
+  assert.equal(await center.isChecked(),true);
   await board.locator('.detail-close').tap();
   await board.locator('#task-detail[open]').waitFor({state:'hidden'});
 
@@ -239,13 +260,19 @@ try {
   await finish.tap();
   assert.equal(await finish.getAttribute('aria-pressed'),'false','tapping the track cannot complete by accident');
   await slideFinish(.4);
+  assert.equal(await page.locator('.task-confetti').count(),0);
   assert.equal(await finish.getAttribute('aria-pressed'),'false');
   await slideFinish(1);
   assert.equal(await finish.getAttribute('aria-pressed'),'true');
   assert.equal(await dial.getAttribute('data-mode'),'finished');
   assert.equal(await board.locator('.timer-button').isDisabled(),true);
   assert.equal(await page.evaluate(()=>oktiTaskBoard.list()[0].clock.deadline),null);
-  assert.ok(await board.locator('.finish-burst i').count()>0);
+  const confetti=page.locator('canvas.task-confetti');
+  const screen=await page.evaluate(()=>({w:innerWidth,h:innerHeight}));
+  const overlay=await confetti.boundingBox();
+  assert.ok(overlay && overlay.y===0 && overlay.x===0 && overlay.width>=screen.w-1 && overlay.height>=screen.h-1,
+    'The celebration covers the app, including the toolbar outside the board frame.');
+  assert.equal(await confetti.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   await board.locator('.detail-close').tap();
   await board.locator('#empty:visible').waitFor();
   await board.locator('#done').tap();

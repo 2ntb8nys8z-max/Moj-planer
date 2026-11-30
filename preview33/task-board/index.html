@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f4ee">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=d05d5ce002">
+  <link rel="stylesheet" href="board.css?v=c80c78c83f">
 </head>
 <body class="adhesive">
   <main>
@@ -49,11 +49,12 @@
                 <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint">
                   <span class="timer-glint" aria-hidden="true"></span><span class="timer-hand" aria-hidden="true"></span>
                 </div>
-                <button class="timer-button" type="button" aria-describedby="timer-readout">
+                <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
+                <div class="timer-face">
                   <span class="timer-unit" aria-hidden="true">godz. : min</span>
                   <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
                   <span class="timer-action" aria-hidden="true"></span>
-                </button>
+                </div>
               </div>
               <p id="timer-hint" class="visually-hidden">Przesuń palcem po obwodzie, żeby ustawić minuty.</p>
               <span class="timer-notice" role="status"></span>
@@ -66,7 +67,6 @@
                 <span id="finish-label">Przesuń, aby zakończyć</span>
                 <span class="finish-mark" aria-hidden="true">✓</span>
               </button>
-              <span class="finish-burst" aria-hidden="true"></span>
               <button id="entry" type="button">Otwórz pełny wpis <span aria-hidden="true">→</span></button>
               <p class="error" role="alert"></p>
             </div>
@@ -77,8 +77,9 @@
     </div>
   </dialog>
   <script src="odklejanie.js?v=9a696c457c"></script>
-  <script src="minutnik.js?v=244fabb88e"></script>
-  <script src="szczegoly.js?v=027cc8958f"></script>
+  <script src="minutnik.js?v=b26f16e3f0"></script>
+  <script src="celebration.js?v=6651fddfdb"></script>
+  <script src="szczegoly.js?v=71b41ad980"></script>
   <script src="board.js?v=e196e2ecf3"></script>
 </body>
 </html>
