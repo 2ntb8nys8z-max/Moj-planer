@@ -697,7 +697,7 @@ ZASADY PLANERA: Wydarzenie godzinowe wymaga początku i końca; koniec można po
 Przykład: pendingQuestion duration, startTime 17:00, użytkownik „A musi być określony czas?” => conversation wyjaśnia potrzebę końca i możliwość podania długości, nie zmienia godziny. „Dlaczego pytasz rano czy wieczorem?” => conversation wyjaśnia dwuznaczność, nie wybiera pory. Późniejsza odpowiedź użytkownika jest nadal odpowiedzią na aktywne pendingQuestion.`;
 
 // END PROMPTS
-const BUILD_ID="47d2deceb3f47c13";
+const BUILD_ID="b17e3d4169946bd3";
 function safeHeaderDecode(value){try{return decodeURIComponent(value)}catch(_){throw new PlannerApiError("Nieprawidłowy kontekst żądania.");}}
 // BEGIN DIALOGUE CORE
 // Pure dialogue state helpers, embedded into the deployable Worker by build.mjs.
@@ -1520,7 +1520,7 @@ var ShoppingWebPush = (() => {
     buildPushPayload: () => buildPushPayload
   });
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/uint8array-extras/index.js
+  // node_modules/uint8array-extras/index.js
   var objectToString = Object.prototype.toString;
   var uint8ArrayStringified = "[object Uint8Array]";
   var arrayBufferStringified = "[object ArrayBuffer]";
@@ -1612,7 +1612,7 @@ var ShoppingWebPush = (() => {
   }
   var byteToHexLookupTable = Array.from({ length: 256 }, (_, index) => index.toString(16).padStart(2, "0"));
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/utils.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/utils.js
   function encodeRecordSize(size) {
     const bytes = new Uint8Array(4);
     new DataView(bytes.buffer).setUint32(0, size);
@@ -1624,7 +1624,7 @@ var ShoppingWebPush = (() => {
     }
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/client-keys.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/client-keys.js
   async function deriveClientKeys(sub) {
     const bytes = base64ToUint8Array(sub.keys.p256dh);
     const authSecretBytes = base64ToUint8Array(sub.keys.auth);
@@ -1640,7 +1640,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/hkdf.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/hkdf.js
   function createHMAC(data) {
     const keyPromise = crypto.subtle.importKey("raw", data, {
       name: "HMAC",
@@ -1668,7 +1668,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/info.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/info.js
   function createKeyInfo(clientPublic, serverPublic) {
     return new Uint8Array([
       ...stringToUint8Array("WebPush: info\0"),
@@ -1680,7 +1680,7 @@ var ShoppingWebPush = (() => {
     return stringToUint8Array(`Content-Encoding: ${type}\0`);
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/local-keys.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/local-keys.js
   async function generateLocalKeys() {
     const keyPair = await crypto.subtle.generateKey({
       name: "ECDH",
@@ -1692,12 +1692,12 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/salt.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/salt.js
   async function getSalt() {
     return crypto.getRandomValues(new Uint8Array(16));
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/encrypt.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/encrypt.js
   var recordSize = 4096;
   var headerSize = 21 + 65;
   var maxPlaintextSize = recordSize - headerSize - 17;
@@ -1739,7 +1739,7 @@ var ShoppingWebPush = (() => {
     ]);
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/base64.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/base64.js
   function encodeBase64Url(value) {
     return uint8ArrayToBase64(toUint8Array(value), { urlSafe: true });
   }
@@ -1747,7 +1747,7 @@ var ShoppingWebPush = (() => {
     return encodeBase64Url(stringToUint8Array(JSON.stringify(obj)));
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/jwt.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/jwt.js
   async function sign(payload, key) {
     const headerStr = objectToBase64Url({
       typ: "JWT",
@@ -1765,7 +1765,7 @@ var ShoppingWebPush = (() => {
     return `${dataStr}.${encodeBase64Url(signature)}`;
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/vapid.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/vapid.js
   async function vapidHeaders(subscription, vapid) {
     invariant(vapid.subject, "Vapid subject is empty");
     invariant(vapid.privateKey, "Vapid private key is empty");
@@ -1795,7 +1795,7 @@ var ShoppingWebPush = (() => {
     };
   }
 
-  // ../../0b7b6fa45d72/okti-398/node_modules/@block65/webcrypto-web-push/dist/lib/payload.js
+  // node_modules/@block65/webcrypto-web-push/dist/lib/payload.js
   async function buildPushPayload(message, subscription, vapid) {
     const { headers } = await vapidHeaders(subscription, vapid);
     const body = await encryptNotification(subscription, stringToUint8Array(
