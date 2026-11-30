@@ -5,7 +5,7 @@ const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-
 let lists=[], active=0, busy=false, refreshing=false, changeVersion=0, toastTimer;
 const card=()=>lists[active];
 const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
-function notice(txt){$('notice').textContent=txt;$('notice').className='on';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').className='',4800);}
+function notice(txt,duration=4800){$('notice').textContent=txt;$('notice').className='on';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').className='',duration);}
 function close(){if($('panel').open)$('panel').close();}
 function panel(title){$('body').onchange=null;$('dialogTitle').textContent=title;$('body').replaceChildren();if(!$('panel').open)$('panel').showModal();return $('body');}
 function action(label,fn,{sub='',tail='',danger=false}={}){
@@ -299,10 +299,12 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
 
 let swipe = null;
 let suppressTap = false;
+let showedSwipeHint = false;
 
 function clearSwipe() {
   const previous = swipe;
   swipe = null;
+  previous?.listeners?.abort();
   delete sheet.dataset.swipeEdge;
   delete sheet.dataset.swipeReady;
   if (previous?.source === 'pointer' && document.body.hasPointerCapture(previous.id)) {
@@ -313,11 +315,21 @@ function clearSwipe() {
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
   if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
-  swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,
+  if (swipe) clearSwipe();
+  swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
     scrollTop:$('paperContent').scrollTop,threshold:(window.visualViewport?.width || window.innerWidth)/2};
 }
 
-function trackSwipe(point) {
+function readyToTurn(distance,vertical,time) {
+  if (distance <= vertical) return false;
+  if (distance > swipe.threshold) return true;
+  // A deliberate flick can start in the middle of a row, where a half-screen
+  // drag would run into the bezel. Slow drags and retractions keep their old boundary.
+  return !swipe.crossedHalf && distance >= 72 && distance >= vertical*1.5 &&
+    swipe.farthest-distance <= 12 && time-swipe.time <= 260;
+}
+
+function trackSwipe(point,time) {
   const dx = point.clientX - swipe.x;
   const distance = Math.abs(dx);
   const dy = Math.abs(point.clientY - swipe.y);
@@ -340,7 +352,10 @@ function trackSwipe(point) {
   }
   const edge = dx > 0 ? 'right' : 'left';
   if (sheet.dataset.swipeEdge !== edge) sheet.dataset.swipeEdge = edge;
-  sheet.toggleAttribute('data-swipe-ready',distance > swipe.threshold && distance > dy);
+  swipe.farthest = Math.max(swipe.farthest,distance);
+  if (distance > swipe.threshold && distance > dy) swipe.crossedHalf = true;
+  const ready = readyToTurn(distance,dy,time);
+  sheet.toggleAttribute('data-swipe-ready',ready);
 }
 
 function turnBySwipe(direction,speed) {
@@ -357,45 +372,69 @@ function turnBySwipe(direction,speed) {
 }
 
 function finishSwipe(point,event) {
-  const {x,y,time,threshold} = swipe;
-  clearSwipe();
+  const {x,y,time,threshold,crossedHalf} = swipe;
   const dx = point.clientX - x;
   const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
+  const ready = readyToTurn(distance,dy,event.timeStamp);
+  clearSwipe();
   if (Math.max(distance,dy) > 9 || elapsed >= 350) suppressTap = true;
   if (distance <= dy) return;
   if (!sheet.classList.contains('turnable')) {
     if (distance > 45) notice('Masz jedną otwartą listę zakupów.');
     return;
   }
-  if (distance > threshold) turnBySwipe(Math.sign(dx),distance/Math.max(1,elapsed));
+  if (ready) {
+    turnBySwipe(Math.sign(dx),distance/Math.max(1,elapsed));
+  } else if (!crossedHalf && !showedSwipeHint && distance >= threshold/2) {
+    showedSwipeHint = true;
+    notice('Przesuń szybko w bok albo powoli o ponad pół szerokości ekranu.',2200);
+  }
 }
 
-// A touch sequence stays attached to its original target even if the browser
-// cancels or retargets the parallel pointer events in the scrolling list.
+// A finger stays attached to the element it first touched. A row replaced
+// by a purchase update stops bubbling to the document before touchend.
+const touchEvents = ['touchmove','touchend','touchcancel'];
+function handleTouch(event) {
+  if (swipe?.source !== 'touch') return;
+  if (event.type === 'touchcancel' || event.touches.length > 1) {
+    suppressTap = true;
+    clearSwipe();
+    return;
+  }
+  const finger = event.changedTouches[0];
+  if (finger?.identifier !== swipe.id) return;
+  if (event.type === 'touchmove') {
+    trackSwipe(finger,event.timeStamp);
+    if (swipe?.horizontal && event.cancelable) event.preventDefault();
+  } else {
+    finishSwipe(finger,event);
+    if (suppressTap && event.cancelable) event.preventDefault();
+  }
+}
+function handleDetachedTouch(event) {
+  if (!event.currentTarget.isConnected) handleTouch(event);
+}
+
 document.addEventListener('touchstart',event=>{
   suppressTap = event.touches.length > 1;
-  if (suppressTap) clearSwipe();
-},{capture:true,passive:true});
-document.addEventListener('touchstart',event=>{
-  if (event.touches.length !== 1) return;
+  if (suppressTap) {
+    clearSwipe();
+    return;
+  }
   const finger = event.touches[0];
+  if (!finger) return;
   startSwipe('touch',finger.identifier,finger,event);
-},{passive:true});
-document.addEventListener('touchmove',event=>{
-  const finger = event.touches[0];
-  if (swipe?.source !== 'touch' || event.touches.length !== 1 || finger.identifier !== swipe.id) return;
-  trackSwipe(finger);
-  if (swipe?.horizontal && event.cancelable) event.preventDefault();
-},{passive:false});
-document.addEventListener('touchend',event=>{
-  const finger = event.changedTouches[0];
-  if (swipe?.source !== 'touch' || finger?.identifier !== swipe.id) return;
-  finishSwipe(finger,event);
-  if (suppressTap && event.cancelable) event.preventDefault();
-},{passive:false});
-document.addEventListener('touchcancel',clearSwipe,{passive:true});
+  if (swipe?.source !== 'touch') return;
+  swipe.listeners = new AbortController();
+  for (const type of touchEvents) {
+    finger.target.addEventListener(type,handleDetachedTouch,{passive:false,signal:swipe.listeners.signal});
+  }
+},{capture:true,passive:true});
+for (const type of touchEvents) {
+  document.addEventListener(type,handleTouch,{capture:true,passive:false});
+}
 
 document.addEventListener('pointerdown',event=>{
   if (event.isPrimary && event.button === 0 && swipe?.source !== 'touch') {
@@ -405,7 +444,7 @@ document.addEventListener('pointerdown',event=>{
 function ownsPointer(event) {
   return swipe?.source === 'pointer' && swipe.id === event.pointerId;
 }
-window.addEventListener('pointermove',event=>{ if (ownsPointer(event)) trackSwipe(event); });
+window.addEventListener('pointermove',event=>{ if (ownsPointer(event)) trackSwipe(event,event.timeStamp); });
 window.addEventListener('pointerup',event=>{ if (ownsPointer(event)) finishSwipe(event,event); });
 window.addEventListener('pointercancel',event=>{ if (ownsPointer(event)) clearSwipe(); });
 document.body.addEventListener('lostpointercapture',event=>{
@@ -418,7 +457,7 @@ document.addEventListener('pointerdown',event=>{
 window.addEventListener('blur',clearSwipe);
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) clearSwipe(); });
 document.addEventListener('click',event=>{
-  if (suppressTap && event.detail !== 0) {
+  if (suppressTap && (event.detail !== 0 || event.pointerType === 'touch')) {
     event.preventDefault();
     event.stopImmediatePropagation();
     suppressTap = false;

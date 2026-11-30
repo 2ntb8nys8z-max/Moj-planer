@@ -303,7 +303,9 @@ try{
       assert.equal(await title.textContent(),before);
       if (dx>=12 && dx>Math.abs(dy)) {
         assert.equal(await sheet.getAttribute('data-swipe-edge'),direction>0?'right':'left');
-        assert.equal(await sheet.evaluate(el=>el.hasAttribute('data-swipe-ready')),dx>page.viewportSize().width/2);
+        if (dx>page.viewportSize().width/2 || dx<72 || interval>260) {
+          assert.equal(await sheet.evaluate(el=>el.hasAttribute('data-swipe-ready')),dx>page.viewportSize().width/2);
+        }
       }
       assert.equal(await sheet.evaluate(el=>el.getBoundingClientRect().x),pose);
     }
@@ -312,9 +314,12 @@ try{
   await swipeList(1,[],{hold:true});
   assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
   const halfWidth=page.viewportSize().width/2;
+  await swipeList(1,[halfWidth-15],{interval:500});
+  assert.match(await paper.locator('#notice.on').textContent(),/ponad pół szerokości ekranu/);
+  assert.equal(await title.textContent(),privateTitle);
   for(const direction of [-1,1]){
     for(const moves of [[35],[halfWidth-1],[halfWidth],[halfWidth+18,halfWidth-1]]){
-      await swipeList(direction,moves);
+      await swipeList(direction,moves,{interval:500});
       assert.equal(await cover.count(),0);
       assert.equal(await title.textContent(),privateTitle);
     }
@@ -338,6 +343,24 @@ try{
     await cover.waitFor({state:'detached'});
     assert.equal(await title.textContent(),expected);
   }
+  // A purchase is saved while the user's next finger is still on a product.
+  const purchased=paper.locator('#bought .row');
+  const touched=await purchased.nth(1).elementHandle();
+  await touched.scrollIntoViewIfNeeded();
+  const rect=await touched.boundingBox(),x=Math.round(rect.x+30),y=Math.round(rect.y+22);
+  await purchased.first().tap();
+  await sendTouch('touchStart',x,y);
+  await sendTouch('touchMove',x+30,y);
+  await touched.waitForElementState('hidden');
+  assert.equal(await touched.evaluate(el=>el.isConnected),false,'the purchase refresh replaced the touch target');
+  await sendTouch('touchMove',x+halfWidth+16,y);
+  await sendTouch('touchEnd');
+  await paper.getByRole('heading',{name:'Do piekarni',exact:true}).waitFor();
+  await cover.waitFor({state:'detached'});
+  await checkReleasedTurn(-1,privateTitle);
+
+  await swipeList(1,[42,110,75]); // A fast motion that was pulled back.
+  assert.equal(await title.textContent(),privateTitle);
   await checkReleasedTurn(1,'Do piekarni');
   await checkReleasedTurn(-1,privateTitle);
   await swipeList(-1,[35,90,halfWidth+1],{interval:500});
@@ -357,6 +380,22 @@ try{
   await swipeList(1,[25,halfWidth+2],{target:'#boughtLabel'});
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do piekarni','touch can start on the purchased heading');
+  async function flickBetweenProductAndAuthor(direction,expected){
+    const row=paper.locator('#rows .row').first();
+    const name=await row.locator('.name').boundingBox(),author=await row.locator('.sig').first().boundingBox();
+    const x=Math.round((name.x+name.width+author.x)/2),y=Math.round(name.y+name.height/2);
+    const stamp=Date.now()/1000;
+    for(const [type,delta,ms] of [['touchStart',0,0],['touchMove',35,45],['touchMove',92,90],['touchEnd',92,125]]){
+      await touch.send('Input.dispatchTouchEvent',{type,timestamp:stamp+ms/1000,
+        touchPoints:type==='touchEnd'?[]:[{x:x+delta*direction,y}]});
+      if(type==='touchMove')assert.equal(await row.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+    }
+    await paper.getByRole('heading',{name:expected,exact:true}).waitFor();
+    await cover.waitFor({state:'detached'});
+  }
+  await flickBetweenProductAndAuthor(1,'Do warzywniaka');
+  await flickBetweenProductAndAuthor(-1,'Do piekarni');
+  assert.equal(await paper.locator('#rows .row').count(),1,'flicking the row did not purchase the product');
   await swipeList(1,[26,halfWidth+4],{target:'#choose'});
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the list chooser');
