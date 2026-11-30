@@ -329,15 +329,31 @@ try{
   }
   assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
   async function checkReleasedTurn(direction,expected){
+    const previous=await title.textContent();
     await swipeList(direction,[25,88,halfWidth+1]);
     const travel=await cover.evaluate(el=>{
       if (el.querySelectorAll('.paper-content').length!==1 || el.getAnimations({subtree:true}).length>2) {
         throw Error('A swipe must composite one sheet and one edge, even on a long list');
       }
-      const slide=el.getAnimations()[0].effect.getKeyframes();
-      const edge=el.lastElementChild.getAnimations()[0].effect.getKeyframes();
-      return {distance:new DOMMatrix(slide.at(-1).transform).e,slope:new DOMMatrix(edge.at(-1).transform).b};
+      const motion=el.getAnimations()[0];
+      const slide=motion.effect.getKeyframes();
+      const edge=el.querySelector('.swipe-lip').getAnimations()[0].effect.getKeyframes();
+      const duration=motion.effect.getTiming().duration;
+      const visibleAt=time=>{
+        motion.currentTime=time;
+        const r=el.getBoundingClientRect();
+        return Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left))/r.width;
+      };
+      motion.pause();
+      const early=visibleAt(160),mid=visibleAt(duration/2),end=visibleAt(duration-1);
+      motion.play();
+      return {early,mid,end,printed:el.querySelector('.snapshot-title').textContent,
+        distance:new DOMMatrix(slide.at(-1).transform).e,slope:new DOMMatrix(edge.at(-1).transform).b};
     });
+    assert.equal(travel.printed,previous,'the outgoing face still carries the previous list');
+    assert.ok(travel.early>.7 && travel.early<.99,'first frames show the printed sheet starting to slide');
+    assert.ok(travel.mid>.25 && travel.mid<.7,'both lists are visible halfway through the exit');
+    assert.ok(travel.end<.02,'the old sheet leaves the screen before cleanup');
     assert.ok(direction*travel.distance>halfWidth,'sheet exits toward the swipe');
     assert.ok(direction*travel.slope<-.1,'fast swipe lifts the edge in the direction of travel');
     await cover.waitFor({state:'detached'});
@@ -364,7 +380,8 @@ try{
   await checkReleasedTurn(1,'Do piekarni');
   await checkReleasedTurn(-1,privateTitle);
   await swipeList(-1,[35,90,halfWidth+1],{interval:500});
-  assert.equal(await cover.locator(':scope > *').count(),1,'slow turn slides the flat sheet');
+  assert.equal(await cover.locator('.swipe-lip').count(),0,'slow turn slides the flat sheet');
+  assert.equal(await cover.locator('.paper-content').count(),1);
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do warzywniaka');
   // Touch Events can outlive the corresponding pointer stream in a scrolling sheet.
@@ -413,6 +430,13 @@ try{
   await quickSwipe();
   await paper.getByRole('heading',{name:'Do piekarni',exact:true}).waitFor();
   await cover.waitFor({state:'detached'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await quickSwipe();
+  const fade=paper.locator('#deck > .departing');
+  const faded=await fade.evaluate(el=>el.getAnimations()[0].effect.getKeyframes().map(k=>[+k.opacity,k.transform]));
+  assert.deepEqual(faded,[[1,undefined],[0,undefined]],'reduced motion uses a stationary dissolve');
+  await fade.waitFor({state:'detached'});
+  assert.equal(await title.textContent(),'Do warzywniaka');
   await paper.locator('#choose').tap();
   await paper.locator('#panel').waitFor();
   assert.deepEqual(errors,[]);

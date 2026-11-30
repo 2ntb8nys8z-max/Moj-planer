@@ -191,6 +191,31 @@ function move(element, frames, duration, delay=0) {
   return animation;
 }
 
+function playSwipeFlight(duration) {
+  const flight = motion;
+  for (const animation of flight) {
+    animation.pause();
+    animation.currentTime = 0;
+  }
+  // Start with a painted sheet. A late mobile frame must not skip the
+  // entire reveal while the browser rasterizes the newly exposed paper.
+  let lastFrame, elapsed = 0;
+  function step(now) {
+    if (motion !== flight) return;
+    if (lastFrame !== undefined) {
+      elapsed += Math.min(72,(now-lastFrame)*flight[0].playbackRate);
+    }
+    lastFrame = now;
+    if (elapsed >= duration) {
+      for (const animation of flight) animation.finish();
+      return;
+    }
+    for (const animation of flight) animation.currentTime = elapsed;
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
 async function whenSettled(number) {
   await Promise.allSettled(motion.map(a => a.finished));
   if (number !== transitionNumber) return;
@@ -262,7 +287,7 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   if (index === active) return;
   settle();
   const number = transitionNumber;
-  const animate = !reducedMotion.matches && typeof sheet.animate === 'function';
+  const animate = typeof sheet.animate === 'function' && (swipeSpeed !== null || !reducedMotion.matches);
   const oldIndex = active;
   const startingPose = sheet.style.transform;
   const raisedFrom = $('underlays').querySelector('[data-list-index="'+index+'"]')?.style.transform;
@@ -271,7 +296,11 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   }
   const previous = animate ? takeSnapshot() : null;
   const content = $('paperContent');
-  const previousScroll = content.scrollTop;
+  if (previous) {
+    // Cover the stack before changing the title, rows and order underneath.
+    deck.append(previous);
+    previous.querySelector('.paper-content').scrollTop = content.scrollTop;
+  }
   active = index;
   $('finished').open = true;
   render();
@@ -279,20 +308,21 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   content.scrollTop = 0;
   window.scrollTo(0,0);
   if (!animate) return;
-  deck.append(previous);
-  previous.querySelector('.paper-content').scrollTop = previousScroll;
   deck.inert = true;
   const target = sheet.style.transform;
-  if (placingNew) {
+  if (reducedMotion.matches) {
+    motion.push(previous.animate([{opacity:1},{opacity:0}],{duration:170,fill:'both'}));
+  } else if (placingNew) {
     const tucked = $('underlays').querySelector('[data-list-index="'+oldIndex+'"]')?.style.transform || startingPose;
     previous.classList.add('under-new');
     move(previous,[{transform:startingPose},{transform:tucked}],510);
     liftIncomingEdge(sheet,2.16,arrivalPath(sheet,target));
   } else {
-    const duration = swipeSpeed === null ? 1470 : 320;
+    const duration = swipeSpeed === null ? 1470 : 680;
     const curl = swipeSpeed === null ? 1 : Math.max(0,Math.min(1,(swipeSpeed-.16)/.95));
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
     motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl,swipe:swipeSpeed !== null}));
+    if (swipeSpeed !== null) playSwipeFlight(duration);
   }
   whenSettled(number);
 }
@@ -364,7 +394,7 @@ function turnBySwipe(direction,speed) {
   if (current < 0 || open.length < 2) return;
   if (deck.inert) {
     queuedSwipes.push({direction,speed});
-    for (const animation of motion) animation.playbackRate = 2;
+    for (const animation of motion) animation.playbackRate = 1.35;
     return;
   }
   const next = open[(current + direction + open.length) % open.length];

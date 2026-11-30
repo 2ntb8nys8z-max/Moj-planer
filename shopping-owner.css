@@ -92,4 +92,10 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 #sheet[data-swipe-ready]::after{opacity:1;width:15px}
 #sheet[data-swipe-edge="right"]::after,.swipe-lip.right{right:0;--lip-angle:90deg;transform-origin:right center}
 #sheet[data-swipe-edge="left"]::after,.swipe-lip.left{left:0;--lip-angle:270deg;transform-origin:left center}
-.swipe-lip{z-index:4;width:6%;will-change:transform,opacity}
+.deck .swipe-sheet{will-change:transform;filter:none}
+.swipe-sheet::before{filter:drop-shadow(2px 7px 5px #39241357)}
+.swipe-lip{
+  z-index:4;width:clamp(22px,8%,42px);will-change:transform,opacity;
+  background:linear-gradient(var(--lip-angle),transparent,#8b79612d 28%,#a590703b 51%,#fff9eac9 81%,#cdbda37d 96%,transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 11%,#000 87%,transparent);
+}
