@@ -153,11 +153,15 @@ try {
       const width=el.offsetWidth, height=el.offsetHeight, pointer=el.probePointer;
       const leftToRight=Math.sin(parseFloat(el.style.getPropertyValue('--peel-direction')))>0;
       const corner=new w.DOMPoint(leftToRight?0:width,0), center=new w.DOMPoint(width/2,height/2);
-      const project=(band,point)=>point.matrixTransform(new w.DOMMatrix(band.style.transform));
-      const middle=face.children[Math.floor(face.children.length/2)];
-      const rest=project(face.firstChild,corner), grip=project(middle,center);
+      const bands=[...face.querySelectorAll('.paper-strip')];
+      const project=(band,point)=>{
+        const warped=point.matrixTransform(new w.DOMMatrix(band.style.transform));
+        return warped.matrixTransform(new w.DOMMatrix(band.parentElement.style.transform || undefined));
+      };
+      const middle=bands[Math.floor(bands.length/2)];
+      const rest=project(bands[0],corner), grip=project(middle,center);
       const cast=project(shadow.firstChild,corner);
-      const offset=()=>project(face.firstChild,corner).x-rest.x;
+      const offset=()=>project(bands[0],corner).x-rest.x;
       let gripDrift=0, right=[], left=[];
       async function sample(dx,series){
         el.dispatchEvent(new w.PointerEvent('pointermove',{bubbles:true,isPrimary:true,buttons:1,

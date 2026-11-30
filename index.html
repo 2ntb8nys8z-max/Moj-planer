@@ -689,7 +689,7 @@ const oktiTaskBoard = (() => {
     const frame = document.createElement('iframe');
     frame.title = 'Tablica zadań Okti';
     const target = isTaskPaper(idea) ? '#' + encodeURIComponent(JSON.stringify(idea.id)) : '';
-    frame.src = 'task-board/index.html?v=e44dc15afc' + target;
+    frame.src = 'task-board/index.html?v=46305a8a8c' + target;
     dialog.replaceChildren(frame);
     if (dialog.parentElement.classList.contains('app')) dialog.show();
     else dialog.showModal();

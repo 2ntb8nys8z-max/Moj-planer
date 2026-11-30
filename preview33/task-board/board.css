@@ -68,12 +68,13 @@
 .note:active, .note.lift, .note.peeling { will-change: translate; }
 .adhesive .note.peeling::before { opacity: var(--contact, 1); transition: none; transform: none; }
 .note.peeling::after, .note.peeling > img, .note.peeling > .title, .note.peeling > .minutes { visibility: hidden; }
-.peel-face, .peel-shadow, .paper-strip {
+.peel-face, .peel-shadow, .peel-panel, .paper-strip {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.peel-face > .paper-strip, .peel-shadow { will-change: transform; }
+.peel-panel { transform-origin: 0 0; }
+.peel-panel, .peel-shadow { will-change: transform; }
 .peel-shadow {
   z-index: -1;
   filter: blur(var(--penumbra, 2px));

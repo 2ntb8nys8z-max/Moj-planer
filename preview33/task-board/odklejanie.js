@@ -6,6 +6,7 @@ const paperPeel = (() => {
   const states = new WeakMap();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const sliceCount = 16;
+  const slicesPerPanel = 4;
   const clamp01 = n => Math.max(0, Math.min(1, n));
   const smooth = n => { const t = clamp01(n); return t * t * (3 - 2 * t); };
 
@@ -20,7 +21,7 @@ const paperPeel = (() => {
     face.setAttribute('aria-hidden', 'true');
     shadow.setAttribute('aria-hidden', 'true');
     const content = [...note.children];
-    const bands = [];
+    const bands = [], panels = [];
     for (let i = 0; i < sliceCount; i++) {
       const start = length * i / sliceCount, end = length * (i + 1) / sliceCount;
       const around = width + height;
@@ -34,7 +35,13 @@ const paperPeel = (() => {
       part.style.clipPath = clip;
       const silhouette = part.cloneNode(false);
       for (const child of content) part.append(child.cloneNode(true));
-      face.append(part);
+      if (i % slicesPerPanel === 0) {
+        const panel=document.createElement('span');
+        panel.className='peel-panel';
+        face.append(panel);
+        panels.push(panel);
+      }
+      panels[panels.length-1].append(part);
       shadow.append(silhouette);
       bands.push({start, end, part, silhouette});
     }
@@ -42,8 +49,9 @@ const paperPeel = (() => {
     note.style.setProperty('--peel-direction', Math.atan2(dx, -dy) + 'rad');
     note.classList.add('peeling');
     const points = Array.from({length:sliceCount+1}, (_,i)=>({distance:length*i/sliceCount}));
+    const edges=points.filter((_,i)=>i%slicesPerPanel===0);
     const spring = () => ({offset:0,velocity:0,tip:0});
-    return {note, face, shadow, dx, dy, origin, length, width, height, bands, points,
+    return {note, face, shadow, dx, dy, origin, length, width, height, bands, points, panels, edges,
       horizontal:spring(), vertical:spring(), amount:0, bend:.96, frame:0, transition:null};
   }
 
@@ -58,6 +66,7 @@ const paperPeel = (() => {
     const localY = s.height/2 - cx*s.sin + cy*s.cos;
     s.shadow.style.transformOrigin=localX+'px '+localY+'px';
     const grip = clamp01((localX*s.dx + localY*s.dy - s.origin) / s.length);
+    s.gripNormal=s.origin+grip*s.length;
     s.gripBand = Math.min(sliceCount-1,Math.floor(grip*sliceCount));
     s.gripMix = grip*sliceCount - s.gripBand;
     const reach = Math.max(grip,1-grip);
@@ -87,6 +96,17 @@ const paperPeel = (() => {
     s.anchorX = a.faceX + (b.faceX-a.faceX)*s.gripMix;
     s.anchorY = a.faceY + (b.faceY-a.faceY)*s.gripMix;
 
+    for (let i=0;i<s.bands.length;i++) {
+      const band=s.bands[i], a=s.points[i], b=s.points[i+1];
+      band.part.style.transform=matrix(s,s.origin+a.distance,b.distance-a.distance,
+        a.faceX-s.anchorX,a.faceY-s.anchorY,b.faceX-s.anchorX,b.faceY-s.anchorY);
+      band.silhouette.style.transform=matrix(s,s.origin+a.distance,b.distance-a.distance,
+        a.shadowX-s.anchorX,a.shadowY-s.anchorY,b.shadowX-s.anchorX,b.shadowY-s.anchorY);
+    }
+    for (const p of s.edges) {
+      p.normal=s.origin+p.distance+dx*(p.faceX-s.anchorX)+dy*(p.faceY-s.anchorY);
+    }
+
     const crease = front/length*100, light = clamp01(amount*4);
     note.style.setProperty('--contact',1-smooth(amount/.85));
     note.style.setProperty('--cast',.265*smooth(amount/.5));
@@ -98,37 +118,33 @@ const paperPeel = (() => {
     note.style.setProperty('--turn-shade',.15*bend*light);
   }
 
-  function draw(s, shapeChanged) {
-    // Reuse the curved sheet and its projected shadow while it travels.
+  // At full lift the sixteen curled strips are already painted. Move only four
+  // cached panels; their shared boundaries meet along the projected crease lines.
+  function draw(s) {
     const bounded = n => 8*Math.tanh(n/8)*s.amount;
-    const x = bounded(s.horizontal.offset), y = bounded(s.vertical.offset);
-    const tipX = bounded(s.horizontal.tip), tipY = bounded(s.vertical.tip);
-    // The blurred cast follows broad movement; its silhouette stays rasterized
-    // between changes to the underlying curl.
+    const x=bounded(s.horizontal.offset), y=bounded(s.vertical.offset);
+    const tipX=bounded(s.horizontal.tip), tipY=bounded(s.vertical.tip);
     s.shadow.style.transform='translate('+(.32*tipX)+'px,'+(.32*tipY+.08*Math.abs(tipX))+'px) skewX('+(.11*tipX)+'deg)';
-    let faceX,faceY;
-    for (let i=0;i<s.points.length;i++) {
-      const p = s.points[i];
-      const flexX = p.weight*(x+(tipX-x)*p.reach);
-      const flexY = p.weight*(y+(tipY-y)*p.reach);
-      const rise = -.55*flexY - .4*s.dx*flexX;
-      const fx = p.faceX-s.anchorX+flexX-.065*rise, fy = p.faceY-s.anchorY+flexY-.22*rise;
-      if (i) {
-        const band = s.bands[i-1];
-        band.part.style.transform = matrix(s,band,faceX,faceY,fx,fy);
-        if (shapeChanged) {
-          const prev=s.points[i-1];
-          band.silhouette.style.transform = matrix(s,band,prev.shadowX-s.anchorX,prev.shadowY-s.anchorY,
-            p.shadowX-s.anchorX,p.shadowY-s.anchorY);
-        }
-      }
-      faceX=fx; faceY=fy;
+    for (const p of s.edges) {
+      const flexX=p.weight*(x+(tipX-x)*p.reach), flexY=p.weight*(y+(tipY-y)*p.reach);
+      const rise=-.55*flexY-.4*s.dx*flexX;
+      p.flexX=flexX-.065*rise;
+      p.flexY=flexY-.22*rise;
+    }
+    const held=Math.floor(s.gripBand/slicesPerPanel);
+    const lo=s.edges[held], hi=s.edges[held+1];
+    const fraction=clamp01((s.gripNormal-lo.normal)/(hi.normal-lo.normal));
+    const gripX=lo.flexX+(hi.flexX-lo.flexX)*fraction;
+    const gripY=lo.flexY+(hi.flexY-lo.flexY)*fraction;
+    for (let i=0;i<s.panels.length;i++) {
+      const a=s.edges[i], b=s.edges[i+1];
+      s.panels[i].style.transform=matrix(s,a.normal,b.normal-a.normal,
+        a.flexX-gripX,a.flexY-gripY,b.flexX-gripX,b.flexY-gripY);
     }
   }
 
-  function matrix(s, band, ax, ay, bx, by) {
-    const sx=(bx-ax)/(band.end-band.start), sy=(by-ay)/(band.end-band.start);
-    const at=s.origin+band.start;
+  function matrix(s, at, span, ax, ay, bx, by) {
+    const sx=(bx-ax)/span, sy=(by-ay)/span;
     return 'matrix('+[1+sx*s.dx,sy*s.dx,sx*s.dy,1+sy*s.dy,ax-sx*at,ay-sy*at].join(',')+')';
   }
 
@@ -175,7 +191,7 @@ const paperPeel = (() => {
       }
       shape(s);
     }
-    draw(s,Boolean(t));
+    draw(s);
     if (s.transition || movingX || movingY) queue(s);
   }
 
