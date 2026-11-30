@@ -41,89 +41,183 @@ const paperPeel = (() => {
     note.append(shadow, face);
     note.style.setProperty('--peel-direction', Math.atan2(dx, -dy) + 'rad');
     note.classList.add('peeling');
-    return {note, face, shadow, dx, dy, origin, length, bands, amount:0, bend:.96, frame:0};
+    const points = Array.from({length:sliceCount+1}, (_,i)=>({distance:length*i/sliceCount}));
+    const spring = () => ({offset:0,velocity:0,tip:0});
+    return {note, face, shadow, dx, dy, origin, length, width, height, bands, points,
+      horizontal:spring(), vertical:spring(), amount:0, bend:.96, frame:0, transition:null};
   }
 
-  function paint(s) {
-    const {note, length, origin, dx, dy, amount, bend} = s;
+  function setGrip(s, x, y, bounds) {
+    // Undo the sheet's resting rotation before locating the finger on the paper.
+    const elementStyle = getComputedStyle(s.note);
+    const angle = parseFloat(elementStyle.getPropertyValue('--angle')) * Math.PI / 180;
+    s.cos = Math.cos(angle);
+    s.sin = Math.sin(angle);
+    const cx = x - (bounds.left+bounds.width/2), cy = y - (bounds.top+bounds.height/2);
+    const localX = s.width/2 + cx*s.cos + cy*s.sin;
+    const localY = s.height/2 - cx*s.sin + cy*s.cos;
+    s.shadow.style.transformOrigin=localX+'px '+localY+'px';
+    const grip = clamp01((localX*s.dx + localY*s.dy - s.origin) / s.length);
+    s.gripBand = Math.min(sliceCount-1,Math.floor(grip*sliceCount));
+    s.gripMix = grip*sliceCount - s.gripBand;
+    const reach = Math.max(grip,1-grip);
+    for (const p of s.points) {
+      // Keep both boundaries of the touched strip still. Nearby fibres flex less.
+      p.reach = clamp01((Math.abs(p.distance/s.length-grip)-1/sliceCount)/(reach-1/sliceCount));
+      p.weight = p.reach*p.reach;
+    }
+  }
+
+  function shape(s) {
+    const {note,length,dx,dy,amount,bend} = s;
     const front = length * (1 - 1.10 * amount);
-    const arc = length * .47;
-    const radius = arc / bend;
-    const float = smooth((amount - .64) / .36) * 7;
-    function crossSection(distance) {
-      const lifted = Math.max(0, distance - front);
-      const curved = Math.min(arc, lifted);
-      const angle = curved / radius;
-      const tail = lifted - curved;
-      return {along: radius * Math.sin(angle) + tail * Math.cos(angle) - lifted,
-              z: float + radius * (1 - Math.cos(angle)) + tail * Math.sin(angle)};
+    const arc = length * .47, radius = arc / bend;
+    const float = smooth((amount - .64) / .36) * 12;
+    for (const p of s.points) {
+      const lifted = Math.max(0,p.distance-front), curved = Math.min(arc,lifted);
+      const angle = curved/radius, tail = lifted-curved;
+      const along = radius*Math.sin(angle) + tail*Math.cos(angle) - lifted;
+      const z = float + radius*(1-Math.cos(angle)) + tail*Math.sin(angle);
+      p.faceX = dx*along - .065*z;
+      p.faceY = dy*along - .22*z;
+      p.shadowX = dx*along + .20*z;
+      p.shadowY = dy*along + .25*z;
     }
-    // The in-plane displacement varies only along the peel direction. Between
-    // two sections that displacement is an affine map of the original face.
-    function project(band, a, b, vx, vy) {
-      const ax = dx * a.along + vx * a.z, ay = dy * a.along + vy * a.z;
-      const bx = dx * b.along + vx * b.z, by = dy * b.along + vy * b.z;
-      const sx = (bx - ax) / (band.end - band.start);
-      const sy = (by - ay) / (band.end - band.start);
-      const at = origin + band.start;
-      return 'matrix(' + [1 + sx*dx, sy*dx, sx*dy, 1 + sy*dy, ax - sx*at, ay - sy*at].join(',') + ')';
-    }
-    let a = crossSection(0);
-    for (const band of s.bands) {
-      const b = crossSection(band.end);
-      band.part.style.transform = project(band, a, b, -.065, -.22);
-      band.silhouette.style.transform = project(band, a, b, .24, .32);
-      a = b;
-    }
-    const crease = front / length * 100;
-    const light = clamp01(amount * 4);
-    note.style.setProperty('--contact', 1 - smooth(amount / .85));
-    note.style.setProperty('--cast', .27 * smooth(amount / .36));
-    note.style.setProperty('--penumbra', (1.3 + 3.2 * amount) + 'px');
-    note.style.setProperty('--crease-start', crease + '%');
-    note.style.setProperty('--crease-light', (crease + 19) + '%');
-    note.style.setProperty('--crease-end', (crease + 49) + '%');
-    note.style.setProperty('--glint', .21 * bend * light);
-    note.style.setProperty('--turn-shade', .15 * bend * light);
+    const a = s.points[s.gripBand], b = s.points[s.gripBand+1];
+    s.anchorX = a.faceX + (b.faceX-a.faceX)*s.gripMix;
+    s.anchorY = a.faceY + (b.faceY-a.faceY)*s.gripMix;
+
+    const crease = front/length*100, light = clamp01(amount*4);
+    note.style.setProperty('--contact',1-smooth(amount/.85));
+    note.style.setProperty('--cast',.265*smooth(amount/.5));
+    note.style.setProperty('--penumbra',(1.3+7.5*smooth(amount))+'px');
+    note.style.setProperty('--crease-start',crease+'%');
+    note.style.setProperty('--crease-light',(crease+19)+'%');
+    note.style.setProperty('--crease-end',(crease+49)+'%');
+    note.style.setProperty('--glint',.21*bend*light);
+    note.style.setProperty('--turn-shade',.15*bend*light);
   }
 
-  function animate(s, lifting) {
-    cancelAnimationFrame(s.frame);
-    const start = performance.now(), from = s.amount, fromBend = s.bend;
-    const target = lifting ? 1 : 0;
-    const duration = Math.max(100, (lifting ? 620 : 470) * Math.abs(target - from));
-    function tick(now) {
-      const t = clamp01((now - start) / duration), eased = smooth(t);
-      s.amount = from + (target - from) * eased;
-      if (lifting) {
-        const peak = 1.19 - .71 * smooth((s.amount - .65) / .35);
-        s.bend = fromBend + (peak - fromBend) * smooth(t / .32);
-      } else {
-        s.bend = fromBend + (.74 - fromBend) * eased;
+  function draw(s, shapeChanged) {
+    // Reuse the curved sheet and its projected shadow while it travels.
+    const bounded = n => 8*Math.tanh(n/8)*s.amount;
+    const x = bounded(s.horizontal.offset), y = bounded(s.vertical.offset);
+    const tipX = bounded(s.horizontal.tip), tipY = bounded(s.vertical.tip);
+    // The blurred cast follows broad movement; its silhouette stays rasterized
+    // between changes to the underlying curl.
+    s.shadow.style.transform='translate('+(.32*tipX)+'px,'+(.32*tipY+.08*Math.abs(tipX))+'px) skewX('+(.11*tipX)+'deg)';
+    let faceX,faceY;
+    for (let i=0;i<s.points.length;i++) {
+      const p = s.points[i];
+      const flexX = p.weight*(x+(tipX-x)*p.reach);
+      const flexY = p.weight*(y+(tipY-y)*p.reach);
+      const rise = -.55*flexY - .4*s.dx*flexX;
+      const fx = p.faceX-s.anchorX+flexX-.065*rise, fy = p.faceY-s.anchorY+flexY-.22*rise;
+      if (i) {
+        const band = s.bands[i-1];
+        band.part.style.transform = matrix(s,band,faceX,faceY,fx,fy);
+        if (shapeChanged) {
+          const prev=s.points[i-1];
+          band.silhouette.style.transform = matrix(s,band,prev.shadowX-s.anchorX,prev.shadowY-s.anchorY,
+            p.shadowX-s.anchorX,p.shadowY-s.anchorY);
+        }
       }
-      paint(s);
-      if (t < 1) s.frame = requestAnimationFrame(tick);
-      else if (!lifting) {
-        s.face.remove();
-        s.shadow.remove();
-        s.note.classList.remove('peeling');
-        states.delete(s.note);
-      }
+      faceX=fx; faceY=fy;
     }
-    tick(start);
   }
+
+  function matrix(s, band, ax, ay, bx, by) {
+    const sx=(bx-ax)/(band.end-band.start), sy=(by-ay)/(band.end-band.start);
+    const at=s.origin+band.start;
+    return 'matrix('+[1+sx*s.dx,sy*s.dx,sx*s.dy,1+sy*s.dy,ax-sx*at,ay-sy*at].join(',')+')';
+  }
+
+  function advance(axis, dt) {
+    // Exact damped-spring step. The free tip follows the bend slightly later.
+    const x=axis.offset, v=axis.velocity;
+    const decay=Math.exp(-11*dt), c=Math.cos(17*dt), k=Math.sin(17*dt)/17;
+    axis.offset=decay*(x*c+(v+11*x)*k);
+    axis.velocity=decay*(v*c-(11*v+410*x)*k);
+    axis.tip+=(axis.offset-axis.tip)*(1-Math.exp(-22*dt));
+    if (Math.abs(axis.offset)<.025 && Math.abs(axis.velocity)<.4 && Math.abs(axis.tip)<.025) {
+      axis.offset=0; axis.velocity=0; axis.tip=0;
+      return false;
+    }
+    return true;
+  }
+
+  function clear(s) {
+    cancelAnimationFrame(s.frame);
+    s.face.remove(); s.shadow.remove();
+    s.note.classList.remove('peeling');
+    states.delete(s.note);
+  }
+  function queue(s) {
+    if (!s.frame) {
+      s.frame=requestAnimationFrame(now=>tick(s,now));
+    }
+  }
+  function tick(s,now) {
+    s.frame=0;
+    if (reducedMotion.matches || !s.note.isConnected) { clear(s); return; }
+    const dt=Math.max(0,(now-s.lastTime)/1000);
+    s.lastTime=now;
+    const movingX=advance(s.horizontal,dt), movingY=advance(s.vertical,dt);
+    const t=s.transition;
+    if (t) {
+      const progress=clamp01((now-t.start)/t.duration), eased=smooth(progress);
+      s.amount=t.from+(t.target-t.from)*eased;
+      const peak=1.19-.71*smooth((s.amount-.65)/.35);
+      s.bend=t.fromBend+((t.lifting?peak:.74)-t.fromBend)*(t.lifting?smooth(progress/.32):eased);
+      if (progress===1) {
+        s.transition=null;
+        if (!t.lifting) { clear(s); return; }
+      }
+      shape(s);
+    }
+    draw(s,Boolean(t));
+    if (s.transition || movingX || movingY) queue(s);
+  }
+
+  function animate(s,lifting) {
+    cancelAnimationFrame(s.frame);
+    const start=performance.now(), target=lifting?1:0;
+    s.lastTime=start;
+    s.transition={start,target,lifting,from:s.amount,fromBend:s.bend,
+      duration:Math.max(100,(lifting?620:470)*Math.abs(target-s.amount))};
+    tick(s,start);
+  }
+
+  reducedMotion.addEventListener('change',()=>{
+    if (reducedMotion.matches) for(const note of document.querySelectorAll('.note.peeling')) {
+      const s=states.get(note);
+      if (s) clear(s);
+    }
+  });
   return {
-    lift(note, x) {
+    lift(note,x,y) {
       if (reducedMotion.matches) return;
-      const bounds = note.getBoundingClientRect();
-      const direction = x < bounds.left + bounds.width / 2 ? -1 : 1;
-      let s = states.get(note);
-      if (!s) { s = makeSurface(note, direction); states.set(note, s); }
-      animate(s, true);
+      const bounds=note.getBoundingClientRect();
+      let s=states.get(note);
+      if (!s) {
+        s=makeSurface(note,x<bounds.left+bounds.width/2?-1:1);
+        states.set(note,s);
+      }
+      setGrip(s,x,y,bounds);
+      animate(s,true);
+    },
+    move(note,dx,dy) {
+      const s=states.get(note);
+      if (!s || (!dx && !dy)) return;
+      const impulse=(axis,delta)=>{axis.velocity=Math.max(-155,Math.min(155,axis.velocity-5.5*delta));};
+      impulse(s.horizontal,dx*s.cos+dy*s.sin);
+      impulse(s.vertical,-dx*s.sin+dy*s.cos);
+      if (!s.frame) s.lastTime=performance.now();
+      queue(s);
     },
     stick(note) {
-      const s = states.get(note);
-      if (s) animate(s, false);
+      const s=states.get(note);
+      if (s) animate(s,false);
     }
   };
 })();

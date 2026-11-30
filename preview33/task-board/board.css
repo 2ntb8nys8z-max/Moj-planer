@@ -62,6 +62,9 @@
 
 
 .adhesive .note.lift { transform: rotate(var(--angle)); }
+@media (prefers-reduced-motion: reduce) {
+  .adhesive .note.lift::before { opacity:.72; transform:translate(4px,8px); filter:blur(4px); transition:none; }
+}
 .note:active, .note.lift, .note.peeling { will-change: translate; }
 .adhesive .note.peeling::before { opacity: var(--contact, 1); transition: none; transform: none; }
 .note.peeling::after, .note.peeling > img, .note.peeling > .title, .note.peeling > .minutes { visibility: hidden; }
@@ -70,6 +73,7 @@
   inset: 0;
   pointer-events: none;
 }
+.peel-face > .paper-strip, .peel-shadow { will-change: transform; }
 .peel-shadow {
   z-index: -1;
   filter: blur(var(--penumbra, 2px));

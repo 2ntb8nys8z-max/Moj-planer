@@ -143,6 +143,9 @@ function carryFrame(g, now) {
     g.remainder = 0;
   }
   followFinger(g,canScroll ? window.scrollY : scroll);
+  paperPeel.move(g.card.note,g.cx-g.lastPointerX,g.cy-g.lastPointerY);
+  g.lastPointerX=g.cx;
+  g.lastPointerY=g.cy;
 }
 function finish(cancelled) {
   if (!drag) return;
@@ -185,7 +188,9 @@ board.addEventListener('pointerdown', e => {
     note.style.zIndex = ++topLayer;
     note.setPointerCapture(g.id);
     note.classList.add('lift');
-    paperPeel.lift(note,g.x);
+    g.lastPointerX=g.x;
+    g.lastPointerY=g.y;
+    paperPeel.lift(note,g.x,g.y);
     scheduleCarry(g);
   },400);
 });

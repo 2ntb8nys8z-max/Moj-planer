@@ -144,6 +144,39 @@ try {
     assert.equal(sample.reads,0,'Movement uses the board bounds measured at lift');
     assert.equal(sample.writes,0,'Input samples wait for one display update');
     assert.ok(Math.abs(sample.dx-16)<1 && Math.abs(sample.dy-8)<1,'Frame follows the latest finger position');
+    const wave=await note.evaluate(async el=>{
+      const w=el.ownerDocument.defaultView;
+      const frame=()=>new Promise(resolve=>w.requestAnimationFrame(resolve));
+      const pause=ms=>new Promise(resolve=>w.setTimeout(resolve,ms));
+      await pause(1100); await frame(); await frame(); // Let the initial peel and the previous drag impulse finish.
+      const face=el.querySelector('.peel-face'), shadow=el.querySelector('.peel-shadow');
+      const width=el.offsetWidth, height=el.offsetHeight, pointer=el.probePointer;
+      const leftToRight=Math.sin(parseFloat(el.style.getPropertyValue('--peel-direction')))>0;
+      const corner=new w.DOMPoint(leftToRight?0:width,0), center=new w.DOMPoint(width/2,height/2);
+      const project=(band,point)=>point.matrixTransform(new w.DOMMatrix(band.style.transform));
+      const middle=face.children[Math.floor(face.children.length/2)];
+      const rest=project(face.firstChild,corner), grip=project(middle,center);
+      const cast=project(shadow.firstChild,corner);
+      const offset=()=>project(face.firstChild,corner).x-rest.x;
+      let gripDrift=0, right=[], left=[];
+      async function sample(dx,series){
+        el.dispatchEvent(new w.PointerEvent('pointermove',{bubbles:true,isPrimary:true,buttons:1,
+          pointerId:pointer.pointerId,pointerType:pointer.pointerType,clientX:pointer.x+dx,clientY:pointer.y+8}));
+        await frame();
+        series.push(offset());
+        const here=project(middle,center);
+        gripDrift=Math.max(gripDrift,Math.hypot(here.x-grip.x,here.y-grip.y));
+      }
+      for(const x of [24,32,40,48,56,64,64,64,64])await sample(x,right);
+      for(const x of [54,44,34,24,14,4,0,0,0,0,0])await sample(x,left);
+      await pause(1100); await frame(); await frame();
+      return {lag:Math.min(...right),rebound:Math.max(...left),gripDrift,restError:Math.abs(offset()),
+        shadowGap:cast.y-rest.y,opacity:Number(getComputedStyle(shadow).opacity)};
+    });
+    console.log('Paper flex (CSS pixels):',JSON.stringify(wave));
+    assert.ok(wave.lag<-.35 && wave.lag>-14 && wave.rebound>.35 && wave.rebound<14,'Free edge follows both directions of travel');
+    assert.ok(wave.gripDrift<.1 && wave.restError<.1,'The held point stays fixed and the wave settles');
+    assert.ok(wave.opacity>.15 && wave.shadowGap>3,'The elevated sheet casts a separate shadow');
   }
   if (useWebKit) {
     await page.mouse.move(point.x,point.y);
@@ -287,6 +320,13 @@ try {
   assert.equal(await next.evaluate(()=>window.positionWrites),1);
   const dropped=await first.boundingBox();
   assert.ok(Math.abs(dropped.x-originBox.x-28)<1 && Math.abs(dropped.y-originBox.y-32)<1);
+  await next.emulateMedia({reducedMotion:'reduce'});
+  await next.mouse.move(dropped.x+dropped.width/2,dropped.y+dropped.height/2);
+  await next.mouse.down();
+  await returned.locator('.note.lift').waitFor();
+  assert.equal(await returned.locator('.peel-face, .peel-shadow').count(),0);
+  assert.ok(await first.evaluate(el=>Number(getComputedStyle(el,'::before').opacity)>.3));
+  await next.mouse.up();
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();
