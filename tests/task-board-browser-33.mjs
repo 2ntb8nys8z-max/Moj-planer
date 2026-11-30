@@ -101,7 +101,9 @@ try {
   await ring.press('PageUp');
   assert.equal(await board.locator('.timer-value').innerText(),'00:06');
   const center=board.locator('.timer-button');
-  const face=board.locator('.timer-face');
+  const face=board.locator('.timer-mechanism');
+  assert.equal(await face.evaluate(el=>[el.parentElement,...el.querySelectorAll('.timer-face')].every(layer=>getComputedStyle(layer).backgroundImage==='none')),true);
+  assert.equal(await face.locator('.timer-value, .timer-hand, .timer-glint').count(),3);
   assert.equal(await center.getAttribute('switch'),'');
   assert.equal(await center.isChecked(),false);
   await center.scrollIntoViewIfNeeded();
@@ -239,9 +241,27 @@ try {
   const finish = board.locator('#task-finished');
   const dial = board.locator('.timer-dial');
   assert.equal(await dial.getAttribute('data-mode'),'paused');
+  const glint=board.locator('.timer-glint');
+  const angle=()=>glint.evaluate(el=>getComputedStyle(el).transform);
+  const position=await angle();
+  await page.waitForTimeout(210);
+  assert.equal(await angle(),position,'The light stays exactly where it paused');
+  assert.equal(await glint.evaluate(el=>getComputedStyle(el).opacity),'1');
+  const phase=()=>glint.evaluate(el=>parseFloat(el.style.transform.slice(7)));
+  const pausedAngle=await phase();
   await board.locator('.timer-button').tap();
   assert.equal(await dial.getAttribute('data-mode'),'running');
-  assert.equal(await board.locator('.timer-glint').evaluate(el=>getComputedStyle(el).animationDuration),'6s');
+  const advance=((await phase())-pausedAngle+360)%360;
+  assert.ok(advance<30,'Orbit continues from its paused phase');
+  await glint.evaluate((el,previous)=>new Promise((resolve,reject)=>{
+    const start=performance.now();
+    function sample() {
+      if (getComputedStyle(el).transform!==previous) return resolve();
+      if (performance.now()-start>1200) return reject(Error('Orbit remained still after resume'));
+      requestAnimationFrame(sample);
+    }
+    sample();
+  }),position);
   async function slideFinish(fraction) {
     const knob=await board.locator('.finish-handle').boundingBox(), track=await finish.boundingBox();
     const x=track.x+4+knob.width/2, y=track.y+track.height/2;
@@ -257,12 +277,18 @@ try {
       await session.detach();
     }
   }
+  if (!useWebKit) await finish.evaluate(() => {
+    window.completionPulses=[];
+    Object.defineProperty(navigator,'vibrate',{configurable:true,value:ms=>{window.completionPulses.push(ms);return true;}});
+  });
   await finish.tap();
   assert.equal(await finish.getAttribute('aria-pressed'),'false','tapping the track cannot complete by accident');
   await slideFinish(.4);
   assert.equal(await page.locator('.task-confetti').count(),0);
   assert.equal(await finish.getAttribute('aria-pressed'),'false');
+  if (!useWebKit) assert.deepEqual(await finish.evaluate(()=>window.completionPulses),[]);
   await slideFinish(1);
+  if (!useWebKit) assert.deepEqual(await finish.evaluate(()=>window.completionPulses),[30]);
   assert.equal(await finish.getAttribute('aria-pressed'),'true');
   assert.equal(await dial.getAttribute('data-mode'),'finished');
   assert.equal(await board.locator('.timer-button').isDisabled(),true);

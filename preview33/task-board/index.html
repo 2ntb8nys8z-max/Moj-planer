@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f4ee">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=c80c78c83f">
+  <link rel="stylesheet" href="board.css?v=0dac2344fe">
 </head>
 <body class="adhesive">
   <main>
@@ -46,14 +46,16 @@
             </div>
             <div class="detail-timer">
               <div class="timer-dial">
-                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint">
-                  <span class="timer-glint" aria-hidden="true"></span><span class="timer-hand" aria-hidden="true"></span>
-                </div>
+                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint"></div>
                 <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
-                <div class="timer-face">
-                  <span class="timer-unit" aria-hidden="true">godz. : min</span>
-                  <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
-                  <span class="timer-action" aria-hidden="true"></span>
+                <div class="timer-mechanism">
+                  <span class="timer-glint" aria-hidden="true"></span>
+                  <span class="timer-hand" aria-hidden="true"></span>
+                  <div class="timer-face">
+                    <span class="timer-unit" aria-hidden="true">godz. : min</span>
+                    <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
+                    <span class="timer-action" aria-hidden="true"></span>
+                  </div>
                 </div>
               </div>
               <p id="timer-hint" class="visually-hidden">Przesuń palcem po obwodzie, żeby ustawić minuty.</p>
@@ -62,11 +64,14 @@
             <p class="detail-description"></p>
             <ul class="detail-steps"></ul>
             <div class="task-finish">
-              <button id="task-finished" class="finish-track" type="button" aria-pressed="false">
-                <span class="finish-handle" aria-hidden="true"></span>
-                <span id="finish-label">Przesuń, aby zakończyć</span>
-                <span class="finish-mark" aria-hidden="true">✓</span>
-              </button>
+              <div class="finish-control">
+                <button id="task-finished" class="finish-track" type="button" aria-pressed="false">
+                  <span class="finish-handle" aria-hidden="true"></span>
+                  <span id="finish-label">Przesuń, aby zakończyć</span>
+                  <span class="finish-mark" aria-hidden="true">✓</span>
+                </button>
+                <input class="finish-touch" type="checkbox" tabindex="-1" aria-hidden="true" hidden>
+              </div>
               <button id="entry" type="button">Otwórz pełny wpis <span aria-hidden="true">→</span></button>
               <p class="error" role="alert"></p>
             </div>
@@ -77,9 +82,9 @@
     </div>
   </dialog>
   <script src="odklejanie.js?v=9a696c457c"></script>
-  <script src="minutnik.js?v=b26f16e3f0"></script>
-  <script src="celebration.js?v=6651fddfdb"></script>
-  <script src="szczegoly.js?v=71b41ad980"></script>
+  <script src="minutnik.js?v=12aee7b045"></script>
+  <script src="celebration.js?v=62ae9e8787"></script>
+  <script src="szczegoly.js?v=47d34828ad"></script>
   <script src="board.js?v=e196e2ecf3"></script>
 </body>
 </html>
