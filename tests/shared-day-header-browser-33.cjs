@@ -10,6 +10,7 @@ const types={'.html':'text/html','.js':'application/javascript','.webp':'image/w
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,timezoneId:'Europe/Berlin'}),page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',route=>{
     const url=new URL(route.request().url());
+    if(url.protocol==='blob:'||url.protocol==='data:')return route.continue();
     if(url.origin==='https://planner.test'){const file=path.resolve(url.pathname.slice(1)||'index.html');if(file.startsWith(process.cwd()+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream'});}
     return route.request().resourceType()==='script'?route.fulfill({body:'',contentType:'application/javascript'}):route.fulfill({json:{requiresAccess:false}});
    });

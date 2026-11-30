@@ -32,6 +32,7 @@ async function geometry(page){return page.evaluate(()=>{
    page.on('request',r=>{if(/\/assets\/(?:event-backgrounds|calendar-art)\//.test(r.url())&&r.resourceType()==='image')images++;});
    await page.route('**/*',route=>{
     const url=new URL(route.request().url());
+    if(url.protocol==='blob:'||url.protocol==='data:')return route.continue();
     if(url.origin===origin){if(live)return route.continue();const file=path.resolve(url.pathname.slice(1)||'index.html');if(file.startsWith(process.cwd()+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream'});}
     if(route.request().resourceType()==='script')return route.fulfill({body:'',contentType:'application/javascript'});
     return route.fulfill({json:{requiresAccess:false}});
