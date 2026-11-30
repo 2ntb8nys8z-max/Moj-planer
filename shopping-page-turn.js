@@ -4,7 +4,34 @@ function pageTravelDistance(width) {
   return (innerWidth+width)/2+48;
 }
 
+function makeSwipeTurn(paper,pose,duration,direction,curl) {
+  // Keep the printed face in its own layer throughout the exit, including
+  // any products already scrolled out of the top of the viewport.
+  paper.classList.add('paper-turn','swipe-sheet');
+  const travel=direction*pageTravelDistance(paper.offsetWidth);
+  const position=(fraction,lift,angle)=>
+    `translate3d(${travel*fraction}px,${-lift*curl}px,0) rotate(${direction*angle*curl}deg) ${pose}`;
+  const slide=paper.animate([
+    {transform:position(0,0,0)},
+    {transform:position(.4,7,-.85),offset:.4},
+    {transform:position(1,4,-1.45)}
+  ],{duration,fill:'both',easing:'cubic-bezier(.41,.10,.57,.96)'});
+  if (!curl) return [slide];
+  const edge=document.createElement('div');
+  edge.className='swipe-lip '+(direction>0?'right':'left');
+  paper.append(edge);
+  const bend=direction*curl;
+  const lip=edge.animate([
+    {transform:'skewY(0deg) scaleX(.12)',opacity:0},
+    {transform:`skewY(${-12*bend}deg) scaleX(.72)`,opacity:.82,offset:.12},
+    {transform:`skewY(${-24*bend}deg) scaleX(1)`,opacity:.95,offset:.32},
+    {transform:`skewY(${-18*bend}deg) scaleX(.82)`,opacity:.65}
+  ],{duration,fill:'both'});
+  return [slide,lip];
+}
+
 function makePageTurn(paper,pose,duration,direction=1,{arrival=null,curl=1,swipe=false}={}) {
+  if (swipe) return makeSwipeTurn(paper,pose,duration,direction,curl);
   const w=paper.offsetWidth,h=paper.offsetHeight;
   const wrap=document.createElement('div');
   wrap.className=arrival ? 'arriving paper-turn' : 'departing paper-turn';
@@ -18,22 +45,6 @@ function makePageTurn(paper,pose,duration,direction=1,{arrival=null,curl=1,swipe
   wrap.append(paper);
   if(scrollTop)content.scrollTop=scrollTop;
   paper.style.transform='none';
-  if (swipe) {
-    // Composite one printed face, regardless of the number of products.
-    const distance=direction*pageTravelDistance(w);
-    const timing={duration,fill:'both',easing:'cubic-bezier(.18,.54,.37,1)'};
-    const slide=wrap.animate([{transform:pose},{transform:'translateX('+distance+'px) '+pose}],timing);
-    if (!curl) return [slide];
-    const edge=document.createElement('div');
-    edge.className='swipe-lip '+(direction>0?'right':'left');
-    wrap.append(edge);
-    const lip=edge.animate([
-      {transform:'scaleX(.12)',opacity:0},
-      {transform:'skewY('+(-direction*18*curl)+'deg) scaleX('+(.3+.7*curl)+')',opacity:.9,offset:.43},
-      {transform:'skewY('+(-direction*24*curl)+'deg) scaleX('+(.3+.7*curl)+')',opacity:.8}
-    ],{duration,fill:'both'});
-    return [slide,lip];
-  }
   // The flat body and the curved strips use the same paper and lettering.
   // Beyond a vertical tangent, the unprinted reverse becomes visible.
   const start=.72*w, count=Math.min(36,Math.max(12,Math.ceil((w-start)/6))), step=(w-start)/count;
