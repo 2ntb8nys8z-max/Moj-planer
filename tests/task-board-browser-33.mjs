@@ -215,7 +215,37 @@ try {
   assert.equal(await board.locator('.timer-action').innerText(),'Pauza');
   await board.locator('.timer-button').tap();
   assert.equal(await board.locator('.timer-action').innerText(),'Wznów');
-  await board.locator('#task-finished').check();
+  const finish = board.locator('#task-finished');
+  const dial = board.locator('.timer-dial');
+  assert.equal(await dial.getAttribute('data-mode'),'paused');
+  await board.locator('.timer-button').tap();
+  assert.equal(await dial.getAttribute('data-mode'),'running');
+  assert.equal(await board.locator('.timer-glint').evaluate(el=>getComputedStyle(el).animationDuration),'6s');
+  async function slideFinish(fraction) {
+    const knob=await board.locator('.finish-handle').boundingBox(), track=await finish.boundingBox();
+    const x=track.x+4+knob.width/2, y=track.y+track.height/2;
+    const dest=x+(track.width-knob.width-8)*fraction;
+    if (useWebKit) {
+      await page.mouse.move(x,y); await page.mouse.down();
+      await page.mouse.move(dest,y,{steps:7}); await page.mouse.up();
+    } else {
+      const session=await context.newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:dest,y}]});
+      await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await session.detach();
+    }
+  }
+  await finish.tap();
+  assert.equal(await finish.getAttribute('aria-pressed'),'false','tapping the track cannot complete by accident');
+  await slideFinish(.4);
+  assert.equal(await finish.getAttribute('aria-pressed'),'false');
+  await slideFinish(1);
+  assert.equal(await finish.getAttribute('aria-pressed'),'true');
+  assert.equal(await dial.getAttribute('data-mode'),'finished');
+  assert.equal(await board.locator('.timer-button').isDisabled(),true);
+  assert.equal(await page.evaluate(()=>oktiTaskBoard.list()[0].clock.deadline),null);
+  assert.ok(await board.locator('.finish-burst i').count()>0);
   await board.locator('.detail-close').tap();
   await board.locator('#empty:visible').waitFor();
   await board.locator('#done').tap();
@@ -228,7 +258,8 @@ try {
   await page.getByRole('button',{name:'Otwórz karteczkę'}).tap();
   await board.locator('#task-detail[open]').waitFor();
   assert.equal(await board.locator('.timer-action').innerText(),'Wznów');
-  await board.locator('#task-finished').uncheck();
+  await board.locator('#task-finished').tap();
+  assert.equal(await board.locator('#task-finished').getAttribute('aria-pressed'),'false');
   await board.locator('.detail-close').tap();
   await board.locator('#task-detail[open]').waitFor({state:'hidden'});
   await board.locator('#todo').tap();
@@ -266,7 +297,7 @@ try {
   await returned.locator('.note').tap();
   assert.equal(await returned.locator('.timer-value').innerText(),'00:00');
   assert.equal(await returned.locator('.timer-action').innerText(),'Od nowa');
-  assert.equal(await returned.locator('#task-finished').isChecked(),false);
+  assert.equal(await returned.locator('#task-finished').getAttribute('aria-pressed'),'false');
   assert.equal(await next.evaluate(()=>localStorage.getItem('moj-planer-data-v1')),stateBeforeClose);
   // On a long board the grab point stays under the pointer while the page scrolls.
   await next.locator('#phoneCalendar').tap();
