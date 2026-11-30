@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Okti Nunito";
+  src: url("../fonts/nunito-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+}
+:root { --okti-font: "Okti Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .note {
   position: absolute;
   top: 0;
@@ -160,9 +168,10 @@ html.reading-task { overflow: hidden; }
   margin: 0;
   padding-right: .55rem;
   color: #282926;
+  font-weight: 600;
   font-size: clamp(1.4rem,5.7vw,1.85rem);
   line-height: 1.12;
-  letter-spacing: -.035em;
+  letter-spacing: -.015em;
 }
 
 .detail-description, .detail-steps { font-size: 1rem; line-height: 1.48; }
@@ -181,7 +190,7 @@ html.reading-task { overflow: hidden; }
   border-radius: 50%;
   background: transparent;
   color: #384238;
-  font: 300 29px/1 system-ui,sans-serif;
+  font: 300 29px/1 var(--okti-font);
   cursor: pointer;
 }
 .detail-close:focus-visible { outline: 2px solid #245d9c; outline-offset: -5px; }
@@ -191,7 +200,7 @@ html.reading-task { overflow: hidden; }
   padding: 10px 12px; pointer-events: none; opacity: 0;
 }
 .detail-compact img { width: 24px; height: 24px; margin-bottom: 4px; }
-.detail-compact .minutes { color: #1f6355; font-weight: 650; }
+.detail-compact .minutes { color: #465246; font-weight: 400; }
 .detail-compact[data-index="2"] .minutes, .detail-compact[data-index="6"] .minutes { margin-left: 24px; }
 
 .detail-timer {
@@ -253,11 +262,11 @@ html.reading-task { overflow: hidden; }
 }
 .timer-button:active { background: #ffffff2e; }
 .timer-button:focus-visible, .timer-ring:focus-visible { outline: 2px solid #27564a; outline-offset: 2px; }
-.timer-value { font-size: clamp(20px, 5.2vw, 24px); line-height: 1.05; font-weight: 700; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.timer-value { font-size: clamp(20px, 5.2vw, 24px); line-height: 1.05; font-weight: 600; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .timer-unit { font-size: 10px; line-height: 1; font-weight: 550; color: #425148; }
 .timer-action { color: var(--ink); font-size: 11px; font-weight: 650; white-space: nowrap; }
 .timer-caption { color: #36453c; font-size: .9rem; line-height: 1.38; }
-.timer-caption strong { font-size: .97rem; }
+.timer-caption strong { font-size: .97rem; font-weight: 600; }
 .timer-caption p { margin: .2rem 0 0; }
 .timer-notice { display: block; margin-top: .2rem; font-weight: 600; }
 .timer-notice:empty { display: none; }
@@ -283,12 +292,12 @@ html.reading-task { overflow: hidden; }
 .finish-label input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: #245a4e; }
 .note[data-completed] .title { text-decoration: line-through; text-decoration-color: #3a6655b0; }
 * {box-sizing:border-box}
-html {font-family:system-ui,-apple-system,sans-serif;background:#f2f0e8;color:#262b27}
+html {font-family:var(--okti-font);background:#f2f0e8;color:#262b27}
 body {margin:0;min-height:100vh;background:radial-gradient(ellipse at 22% 5%,#fbfaf4,transparent 72%),#f3f2ea}
 main {max-width:660px;min-height:100dvh;margin:auto;padding:max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
 header {margin:0 20px 10px;padding:0 0 10px;border-bottom:1px solid #d9d9cb}
 .heading,.actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1 {font-size:34px;line-height:1.12;letter-spacing:-1px;margin:14px 0 0}
+h1 {font-weight:600;font-size:34px;line-height:1.12;letter-spacing:-1px;margin:14px 0 0}
 #hint,#empty {font-size:14px;color:#515b52;line-height:1.45}
 #hint {margin:6px 0 12px} #empty {margin:26px 20px}
 button,input,textarea {font:inherit;color:inherit}
@@ -302,14 +311,14 @@ nav button[aria-pressed="true"] {background:#e2e9dd;border-color:#a9b7a7}
 .note {width:min(158px,43%);height:auto;aspect-ratio:158/154;min-height:0;touch-action:none}
 .note:not(.lift) {transition:transform .24s ease}
 .note img,.detail-compact img {width:24px;height:24px;object-fit:contain;margin:0 0 5px;pointer-events:none}
-.note .title,.detail-compact .title {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(15px,4.3vw,18px);font-weight:700;line-height:1.13;letter-spacing:-.45px}
+.note .title,.detail-compact .title {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(15px,4.3vw,18px);font-weight:550;line-height:1.18;letter-spacing:normal}
 .minutes {margin-top:auto;font-size:13px;font-variant-numeric:tabular-nums;color:#465246}
 .paper-strip,.note {padding:14px 14px 12px}
 #detail-title,.detail-description,.detail-steps {overflow-wrap:anywhere}
 .task-finish {display:grid;justify-items:start;gap:6px}
 #compose {width:min(370px,92vw);max-height:90dvh;border:1px solid #c5c4b6;background:#fffcf1;border-radius:8px;box-shadow:0 12px 52px #332b2733;padding:22px}
 #compose::backdrop {background:#2d302b60}
-#compose h2 {margin:0 0 16px}
+#compose h2 {margin:0 0 16px;font-weight:600}
 #compose label {display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 #compose input,#compose textarea {width:100%;padding:10px;font-size:16px;border:1px solid #a5ab9d;border-radius:5px;background:#ffffffa8}
 #compose .actions {justify-content:flex-end;margin-top:16px}
@@ -317,7 +326,7 @@ nav button[aria-pressed="true"] {background:#e2e9dd;border-color:#a9b7a7}
 .error:empty,#feedback:empty {display:none}
 #feedback {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;padding:10px 16px;border-radius:8px;background:#fffaf4}
 @media(prefers-reduced-motion:reduce){.note,.note::before,.note::after,.note:not(.lift){transition:none}}
-#first-note {position:relative;isolation:isolate;width:min(158px,44vw);aspect-ratio:158/154;padding:20px;border:0;background:transparent;transform:rotate(-3deg);font-size:16px;font-weight:650;line-height:1.2;color:#33372b}
+#first-note {position:relative;isolation:isolate;width:min(158px,44vw);aspect-ratio:158/154;padding:20px;border:0;background:transparent;transform:rotate(-3deg);font-size:16px;font-weight:550;line-height:1.2;color:#33372b}
 #first-note::before,#first-note::after {position:absolute;content:'';inset:0;z-index:-1;background:url(sheet-1.webp) center / 100% 100% no-repeat}
 #first-note::before {inset:-6%;z-index:-2;background-image:url(shade-1.webp)}
 #first-note span {display:block;font-size:26px;font-weight:400;margin-bottom:5px}
