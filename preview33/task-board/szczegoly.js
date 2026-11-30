@@ -17,8 +17,6 @@ const taskDetail = (() => {
   let closing = false;
 
   let activeTask;
-  const burst = dialog.querySelector('.finish-burst');
-  const knock = new Audio('finish-knock.wav');
   let slide = null;
   let blockPointerClick = false;
 
@@ -38,28 +36,6 @@ const taskDetail = (() => {
     finishLabel.textContent = done ? 'Zakończone · Cofnij' : 'Przesuń, aby zakończyć';
   }
 
-  function celebrate() {
-    knock.currentTime = 0;
-    knock.play().catch(() => {});
-    if (reduced.matches || !burst.animate) return;
-    burst.replaceChildren();
-    for (let i=0; i<17; i++) {
-      const flake = document.createElement('i');
-      const tilt = (i / 16 * 140 + 20) * Math.PI / 180;
-      const spread = 38 + Math.random()*48;
-      const x = Math.cos(tilt)*spread - 12, y = -Math.sin(tilt)*spread;
-      flake.style.backgroundColor = ['var(--accent)','#e7b54a','#68a48a','#d48090'][i%4];
-      burst.append(flake);
-      const flight = flake.animate([
-        {transform:'translate(0,0) scale(.5)', opacity:0},
-        {opacity:1, offset:.12},
-        {transform:'translate('+x+'px,'+y+'px) rotate('+i*43+'deg)',opacity:1,offset:.60},
-        {transform:'translate('+x*1.35+'px,'+(y+36)+'px) rotate('+i*78+'deg)',opacity:0}
-      ],{duration:570+i*9,easing:'ease-out'});
-      flight.onfinish = () => flake.remove();
-    }
-  }
-
   function toggleCompletion() {
     if (!activeTask || closing) return;
     const done = !activeTask.done;
@@ -67,12 +43,12 @@ const taskDetail = (() => {
       const clock = parent.oktiTaskBoard.complete(activeTask.id, done);
       if (clock) activeTask.clock = clock;
     } catch (error) { reportErrorToUser(error); return; }
+    if (done) taskCelebration.fire();
+    else taskCelebration.clear();
     activeTask.done = done;
     dialog.querySelector('.error').textContent = '';
     taskClocks.show(activeTask);
     showCompletion();
-    if (done) celebrate();
-    else burst.replaceChildren();
   }
 
   function slideProgress(x) {
@@ -86,6 +62,7 @@ const taskDetail = (() => {
     const atStart = e.clientX <= left + handle.width + 4;
     if (!atStart && (e.clientX < handle.left - 4 || e.clientX > handle.right + 4)) return;
     // The returning handle can be caught again before it reaches its resting position.
+    taskCelebration.prepareAudio();
     const start = atStart ? e.clientX : e.clientX - (handle.left-left);
     slide = {id:e.pointerId, start, travel:Math.max(1, finishTrack.clientWidth-handle.width-8)};
     finishTrack.setPointerCapture(e.pointerId);
@@ -93,17 +70,23 @@ const taskDetail = (() => {
     finishTrack.style.setProperty('--progress',slideProgress(e.clientX));
   });
   finishTrack.addEventListener('pointermove', e => {
-    if (slide?.id === e.pointerId) finishTrack.style.setProperty('--progress',slideProgress(e.clientX));
+    if (slide?.id !== e.pointerId) return;
+    const progress = slideProgress(e.clientX);
+    finishTrack.style.setProperty('--progress',progress);
+    if (progress >= .98) finishSlide();
   });
+  function finishSlide() {
+    resetSlide();
+    blockPointerClick = true;
+    toggleCompletion();
+  }
   finishTrack.addEventListener('pointerup', e => {
     if (slide?.id !== e.pointerId) return;
-    const reached = slideProgress(e.clientX) >= .94;
-    resetSlide();
-    if (reached) {
-      // The pointer's following synthetic click must not undo the completed slide.
-      blockPointerClick = true;
-      toggleCompletion();
-    }
+    if (slideProgress(e.clientX) >= .94) finishSlide();
+    else resetSlide();
+  });
+  finishTrack.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') taskCelebration.prepareAudio();
   });
   for (const type of ['pointercancel','lostpointercapture']) {
     finishTrack.addEventListener(type, e => { if (slide?.id === e.pointerId) resetSlide(); });
@@ -120,6 +103,7 @@ const taskDetail = (() => {
   };
 
   function renderTask(task) {
+    taskCelebration.prepareAudio();
     activeId = task.id;
     activeTask = task;
     dialog.querySelector('.error').textContent = '';
