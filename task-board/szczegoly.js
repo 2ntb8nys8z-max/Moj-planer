@@ -9,6 +9,10 @@ const taskDetail = (() => {
   const scroll = dialog.querySelector('.detail-scroll');
   const closeButton = dialog.querySelector('.detail-close');
   const finishTrack = dialog.querySelector('#task-finished');
+  const finishControl = finishTrack.parentElement;
+  const finishTouch = finishControl.querySelector('.finish-touch');
+  // On touch WebKit the finger can operate a real system switch beneath the visible handle.
+  finishTouch.hidden = !('switch' in finishTouch && !navigator.vibrate && navigator.maxTouchPoints > 0);
   const finishLabel = dialog.querySelector('#finish-label');
   let activeId = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,14 +22,17 @@ const taskDetail = (() => {
 
   let activeTask;
   let slide = null;
+  let undoPointer = null;
   let blockPointerClick = false;
 
-  function resetSlide() {
-    const id = slide?.id;
+  function resetSlide(completed = false) {
+    if (!slide) return;
+    const {id, target} = slide;
+    if (completed !== true) finishTouch.removeAttribute('switch');
     slide = null;
     finishTrack.classList.remove('dragging');
     finishTrack.style.removeProperty('--progress');
-    if (id !== undefined && finishTrack.hasPointerCapture(id)) finishTrack.releasePointerCapture(id);
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
   }
 
   function showCompletion() {
@@ -42,7 +49,7 @@ const taskDetail = (() => {
     try {
       const clock = parent.oktiTaskBoard.complete(activeTask.id, done);
       if (clock) activeTask.clock = clock;
-    } catch (error) { reportErrorToUser(error); return; }
+    } catch (error) { finishTouch.removeAttribute('switch'); reportErrorToUser(error); return; }
     if (done) taskCelebration.fire();
     else taskCelebration.clear();
     activeTask.done = done;
@@ -54,9 +61,13 @@ const taskDetail = (() => {
   function slideProgress(x) {
     return Math.max(0, Math.min(1, (x-slide.start) / slide.travel));
   }
-  finishTrack.addEventListener('pointerdown', e => {
+  finishControl.addEventListener('pointerdown', e => {
     blockPointerClick = false;
-    if (!activeTask || activeTask.done || slide || e.button !== 0 || !e.isPrimary) return;
+    if (!activeTask || slide || e.button !== 0 || !e.isPrimary) return;
+    if (activeTask.done) {
+      undoPointer = e.pointerId;
+      return;
+    }
     const handle = finishTrack.querySelector('.finish-handle').getBoundingClientRect();
     const left = finishTrack.getBoundingClientRect().left + 4;
     const atStart = e.clientX <= left + handle.width + 4;
@@ -64,23 +75,41 @@ const taskDetail = (() => {
     // The returning handle can be caught again before it reaches its resting position.
     taskCelebration.prepareAudio();
     const start = atStart ? e.clientX : e.clientX - (handle.left-left);
-    slide = {id:e.pointerId, start, travel:Math.max(1, finishTrack.clientWidth-handle.width-8)};
-    finishTrack.setPointerCapture(e.pointerId);
+    const travel = Math.max(1, finishTrack.clientWidth-handle.width-8);
+    const target = e.target === finishTouch ? finishTouch : finishTrack;
+    if (target === finishTouch && e.pointerType === 'touch') {
+      // WebKit ticks as the finger crosses the native switch midpoint. Align that
+      // midpoint with the same endpoint used by the visible slider.
+      const endpoint = start - finishControl.getBoundingClientRect().left + travel * .98;
+      finishTouch.style.width = (2 * endpoint) + 'px';
+      finishTouch.setAttribute('switch', '');
+      finishTouch.checked = false;
+    }
+    slide = {id:e.pointerId, start, travel, target};
+    target.setPointerCapture(e.pointerId);
     finishTrack.classList.add('dragging');
     finishTrack.style.setProperty('--progress',slideProgress(e.clientX));
   });
-  finishTrack.addEventListener('pointermove', e => {
+  finishControl.addEventListener('pointermove', e => {
     if (slide?.id !== e.pointerId) return;
     const progress = slideProgress(e.clientX);
     finishTrack.style.setProperty('--progress',progress);
     if (progress >= .98) finishSlide();
   });
   function finishSlide() {
-    resetSlide();
+    resetSlide(true);
     blockPointerClick = true;
     toggleCompletion();
   }
-  finishTrack.addEventListener('pointerup', e => {
+  finishControl.addEventListener('pointerup', e => {
+    if (undoPointer === e.pointerId) {
+      undoPointer = null;
+      if (finishTrack.contains(document.elementFromPoint(e.clientX,e.clientY))) {
+        blockPointerClick = true;
+        toggleCompletion();
+      }
+      return;
+    }
     if (slide?.id !== e.pointerId) return;
     if (slideProgress(e.clientX) >= .94) finishSlide();
     else resetSlide();
@@ -89,8 +118,16 @@ const taskDetail = (() => {
     if (e.key === ' ' || e.key === 'Enter') taskCelebration.prepareAudio();
   });
   for (const type of ['pointercancel','lostpointercapture']) {
-    finishTrack.addEventListener(type, e => { if (slide?.id === e.pointerId) resetSlide(); });
+    finishControl.addEventListener(type, e => {
+      if (undoPointer === e.pointerId) undoPointer = null;
+      if (slide?.id === e.pointerId) resetSlide();
+    });
   }
+  // A cancelled or short swipe must not become a native tap at touchend.
+  finishTouch.addEventListener('touchend', e => {
+    if (!activeTask?.done) e.preventDefault();
+  }, {passive:false});
+  finishTouch.addEventListener('click', e => e.preventDefault());
   window.addEventListener('blur',resetSlide);
   finishTrack.addEventListener('click', e => {
     if (e.detail === 0 || (activeTask?.done && !blockPointerClick)) toggleCompletion();
@@ -104,6 +141,8 @@ const taskDetail = (() => {
 
   function renderTask(task) {
     taskCelebration.prepareAudio();
+    finishTouch.removeAttribute('switch');
+    undoPointer = null;
     activeId = task.id;
     activeTask = task;
     dialog.querySelector('.error').textContent = '';

@@ -187,7 +187,11 @@ html.reading-task { overflow: hidden; }
 .timer-dial {
   --sweep:0deg; position:relative; width:min(92%,18rem,51vh); min-width:min(185px,88%);
   aspect-ratio:1; container-type:inline-size; user-select:none; -webkit-user-select:none;
+}
+.timer-mechanism {
+  position:absolute; inset:0; pointer-events:none;
   background:var(--dial-art) center/100% 100% no-repeat;
+  transition:transform 155ms cubic-bezier(.15,.82,.22,1.12),filter 140ms;
 }
 .timer-ring,.timer-button {position:absolute; border-radius:50%; -webkit-tap-highlight-color:transparent;}
 .timer-ring {inset:0; cursor:grab; touch-action:none;}
@@ -206,35 +210,25 @@ html.reading-task { overflow: hidden; }
     var(--accent) 350deg,color-mix(in srgb,var(--accent) 60%,white) 357deg,#fff7ed 359deg,transparent);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.2px),#000 calc(100% - 2.3px),#000 calc(100% - .8px),transparent);
   mask:radial-gradient(farthest-side,transparent calc(100% - 3.2px),#000 calc(100% - 2.3px),#000 calc(100% - .8px),transparent);
-  opacity:0; transition:opacity .15s; animation:timer-orbit 6s linear infinite paused;
+  opacity:0; transition:opacity .15s;
 }
-.timer-dial[data-mode=running] .timer-glint {opacity:1; animation-play-state:running;}
-@keyframes timer-orbit {to {transform:rotate(1turn);}}
-@media(prefers-reduced-motion:reduce) {.timer-dial .timer-glint {animation:none; transition:none;}}
+.timer-dial:is([data-mode=running],[data-mode=paused]) .timer-glint {opacity:1;}
+@media(prefers-reduced-motion:reduce) {.timer-glint {transition:none;}}
 .timer-button,.timer-face {position:absolute; inset:18%; width:64%; height:64%; margin:0; border-radius:50%;}
 .timer-button {
   z-index:2; clip-path:circle(50%); opacity:0;
   touch-action:manipulation; cursor:pointer; padding:0;
 }
-.timer-face {
-  pointer-events:none; color:var(--face-ink);
-  background:var(--dial-art) center/156.25% 156.25% no-repeat;
-  transition:transform 155ms cubic-bezier(.15,.82,.22,1.22),filter 140ms,box-shadow 150ms;
+.timer-face {color:var(--face-ink);}
+.timer-dial:is(.pressing,.tap-depth) .timer-mechanism {
+  transform:translateY(6px) scale(.95); filter:brightness(.91); transition-duration:42ms;
 }
-.timer-face::after {
-  content:''; position:absolute; inset:0; border-radius:inherit; opacity:0; transition:opacity 140ms;
-  box-shadow:inset 0 7px 10px #24162473,inset 2px 2px 5px #24162452,inset 0 -2px 3px #ffffff65;
-}
-.timer-dial:is(.pressing,.tap-depth) .timer-face {
-  transform:translateY(4px) scale(.93); filter:brightness(.91);
-  box-shadow:0 -3px 4px #22162646; transition-duration:42ms;
-}
-.timer-dial:is(.pressing,.tap-depth) .timer-face::after {opacity:1; transition-duration:42ms;}
 .timer-button:disabled {cursor:default;}
-.timer-button:focus-visible + .timer-face,.timer-ring:focus-visible {outline:2px solid var(--accent); outline-offset:2px;}
+.timer-button:focus-visible ~ .timer-mechanism .timer-value {text-decoration:underline; text-underline-offset:.12em;}
+.timer-ring:focus-visible {outline:2px solid var(--accent); outline-offset:2px;}
 @media(prefers-reduced-motion:reduce) {
-  .timer-dial:is(.pressing,.tap-depth) .timer-face {transform:none;}
-  .timer-face,.timer-face::after {transition:none;}
+  .timer-dial:is(.pressing,.tap-depth) .timer-mechanism {transform:none;}
+  .timer-mechanism {transition:none;}
 }
 .timer-value,.timer-unit,.timer-action {position:absolute; left:50%; transform:translate(-50%,-50%); white-space:nowrap;}
 .timer-value {top:36.4%; font-size:clamp(26px,14.4cqw,44px); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1;}
@@ -252,6 +246,12 @@ html.reading-task { overflow: hidden; }
 .adhesive .note > .minutes { font-variant-numeric: tabular-nums; }
 
 .task-finish {position:relative; margin:clamp(14px,5.5vh,48px) 0 0;}
+.finish-control {position:relative; overflow:clip; overflow-clip-margin:3px;}
+.finish-touch:not([hidden]) {
+  position:absolute; left:0; top:0; width:100%; height:100%; margin:0; padding:0; opacity:0; touch-action:none;
+  clip-path:inset(0 calc(100% - 48px) 0 0);
+}
+.finish-track[aria-pressed=true] + .finish-touch {pointer-events:none;}
 .finish-track {
   --progress:0; --knob:38px; position:relative; isolation:isolate; display:block; width:100%;
   height:48px; padding:0 calc(var(--knob) + 2px); border:0; border-radius:30px;

@@ -5,6 +5,10 @@ const taskClocks = (() => {
   const entries = new Map();
   const ring = document.querySelector('.timer-ring');
   const button = document.querySelector('.timer-button');
+  const glint = document.querySelector('.timer-glint');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const orbitDuration = 6000;
+  let orbitFrame, orbitDeadline;
   const digits = document.querySelector('.timer-value');
   const action = document.querySelector('.timer-action');
   const notice = document.querySelector('.timer-notice');
@@ -55,7 +59,32 @@ const taskClocks = (() => {
     paused: ['Wznów', 'Wznów odliczanie'],
     done: ['Od nowa', 'Uruchom minutnik od nowa']
   };
-  function renderDial(remaining, mode) {
+  function stopOrbit() {
+    cancelAnimationFrame(orbitFrame);
+    orbitFrame = null;
+  }
+  function paintOrbit(elapsed) {
+    glint.style.transform = 'rotate(' + (elapsed % orbitDuration) * 360 / orbitDuration + 'deg)';
+  }
+  function renderOrbit(state, mode, remainingMs) {
+    const total = state.minutes * MINUTE;
+    if (mode !== 'running' || reducedMotion.matches || document.hidden) {
+      stopOrbit();
+      paintOrbit(reducedMotion.matches ? 0 : total - remainingMs);
+      return;
+    }
+    if (orbitFrame && orbitDeadline === state.deadline) return;
+    stopOrbit();
+    orbitDeadline = state.deadline;
+    // The stored clock fixes the angle at pause and supplies the same origin after reopening.
+    function draw() {
+      const remaining = Math.max(0, Math.min(total, state.deadline - Date.now()));
+      paintOrbit(total - remaining);
+      orbitFrame = remaining ? requestAnimationFrame(draw) : null;
+    }
+    draw();
+  }
+  function renderDial(remaining, mode, remainingMs) {
     const minutes = turn ? turn.minutes : remaining;
     const inTurn = minutes % 60;
     const sweep = inTurn === 0 && minutes > 0 ? 360 : inTurn * 6;
@@ -67,6 +96,7 @@ const taskClocks = (() => {
     const dial = ring.parentElement;
     const finished = current.task.done;
     dial.dataset.mode = finished ? 'finished' : mode;
+    renderOrbit(current.state, dial.dataset.mode, remainingMs);
     button.disabled = finished;
     button.checked = !finished && mode === 'running';
     ring.tabIndex = finished ? -1 : 0;
@@ -90,7 +120,7 @@ const taskClocks = (() => {
         e.lastMinute = minutes;
         e.note.setAttribute('aria-label', e.task.title + ', ' + spokenTime(minutes) + context[mode]);
       }
-      if (e === current) renderDial(minutes, mode);
+      if (e === current) renderDial(minutes, mode, ms);
       if (mode === 'running') delay = Math.min(delay, ms % MINUTE || MINUTE);
     }
     // The timestamp, rather than the number of callbacks, measures elapsed time.
@@ -194,7 +224,8 @@ const taskClocks = (() => {
     applyMinutes(wholeMinutes(values[e.key]));
   });
 
-  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('visibilitychange', () => { orbitDeadline = null; refresh(); });
+  reducedMotion.addEventListener('change', refresh);
   return {
     attach(tasks, nodes) {
       entries.clear();
@@ -206,7 +237,7 @@ const taskClocks = (() => {
       });
     },
     show(task) { endTurn(false); current = entries.get(task.id); current.state = read(current); refresh(); },
-    hide() { clearPress(); endTurn(false); current = null; },
+    hide() { clearPress(); endTurn(false); stopOrbit(); current = null; },
     refresh
   };
 })();

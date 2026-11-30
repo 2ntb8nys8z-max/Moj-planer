@@ -34,6 +34,7 @@ const taskCelebration = (() => {
 
   function fire() {
     stopBurst?.();
+    navigator.vibrate?.(30);
     playPop();
     if (reduced.matches) return;
     // The board iframe stops above the mobile toolbar. The canvas belongs to the outer viewport.
@@ -59,17 +60,19 @@ const taskCelebration = (() => {
     canvas.height = Math.round(h*scale);
     ctx.scale(scale,scale);
     const colors = ['#da586c','#f5bd46','#41af9c','#5c8ecc','#b567aa','#fbecbc'];
+    const paperSize = Math.max(14, Math.min(24, Math.min(w,h)*.044));
     const particles = [];
     // Each piece follows a ballistic arc from its own corner, up to and across the screen.
     for (const side of [-1,1]) {
-      for (let i=0; i<75; i++) {
+      for (let i=0; i<58; i++) {
         const apex = h*(.44 + Math.random()*.62);
         const rise = .48 + Math.random()*.30;
         particles.push({
           x:side < 0 ? 0 : w, vx:-side*w*(.13+Math.random()*.85)/rise,
           vy:-2*apex/rise, gravity:2*apex/(rise*rise),
           spin:Math.random()*9-4.5, phase:Math.random()*Math.PI*2,
-          width:4+Math.random()*4, height:6+Math.random()*5, color:colors[i%colors.length]
+          width:paperSize*(.8+Math.random()*.55), height:paperSize*(1.15+Math.random()*.7),
+          color:colors[i%colors.length]
         });
       }
     }
@@ -95,7 +98,7 @@ const taskCelebration = (() => {
         ctx.rotate(p.phase+p.spin*t);
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.min(1,(2.25-t)/.35);
-        ctx.fillRect(-p.width/2,-p.height/2,p.width*Math.max(.2,Math.abs(Math.cos(t*7+p.phase))),p.height);
+        ctx.fillRect(-p.width/2,-p.height/2,p.width*Math.max(.38,Math.abs(Math.cos(t*7+p.phase))),p.height);
         ctx.restore();
       }
       frame = requestAnimationFrame(draw);
