@@ -9,9 +9,8 @@ const angles = [-3, 2.3, 1.35, -2.1, 3.4, -.8, -3.5, 1.9];
 let completed = false;
 let drag = null;
 let suppressClick = false;
-let scrollFrame = 0;
 let topLayer = 1;
-let lastWidth = 0;
+let lastWidth = 0, lastHeight = 0;
 let lastDoneCount = 0;
 
 function reportErrorToUser(error) {
@@ -46,6 +45,7 @@ function makeCard(task, variant) {
 }
 
 function render() {
+  finish(true);
   const all = api.list();
   lastDoneCount = all.filter(task => task.done).length;
   const visible = all.filter(task => task.done === completed);
@@ -77,12 +77,14 @@ function geometry(card) {
     rangeY: Math.max(1, board.clientHeight-height-16),
     home: {x:.045 + .91 * (card.index % columns) / (columns-1), row:row + (card.index % 3) * .026, z:0}};
 }
-function place(card, position) {
-  const g = geometry(card), p = position || g.home;
+function translateCard(card, x, y) {
+  card.note.style.translate = x + 'px ' + y + 'px';
+}
+function place(card, position, g = geometry(card)) {
+  const p = position || g.home;
   const x = 6 + clamp(p.x, 0, 1) * g.rangeX;
   const y = 8 + clamp(p.row * g.stride, 0, g.rangeY);
-  card.note.style.setProperty('--x', x + 'px');
-  card.note.style.setProperty('--y', y + 'px');
+  translateCard(card,x,y);
   card.note.style.zIndex = p.z || 0;
   return {x,y};
 }
@@ -100,64 +102,98 @@ function layout() {
     place(card,card.position);
   }
 }
-function moved(card,x,y) {
-  const g = geometry(card);
+function moved(g,x,y) {
   return {x:clamp((x-6)/g.rangeX,0,1),row:clamp(y-8,0,g.rangeY)/g.stride,z:topLayer};
 }
 function savePosition(card, p) {
   try { api.savePaper(card.task.id,'position',p); card.position = p; }
   catch (error) { reportErrorToUser(error); place(card,card.position); }
 }
-function track(g) {
-  const p = moved(g.card, g.start.x + g.cx-g.x, g.start.y + g.cy-g.y + scrollY-g.scroll);
-  place(g.card,p);
-  return p;
+// Keep the initial grab point under the finger throughout the lift and carry.
+function followFinger(g, scroll) {
+  const x = clamp(g.start.x + g.cx - g.x, 6, 6 + g.bounds.rangeX);
+  const y = clamp(g.start.y + g.cy - g.y + scroll - g.scroll, 8, 8 + g.bounds.rangeY);
+  if (x !== g.lastX || y !== g.lastY) {
+    translateCard(g.card,x,y);
+    g.lastX = x;
+    g.lastY = y;
+  }
 }
-function edgeScroll() {
-  if (!drag?.active) return;
-  const y = drag.cy, edge = 56;
-  const delta = y < edge ? -Math.ceil((edge-y)/8) : y > innerHeight-edge ? Math.ceil((y-innerHeight+edge)/8) : 0;
-  if (delta) { window.scrollBy(0,delta); track(drag); }
-  scrollFrame = requestAnimationFrame(edgeScroll);
+function scheduleCarry(g) {
+  if (!g.frame) g.frame = requestAnimationFrame(now => carryFrame(g,now));
+}
+function carryFrame(g, now) {
+  g.frame = 0;
+  if (drag !== g || !g.active) return;
+  const scroll = window.scrollY, edge = 56;
+  const bottom = clamp((g.cy - g.viewHeight + edge) / edge, 0, 1);
+  const top = clamp((edge - g.cy) / edge, 0, 1);
+  const speed = 420 * (bottom * bottom - top * top); // CSS pixels per second
+  const canScroll = speed < 0 && scroll > 0 || speed > 0 && scroll < g.maxScroll;
+  if (canScroll) {
+    const elapsed = g.lastFrame === null ? 16.67 : Math.min(32,now-g.lastFrame);
+    const distance = speed * elapsed / 1000 + g.remainder;
+    const pixels = Math.trunc(distance);
+    g.remainder = distance - pixels;
+    g.lastFrame = now;
+    if (pixels) window.scrollTo(0,clamp(scroll+pixels,0,g.maxScroll));
+    scheduleCarry(g);
+  } else {
+    g.lastFrame = null;
+    g.remainder = 0;
+  }
+  followFinger(g,canScroll ? window.scrollY : scroll);
 }
 function finish(cancelled) {
   if (!drag) return;
   const g = drag;
   drag = null;
   clearTimeout(g.timer);
-  cancelAnimationFrame(scrollFrame);
+  cancelAnimationFrame(g.frame);
   suppressClick = g.active || g.moving || cancelled;
   if (!g.active) return;
   const n = g.card.note;
   if (n.hasPointerCapture(g.id)) n.releasePointerCapture(g.id);
+  if (cancelled) {
+    place(g.card,g.card.position,g.bounds);
+  } else {
+    // A fast release may arrive before the queued frame. Commit its exact coordinates.
+    followFinger(g,window.scrollY);
+    savePosition(g.card,moved(g.bounds,g.lastX,g.lastY));
+  }
   n.classList.remove('lift');
   paperPeel.stick(n);
-  if (cancelled) place(g.card,g.card.position);
-  else savePosition(g.card,track(g));
 }
 board.addEventListener('pointerdown', e => {
   const note = e.target.closest('.note');
   if (!note || e.button !== 0 || !e.isPrimary || drag) return;
   suppressClick = false;
   const card = cards.get(note.dataset.id);
-  const g = {card,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,scroll:scrollY,start:place(card,card.position)};
+  const g = {card,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,scroll:scrollY,frame:0};
   drag = g;
   g.timer = setTimeout(() => {
     if (drag !== g || !note.isConnected) return;
     g.active = true;
-    topLayer++;
+    g.bounds = geometry(card);
+    g.start = place(card,card.position,g.bounds);
+    g.lastX = g.start.x;
+    g.lastY = g.start.y;
+    g.lastFrame = null;
+    g.remainder = 0;
+    g.viewHeight = innerHeight;
+    g.maxScroll = Math.max(0,document.scrollingElement.scrollHeight-g.viewHeight);
+    note.style.zIndex = ++topLayer;
     note.setPointerCapture(g.id);
     note.classList.add('lift');
     paperPeel.lift(note,g.x);
-    track(g);
-    edgeScroll();
+    scheduleCarry(g);
   },400);
 });
 window.addEventListener('pointermove', e => {
   const g = drag;
   if (!g || e.pointerId !== g.id) return;
   g.cx = e.clientX; g.cy = e.clientY;
-  if (g.active) { track(g); return; }
+  if (g.active) { scheduleCarry(g); return; }
   if (Math.hypot(g.cx-g.x,g.cy-g.y)>8) { clearTimeout(g.timer); g.moving = true; }
   if (g.moving && e.pointerType === 'touch') window.scrollTo(0,g.scroll+g.y-g.cy);
 });
@@ -167,6 +203,11 @@ window.addEventListener('pointerup', e => {
   finish(false);
 });
 window.addEventListener('pointercancel', e => { if (drag?.id === e.pointerId) finish(true); });
+board.addEventListener('lostpointercapture', e => {
+  if (drag?.active && drag.id === e.pointerId && e.target === drag.card.note &&
+      !e.target.hasPointerCapture(e.pointerId)) finish(true);
+});
+window.addEventListener('scroll', () => { if (drag?.active) scheduleCarry(drag); },{passive:true});
 window.addEventListener('blur', () => finish(true));
 board.addEventListener('contextmenu', e => e.preventDefault());
 board.addEventListener('click', e => {
@@ -180,10 +221,10 @@ board.addEventListener('keydown', e => {
   if (e.key === 'Escape' && drag) { e.preventDefault(); finish(true); }
   if (!step || !note) return;
   e.preventDefault();
-  const card = cards.get(note.dataset.id), start = place(card,card.position);
+  const card = cards.get(note.dataset.id), bounds = geometry(card), start = place(card,card.position,bounds);
   topLayer++;
-  const p = moved(card,start.x + step[0]*20,start.y + step[1]*20);
-  place(card,p); savePosition(card,p);
+  const p = moved(bounds,start.x + step[0]*20,start.y + step[1]*20);
+  place(card,p,bounds); savePosition(card,p);
 });
 document.querySelector('#todo').onclick = () => { completed = false; render(); };
 document.querySelector('#done').onclick = () => { completed = true; render(); };
@@ -211,9 +252,16 @@ window.addEventListener('task-detail-closed', () => {
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !document.querySelector('dialog[open]') && !e.defaultPrevented) api.close();
 });
-new ResizeObserver(() => {
-  if (board.clientWidth !== lastWidth) { lastWidth = board.clientWidth; finish(true); layout(); }
-}).observe(board);
+function fitBoard() {
+  const width = board.clientWidth, height = innerHeight;
+  if (width === lastWidth && height === lastHeight) return;
+  lastWidth = width;
+  lastHeight = height;
+  finish(true);
+  layout();
+}
+new ResizeObserver(fitBoard).observe(board);
+window.addEventListener('resize',fitBoard);
 if (api) {
   const key = decodeURIComponent(location.hash.slice(1));
   completed = api.list().find(task => task.id === key)?.done === true;
