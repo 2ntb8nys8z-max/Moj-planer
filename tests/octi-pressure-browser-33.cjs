@@ -39,6 +39,7 @@ async function checkShadowTravel(stage){
  const phases=await stage.evaluate(async stage=>{
   const rim=stage.querySelector('.okti-glass-rim');
   const symbol=stage.querySelector('.okti-static-glass');
+  const cast=stage.querySelector('.okti-symbol-cast');
   const centerY=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
   const idleY=centerY(rim),symbolY=centerY(symbol);
   const readings=[];
@@ -53,7 +54,7 @@ async function checkShadowTravel(stage){
     transition.currentTime=time*duration;
     const shadows=getComputedStyle(rim).boxShadow.replace(/rgba?\([^)]*\)/g,'').split(',');
     const shadow=shadows.at(-1).match(/-?[\d.]+px/g).map(parseFloat);
-    readings.push({offset:centerY(rim)-idleY,symbolOffset:centerY(symbol)-symbolY,shadowY:shadow[1],blur:shadow[2]});
+    readings.push({offset:centerY(rim)-idleY,symbolOffset:centerY(symbol)-symbolY,castGap:centerY(cast)-centerY(symbol),shadowY:shadow[1],blur:shadow[2]});
    }
    transition.finish();
    await transition.finished;
@@ -63,6 +64,7 @@ async function checkShadowTravel(stage){
  });
  for(const sample of phases){
   const lift=1-sample.offset/4;
+  assert.ok(Math.abs(sample.castGap-(1.4+3.9*lift))<.08,'Projected tentacles stay close to the glass while pressed and lift with the button');
   assert.ok(Math.abs(sample.symbolOffset-sample.offset)<.04,'Emblem and raised rim travel together');
   assert.ok(Math.abs(sample.shadowY-(2+7*lift))<.08,'Ground shadow follows the measured cap height in each frame');
   assert.ok(Math.abs(sample.blur-(3+10*lift))<.10,'Shadow softness tracks the same height on release as on press');

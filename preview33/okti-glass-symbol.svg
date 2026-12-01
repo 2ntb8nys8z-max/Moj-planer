@@ -3,6 +3,23 @@
     <linearGradient id="blue" x1=".2" y1="0" x2=".7" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#35abfc"/><stop offset=".31" stop-color="#108df3"/><stop offset=".69" stop-color="#087ee8"/><stop offset="1" stop-color="#0968c4"/>
     </linearGradient>
+    <clipPath id="symbol-outline"><use href="#octi"/></clipPath>
+    <filter id="soft-folds" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="3.3"/>
+    </filter>
+    <linearGradient id="head-shade" x1="0%" y1="0%" x2="95%" y2="22%">
+      <stop stop-color="#194879" stop-opacity="0"/>
+      <stop offset=".50" stop-color="#144677" stop-opacity=".035"/>
+      <stop offset=".80" stop-color="#184775" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#163e68" stop-opacity=".44"/>
+    </linearGradient>
+    <linearGradient id="fold-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="265" y2="345">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#fff" stop-opacity=".84"/>
+      <stop offset=".62" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fold-area"><rect x="95" y="252" width="315" height="120" fill="url(#fold-fade)"/></mask>
   </defs>
   <path id="octi" fill="url(#blue)" stroke="#1178c7" stroke-width="1.1" d="M249.4 115.7
     C273.0 113.1 298.8 128.6 307.1 150.7
@@ -128,6 +145,22 @@
     C197.8 230.6 198.7 217.0 198.3 203.1
     C197.9 188.2 196.1 173.0 200.0 159.0
     C206.2 137.1 226.8 118.1 249.4 115.7Z"/>
+  <g clip-path="url(#symbol-outline)">
+    <path d="M253 111 C279 113 312 123 316 158 L317 229 Q312 257 288 270 Q274 276 278 260 Q293 235 290 207 L289 163 Q288 135 253 111Z" fill="url(#head-shade)" filter="url(#soft-folds)"/>
+    <g mask="url(#fold-area)">
+      <g fill="none" stroke="#174b7d" stroke-linecap="round" filter="url(#soft-folds)">
+        <path opacity=".36" stroke-width="8" d="M292 263 C282 271 289 283 312 283 M268 275 C283 290 287 302 314 305"/>
+        <path opacity=".32" stroke-width="8.5" d="M256 284 C270 296 279 321 299 328 Q310 334 325 334"/>
+        <path opacity=".30" stroke-width="7.5" d="M247 285 C249 303 244 324 225 345"/>
+        <path opacity=".26" stroke-width="7.5" d="M239 278 C227 291 207 307 184 307"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#15466f" stroke-linecap="round" filter="url(#soft-folds)">
+      <path opacity=".29" stroke-width="8" d="M288 391 C303 388 313 375 310 361"/>
+      <path opacity=".28" stroke-width="8" d="M337 368 C351 375 366 357 366 344"/>
+      <path opacity=".22" stroke-width="7" d="M313 305 C331 312 346 298 356 294"/>
+    </g>
+  </g>
   <g fill="#f7fcff">
     <rect x="224.5" y="177.8" width="11.5" height="37.4" rx="5.75"/>
     <rect x="249.8" y="158.8" width="11.5" height="68.5" rx="5.75"/>
