@@ -538,7 +538,7 @@ try {
   await next.mouse.move(bounds.x + bounds.width/2,bounds.y + bounds.height/2);
   await next.mouse.down();
   await next.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
-  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(anim=>anim.finished)));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished)));
   const pressed=await glass.boundingBox();
   assert.ok(pressed.y+pressed.height/2 > bounds.y+bounds.height/2+3);
   await next.mouse.move(2,2);

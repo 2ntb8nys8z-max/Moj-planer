@@ -45,19 +45,23 @@ async function checkShadowTravel(stage){
   const readings=[];
   for(const pressed of [true,false]){
    stage.classList.toggle('glass-pressed',pressed);
-   const transition=stage.getAnimations().find(a=>a.transitionProperty==='--okti-cap-lift');
-   if(!transition)throw Error('Missing cap travel transition');
-   transition.pause();
-   await transition.ready;
-   const duration=transition.effect.getTiming().duration;
+   const tracks=[rim,symbol,cast].flatMap(el=>el.getAnimations());
+   const travel=tracks.find(a=>a.transitionProperty==='transform');
+   if(!travel)throw Error('Missing cap travel transition');
+   const duration=travel.effect.getTiming().duration;
+   if(duration<130||tracks.some(a=>a.effect.getTiming().duration!==duration))throw Error('Glass and shadows must share a continuous press/release');
+   for(const track of tracks)track.pause();
+   await Promise.all(tracks.map(track=>track.ready));
+   const seat=stage.querySelector('.okti-glass-optics'),seatY=centerY(seat);
    for(const time of [.12,.4,.7,.9]){
-    transition.currentTime=time*duration;
+    for(const track of tracks)track.currentTime=time*duration;
+    if(centerY(seat)!==seatY)throw Error('Calendar sampling area moved during the press');
     const shadows=getComputedStyle(rim).boxShadow.replace(/rgba?\([^)]*\)/g,'').split(',');
     const shadow=shadows.at(-1).match(/-?[\d.]+px/g).map(parseFloat);
     readings.push({offset:centerY(rim)-idleY,symbolOffset:centerY(symbol)-symbolY,castGap:centerY(cast)-centerY(symbol),shadowY:shadow[1],blur:shadow[2]});
    }
-   transition.finish();
-   await transition.finished;
+   for(const track of tracks)track.finish();
+   await Promise.all(tracks.map(track=>track.finished));
    await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   return readings;
@@ -99,13 +103,31 @@ async function exercise(browser,nativeSwitch){
    Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
    window.MediaRecorder=class{static isTypeSupported(){return true}start(){this.state='recording';this.onstart()}stop(){this.state='inactive';this.onstop()}};
   });
+  const actionShadow=dock.locator('.action-fixed-shadow');
+  assert.equal(await actionShadow.isVisible(),true);
   assert.equal(await dock.locator('.okti-haptic-switch').count(),nativeSwitch?1:0);
   const r=await glass.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   if(!nativeSwitch){await checkCalendarGlass(page,r);await checkShadowTravel(dock.locator('.stage'))}
+  // A down/up pair in one frame must visibly press. Retapping during its pending
+  // lift must keep the new press held until that second pointer is released.
+  await dock.evaluate(async root=>{
+   const control=root.querySelector('.okti-haptic-switch')||root.querySelector('.voice');
+   const box=control.getBoundingClientRect(),stage=root.querySelector('.stage'),rim=stage.querySelector('.okti-glass-rim');
+   const fire=(type,id)=>control.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,button:0,pointerId:id,clientX:box.left+box.width/2,clientY:box.top+box.height/2}));
+   fire('pointerdown',1);fire('pointerup',1);
+   const press=rim.getAnimations().find(a=>a.transitionProperty==='transform');
+   if(!press||!stage.classList.contains('glass-pressed'))throw Error('Fast tap skipped the downstroke');
+   fire('pointerdown',2);
+   await press.finished;
+   if(!stage.classList.contains('glass-pressed'))throw Error('Previous tap released a new contact');
+   fire('pointercancel',2);
+   if(stage.classList.contains('glass-pressed'))throw Error('Cancelled press stuck');
+   await Promise.all(rim.getAnimations().map(a=>a.finished));
+  });
   const idleShadow=await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow);
   await page.mouse.move(x,y);await page.mouse.down();
   await page.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
-  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
   const down=await glass.boundingBox();
   assert.ok(down.y+down.height/2>y+3&&down.height<r.height);
   assert.notEqual(await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow),idleShadow);
@@ -113,15 +135,18 @@ async function exercise(browser,nativeSwitch){
   // Drag off without clicking. A release outside must not start a recording.
   await page.mouse.move(2,2);await page.mouse.up();
   await page.waitForFunction(()=>!document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
-  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
   assert.equal(await page.evaluate(()=>window.activations),0);
   assert.deepEqual(await glass.boundingBox(),r);
   await page.evaluate(()=>window.pulses=[]);
   await page.touchscreen.tap(x,y);
   await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=main]').dataset.mode==='recording');
+  await page.waitForFunction(()=>document.querySelector('.voice-area .octi-dock').dataset.actionState==='cancel');
+  assert.equal(await actionShadow.isVisible(),false,'The cancel cross cannot project onto the microphone');
+  await page.waitForFunction(()=>!document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
   assert.equal(await page.evaluate(()=>window.activations),1);
   assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12,6]);
-  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
   assert.deepEqual(await glass.boundingBox(),r);
   assert.equal(await glass.evaluate(img=>img.getAnimations().length),0);
   await page.touchscreen.tap(x,y);
