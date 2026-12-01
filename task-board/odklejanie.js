@@ -125,9 +125,9 @@ const paperPeel = (() => {
     note.style.setProperty('--contact',1-smooth(amount/.85));
     note.style.setProperty('--cast',.98*smooth(amount/.5));
     note.style.setProperty('--crease-start',crease+'%');
-    note.style.setProperty('--crease-light',(crease+19)+'%');
+    note.style.setProperty('--crease-light',(crease+11)+'%');
     note.style.setProperty('--crease-end',(crease+49)+'%');
-    note.style.setProperty('--glint',.21*bend*light);
+    note.style.setProperty('--glint',.11*bend*light);
     note.style.setProperty('--turn-shade',.15*bend*light);
   }
 
