@@ -64,7 +64,7 @@ const taskClocks = (() => {
     orbitFrame = null;
   }
   function paintOrbit(elapsed) {
-    glint.style.transform = 'rotate(' + (elapsed % orbitDuration) * 360 / orbitDuration + 'deg)';
+    glint.style.transform = 'rotate(' + (elapsed % orbitDuration) * -360 / orbitDuration + 'deg)';
   }
   function renderOrbit(state, mode, remainingMs) {
     const total = state.minutes * MINUTE;

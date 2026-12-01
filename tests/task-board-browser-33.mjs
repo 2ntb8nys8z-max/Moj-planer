@@ -264,7 +264,7 @@ try {
   const pausedAngle=await phase();
   await board.locator('.timer-button').tap();
   assert.equal(await dial.getAttribute('data-mode'),'running');
-  const advance=((await phase())-pausedAngle+360)%360;
+  const advance=(pausedAngle-(await phase())+360)%360;
   assert.ok(advance<30,'Orbit continues from its paused phase');
   await glint.evaluate((el,previous)=>new Promise((resolve,reject)=>{
     const start=performance.now();
@@ -275,6 +275,21 @@ try {
     }
     sample();
   }),position);
+  // A quarter-turn still takes 1.5 s. Sample the painted phase and clock in the same frame.
+  const motion = await glint.evaluate(el => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      const t0 = Date.now(), a0 = parseFloat(el.style.transform.slice(7));
+      function sample() {
+        const elapsed = Date.now() - t0;
+        if (elapsed < 350) return requestAnimationFrame(sample);
+        const angle = parseFloat(el.style.transform.slice(7));
+        resolve({elapsed, counterclockwise:(a0-angle+360)%360});
+      }
+      requestAnimationFrame(sample);
+    });
+  }));
+  assert.ok(Math.abs(motion.counterclockwise-motion.elapsed*360/6000) < 3,
+    'The glint moves counterclockwise at its original six-second cadence');
   async function slideFinish(fraction) {
     const knob=await board.locator('.finish-handle').boundingBox(), track=await finish.boundingBox();
     const x=track.x+4+knob.width/2, y=track.y+track.height/2;
