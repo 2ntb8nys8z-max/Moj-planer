@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.414</title>
+<title>Mój Planer — test integracji 33.415</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,7 +242,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.414</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.414</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.01.33.414-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.415</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.415</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.01.33.415-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -356,7 +356,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.01.33.414-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.01.33.415-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -6587,6 +6587,7 @@ function installOktiGlassOptics(){
    const url='url(#'+filter.id+')';
    if(panel.style.getPropertyValue('--okti-lens-source')!==url)panel.style.setProperty('--okti-lens-source',url);
   }
+  if(cap?.parentElement.getAnimations?.().some(anim=>anim.transitionProperty==='--okti-cap-lift'&&anim.playState==='running'))schedule();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
  const resize=new ResizeObserver(schedule);
@@ -6595,7 +6596,7 @@ function installOktiGlassOptics(){
  for(const el of [document.body,$('ideaModal'),$('eventModal'),...panels,...caps.map(el=>el.parentElement)])changes.observe(el,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});
  window.visualViewport?.addEventListener('resize',schedule);
- document.addEventListener('transitionend',event=>{if(caps.includes(event.target))schedule()});
+ document.addEventListener('transitionend',event=>{if(event.propertyName==='--okti-cap-lift')schedule()});
  schedule();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installOktiGlassOptics,{once:true});
@@ -8416,41 +8417,58 @@ window.OktiEventMotion=(()=>{
 body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-haptic-switch,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
 
 [style*="--okti-lens-source:"]{filter:var(--okti-lens-source)}
-/* Only the glass cap travels. The recorder and its native touch surface stay in place. */
-.octi-dock .stage{--glass-diameter:calc(var(--octi-size,100px) * 1.20);--glass-depth:0px;--glass-scale:1}
-.octi-dock .stage.glass-pressed{--glass-depth:4px;--glass-scale:.976}
+/* One lift value drives the cap, contact shadow and emblem shadow in the same frame. */
+@property --okti-cap-lift{syntax:"<number>";inherits:true;initial-value:1}
+.octi-dock .stage{
+ --glass-diameter:calc(var(--octi-size,100px) * 1.20);--okti-cap-lift:1;
+ --glass-depth:calc(4px - 4px * var(--okti-cap-lift));
+ --glass-scale:calc(.976 + .024 * var(--okti-cap-lift));
+ transition:--okti-cap-lift 140ms cubic-bezier(.26,.65,.32,1);
+}
+.octi-dock .stage.glass-pressed{--okti-cap-lift:0;transition-duration:65ms}
 .octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
  position:absolute;left:50%;top:50%;width:var(--glass-diameter);height:var(--glass-diameter);
  border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
 }
 .octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){
  transform:translate(-50%,calc(-50% + var(--glass-depth))) scale(var(--glass-scale));
- transition:transform 150ms cubic-bezier(.2,.8,.25,1),box-shadow 150ms ease-out;
 }
-.octi-dock .stage.glass-pressed>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){transition-duration:65ms}
 .octi-dock .stage>.okti-glass-optics{
  z-index:12;overflow:hidden;-webkit-backdrop-filter:blur(.5px) saturate(1.045);backdrop-filter:blur(.5px) saturate(1.045);
 }
 .octi-dock .stage>.okti-glass-rim{
  z-index:13;
- background:radial-gradient(ellipse at 29% 14%,#ffffff38,transparent 41%),linear-gradient(145deg,#f4fbff0b 25%,transparent 55%,#94cded0b 84%);
- border:1px solid #7696a777;
- box-shadow:inset 1px 2px 2px #fffffff2,inset -1px -2px 2px #49779570,inset 0 0 0 3px #e6f4ff4d,
-  0 2px 0 #7599ad91,1px 5px 5px -2px #29496759,2px 9px 13px -4px #26445a69;
+ background:
+  radial-gradient(ellipse at 29% 14%,#ffffffb5,transparent 37%),
+  radial-gradient(ellipse at 76% 88%,#59baff55,transparent 52%),
+  linear-gradient(147deg,#ddf3ff88 5%,#8bcfff60 52%,#82c4f269);
+ border:1px solid #5994bb8c;
+ box-shadow:inset 1px 2px 3px #ffffffdf,inset -1px -2px 3px #387caf77,
+  inset 0 0 7px 1px #98d7ff70,
+  .5px calc(1px + 1px * var(--okti-cap-lift)) 1px #527c9c82,
+  calc(.5px + 1.5px * var(--okti-cap-lift)) calc(1px + 4px * var(--okti-cap-lift)) calc(2px + 3px * var(--okti-cap-lift)) -1px #31557150,
+  calc(1px + 3px * var(--okti-cap-lift)) calc(2px + 7px * var(--okti-cap-lift)) calc(3px + 10px * var(--okti-cap-lift)) calc(-1px - 3px * var(--okti-cap-lift)) #30546d50;
 }
 .octi-dock .stage>.okti-glass-rim::before{
- content:'';position:absolute;inset:2.5px;border-radius:50%;
- border:1px solid transparent;border-top-color:#ffffffe3;border-left-color:#f6fcff9c;border-bottom-color:#d6edfa96;
+ content:'';position:absolute;inset:0;border-radius:inherit;
+ /* Share the plus button's glass reflections only around the bevel. */
+ background:url('octi-glass-33-184.png?v=ffa5688726705d31') center/112% 112% no-repeat,
+  conic-gradient(from -50deg,#fff 0deg,#e9f9ff 37deg,#789eb4 91deg,#c8eaff 131deg,#fff 170deg,#76a8c9 220deg,#f3fbff 256deg,#6e99b9 301deg,#fff 349deg);
+ -webkit-mask:radial-gradient(closest-side,transparent 77%,#0002 85%,#0008 93%,#000 98%);
+ mask:radial-gradient(closest-side,transparent 77%,#0002 85%,#0008 93%,#000 98%);
 }
-.octi-dock .stage.glass-pressed>.okti-glass-rim{
- box-shadow:inset 1px 1.5px 2px #ffffffdb,inset -1px -1.5px 2px #517d9575,inset 0 0 0 2px #edf7ff4d,
-  0 1px 0 #7899aa6b,0 1.5px 2px #29496740,0 2px 4px -1px #26445a42;
+.octi-dock .stage>.okti-glass-rim::after{
+ content:'';position:absolute;inset:2px 2px 5px;border-radius:inherit;
+ border:1px solid #e8f9ffb0;border-top-color:#fff;border-bottom-color:#ffffffed;
+ box-shadow:0 1px 1px #2874a855;
 }
-.octi-dock .stage>.okti-static-glass{filter:drop-shadow(0 .55px .45px #124c8840)}
+.octi-dock .stage>.okti-static-glass{
+ filter:drop-shadow(.15px .45px .35px #0e55894d)
+  drop-shadow(calc(.55px + .65px * var(--okti-cap-lift)) calc(1.1px + 1.1px * var(--okti-cap-lift)) calc(.9px + .8px * var(--okti-cap-lift)) #16588b60);
+}
 .octi-dock .stage>.okti-hit-disc{width:calc(var(--octi-size,100px) * 1.34);height:calc(var(--octi-size,100px) * 1.34)}
 @media(prefers-reduced-motion:reduce){
- .octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){transition:none!important}
- .octi-dock .stage.glass-pressed{--glass-depth:2px;--glass-scale:1}
+ .octi-dock .stage{transition:none!important;--glass-depth:calc(2px - 2px * var(--okti-cap-lift));--glass-scale:1}
 }
 </style>
 <script src="event-delete.js?v=252559d65ddfea7b"></script>

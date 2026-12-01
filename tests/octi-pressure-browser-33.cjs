@@ -35,6 +35,39 @@ async function checkCalendarGlass(page,r){
   document.querySelectorAll('#okti-lens-defs feDisplacementMap').forEach(el=>el.setAttribute('scale','8'));
  });
 }
+async function checkShadowTravel(stage){
+ const phases=await stage.evaluate(async stage=>{
+  const rim=stage.querySelector('.okti-glass-rim');
+  const symbol=stage.querySelector('.okti-static-glass');
+  const centerY=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+  const idleY=centerY(rim),symbolY=centerY(symbol);
+  const readings=[];
+  for(const pressed of [true,false]){
+   stage.classList.toggle('glass-pressed',pressed);
+   const transition=stage.getAnimations().find(a=>a.transitionProperty==='--okti-cap-lift');
+   if(!transition)throw Error('Missing cap travel transition');
+   transition.pause();
+   await transition.ready;
+   const duration=transition.effect.getTiming().duration;
+   for(const time of [.12,.4,.7,.9]){
+    transition.currentTime=time*duration;
+    const shadows=getComputedStyle(rim).boxShadow.replace(/rgba?\([^)]*\)/g,'').split(',');
+    const shadow=shadows.at(-1).match(/-?[\d.]+px/g).map(parseFloat);
+    readings.push({offset:centerY(rim)-idleY,symbolOffset:centerY(symbol)-symbolY,shadowY:shadow[1],blur:shadow[2]});
+   }
+   transition.finish();
+   await transition.finished;
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  return readings;
+ });
+ for(const sample of phases){
+  const lift=1-sample.offset/4;
+  assert.ok(Math.abs(sample.symbolOffset-sample.offset)<.04,'Emblem and raised rim travel together');
+  assert.ok(Math.abs(sample.shadowY-(2+7*lift))<.08,'Ground shadow follows the measured cap height in each frame');
+  assert.ok(Math.abs(sample.blur-(3+10*lift))<.10,'Shadow softness tracks the same height on release as on press');
+ }
+}
 async function exercise(browser,nativeSwitch){
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true}),errors=[],legacyRequests=[];
  try{
@@ -61,16 +94,16 @@ async function exercise(browser,nativeSwitch){
   await glass.evaluate(img=>img.decode());
   await page.evaluate(()=>{
    document.querySelector('#voice').addEventListener('click',()=>window.activations++);
-   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>({getTracks:()=>[{stop(){}}]})});
+   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
    window.MediaRecorder=class{static isTypeSupported(){return true}start(){this.state='recording';this.onstart()}stop(){this.state='inactive';this.onstop()}};
   });
   assert.equal(await dock.locator('.okti-haptic-switch').count(),nativeSwitch?1:0);
   const r=await glass.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
-  if(!nativeSwitch)await checkCalendarGlass(page,r);
+  if(!nativeSwitch){await checkCalendarGlass(page,r);await checkShadowTravel(dock.locator('.stage'))}
   const idleShadow=await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow);
   await page.mouse.move(x,y);await page.mouse.down();
   await page.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
-  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
   const down=await glass.boundingBox();
   assert.ok(down.y+down.height/2>y+3&&down.height<r.height);
   assert.notEqual(await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow),idleShadow);
@@ -78,7 +111,7 @@ async function exercise(browser,nativeSwitch){
   // Drag off without clicking. A release outside must not start a recording.
   await page.mouse.move(2,2);await page.mouse.up();
   await page.waitForFunction(()=>!document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
-  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
   assert.equal(await page.evaluate(()=>window.activations),0);
   assert.deepEqual(await glass.boundingBox(),r);
   await page.evaluate(()=>window.pulses=[]);
@@ -86,7 +119,7 @@ async function exercise(browser,nativeSwitch){
   await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=main]').dataset.mode==='recording');
   assert.equal(await page.evaluate(()=>window.activations),1);
   assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12,6]);
-  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  await glass.evaluate(el=>Promise.all(el.parentElement.getAnimations().map(animation=>animation.finished)));
   assert.deepEqual(await glass.boundingBox(),r);
   assert.equal(await glass.evaluate(img=>img.getAnimations().length),0);
   await page.touchscreen.tap(x,y);
