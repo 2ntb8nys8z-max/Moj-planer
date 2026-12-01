@@ -66,7 +66,7 @@ try {
   assert.equal(new URL(url).search,'');
   assert.deepEqual([...new URLSearchParams(new URL(url).hash.slice(1)).keys()],['lista','zaproszenie']);
   await button('Wróć do kartki').click();
-  const guest=await browser.newContext(mobile);
+  const guest=await browser.newContext({...mobile,deviceScaleFactor:3});
   await guest.route('**/*',serve);
   const gp=await guest.newPage();
   await gp.goto(url);
@@ -76,6 +76,14 @@ try {
   await gp.getByLabel('Wpisz swoje imię (nick)').fill('Robert 1');
   await gp.getByRole('button',{name:'Zatwierdź'}).click();
   await gp.getByRole('heading',{name:'Wyjazd'}).waitFor();
+  const density=await gp.evaluate(async()=>{
+    const paper=guestPaperSnapshot(document.querySelector('main'),await guestPaperArt);
+    return {texture:paper.texture.width,expected:Math.ceil(paper.width*devicePixelRatio),
+      screen:shoppingPaperPixelRatio(innerWidth,innerHeight),long:shoppingPaperPixelRatio(390,6000)};
+  });
+  assert.equal(density.texture,density.expected,'Handwriting is painted at the phone pixel density');
+  assert.equal(density.screen,3,'The flight canvas matches the 3× texture');
+  assert.ok(density.long*6000<=4096,'Very long shopping lists stay within the texture budget');
   const tea=gp.locator('.item').filter({hasText:'Herbata'});
   assert.equal(await tea.locator('.shopping-author').textContent(),'(Robert)');
   await tea.click();

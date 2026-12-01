@@ -11,7 +11,7 @@
  .okti-route-badge:active:before{transform:translateY(2px);box-shadow:inset 0 1px 2px #263a4d15,0 1px 2px #263a4d19}
  .okti-route-badge>svg{position:relative;width:26px;height:26px}.okti-route-badge>.okti-route-spinner{position:relative}
  .okti-route-duration{min-width:0;min-height:44px;padding:0 2px;border:0;border-radius:4px;box-shadow:none;background:transparent!important;color:#526477;font-size:13px;line-height:17px;font-weight:700;text-align:right;white-space:normal}
- .okti-route-controls[data-risk=late] .okti-route-duration{color:#ac5147}.okti-route-controls[data-risk=tight] .okti-route-duration{color:#97723f}
+ .okti-route-controls[data-risk=late] .okti-route-duration{color:#913e36}.okti-route-controls[data-risk=tight] .okti-route-duration{color:#78531e}
  .okti-route-controls[data-layout=compact]{flex-direction:column;gap:0}.okti-route-controls[data-layout=compact] .okti-route-duration{min-height:30px;font-size:12px;line-height:15px;text-align:center}
  .okti-route-controls[data-layout=narrow] .okti-route-duration{font-size:12px;line-height:16px}.okti-route-controls button:focus-visible{outline:2px solid #bd882a;outline-offset:1px}
  .okti-route-focus{position:fixed;inset:0;z-index:24990;pointer-events:none}

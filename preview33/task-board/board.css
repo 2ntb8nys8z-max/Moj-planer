@@ -203,8 +203,9 @@ html.reading-task { overflow: hidden; }
 .timer-mechanism::before {
   content:''; position:absolute; inset:0;
   background:var(--dial-art) center/100% 100% no-repeat;
-  -webkit-mask:radial-gradient(closest-side,transparent 74%,#000 78%,#000 92.4%,transparent 93.6%);
-  mask:radial-gradient(closest-side,transparent 74%,#000 78%,#000 92.4%,transparent 93.6%);
+  --rail-mask:radial-gradient(closest-side,transparent calc(76% - .5px),#000 calc(76% + .5px),#000 calc(93% - .5px),transparent calc(93% + .5px));
+  -webkit-mask:var(--rail-mask);
+  mask:var(--rail-mask);
 }
 .timer-ring,.timer-button {position:absolute; border-radius:50%; -webkit-tap-highlight-color:transparent;}
 .timer-ring {inset:0; cursor:grab; touch-action:none;}

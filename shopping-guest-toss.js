@@ -11,7 +11,7 @@ function guestPaperSnapshot(sheet,art){
   // Keep the moving texture within mobile GPU limits even for a very long shopping list.
   const h=Math.min(bounds.height,innerHeight+w);
   if(!w||!h)return null;
-  const texture=document.createElement('canvas'),ratio=Math.min(devicePixelRatio||1,2);
+  const texture=document.createElement('canvas'),ratio=shoppingPaperPixelRatio(w+2*pad,h+2*pad);
   texture.width=Math.ceil((w+2*pad)*ratio);texture.height=Math.ceil((h+2*pad)*ratio);
   const ctx=texture.getContext('2d');if(!ctx)return null;
   ctx.scale(ratio,ratio);ctx.translate(pad,pad);
@@ -77,7 +77,7 @@ function guestPaperSnapshot(sheet,art){
 async function tossGuestPaper(sheet,art){
   const snapshot=guestPaperSnapshot(sheet,art);
   if(!snapshot)return;
-  const canvas=document.createElement('canvas'),dpr=Math.min(devicePixelRatio||1,2);
+  const canvas=document.createElement('canvas'),dpr=shoppingPaperPixelRatio(innerWidth,innerHeight);
   canvas.className='guest-toss';canvas.setAttribute('aria-hidden','true');
   canvas.width=Math.ceil(innerWidth*dpr);canvas.height=Math.ceil(innerHeight*dpr);
   const motion={canvas,snapshot,dpr,closing:false,plane:false};
