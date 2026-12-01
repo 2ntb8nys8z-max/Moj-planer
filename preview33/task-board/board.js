@@ -169,7 +169,7 @@ function finish(cancelled) {
 }
 board.addEventListener('pointerdown', e => {
   const note = e.target.closest('.note');
-  if (!note || e.button !== 0 || !e.isPrimary || drag) return;
+  if (!note || e.target.closest('.task-mic') || e.button !== 0 || !e.isPrimary || drag) return;
   suppressClick = false;
   const card = cards.get(note.dataset.id);
   const g = {card,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,scroll:scrollY,frame:0};
@@ -217,14 +217,20 @@ window.addEventListener('blur', () => finish(true));
 board.addEventListener('contextmenu', e => e.preventDefault());
 board.addEventListener('click', e => {
   const note = e.target.closest('.note');
-  if (!note || (e.detail && suppressClick)) return;
+  if (!note) return;
+  if (e.target.closest('.task-mic')) {
+    try { api.editByVoice(note.dataset.id, false); }
+    catch (error) { reportErrorToUser(error); }
+    return;
+  }
+  if (e.detail && suppressClick) return;
   taskDetail.open(note,cards.get(note.dataset.id).task);
 });
 board.addEventListener('keydown', e => {
   const step = {ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   const note = e.target.closest('.note');
   if (e.key === 'Escape' && drag) { e.preventDefault(); finish(true); }
-  if (!step || !note) return;
+  if (!step || !note || e.target.closest('.task-mic')) return;
   e.preventDefault();
   const card = cards.get(note.dataset.id), bounds = geometry(card), start = place(card,card.position,bounds);
   topLayer++;
@@ -245,7 +251,7 @@ compose.querySelector('form').onsubmit = e => {
     const id = api.add(title.value.trim(),body.value.trim());
     compose.close(); e.target.reset(); completed = false; render();
     const note = cards.get(id)?.note;
-    note?.focus({preventScroll:true}); note?.scrollIntoView({block:'nearest'});
+    note?.querySelector('.note-open').focus({preventScroll:true}); note?.scrollIntoView({block:'nearest'});
   } catch (error) { reportErrorToUser(error); }
 };
 window.addEventListener('task-detail-closed', () => {
@@ -272,6 +278,11 @@ if (api) {
   completed = api.list().find(task => task.id === key)?.done === true;
   render();
   const card = cards.get(key);
-  if (card) taskDetail.open(card.note,card.task);
+  if (card) {
+    if (new URLSearchParams(location.search).has('focusMic')) {
+      card.note.scrollIntoView({block:'nearest'});
+      card.note.querySelector('.task-mic').focus({preventScroll:true});
+    } else taskDetail.open(card.note,card.task);
+  }
 }
 else { empty.hidden = false; empty.textContent = 'Otwórz tablicę w aplikacji Okti.'; }

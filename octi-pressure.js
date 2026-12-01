@@ -208,7 +208,12 @@ window.createOctiPressureArtwork=function(root,floating,motion){
   glass.prepend(canvas);glass.classList.add('is-pressure-ready');
  }
  function clear(){silencePlum();cancelAnimationFrame(peakFrame);peakFrame=0;presentedAttack=null;clearDetails();footprintRun?.cancel();footprintRun=null;wallRun?.cancel();wallRun=null;if(primary){primary.onfinish=null;primary.cancel()}primary=null;curve=null;glass.style.transform=initialTransform;}
- function reset(){active=null;clear();settled=0;phase='idle';delete floating.dataset.pressState;install()}
+ let contactTimer=0;
+ function clearContact(){
+  clearTimeout(contactTimer);
+  delete floating.dataset.contact;
+ }
+ function reset(){active=null;clearContact();clear();settled=0;phase='idle';delete floating.dataset.pressState;install()}
  function start(next,nextPhase){
   cancelAnimationFrame(peakFrame);peakFrame=0;presentedAttack=null;
   const previous=primary;primary=null;curve=next;phase=nextPhase;floating.dataset.pressState=nextPhase;
@@ -252,6 +257,8 @@ window.createOctiPressureArtwork=function(root,floating,motion){
  }
  function begin(input){
   if(button.disabled||active)return;
+  clearTimeout(contactTimer);
+  floating.dataset.contact='down';
   silencePlum();
   if(!motion?.matches)unlockFeedback();
   const from=value(),bounds=glass.getBoundingClientRect();active={...input,bounds,downAt:performance.now()};
@@ -273,8 +280,11 @@ window.createOctiPressureArtwork=function(root,floating,motion){
  }
  function release(){
   if(!active)return;
+  const heldFor=performance.now()-active.downAt;
   active=null;
   if(motion?.matches||typeof glass.animate!=='function'){reset();return}
+  // A short tap should still present the compressed silhouette for a few frames.
+  contactTimer=setTimeout(clearContact,Math.max(0,100-heldFor));
   audioReady=unlockFeedback();
   phase='release';floating.dataset.pressState='release';
   // Keep the original native attack. Its finish event hands the full-size

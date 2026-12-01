@@ -134,6 +134,13 @@ const taskDetail = (() => {
     blockPointerClick = false;
   });
 
+  const mic = taskPaperCard.microphone();
+  dialog.querySelector('.detail-heading').append(mic);
+  mic.onclick = () => {
+    try { parent.oktiTaskBoard.editByVoice(activeId, true); }
+    catch (error) { reportErrorToUser(error); }
+  };
+
   dialog.querySelector('#entry').onclick = () => {
     try { parent.oktiTaskBoard.openEntry(activeId); }
     catch (error) { reportErrorToUser(error); }
@@ -212,11 +219,11 @@ const taskDetail = (() => {
   function finishClosing() {
     clearMotion();
     source.classList.remove('detail-source');
-    source.setAttribute('aria-expanded','false');
+    source.querySelector('.note-open').setAttribute('aria-expanded','false');
     document.documentElement.classList.remove('reading-task');
     dialog.close();
     taskClocks.hide();
-    source.focus({preventScroll:true});
+    source.querySelector('.note-open').focus({preventScroll:true});
     source = null;
     activeId = null;
     closing = false;
@@ -256,7 +263,7 @@ const taskDetail = (() => {
       dialog.showModal();
       scroll.scrollTop = 0;
       source.classList.add('detail-source');
-      source.setAttribute('aria-expanded','true');
+      source.querySelector('.note-open').setAttribute('aria-expanded','true');
       if (!reduced.matches && paper.animate) play(false);
     }
   };

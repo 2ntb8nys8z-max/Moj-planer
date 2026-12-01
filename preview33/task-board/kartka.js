@@ -4,6 +4,10 @@ const taskPaperCard = (() => {
   const template = document.querySelector('#task-paper-card');
   const angles = [-1.25, 1.15, -.8, -1.5, 1.45, -.6, 1.1, -.95];
 
+  function microphone() {
+    return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
+  }
+
   function create(task) {
     const variant = task.surface;
     const note = template.content.firstElementChild.cloneNode(true);
@@ -15,6 +19,10 @@ const taskPaperCard = (() => {
     note.style.setProperty('--shade', 'url(shade-' + variant + '.webp)');
     note.style.setProperty('--cast-position', (variant%4)*100/3+'% '+Math.floor(variant/4)*100+'%');
     note.querySelector('.title').textContent = task.title;
+    note.querySelector('.note-open').setAttribute('aria-label', task.title);
+    const mic = microphone();
+    mic.setAttribute('aria-label', 'Edytuj głosem: ' + task.title);
+    note.append(mic);
     return note;
   }
 
@@ -26,5 +34,5 @@ const taskPaperCard = (() => {
       .map(el => el.cloneNode(true)));
   }
 
-  return {create, copyFace};
+  return {create, copyFace, microphone};
 })();

@@ -61,7 +61,8 @@ async function visualOnly(page,channel='main'){
     // A resumed RAF can carry a timestamp from before this pointer event on
     // software GL. Read the running animation's clock, retaining wall time
     // separately; neither clock drives or seeks the feedback under test.
-    root.onsetFrames.push({t:Number(animation?.currentTime)||0,wall:performance.now()-start,width:box.width,height:box.height,paint});
+    const contactScale=parseFloat(getComputedStyle(glass.parentElement).scale)||1;
+    root.onsetFrames.push({t:Number(animation?.currentTime)||0,wall:performance.now()-start,width:box.width,innerWidth:box.width/contactScale,height:box.height,paint});
     // The cubic can round to full width before the native timeline finishes.
     if(animation&&animation.playState!=='finished'&&root.querySelector('.water-float').dataset.pressState==='held')requestAnimationFrame(sample);
    }
@@ -93,7 +94,7 @@ async function samples(page,channel='main'){
    try{
     const root=float.closest('.octi-dock'),runs=[...float.querySelectorAll('*')].flatMap(node=>node.getAnimations()).filter(run=>run.id==='okti-pressure-compositor');
     const animation=float.querySelector('.octi-motion-media').getAnimations().find(run=>run.id==='okti-pressure-compositor');
-    const frame=()=>{const r=float.querySelector('.octi-motion-media').getBoundingClientRect();return {pressure:root.octiPressure.getState().pressure,width:r.width,height:r.height,duration:Number(animation?.effect.getTiming().duration)||0}};
+    const frame=()=>{const r=float.querySelector('.octi-motion-media').getBoundingClientRect();const scale=getComputedStyle(float).scale.split(' ').map(Number);return {pressure:root.octiPressure.getState().pressure,width:r.width,height:r.height/(scale[1]||scale[0]||1),duration:Number(animation?.effect.getTiming().duration)||0}};
     if(!animation){resolve([frame()]);return}
     for(const run of runs)run.pause();await Promise.all(runs.map(run=>run.ready));const duration=Number(animation.effect.getTiming().duration),values=[];
     for(let i=0;i<=32;i++){for(const run of runs)run.currentTime=duration*i/32;values.push(frame())}
@@ -106,7 +107,13 @@ async function samples(page,channel='main'){
 async function hold(page,channel='main'){
  const voice=page.locator(`.octi-dock[data-channel=${channel}] .voice`),b=await voice.boundingBox();
  await page.mouse.move(b.x+b.width/2,b.y+b.height*.4);await page.mouse.down();
- await page.waitForFunction(channel=>{const root=document.querySelector(`.octi-dock[data-channel=${channel}]`),s=root.octiPressure.getState();return s.pressure===1&&(s.atPresentedPeak||matchMedia('(prefers-reduced-motion: reduce)').matches)&&!root.querySelector('.octi-motion-media').getAnimations().some(a=>a.id==='okti-pressure-compositor'&&a.playState==='running')},channel);
+ await page.waitForFunction(channel=>{
+  const root=document.querySelector(`.octi-dock[data-channel=${channel}]`),state=root.octiPressure.getState();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const artwork=root.querySelector('.water-float');
+  const contactReady=reduced || Math.abs(parseFloat(getComputedStyle(artwork).scale)-.84)<.001;
+  return contactReady && state.pressure===1 && (state.atPresentedPeak || reduced);
+ },channel);
  return voice;
 }
 async function settled(page,channel='main'){
@@ -182,7 +189,7 @@ async function verifyCastPixels(page){
   await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=main]').octiPressure.getState().pressure===1);
   const held=await measure();
   assert.ok(rest.center<105&&held.center<105,'The cast centroid remains at least ten pixels left of the button axis: '+JSON.stringify({rest,held}));
-  assert.ok(rest.ink>1000&&held.left<rest.left-2&&held.right>rest.right+2,'The actual cast pixels move outward on both sides: '+JSON.stringify({rest,held}));
+  assert.ok(rest.ink>1000&&held.ink>500&&held.right-held.left<rest.right-rest.left,'The visible shadow narrows with the pressed bubble: '+JSON.stringify({rest,held}));
   console.log(kind+' cast pixels '+JSON.stringify({rest,held}));
  }finally{await voice.dispatchEvent('pointercancel',{pointerId:419});await isolation.evaluate(node=>node.remove())}
 }
@@ -272,8 +279,8 @@ function assertFastReturn(result){
     assert.equal(response.duration,600,'A short native contact remains visibly smooth');assert.equal(response.delay,0);
     assert.equal(response.phase,'held');
     assert.deepEqual(pressed.target,resting.target,'Only artwork flexes; the recorder hit target stays still');
-    assert.ok(pressed.glass.width>resting.glass.width*1.143,'The held bubble widens');
-    assert.ok(pressed.glass.height>resting.glass.height*1.068,'Pressure expands the membrane around its whole circumference');
+    assert.ok(Math.abs(pressed.glass.width/resting.glass.width-.84*1.145)<.003,'The whole bubble stays visibly pressed while the glass flexes');
+    assert.ok(Math.abs(pressed.glass.height/resting.glass.height-.78*1.07)<.003,'The held glass flattens vertically');
     const center=r=>({x:r.x+r.width/2,y:r.y+r.height/2});
     assert.ok(Math.abs(center(pressed.glass).x-center(pressed.actor).x)<.05,'Expansion keeps the center fixed horizontally: '+JSON.stringify({start:pressed.pressStart,current:center(pressed.glass)}));
     assert.ok(Math.abs(center(pressed.glass).y-center(pressed.actor).y)<.05,'Expansion keeps the center fixed vertically: '+JSON.stringify({start:pressed.pressStart,current:center(pressed.glass)}));
@@ -305,8 +312,8 @@ function assertFastReturn(result){
     assert.deepEqual(pressed.buffer,resting.buffer,'Press feedback must not reallocate the renderer backing buffer');
     // Animated fractional translations round DOMRect edges independently.
     // A hundredth of a CSS pixel still catches any visible actor deformation.
-    assert.ok(Math.abs(pressed.actor.width-resting.actor.width)<.01,'The live actor keeps its width');
-    assert.ok(Math.abs(pressed.actor.height-resting.actor.height)<.01,'The live actor keeps its height');
+    assert.ok(Math.abs(pressed.actor.width/resting.actor.width-.84)<.002,'The actor compresses horizontally with the glass');
+    assert.ok(Math.abs(pressed.actor.height/resting.actor.height-.78)<.002,'The actor compresses vertically with the glass');
     assert.equal(pressed.sameHost,true);assert.equal(pressed.filter,'none');
     await page.waitForTimeout(width===390?1300:250);const held=await read(page);
     assert.equal(held.pressure,1,'The bubble remains expanded for the entire hold');
@@ -330,7 +337,7 @@ function assertFastReturn(result){
     });
     assert.ok(new Set(nativeSizes.map(width=>width.toFixed(3))).size>=9,'Native geometry has distinct continuous intermediate sizes: '+JSON.stringify(nativeSizes));
     assert.ok(nativeSizes.every((width,i)=>!i||width>nativeSizes[i-1]),'Every native contact interval widens smoothly');
-    assert.ok(onset.every((f,i)=>!i||f.width>=onset[i-1].width-.01),'The live contact never reverses or flickers');
+    assert.ok(onset.every((f,i)=>!i||f.innerWidth>=onset[i-1].innerWidth-.02),'The inner glass flexes continuously within the compressing bubble: '+JSON.stringify(onset));
     assert.ok(onset.every(f=>f.paint.count===resting.pressureState.paintCount),'The whole onset uses the immutable material with no Canvas redraws');
     const full=onset.at(-1);
     assert.ok(full&&full.paint.pressure>=.99999&&full.t>=599&&full.t<=601,'Native contact finishes within 600 ms: '+JSON.stringify(onset));
@@ -495,7 +502,7 @@ function assertFastReturn(result){
    assert.equal(unavailable.lightRequests,0,'The discarded neutral atlas is no longer requested');
    await hold(unavailable.page);const held=await read(unavailable.page);
    assert.equal(held.pressureState.rendering,true);assert.equal(held.pressureState.holding,true);
-   assert.ok(held.glass.width>resting.glass.width*1.143);
+   assert.ok(Math.abs(held.glass.width/resting.glass.width-.84*1.145)<.003);
    assert.deepEqual(held.target,resting.target);
    await unavailable.page.mouse.up();await settled(unavailable.page);
    assert.equal((await read(unavailable.page)).interiorAlpha,resting.interiorAlpha,'Missing optics still return to the original resting pixels');

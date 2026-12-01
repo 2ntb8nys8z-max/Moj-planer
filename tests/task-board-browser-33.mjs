@@ -475,7 +475,7 @@ try {
   await next.locator('#phoneCalendar').tap();
   await next.locator('#phoneTasks').tap();
   assert.equal(await second.getAttribute('data-stacked'),'');
-  await first.press('ArrowRight');
+  await first.locator('.note-open').press('ArrowRight');
   assert.equal(await first.getAttribute('data-stacked'),'');
   assert.ok(await first.evaluate(el=>Number(el.style.zIndex))>await second.evaluate(el=>Number(el.style.zIndex)));
   await next.reload();
@@ -483,6 +483,69 @@ try {
   await next.locator('#phoneTasks').tap();
   assert.equal(await first.getAttribute('data-stacked'),'');
   assert.ok(await first.evaluate(el=>Number(el.style.zIndex))>await second.evaluate(el=>Number(el.style.zIndex)));
+  // The two native buttons share a sheet without nesting one inside the other.
+  // Provide a local audio track to exercise the recorder without using a device.
+  await next.evaluate(() => {
+    // Linux WebKit may have audio input without the MediaRecorder interface.
+    if (!window.MediaRecorder) window.MediaRecorder = class {
+      static isTypeSupported() { return true; }
+      start() { this.state='recording'; queueMicrotask(() => this.onstart()); }
+      stop() { this.state='inactive'; queueMicrotask(() => this.onstop()); }
+    };
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      const destination = audio.createMediaStreamDestination();
+      const source = audio.createOscillator();
+      source.connect(destination);
+      source.start();
+      await audio.resume();
+      window.testAudio = audio;
+      return destination.stream;
+    };
+  });
+  const mic = first.locator('.task-mic');
+  const key = await first.getAttribute('data-id');
+  for (const expanded of [false,true]) {
+    if (expanded) await first.locator('.note-open').tap();
+    const shortcut = expanded ? returned.locator('.detail-heading .task-mic') : mic;
+    await shortcut.tap();
+    try {
+      await next.waitForFunction(() => plannerRecordings.idea?.mode === 'recording',null,{timeout:5000});
+    } catch (error) {
+      console.error(await next.evaluate(() => ({
+        title:document.querySelector('#entryTitle').textContent, mode:plannerRecordings.idea?.mode,
+        hint:document.querySelector('#ideaVoiceHint').textContent, toast:document.querySelector('#toast').textContent,
+        recorder:typeof MediaRecorder, audio:window.testAudio?.state
+      })));
+      throw error;
+    }
+    assert.equal(await next.evaluate(() => JSON.stringify(plannerRecordings.idea.session.id)),key);
+    await next.locator('#closeIdea').tap();
+    await next.evaluate(() => window.testAudio.close());
+    if (expanded) {
+      await returned.locator('#task-detail[open]').waitFor();
+      await returned.locator('.detail-close').tap();
+    } else {
+      await mic.waitFor();
+      assert.equal(await mic.evaluate(el => el === document.activeElement),true);
+      assert.equal(await returned.locator('#task-detail[open]').count(),0);
+    }
+  }
+  await next.locator('#phoneCalendar').tap();
+  await next.emulateMedia({reducedMotion:'no-preference'});
+  const bubble = next.locator('.octi-dock[data-channel="main"] .water-float');
+  const voice = next.locator('#voice');
+  const b = await voice.boundingBox();
+  await next.mouse.move(b.x+b.width/2,b.y+b.height/2);
+  await next.mouse.down();
+  await next.waitForFunction(() => {
+    const artwork = document.querySelector('.octi-dock[data-channel="main"] .water-float');
+    return artwork.dataset.contact === 'down' && parseFloat(getComputedStyle(artwork).scale) < .9;
+  });
+  // Cancel off the control so this visual test does not send an audio command.
+  await next.mouse.move(2,2);
+  await next.mouse.up();
+  assert.equal(await bubble.getAttribute('data-contact'),null);
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();

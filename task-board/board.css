@@ -61,7 +61,19 @@
 .note[data-stacked]::after {
   filter:var(--pigment) drop-shadow(.5px 1.2px .8px #3325187a) drop-shadow(2px 5px 3.5px #4b321f61);
 }
-.note:focus-visible { outline: 2px solid #245d9c; outline-offset: 3px; }
+.note-open {position:absolute;inset:0;z-index:2;border:0;border-radius:4px;background:transparent;cursor:inherit;touch-action:none}
+.task-mic {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+  border:0;border-radius:50%;background:transparent;color:inherit;touch-action:manipulation;
+}
+.task-mic svg {
+  box-sizing:content-box;width:16px;height:16px;padding:6px;border-radius:50%;
+  background:var(--mic-face,#fffaf0);box-shadow:0 1px 3px #33251147;
+}
+.task-mic:active svg {transform:translateY(2px) scale(.87);box-shadow:inset 0 1px 3px #33251155}
+.note > .task-mic {position:absolute;z-index:3;top:3px;right:4px;color:var(--note-ink)}
+.detail-heading > .task-mic {margin-left:auto;color:var(--accent)}
+.note-open:focus-visible { outline: 2px solid #245d9c; outline-offset: 3px; }
 .note.lift {
   cursor: grabbing;
   transform: rotate(var(--angle)) scale(1.035);
