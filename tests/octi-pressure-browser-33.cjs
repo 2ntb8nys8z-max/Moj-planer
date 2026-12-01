@@ -67,7 +67,7 @@ async function checkShadowTravel(stage){
   return readings;
  });
  for(const sample of phases){
-  const lift=1-sample.offset/4;
+  const lift=1-sample.offset/6;
   assert.ok(Math.abs(sample.castGap-(1.4+3.9*lift))<.08,'Projected tentacles stay close to the glass while pressed and lift with the button');
   assert.ok(Math.abs(sample.symbolOffset-sample.offset)<.04,'Emblem and raised rim travel together');
   assert.ok(Math.abs(sample.shadowY-(2+7*lift))<.08,'Ground shadow follows the measured cap height in each frame');
@@ -106,30 +106,54 @@ async function exercise(browser,nativeSwitch){
   const actionShadow=dock.locator('.action-fixed-shadow');
   assert.equal(await actionShadow.isVisible(),true);
   assert.equal(await dock.locator('.okti-haptic-switch').count(),nativeSwitch?1:0);
-  const r=await glass.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
-  if(!nativeSwitch){await checkCalendarGlass(page,r);await checkShadowTravel(dock.locator('.stage'))}
+  if(!nativeSwitch){await checkCalendarGlass(page,await glass.boundingBox());await checkShadowTravel(dock.locator('.stage'))}
   // A down/up pair in one frame must visibly press. Retapping during its pending
   // lift must keep the new press held until that second pointer is released.
   await dock.evaluate(async root=>{
    const control=root.querySelector('.okti-haptic-switch')||root.querySelector('.voice');
    const box=control.getBoundingClientRect(),stage=root.querySelector('.stage'),rim=stage.querySelector('.okti-glass-rim');
    const fire=(type,id)=>control.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,button:0,pointerId:id,clientX:box.left+box.width/2,clientY:box.top+box.height/2}));
+   const centerY=()=>{const r=rim.getBoundingClientRect();return r.top+r.height/2};
+   const restY=centerY(),restEdge=getComputedStyle(rim,'::after').borderBottomColor;
    fire('pointerdown',1);fire('pointerup',1);
+   if(getComputedStyle(rim,'::after').borderBottomColor===restEdge)throw Error('Missing first-frame touch cue');
    const press=rim.getAnimations().find(a=>a.transitionProperty==='transform');
    if(!press||!stage.classList.contains('glass-pressed'))throw Error('Fast tap skipped the downstroke');
-   fire('pointerdown',2);
    await press.finished;
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   if(Math.abs(centerY()-restY-6)>.06)throw Error('Brief contact must visibly reach full depth');
+   const heldSince=performance.now();
+   const lifted=new Promise(resolve=>{
+    const observer=new MutationObserver(()=>{
+     if(stage.classList.contains('glass-pressed'))return;
+     observer.disconnect();resolve(performance.now());
+    });
+    observer.observe(stage,{attributes:true,attributeFilter:['class']});
+   });
+   const heldMs=(await lifted)-heldSince;
+   if(heldMs<95)throw Error('A quick tap must remain visible after reaching the bottom');
+   await Promise.all(rim.getAnimations().map(a=>a.finished));
+   fire('pointerdown',1);fire('pointercancel',1);
+   if(!stage.classList.contains('glass-pressed'))throw Error('Glancing contact lost its visual feedback');
+   fire('pointerdown',2);
+   // Let the held contact actually reach the bottom, including a paint on a slow device.
+   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+   await frame();
+   await Promise.all(rim.getAnimations().map(a=>a.finished));
+   await frame();await frame();
+   await new Promise(resolve=>setTimeout(resolve,160));
    if(!stage.classList.contains('glass-pressed'))throw Error('Previous tap released a new contact');
    fire('pointercancel',2);
    if(stage.classList.contains('glass-pressed'))throw Error('Cancelled press stuck');
    await Promise.all(rim.getAnimations().map(a=>a.finished));
   });
+  const r=await glass.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const idleShadow=await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow);
   await page.mouse.move(x,y);await page.mouse.down();
   await page.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
   await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
   const down=await glass.boundingBox();
-  assert.ok(down.y+down.height/2>y+3&&down.height<r.height);
+  assert.ok(down.y+down.height/2>y+5.9&&down.height<r.height*.96);
   assert.notEqual(await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow),idleShadow);
   assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12]);
   // Drag off without clicking. A release outside must not start a recording.
