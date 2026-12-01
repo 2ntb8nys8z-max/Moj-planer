@@ -41,9 +41,14 @@
   z-index: -2;
   /* Each sheet casts its own shadow, with more space beneath raised corners. */
   inset: -6%;
-  background:var(--shade) center / 100% 100% no-repeat, var(--corner-shadow,none);
+  background:var(--shade) center / 100% 100% no-repeat;
   opacity:1;
   transition: opacity 220ms ease-in-out, transform 220ms ease-in-out;
+}
+/* Some shadow textures end before their bottom penumbra is fully transparent. */
+.note::before, #first-note::before {
+  -webkit-mask-image:linear-gradient(to bottom,#000 94%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 94%,transparent 100%);
 }
 .note::after {
   z-index: -1;
@@ -329,7 +334,6 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 :is(.note,.detail-compact)[data-index="2"] {--sheet-width:166px; --sheet-aspect:1.085; --note-ink:#3a241c; --note-secondary:#543425; --pigment:hue-rotate(-11deg) saturate(1.57); --tape-tilt:-2deg;}
 :is(.note,.detail-compact)[data-index="3"] {
   --sheet-width:165px; --sheet-aspect:1.035; --note-ink:#21301d; --note-secondary:#374b30; --pigment:saturate(1.64) hue-rotate(-8deg); --tape-tilt:-3deg;
-  --corner-shadow:radial-gradient(ellipse 32% 21% at 73% 80%,#3b382585 0%,#5141284d 51%,transparent 100%);
 }
 :is(.note,.detail-compact)[data-index="4"] {--sheet-width:168px; --width-adjust:1px; --sheet-aspect:1.08; --note-ink:#392b10; --note-secondary:#554017; --pigment:saturate(1.40) hue-rotate(-3deg); --tape-tilt:2deg;}
 :is(.note,.detail-compact)[data-index="5"] {--sheet-width:162px; --width-adjust:-3px; --sheet-aspect:1.05; --note-ink:#3c222d; --note-secondary:#563341; --pigment:saturate(1.56); --tape-tilt:2.5deg;}
