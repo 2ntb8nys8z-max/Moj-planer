@@ -38,6 +38,7 @@ function render() {
   document.querySelector('#done').setAttribute('aria-pressed', String(completed));
   taskClocks.attach(visible, [...cards.values()].map(card => card.note));
   taskClocks.refresh();
+  sampleAd.showOnBoard(!completed);
   layout();
 }
 
@@ -84,18 +85,19 @@ function updateStacks() {
 }
 function layout() {
   const first = cards.values().next().value;
-  if (!first) { board.style.height = ''; return; }
+  if (!first) { board.style.height = ''; sampleAd.layout(); return; }
   const {stride} = geometry(first);
   const columns = board.clientWidth >= 520 ? 3 : 2;
   let rows = Math.ceil(cards.size / columns);
   for (const card of cards.values()) rows = Math.max(rows,(card.position?.row || 0)+1);
-  board.style.height = Math.max(innerHeight - board.offsetTop - 22, rows * stride + 36) + 'px';
+  board.style.height = Math.max(innerHeight - (board.getBoundingClientRect().top + scrollY) - 22, rows * stride + 36) + 'px';
   topLayer = 1;
   for (const card of cards.values()) {
     topLayer = Math.max(topLayer, card.position?.z || 0);
     place(card,card.position);
   }
   updateStacks();
+  sampleAd.layout();
 }
 function moved(g,x,y) {
   return {x:clamp((x-6)/g.rangeX,0,1),row:clamp(y-8,0,g.rangeY)/g.stride,z:topLayer};
@@ -105,6 +107,7 @@ function savePosition(card, p, bounds) {
   catch (error) { reportErrorToUser(error); }
   place(card,card.position,bounds);
   updateStacks();
+  sampleAd.layout();
 }
 // Keep the initial grab point under the finger throughout the lift and carry.
 function followFinger(g, scroll) {

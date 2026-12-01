@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=f9d3cac8c5">
+  <link rel="stylesheet" href="board.css?v=ad806553d9">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -26,11 +26,18 @@
       <p id="hint">Stuknij, żeby otworzyć. Przytrzymaj, żeby odkleić i przesunąć.</p>
       <nav aria-label="Stan zadań"><button id="todo" aria-pressed="true">Do zrobienia</button><button id="done" aria-pressed="false">Wykonane</button></nav>
     </header>
-    <div id="empty" hidden>
-      <button id="first-note" type="button"><i class="paper-tape" aria-hidden="true"></i><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
-      <p id="empty-text"></p>
+    <div id="paper-field">
+      <button id="restore-sample" type="button" hidden>Przywróć przykład</button>
+      <div id="empty" hidden>
+        <button id="first-note" type="button"><i class="paper-tape" aria-hidden="true"></i><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
+        <p id="empty-text"></p>
+      </div>
+      <section id="board" aria-label="Tablica zadań" aria-describedby="hint"></section>
+      <figure id="sample-ad" tabindex="0" aria-label="Przykładowa reklama notesu. Przesuń w bok palcem lub strzałkami." hidden>
+        <figcaption>Reklama · przykład</figcaption>
+        <img src="notes-demo.webp" width="125" height="125" alt="Granatowy notes z czerwoną zakładką" draggable="false">
+      </figure>
     </div>
-    <section id="board" aria-label="Tablica zadań" aria-describedby="hint"></section>
     <p id="feedback" role="status"></p>
   </main>
   <dialog id="compose" aria-labelledby="compose-title">
@@ -108,6 +115,7 @@
   <script src="minutnik.js?v=83ec5ae521"></script>
   <script src="celebration.js?v=7411b889d4"></script>
   <script src="szczegoly.js?v=506ed59481"></script>
-  <script src="board.js?v=bd2810adb6"></script>
+  <script src="reklama.js?v=c36b4c3db5"></script>
+  <script src="board.js?v=165e03d68f"></script>
 </body>
 </html>

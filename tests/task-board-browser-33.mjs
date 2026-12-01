@@ -39,6 +39,29 @@ try {
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     }),true);
   }
+  const sample = board.locator('#sample-ad');
+  const photo = sample.locator('img');
+  await photo.evaluate(img => img.decode());
+  const imageBox = await photo.boundingBox();
+  assert.equal(imageBox.width,125);
+  assert.equal(imageBox.height,125);
+  assert.equal(await page.evaluate(()=>oktiTaskBoard.list().length),0);
+  if (!useWebKit) {
+    const session = await context.newCDPSession(page);
+    const x = imageBox.x + 62, y = imageBox.y + 62;
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-55,y}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await session.detach();
+    assert.ok(Math.abs((await photo.boundingBox()).x - (imageBox.x-55)) < 2);
+  }
+  await sample.press('Shift+ArrowLeft');
+  await board.getByRole('button',{name:'Przywróć przykład'}).tap();
+  assert.equal((await photo.boundingBox()).x,imageBox.x);
+  await board.locator('#done').tap();
+  assert.equal(await sample.isVisible(),false);
+  await board.locator('#todo').tap();
+  assert.equal(await sample.isVisible(),true);
   const phoneSize=page.viewportSize();
   for(const size of [{width:320,height:568},{width:844,height:390},phoneSize]){
     await page.setViewportSize(size);
