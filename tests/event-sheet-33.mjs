@@ -57,7 +57,7 @@ try{
  for(const [id,handler] of Object.entries(originalHandlers))assert.equal(typeof handler,'function',`${id} retains its original actionable handler`);
  assert.equal(get('eventVoice').classList.contains('event-voice-idle'),true,'the idle microphone receives its presentation label');
  const noteCard=get('eventNotesCards').firstElementChild,noteCopy=noteCard.querySelector('button');
- const artwork=footer.querySelector('.octi-motion-media');
+ const artwork=footer.querySelector('.okti-static-glass');
  noteCopy.focus();
  for(let frame=0;frame<5;frame++){artwork.classList.toggle('is-rendered',frame%2===0);await settle()}
  assert.equal(get('eventNotesCards').firstElementChild,noteCard,'Artwork updates must not replace the note during touch');
@@ -166,13 +166,11 @@ try{
  }
 
  run('openEventActions(tasks[1])');w.OktiEventMotion.stop();
- // The foreground event owns both the actor and glass. Keeping the actor in
- // the background calendar lets the event's refractive glass blur it.
- const updates=[];w.createOctiListeningArtwork=()=>({update:s=>updates.push(s)});
- run("artRoot=document.createElement('div');artRoot.dataset.channel='main';artRoot.dataset.mode='idle';document.body.append(artRoot);artRoot.getClientRects=()=>[{}];artUpdate=octiMotionArtwork(artRoot,artRoot,null);artUpdate()");assert.equal(updates.at(-1).visible,false,'The calendar actor pauses behind an open event');
- run("artRoot.dataset.channel='event';artRoot.dataset.mode='recording';artUpdate()");assert.equal(updates.at(-1).visible,true);assert.equal(updates.at(-1).isRecording,true,'The foreground actor follows the event recorder');
- run("artRoot.dataset.mode='idle';closeEventActions();artUpdate()");assert.equal(updates.at(-1).visible,true,'The foreground actor remains with its glass through the exit transition');assert.equal(updates.at(-1).isRecording,false);
- run("OktiEventMotion.stop();artUpdate()");assert.equal(updates.at(-1).visible,false);run("artRoot.dataset.channel='main';artUpdate();artRoot.remove()");assert.equal(updates.at(-1).visible,true,'The calendar actor resumes after the event has closed');
+ const calendarGlass=w.document.querySelector('.voice-area .okti-static-glass');
+ assert.equal(w.getComputedStyle(calendarGlass).display,'none','Calendar glass is hidden under an event');
+ assert.notEqual(w.getComputedStyle(artwork).display,'none','The foreground recorder owns the visible glass');
+ run("closeEventActions();OktiEventMotion.stop()");await settle();
+ assert.notEqual(w.getComputedStyle(calendarGlass).display,'none','Calendar glass returns after closing the event');
  // Pin and reminder icons occupy the start of the row. The flying digits
  // must land at the number span, including that reserved horizontal space.
  run("closeEventActions();OktiEventMotion.stop();tasks=[{id:'located-flight',title:'Telefon',date:'2026-10-12',time:'12:00',endTime:'13:00',location:'Rynek 1, Dresden',reminder:{minutesBefore:5}}];selected=new Date('2026-10-12T12:00:00');showView('day')");

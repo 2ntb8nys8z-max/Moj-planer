@@ -5,12 +5,10 @@ const settle=()=>new Promise(resolve=>w.setTimeout(resolve,250));
 try{
  for(const s of w.document.querySelectorAll('script'))if(!s.src)run(s.textContent);
  const dock=w.document.querySelector('.octi-dock[data-channel=main]'),menu=dock.querySelector('.bubble-menu'),toggle=dock.querySelector('.menu-toggle');
- // A missing optional animation controller keeps a transparent static mascot.
- const media=dock.querySelector('.octi-motion-media'),poster=media.querySelector('img');
- assert.match(poster.src,/octi-water-poster-332/);
- assert.equal(w.getComputedStyle(poster).filter,'none');
- assert.equal(w.document.querySelector('#octi-actor-alpha'),null);
- assert.equal(media.querySelector('video'),null,'There is no second opaque movie under the actor');
+ const glass=dock.querySelector('.okti-static-glass');
+ assert.match(glass.src,/okti-glass-voice/);
+ assert.equal(glass.parentElement,dock.querySelector('.stage'));
+ assert.equal(dock.querySelector('video,.octi-motion-media,.water-float'),null);
 
  for(const [width,height,cx,cy,radius] of [[104,64,167,40,60],[159,64,230,40,64],[190,64,261,40,64]]){
   const contour=run(`octiRibbonContour(${width},${height},${cx},${cy},${radius})`);
@@ -18,7 +16,7 @@ try{
   assert.ok(contour.width>=contour.arcStart.x+3&&contour.width>=contour.arcEnd.x+3,'Glass reflections stay inside their SVG viewport');assert.equal(contour.forms.length,4);assert.ok(contour.forms.every(path=>!path.includes('NaN')));
  }
  assert.equal(w.document.querySelectorAll('.octi-dock').length,3);assert.equal(dock.querySelectorAll('.reel-item').length,1,'Only one suggested command appears');assert.equal(dock.querySelectorAll('.dots').length,0);assert.equal(dock.querySelector('.status').parentElement,dock.querySelector('.commands'));assert.equal(w.getComputedStyle(dock.querySelector('.commands')).height,'64px');assert.equal(w.getComputedStyle(dock.parentElement).paddingBottom,'0px','Main dock must not duplicate the app safe-area inset');
- assert.equal(dock.querySelectorAll('.voice').length,1);assert.ok(dock.querySelector('.logo').src.startsWith('data:image/png'));
+ assert.equal(dock.querySelectorAll('.voice').length,1);assert.equal(dock.querySelector('.logo'),glass);
  const action=dock.querySelector('.action-bubble');assert.equal(action,toggle,'The original menu target becomes cancel');assert.equal(action.parentElement,dock.querySelector('.stage'));assert.equal(dock.querySelector('.dismiss'),null,'No second cancel bubble remains');assert.equal(action.querySelector('.action-skin').getAttribute('aria-hidden'),'true');assert.equal(w.getComputedStyle(action).minWidth,'62px');
  const command=dock.querySelector('.commands');assert.equal(command.tagName,'BUTTON');assert.equal(command.type,'button');assert.equal(command.getAttribute('aria-label'),'Naciśnij i mów');assert.equal(w.getComputedStyle(command.querySelector('.status')).display,'none');assert.equal(w.getComputedStyle(command.querySelector('.reel')).display,'block');assert.equal(command.querySelector('.reel').textContent,'Naciśnij i mów','Reduced-motion users keep a stable initial caption');
  assert.equal(menu.querySelectorAll('.extra').length,3);assert.deepEqual([...menu.querySelectorAll('.extra')].map(b=>b.classList.contains('keyboard')?'text':b.classList.contains('recorder')?'recorder':'photo'),['text','recorder','photo']);assert.equal(menu.textContent.trim(),'','Action bubbles have no visible captions');assert.equal(w.getComputedStyle(menu.querySelector('.recorder .menu-bud-symbol')).display,'grid','Legacy recorder caption styles cannot shift the new centered symbol'); assert.ok([...menu.querySelectorAll('.extra')].every(b=>b.disabled));toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'true');assert.ok([...menu.querySelectorAll('.extra')].every(b=>!b.disabled));toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'false');

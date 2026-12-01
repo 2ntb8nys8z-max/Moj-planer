@@ -533,19 +533,14 @@ try {
   }
   await next.locator('#phoneCalendar').tap();
   await next.emulateMedia({reducedMotion:'no-preference'});
-  const bubble = next.locator('.octi-dock[data-channel="main"] .water-float');
-  const voice = next.locator('#voice');
-  const b = await voice.boundingBox();
-  await next.mouse.move(b.x+b.width/2,b.y+b.height/2);
+  const glass = next.locator('.octi-dock[data-channel="main"] .okti-static-glass');
+  const bounds = await glass.boundingBox();
+  await next.mouse.move(bounds.x + bounds.width/2,bounds.y + bounds.height/2);
   await next.mouse.down();
-  await next.waitForFunction(() => {
-    const artwork = document.querySelector('.octi-dock[data-channel="main"] .water-float');
-    return artwork.dataset.contact === 'down' && parseFloat(getComputedStyle(artwork).scale) < .9;
-  });
-  // Cancel off the control so this visual test does not send an audio command.
+  assert.deepEqual(await glass.boundingBox(),bounds);
+  assert.equal(await glass.evaluate(el => el.getAnimations().length),0);
   await next.mouse.move(2,2);
   await next.mouse.up();
-  assert.equal(await bubble.getAttribute('data-contact'),null);
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');
 } finally {
   await browser.close();

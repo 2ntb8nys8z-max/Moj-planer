@@ -71,16 +71,24 @@ async function pixels(page){
   for(const [width,height] of [[320,568],[390,844],[430,932]]){
    const event=await fixture(browser,{app:true,width,height});const {page}=event;
    try{
-    await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=main]')?.octiListening?.getState().rendering);
-    await page.evaluate(()=>{showPlannerWeather=async()=>{};tasks=[{id:'layer-check',title:'Kontrola wydarzenia',date:iso(selected),time:'13:00',endTime:'14:00'}];renderAll();});
+    const calendar=page.locator('.octi-dock[data-channel=main] .okti-static-glass');
+    const glass=page.locator('.octi-dock[data-channel=event] .okti-static-glass');
+    await calendar.evaluate(img=>img.decode());
+    await page.evaluate(()=>{showPlannerWeather=async()=>{};tasks=[{id:'layer-check',title:'Kontrola wydarzenia',date:iso(selected),time:'13:00',endTime:'14:00'}];renderAll()});
     for(let attempt=0;attempt<2;attempt++){
      await page.evaluate(()=>openEventActions(tasks[0]));
-     await page.waitForFunction(()=>!window.OktiEventMotion.getState()&&document.querySelector('.octi-dock[data-channel=event]')?.octiListening?.getState().rendering);
-     const layers=await page.evaluate(()=>{const main=document.querySelector('.octi-dock[data-channel=main]'),event=document.querySelector('.octi-dock[data-channel=event]'),actor=event.querySelector('.octi-listening-media'),glass=event.querySelector('.octi-motion-media'),mic=document.querySelector('#eventVoice'),rect=mic.getBoundingClientRect(),a=actor.getBoundingClientRect(),g=glass.getBoundingClientRect();return {mainPlaying:main.octiListening.getState().rendering,mainPainted:main.querySelector('.water-float').getClientRects().length>0,actorInEvent:actor.closest('#eventModal')===glass.closest('#eventModal')&&!!actor.closest('#eventModal'),sameHost:actor.parentElement===glass.parentElement,centre:Math.hypot(a.x+a.width/2-g.x-g.width/2,a.y+a.height/2-g.y-g.height/2),hit:mic.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)),filter:getComputedStyle(actor).filter};});
-     assert.equal(layers.mainPlaying,false,'The background calendar does not render a second actor');assert.equal(layers.mainPainted,false,'The background actor and glass are both absent below the event shade');assert.equal(layers.actorInEvent,true);assert.equal(layers.sameHost,true,'Glass and mascot share the foreground event coordinate space');assert.ok(layers.centre<1,'Glass cannot drift away from the mascot');assert.equal(layers.hit,true);assert.equal(layers.filter,'none');
-     await page.evaluate(()=>plannerRecordings.event={mode:'recording',deadline:Date.now()+RECORDING_SECONDS*1000,chunks:[]});await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=event]').octiListening.getState().isRecording);
+     await page.waitForFunction(()=>!window.OktiEventMotion.getState());
+     await glass.waitFor();assert.equal(await calendar.isVisible(),false);
+     assert.equal(await glass.evaluate(img=>{
+      const mic=document.getElementById('eventVoice'),r=img.getBoundingClientRect();
+      return img.parentElement===mic.parentElement&&mic.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+     }),true);
+     const bounds=await glass.boundingBox();
+     await page.evaluate(()=>plannerRecordings.event={mode:'recording',deadline:Date.now()+RECORDING_SECONDS*1000,chunks:[]});
+     await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=event]').dataset.mode==='recording');
+     assert.deepEqual(await glass.boundingBox(),bounds);
      await page.screenshot({path:`test-results/okti-listening/${kind}-event-${width}-${attempt}.png`});
-     await page.evaluate(()=>plannerRecordings.event=null);await page.locator('#closeEvent').click();await page.waitForFunction(()=>!document.body.classList.contains('okti-event-transitioning')&&document.querySelector('.octi-dock[data-channel=main]').octiListening.getState().rendering);
+     await page.evaluate(()=>plannerRecordings.event=null);await page.locator('#closeEvent').click();await calendar.waitFor();
     }
     assert.deepEqual(event.errors,[]);console.log(kind+': event '+width+'px open/record/close/reopen passed');
    }finally{await page.screenshot({path:`test-results/okti-listening/${kind}-event-${width}-last.png`}).catch(()=>{});await page.close();}
