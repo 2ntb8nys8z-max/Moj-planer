@@ -249,13 +249,14 @@ html.reading-task { overflow: hidden; }
   --cast:color-mix(in srgb,var(--accent) 62%,#312018);
   box-shadow:2px 6px 6px -1px color-mix(in srgb,var(--cast) 34%,transparent),
              4px 10px 12px -2px color-mix(in srgb,var(--cast) 24%,transparent);
-  transition:transform 155ms cubic-bezier(.15,.82,.22,1.08),box-shadow 145ms,filter 145ms;
+  transform-origin:50% 50%;
+  will-change:transform;
+  transition:transform 220ms cubic-bezier(.2,.75,.25,1);
 }
 .detail-paper:is([data-tone=blue],[data-tone=plum]) {--cap-inset:18.6%; --cap-texture:159.24%;}
 .timer-dial:is(.pressing,.tap-depth) .timer-face {
-  transform:translate(1px,5px) scale(.964); filter:brightness(.95);
-  box-shadow:0 1px 2px color-mix(in srgb,var(--cast) 30%,transparent);
-  transition-duration:42ms;
+  transform:translateY(4px) scale(.97);
+  transition:transform 90ms cubic-bezier(.2,.7,.3,1);
 }
 .timer-button:disabled {cursor:default;}
 .timer-button:focus-visible ~ .timer-mechanism .timer-value {text-decoration:underline; text-underline-offset:.12em;}
