@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.413</title>
+<title>Mój Planer — test integracji 33.414</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,7 +242,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.413</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.413</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.01.33.413-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.414</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.414</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.01.33.414-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -356,7 +356,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.01.33.413-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.01.33.414-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -6550,19 +6550,107 @@ function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
  requestAnimationFrame(()=>paint(0,0));return update;
 }
 
-function installVoiceHaptics(stage,button){
- if(typeof navigator.vibrate==='function'){
-  button.addEventListener('click',event=>{if(event.isTrusted&&!button.disabled)navigator.vibrate(12)});
-  return null;
+// Paint the actual calendar through a circular displacement field. Only sources
+// behind the glass receive it. This also refracts text on WebKit, where a URL
+// filter on a backdrop cannot reliably sample the calendar.
+function installOktiGlassOptics(){
+ const defs=document.getElementById('okti-lens-defs'),template=document.getElementById('okti-lens-template');
+ if(!defs||!template||typeof ResizeObserver!=='function')return;
+ const panels=[...document.querySelectorAll('#dayView,#weekView,#monthView,#ideasView,#eventMainRegion,#eventHeader,#entryScroll,.entry-header')];
+ const caps=[...document.querySelectorAll('.okti-glass-rim')];
+ const filters=new Map();
+ let frame=0;
+ function update(){
+  frame=0;
+  const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===octiCurrentContext());
+  const lens=cap?.getBoundingClientRect();
+  for(const [index,panel] of panels.entries()){
+   const box=panel.getBoundingClientRect();
+   const overlap=lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
+   if(!overlap){if(panel.style.getPropertyValue('--okti-lens-source'))panel.style.removeProperty('--okti-lens-source');continue}
+   let filter=filters.get(panel);
+   if(!filter){
+    filter=template.cloneNode(true);filter.id='okti-lens-source-'+index;defs.append(filter);filters.set(panel,filter);
+   }
+   const x=lens.left-box.left,y=lens.top-box.top,size=lens.width;
+   const area=[x,y,size,lens.height].map(v=>Math.round(v*10)/10);
+   if(filter.dataset.area!==area.join(',')){
+    const map=filter.querySelector('feImage');
+    ['x','y','width','height'].forEach((key,i)=>map.setAttribute(key,area[i]));
+    // Bound the expensive pixel operations to this button, even on a large tablet.
+    for(const primitive of filter.querySelectorAll('feDisplacementMap,feGaussianBlur')){
+     primitive.setAttribute('x',x-6);primitive.setAttribute('y',y-6);
+     primitive.setAttribute('width',size+12);primitive.setAttribute('height',lens.height+12);
+    }
+    filter.dataset.area=area.join(',');
+   }
+   const url='url(#'+filter.id+')';
+   if(panel.style.getPropertyValue('--okti-lens-source')!==url)panel.style.setProperty('--okti-lens-source',url);
+  }
  }
- const control=document.createElement('input');
- if(!navigator.maxTouchPoints||!('switch' in control))return null;
- // WebKit supplies tactile feedback only when the native switch receives the touch.
- control.type='checkbox';control.setAttribute('switch','');control.tabIndex=-1;
- control.className='okti-haptic-switch';control.setAttribute('aria-hidden','true');
- control.addEventListener('change',()=>{if(!button.disabled)button.click()});
- stage.append(control);
- return control;
+ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ const resize=new ResizeObserver(schedule);
+ for(const el of [...panels,...caps])resize.observe(el);
+ const changes=new MutationObserver(schedule);
+ for(const el of [document.body,$('ideaModal'),$('eventModal'),...panels,...caps.map(el=>el.parentElement)])changes.observe(el,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});
+ window.visualViewport?.addEventListener('resize',schedule);
+ document.addEventListener('transitionend',event=>{if(caps.includes(event.target))schedule()});
+ schedule();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installOktiGlassOptics,{once:true});
+else requestAnimationFrame(installOktiGlassOptics);
+
+function installVoiceHaptics(stage,button){
+ const vibrates=typeof navigator.vibrate==='function';
+ const input=document.createElement('input');
+ const native=!vibrates&&navigator.maxTouchPoints>0&&'switch' in input;
+ if(native){
+  // A direct tap on WebKit's native switch supplies the system haptic.
+  input.type='checkbox';input.setAttribute('switch','');input.tabIndex=-1;
+  input.className='okti-haptic-switch';input.setAttribute('aria-hidden','true');
+  input.addEventListener('change',()=>{if(!button.disabled)button.click()});
+  stage.append(input);
+ }
+ const target=native?input:button;
+ let pointer=null,keyboard=false,aborted=false;
+ function press(event){
+  stage.classList.add('glass-pressed');
+  if(vibrates&&event.isTrusted)navigator.vibrate(12);
+ }
+ function release(event,complete){
+  if(!stage.classList.contains('glass-pressed'))return;
+  stage.classList.remove('glass-pressed');pointer=null;keyboard=false;
+  if(complete&&!button.disabled&&vibrates&&event.isTrusted)navigator.vibrate(6);
+ }
+ function inside(event){
+  const r=stage.querySelector('.okti-hit-disc').getBoundingClientRect();
+  return Math.hypot(event.clientX-r.left-r.width/2,event.clientY-r.top-r.height/2)<=r.width/2;
+ }
+ target.addEventListener('pointerdown',event=>{
+  if(button.disabled||!event.isPrimary||event.button!==0)return;
+  pointer=event.pointerId;aborted=false;press(event);
+ });
+ function cancel(event){aborted=pointer!==null;release(event,false)}
+ target.addEventListener('pointermove',event=>{if(pointer===event.pointerId&&!inside(event))cancel(event)});
+ target.addEventListener('pointerleave',event=>{if(pointer===event.pointerId)cancel(event)});
+ target.addEventListener('pointercancel',event=>{if(pointer===event.pointerId)cancel(event)});
+ window.addEventListener('pointerup',event=>{
+  if(pointer!==event.pointerId)return;
+  const complete=inside(event);aborted=!complete;release(event,complete);
+ },true);
+ target.addEventListener('click',event=>{
+  if(aborted&&event.isTrusted&&event.detail){event.preventDefault();event.stopImmediatePropagation()}
+  aborted=false;
+ },true);
+ button.addEventListener('keydown',event=>{
+  if((event.key===' '||event.key==='Enter')&&!event.repeat&&!button.disabled){keyboard=true;press(event)}
+ });
+ button.addEventListener('keyup',event=>{if(keyboard&&(event.key===' '||event.key==='Enter'))release(event,true)});
+ button.addEventListener('blur',event=>{if(keyboard)release(event,false)});
+ window.addEventListener('blur',cancel);
+ document.addEventListener('visibilitychange',event=>{if(document.hidden)cancel(event)});
+ return native?input:null;
 }
 
 function initializeOctiDocks(){
@@ -6583,9 +6671,12 @@ function initializeOctiDocks(){
   root.querySelector('.commands').prepend(commandFrost,commandSkin);
   const glass=document.createElement('img');
   glass.className='okti-static-glass logo';
-  glass.src='okti-glass-voice.webp?v=23b31383071a3f45';
+  glass.src='okti-glass-symbol.svg?v=75010185250cfb46';
   glass.alt='';glass.draggable=false;
-  stage.append(glass);
+  const lens=document.createElement('span'),rim=document.createElement('span'),hitDisc=document.createElement('span');
+  lens.className='okti-glass-optics';rim.className='okti-glass-rim';hitDisc.className='okti-hit-disc';
+  for(const layer of [lens,rim,hitDisc])layer.setAttribute('aria-hidden','true');
+  stage.append(hitDisc,lens,rim,glass);
   const hapticSwitch=installVoiceHaptics(stage,oldButton);
   const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const syncRibbon=()=>{
@@ -8322,8 +8413,58 @@ window.OktiEventMotion=(()=>{
 .octi-dock .stage>.okti-static-glass{z-index:15;object-fit:contain;pointer-events:none;filter:none}
 .octi-dock .stage>.okti-haptic-switch{z-index:23;opacity:0;clip-path:circle(50%);cursor:pointer;touch-action:manipulation;pointer-events:auto}
 .octi-dock .stage>.voice:focus-visible~.okti-static-glass{outline:2px solid #1972b6;outline-offset:2px;border-radius:50%}
-body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-haptic-switch){display:none}
+body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-haptic-switch,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
+
+[style*="--okti-lens-source:"]{filter:var(--okti-lens-source)}
+/* Only the glass cap travels. The recorder and its native touch surface stay in place. */
+.octi-dock .stage{--glass-diameter:calc(var(--octi-size,100px) * 1.20);--glass-depth:0px;--glass-scale:1}
+.octi-dock .stage.glass-pressed{--glass-depth:4px;--glass-scale:.976}
+.octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
+ position:absolute;left:50%;top:50%;width:var(--glass-diameter);height:var(--glass-diameter);
+ border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+}
+.octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){
+ transform:translate(-50%,calc(-50% + var(--glass-depth))) scale(var(--glass-scale));
+ transition:transform 150ms cubic-bezier(.2,.8,.25,1),box-shadow 150ms ease-out;
+}
+.octi-dock .stage.glass-pressed>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){transition-duration:65ms}
+.octi-dock .stage>.okti-glass-optics{
+ z-index:12;overflow:hidden;-webkit-backdrop-filter:blur(.5px) saturate(1.045);backdrop-filter:blur(.5px) saturate(1.045);
+}
+.octi-dock .stage>.okti-glass-rim{
+ z-index:13;
+ background:radial-gradient(ellipse at 29% 14%,#ffffff38,transparent 41%),linear-gradient(145deg,#f4fbff0b 25%,transparent 55%,#94cded0b 84%);
+ border:1px solid #7696a777;
+ box-shadow:inset 1px 2px 2px #fffffff2,inset -1px -2px 2px #49779570,inset 0 0 0 3px #e6f4ff4d,
+  0 2px 0 #7599ad91,1px 5px 5px -2px #29496759,2px 9px 13px -4px #26445a69;
+}
+.octi-dock .stage>.okti-glass-rim::before{
+ content:'';position:absolute;inset:2.5px;border-radius:50%;
+ border:1px solid transparent;border-top-color:#ffffffe3;border-left-color:#f6fcff9c;border-bottom-color:#d6edfa96;
+}
+.octi-dock .stage.glass-pressed>.okti-glass-rim{
+ box-shadow:inset 1px 1.5px 2px #ffffffdb,inset -1px -1.5px 2px #517d9575,inset 0 0 0 2px #edf7ff4d,
+  0 1px 0 #7899aa6b,0 1.5px 2px #29496740,0 2px 4px -1px #26445a42;
+}
+.octi-dock .stage>.okti-static-glass{filter:drop-shadow(0 .55px .45px #124c8840)}
+.octi-dock .stage>.okti-hit-disc{width:calc(var(--octi-size,100px) * 1.34);height:calc(var(--octi-size,100px) * 1.34)}
+@media(prefers-reduced-motion:reduce){
+ .octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass){transition:none!important}
+ .octi-dock .stage.glass-pressed{--glass-depth:2px;--glass-scale:1}
+}
 </style>
 <script src="event-delete.js?v=252559d65ddfea7b"></script>
 <script src="device-permissions.js?v=6862ddc083a8bb9d"></script>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs id="okti-lens-defs">
+ <filter id="okti-lens-template" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+  <feImage href="data:image/png;base64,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" preserveAspectRatio="none" result="aperture"/>
+  <feFlood flood-color="#808080" result="neutral"/>
+  <feComposite in="aperture" in2="neutral" operator="over" result="field"/>
+  <feDisplacementMap in="SourceGraphic" in2="field" scale="8" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+  <feGaussianBlur in="bent" stdDeviation=".85" result="soft"/>
+  <feComposite in="soft" in2="aperture" operator="in" result="inside"/>
+  <feComposite in="SourceGraphic" in2="aperture" operator="out" result="outside"/>
+  <feComposite in="inside" in2="outside" operator="arithmetic" k2="1" k3="1"/>
+ </filter>
+</defs></svg>
 </body></html>

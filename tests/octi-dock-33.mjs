@@ -6,7 +6,7 @@ try{
  for(const s of w.document.querySelectorAll('script'))if(!s.src)run(s.textContent);
  const dock=w.document.querySelector('.octi-dock[data-channel=main]'),menu=dock.querySelector('.bubble-menu'),toggle=dock.querySelector('.menu-toggle');
  const glass=dock.querySelector('.okti-static-glass');
- assert.match(glass.src,/okti-glass-voice/);
+ assert.match(glass.src,/okti-glass-symbol/);
  assert.equal(glass.parentElement,dock.querySelector('.stage'));
  assert.equal(dock.querySelector('video,.octi-motion-media,.water-float'),null);
 

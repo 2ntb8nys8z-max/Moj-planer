@@ -537,8 +537,10 @@ try {
   const bounds = await glass.boundingBox();
   await next.mouse.move(bounds.x + bounds.width/2,bounds.y + bounds.height/2);
   await next.mouse.down();
-  assert.deepEqual(await glass.boundingBox(),bounds);
-  assert.equal(await glass.evaluate(el => el.getAnimations().length),0);
+  await next.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished)));
+  const pressed=await glass.boundingBox();
+  assert.ok(pressed.y+pressed.height/2 > bounds.y+bounds.height/2+3);
   await next.mouse.move(2,2);
   await next.mouse.up();
   console.log('Task board: notes excluded, adhesive cards, peel/re-stick, tap/long press, position, exact pause/resume, close/reopen, expiry, full entry and manual completion passed.');

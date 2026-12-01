@@ -41,6 +41,7 @@ async function routeFiles(page){
    const pressed=await pressStyles();assert.deepEqual(pressed,resting,'Press feedback cannot dim or move the recorder target or its floating coordinate space');
    assert.equal(pressed.filter,'none');assert.equal(pressed.tap,'rgba(0, 0, 0, 0)');
    await page.mouse.move(1,1);await page.mouse.up();
+   await page.waitForFunction(()=>!document.querySelector('.voice-area .okti-static-glass').getAnimations().length);
    const stable=await glass.boundingBox();
    const idleAction=await dock.locator('.action-bubble').boundingBox();
    await dock.locator('.action-bubble').click();await page.waitForTimeout(100);const openingAngle=await dock.locator('.action-rotation').evaluate(el=>{const m=new DOMMatrix(getComputedStyle(el).transform);return Math.atan2(m.b,m.a)*180/Math.PI});assert.ok(openingAngle>0&&openingAngle<44.9,'The plus visibly rotates through intermediate angles on opening');

@@ -1,12 +1,47 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const engines=require('playwright'),kind=process.env.PLANNER_BROWSER||'chromium';
 const base=path.resolve('preview33');
+async function checkCalendarGlass(page,r){
+ const x=r.x+r.width*.16,y=r.y+r.height*.46;
+ await page.evaluate(()=>{
+  const day=document.getElementById('dayView'),stripes=document.createElement('div');
+  day.style.position='relative';stripes.id='lens-test-lines';
+  stripes.style.cssText='position:absolute;inset:0;z-index:11;pointer-events:none;background:repeating-linear-gradient(90deg,#121212 0 5px,white 5px 10px)';
+  day.append(stripes);
+ });
+ await page.waitForFunction(()=>getComputedStyle(document.getElementById('dayView')).filter.includes('okti-lens-source'));
+ async function pixels(){
+  const data=(await page.screenshot({scale:'css'})).toString('base64');
+  return page.evaluate(async({data,x,y})=>{
+   const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+   const canvas=document.createElement('canvas');canvas.width=20;canvas.height=12;
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,-Math.floor(x),-Math.floor(y));
+   return [...ctx.getImageData(0,0,20,12).data].filter((_,i)=>i%4===0);
+  },{data,x,y});
+ }
+ const bent=await pixels();
+ await page.evaluate(()=>document.querySelectorAll('#okti-lens-defs feDisplacementMap').forEach(el=>el.setAttribute('scale','0')));
+ const soft=await pixels();
+ const style=await page.addStyleTag({content:'#dayView{filter:none!important}.okti-dock .stage>.okti-glass-optics{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'});
+ const plain=await pixels();
+ const difference=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
+ console.log('Lens pixel differences',difference(bent,soft),difference(soft,plain));
+ assert.ok(Math.max(...bent)-Math.min(...bent)>95,'The actual image behind the glass must be visible');
+ assert.ok(difference(bent,soft)>5,'The rim bends the underlying lines');
+ assert.ok(difference(soft,plain)>2,'The surface softens the underlying lines');
+ await style.evaluate(el=>el.remove());
+ await page.evaluate(()=>{
+  document.getElementById('lens-test-lines').remove();document.getElementById('dayView').style.removeProperty('position');
+  document.querySelectorAll('#okti-lens-defs feDisplacementMap').forEach(el=>el.setAttribute('scale','8'));
+ });
+}
 async function exercise(browser,nativeSwitch){
- const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true}),errors=[],legacyRequests=[];
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true}),errors=[],legacyRequests=[];
  try{
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(native=>{
    window.pulses=[];window.activations=0;
+   Object.defineProperty(navigator,'maxTouchPoints',{value:5});
    Object.defineProperty(navigator,'vibrate',{value:native?undefined:ms=>window.pulses.push(ms)});
    if(native&&!('switch' in HTMLInputElement.prototype))Object.defineProperty(HTMLInputElement.prototype,'switch',{value:false});
   },nativeSwitch);
@@ -31,16 +66,33 @@ async function exercise(browser,nativeSwitch){
   });
   assert.equal(await dock.locator('.okti-haptic-switch').count(),nativeSwitch?1:0);
   const r=await glass.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+  if(!nativeSwitch)await checkCalendarGlass(page,r);
+  const idleShadow=await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow);
+  await page.mouse.move(x,y);await page.mouse.down();
+  await page.waitForFunction(()=>document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  const down=await glass.boundingBox();
+  assert.ok(down.y+down.height/2>y+3&&down.height<r.height);
+  assert.notEqual(await dock.locator('.okti-glass-rim').evaluate(el=>getComputedStyle(el).boxShadow),idleShadow);
+  assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12]);
+  // Drag off without clicking. A release outside must not start a recording.
+  await page.mouse.move(2,2);await page.mouse.up();
+  await page.waitForFunction(()=>!document.querySelector('.voice-area .stage').classList.contains('glass-pressed'));
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  assert.equal(await page.evaluate(()=>window.activations),0);
+  assert.deepEqual(await glass.boundingBox(),r);
+  await page.evaluate(()=>window.pulses=[]);
   await page.touchscreen.tap(x,y);
   await page.waitForFunction(()=>document.querySelector('.octi-dock[data-channel=main]').dataset.mode==='recording');
   assert.equal(await page.evaluate(()=>window.activations),1);
-  assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12]);
+  assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12,6]);
+  await glass.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
   assert.deepEqual(await glass.boundingBox(),r);
   assert.equal(await glass.evaluate(img=>img.getAnimations().length),0);
   await page.touchscreen.tap(x,y);
   await page.waitForFunction(()=>plannerRecordings.main===null);
   assert.equal(await page.evaluate(()=>window.activations),2);
-  assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12,12]);
+  assert.deepEqual(await page.evaluate(()=>window.pulses),nativeSwitch?[]:[12,6,12,6]);
   await page.evaluate(()=>plannerRecordings.main={mode:'sending'});
   await page.waitForFunction(()=>document.querySelector('#voice').disabled);
   await page.touchscreen.tap(x,y);
@@ -52,6 +104,6 @@ async function exercise(browser,nativeSwitch){
 (async()=>{
  const options=kind==='chromium'&&process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{};
  const browser=await engines[kind].launch({headless:true,...options});
- try{await exercise(browser,false);await exercise(browser,true);console.log('Static glass: tap, recorder, single haptic request, native switch path and disabled states passed.')}
+ try{await exercise(browser,false);await exercise(browser,true);console.log('Raised glass: press and release, cancellation, haptic timing, native switch and single recorder activation passed.')}
  finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
