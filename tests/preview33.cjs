@@ -17,14 +17,15 @@ for(const file of ['header-sailboat.webp','octi-water-glass.webp','octi-water-ma
 for(const page of [root,preview])assert.doesNotMatch(page,/shopping-paper-tape|shopping-top-tape|shopping-paper-curl|shopping-curl-band|shopping-paper-roll-up/);
 assert.equal(fs.existsSync('preview33/shopping-top-tape-v2.webp'),false,'unused top tape must not be published');
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.01\.33\.408-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.01\.33\.408-test/);
+assert.match(root,/Aplikacja: 2026\.12\.01\.33\.409-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.01\.33\.409-test/);
 for(const page of [root,preview]){
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
   assert.doesNotMatch(page,/\.phone-layout \.app\{padding-bottom:calc\(88px \+ max\(0px,var\(--phone-bottom-inset\)\)\)\}/,'the app must not insert an opaque bar-height layer above the navigation');
   assert.match(page,/\.phone-bottom-bar\{[^}]*background:#b8d4e404[^}]*backdrop-filter:blur\(3\.5px\)/,'the glass bar must use the requested midpoint milkiness');
   assert.match(page,/bottom:max\(4px,calc\(env\(safe-area-inset-bottom\) - 14px\)\)/,'the glass bar should use the previously wasted lower safe-area space');
-  assert.match(page,/filter:drop-shadow\(0 0 1px #fff\) drop-shadow\(0 0 2px #fff\)/,'navigation icons need a light edge over dark scrolling content');
+  assert.match(page,/\.phone-bottom-bar:after\{[^}]*z-index:0[^}]*background:var\(--okti-cream\)/,'scrolling content stays behind a solid surface beneath navigation labels');
+  assert.doesNotMatch(page,/\.phone-bottom-bar \.phone-nav-icon svg\{[^}]*filter:drop-shadow/,'navigation pictograms retain a crisp vector edge');
   assert.match(page,/phone-week-digit\.roll-forward/,'week numbers need a forward mechanical drum animation');
   assert.match(page,/phone-week-digit\.roll-back/,'week numbers need a reverse mechanical drum animation');
   assert.match(page,/slot\.setAttribute\('aria-hidden','true'\)/,'animated week digits must not duplicate the accessible week label');
@@ -81,7 +82,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.69-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.11\.25\.33\.69-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.01.33.408-test');
+assert.equal(release.version,'2026.12.01.33.409-test');
 assert.equal(release.workerVersion,'2026.11.25.33.69-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -93,7 +94,7 @@ assert.ok(fs.readFileSync('preview33/octi-liquid-sphere-33-182.png').equals(fs.r
 assert.ok(fs.readFileSync('preview33/octi-glass-33-184.png').equals(fs.readFileSync('octi-glass-33-184.png')),'The approved pale-blue glass sphere must be published with the UI');
 assert.ok(fs.readFileSync('preview33/octi-glass-key-33-309.webp').equals(fs.readFileSync('octi-glass-key-33-309.webp')),'The transparent glass key must be published with the matching UI');
 assert.ok(fs.readFileSync('preview33/octi-caustic-33-196.svg').equals(fs.readFileSync('octi-caustic-33-196.svg')),'The bright lens caustic must be published with the UI');
-console.log('Preview 33.408: historical listening pose and media recovery, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
+console.log('Preview 33.409: historical listening pose and media recovery, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

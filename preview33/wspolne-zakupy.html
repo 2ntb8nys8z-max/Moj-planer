@@ -13,7 +13,7 @@ main{margin:0 auto;max-width:480px;padding:clamp(26px,7vw,36px) clamp(22px,7vw,3
 /* Keep the paper shadow off the interactive rows when WebKit repaints a tap. */
 main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(shopping-paper-top.webp) top/100% 68px no-repeat,url(shopping-paper-bottom.webp) bottom/100% 66px no-repeat,url(shopping-paper-body.webp) center/100% calc(100% - 104px) no-repeat;filter:drop-shadow(1px 2px 1px #341c1040) drop-shadow(3px 8px 6px #341c104a)}
 h1{font-style:italic;overflow-wrap:anywhere;font-size:34px;line-height:1.2;margin:0}p{margin:.4em 0}header p,summary{font-size:17px}#shoppingSharedLabel{overflow-wrap:anywhere}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
-.item{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;padding:7px 0;border-bottom:1px solid #8aacc655;overflow-wrap:anywhere}
+.item{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;padding:7px 0;border-bottom:1px solid #6f879c85;overflow-wrap:anywhere}
 .item[aria-pressed=true] span{text-decoration:line-through}
 .item:disabled{cursor:default;opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
 em{color:#a2252c;font-size:.9em}details{margin-top:15px}summary{cursor:pointer}
@@ -47,7 +47,7 @@ summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
 .fold-marker{width:12px;height:12px;flex:none;fill:currentColor;stroke:none}
 details[open] .fold-closed,details:not([open]) .fold-open{display:none}
-.shopping-author{display:inline-block;vertical-align:baseline;margin-left:.32em;text-decoration:none;font-size:.67em;line-height:1;font-style:italic;color:#9d343b;align-self:center;max-width:32%;overflow-wrap:anywhere}
+.shopping-author{display:inline-block;vertical-align:baseline;margin-left:.32em;text-decoration:none;font-size:.75em;line-height:1.15;font-style:italic;color:#842c34;align-self:center;max-width:32%;overflow-wrap:anywhere}
 #openAddProduct:active img{transform:scale(.96)}
 #openAddProduct:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){#addProductIcon{transition:none}}
@@ -104,7 +104,7 @@ details[open] .fold-closed,details:not([open]) .fold-open{display:none}
 .item-name{flex:1;min-width:0}.item em{min-width:0;overflow-wrap:anywhere}
 .pen-box{width:25px;height:27px;flex:none;overflow:visible;color:#264d73}
 .pen-box path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.pen-box .outline{stroke-width:1.35;opacity:.63}
+.pen-box .outline{stroke-width:1.5;stroke:#46627c}
 .pen-box .ink{stroke-width:2.8;stroke-dasharray:1;stroke-dashoffset:1}
 .item[aria-pressed=true] .ink,.item.is-marking .ink{stroke-dashoffset:0}
 .item.is-marking .ink{transition:stroke-dashoffset .33s cubic-bezier(.42,.02,.28,1)}
@@ -204,6 +204,11 @@ soundsSwitch.onclick=event=>{
 };
 // BEGIN GUEST TOSS
 const shoppingPaperEase=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+// Limit the backing store of each animated surface, including unusually tall lists.
+function shoppingPaperPixelRatio(width,height){
+  const density=window.devicePixelRatio || 1;
+  return Math.min(density,3,Math.sqrt(4_000_000/(width*height)),4096/width,4096/height);
+}
 const shoppingTossDuration=850;
 const shoppingPaperGrid={cols:48,rows:28};
 function shoppingPaperMesh(snapshot,progress,closing,anchor){
@@ -337,7 +342,7 @@ function guestPaperSnapshot(sheet,art){
   // Keep the moving texture within mobile GPU limits even for a very long shopping list.
   const h=Math.min(bounds.height,innerHeight+w);
   if(!w||!h)return null;
-  const texture=document.createElement('canvas'),ratio=Math.min(devicePixelRatio||1,2);
+  const texture=document.createElement('canvas'),ratio=shoppingPaperPixelRatio(w+2*pad,h+2*pad);
   texture.width=Math.ceil((w+2*pad)*ratio);texture.height=Math.ceil((h+2*pad)*ratio);
   const ctx=texture.getContext('2d');if(!ctx)return null;
   ctx.scale(ratio,ratio);ctx.translate(pad,pad);
@@ -403,7 +408,7 @@ function guestPaperSnapshot(sheet,art){
 async function tossGuestPaper(sheet,art){
   const snapshot=guestPaperSnapshot(sheet,art);
   if(!snapshot)return;
-  const canvas=document.createElement('canvas'),dpr=Math.min(devicePixelRatio||1,2);
+  const canvas=document.createElement('canvas'),dpr=shoppingPaperPixelRatio(innerWidth,innerHeight);
   canvas.className='guest-toss';canvas.setAttribute('aria-hidden','true');
   canvas.width=Math.ceil(innerWidth*dpr);canvas.height=Math.ceil(innerHeight*dpr);
   const motion={canvas,snapshot,dpr,closing:false,plane:false};
