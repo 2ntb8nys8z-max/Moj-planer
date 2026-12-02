@@ -137,10 +137,18 @@ function pulse(ms,event){
 }
 const nativeRowTouch=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
 let binRow=null;
+function resetRowTouch(row){
+  const surface=row.querySelector('.row-touch');
+  if(surface){
+    surface.removeAttribute('switch');
+    surface.type='button';
+    surface.value='';
+  }
+}
 function hideProductBin(){
   if(!binRow)return;
   binRow.querySelector('.paper-bin')?.remove();
-  binRow.querySelector('.row-touch')?.replaceChildren();
+  resetRowTouch(binRow);
   binRow.style.removeProperty('--resting-row-height');
   binRow.classList.remove('has-bin');
   binRow=null;
@@ -158,50 +166,56 @@ function revealProductBin(row){
   row.append(label);
   touch.onchange=e=>{
     if(binRow!==row||busy)return;
-    pulse(20,e);
-    run(row.removeProduct);
+    run(()=>row.removeProduct(e));
   };
   return touch;
 }
 document.addEventListener('pointerdown',e=>{
-  if(binRow&&!e.target.closest('.paper-bin'))hideProductBin();
+  if(binRow&&!busy&&!e.target.closest('.paper-bin'))hideProductBin();
 },true);
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&binRow){
+  if(e.key==='Escape'&&binRow&&!busy){
     e.preventDefault();e.stopImmediatePropagation();
     const target=binRow.querySelector('.product-check input:enabled')||binRow;
     hideProductBin();target.focus();
   }
 },true);
-async function removeProduct(c,item,row){
+async function removeProduct(c,item,row,event){
   const button=row.querySelector('.paper-bin input');
   button.disabled=true;
   const name=row.querySelector('.name');
-  let flight;
+  let flight,collapse;
   try{
     await data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint});
-    if(card().id!==c.id||!row.isConnected)return;
+    if(card()?.id!==c.id||!row.isConnected)return;
     const mouth=row.querySelector('.bin-mouth');
+    row.classList.add('removing');
     if(mouth && !reducedMotion.matches && name.animate){
-      row.classList.add('removing');
       const from=name.getBoundingClientRect(),to=mouth.getBoundingClientRect();
-      const dx=to.left+to.width/2-from.left-from.width/2;
-      const dy=to.top+to.height/2-from.top-from.height/2;
-      const arc=Math.max(18,Math.min(42,Math.abs(dx)*.19));
+      // The selected row is enlarged. Convert the distance back to its own pixels.
+      const scale=row.getBoundingClientRect().width/row.offsetWidth;
+      const dx=(to.left+to.width/2-from.left-from.width/2)/scale;
+      const dy=(to.top+to.height/2-from.top-from.height/2)/scale;
       flight=name.animate([
         {transform:'none'},
-        {offset:.3,transform:`translate(${dx*.18}px,${-arc*.72}px) rotate(-6deg) scale(.9)`},
-        {offset:.65,transform:`translate(${dx*.75}px,${dy-arc}px) rotate(7deg) scale(.5)`},
-        {offset:.87,transform:`translate(${dx}px,${dy-7}px) rotate(14deg) scale(.2)`,opacity:1},
-        {transform:`translate(${dx}px,${dy+6}px) rotate(18deg) scale(.06)`,opacity:0}
-      ],{duration:540,easing:'ease-in-out',fill:'forwards'});
+        {offset:.48,transform:`translate(${dx*.47}px,${dy*.47-13}px) rotate(4deg) scale(.72)`,opacity:1},
+        {offset:.78,transform:`translate(${dx*.84}px,${dy*.84-8}px) rotate(9deg) scale(.35)`,opacity:.95},
+        {transform:`translate(${dx}px,${dy}px) rotate(12deg) scale(.08)`,opacity:0}
+      ],{duration:380,easing:'cubic-bezier(.36,.06,.63,.95)',fill:'forwards'});
       await flight.finished.catch(()=>{});
     }
-    const before=reducedMotion.matches?null:paperPositions();
+    if(card()?.id!==c.id||!row.isConnected)return;
+    pulse(34,event);
+    if(!reducedMotion.matches && row.animate){
+      row.style.overflow='hidden';
+      collapse=row.animate([{height:row.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],
+        {duration:300,easing:'cubic-bezier(.38,0,.28,1)',fill:'forwards'});
+      await collapse.finished.catch(()=>{});
+    }
     await reload();
-    if(before)await moveNeighbors(before,null,190);
   }finally{
-    flight?.cancel();row.classList.remove('removing');button.disabled=false;
+    flight?.cancel();collapse?.cancel();row.style.removeProperty('overflow');
+    row.classList.remove('removing');button.disabled=false;
   }
 }
 function render(){
@@ -256,17 +270,19 @@ function paintList(c,field,interactive){
       if(check.disabled)wrap.tabIndex=0;
       wrap.append(row);destination.append(wrap);
       if(nativeRowTouch){
-        // This label has no control on a short tap. Only an accepted hold arms it.
-        const surface=node('label',undefined,'paper-action-touch row-touch');
+        // Keep the original touch target when arming native switch feedback on a hold.
+        const surface=node('input',undefined,'paper-action-touch row-touch');
+        surface.type='button';surface.value='';surface.tabIndex=-1;
         surface.setAttribute('aria-hidden','true');
+        surface.onchange=()=>resetRowTouch(wrap);
         wrap.append(surface);
       }
       wrap.onkeydown=e=>{
-        if(e.key==='Delete'||(e.key==='F10'&&e.shiftKey)){
+        if(!busy&&(e.key==='Delete'||(e.key==='F10'&&e.shiftKey))){
           e.preventDefault();revealProductBin(wrap).focus();
         }
       };
-      wrap.removeProduct=()=>removeProduct(c,item,wrap);
+      wrap.removeProduct=event=>removeProduct(c,item,wrap,event);
     }else destination.append(row);
   }
   if(c.error || !c.items.length)rows.append(node('p',c.error||(c.loading?'Wczytywanie listy…':'Lista jest pusta.'),'blank'));
@@ -489,6 +505,11 @@ function clearSwipe() {
   }
 }
 
+function cancelSwipe(){
+  if(swipe?.held && !busy)hideProductBin();
+  clearSwipe();
+}
+
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
   if (event.target.closest('.paper-bin,.people-note')) return;
@@ -504,14 +525,9 @@ function startSwipe(source,id,point,event) {
       swipe.held=true;
       const surface=event.target.closest('.row-touch');
       if(surface){
-        // Safari supplies switch feedback on trusted release. Keep this control
-        // away from hit testing so a short tap can never land on a switch here.
-        const feedback=node('input',undefined,'hold-feedback');
-        feedback.type='checkbox';feedback.setAttribute('switch','');feedback.tabIndex=-1;
-        feedback.onchange=()=>feedback.remove();
-        surface.replaceChildren(feedback);
-      }else pulse(12);
-    },460);
+        surface.type='checkbox';surface.setAttribute('switch','');surface.checked=false;
+      }else pulse(22,event);
+    },500);
   }
 }
 
@@ -528,7 +544,7 @@ function trackSwipe(point,time) {
   const dx = point.clientX - swipe.x;
   const distance = Math.abs(dx);
   const dy = Math.abs(point.clientY - swipe.y);
-  if (Math.max(distance,dy)>8){clearTimeout(swipe.holdTimer);hideProductBin();}
+  if (Math.max(distance,dy)>8){clearTimeout(swipe.holdTimer);if(!busy)hideProductBin();}
   if (!swipe.horizontal) {
     if (Math.abs($('paperContent').scrollTop-swipe.scrollTop)>5 && dy>distance) {
       suppressTap = true;
@@ -596,7 +612,7 @@ function handleTouch(event) {
   if (swipe?.source !== 'touch') return;
   if (event.type === 'touchcancel' || event.touches.length > 1) {
     suppressTap = true;
-    clearSwipe();
+    cancelSwipe();
     return;
   }
   const finger = event.changedTouches[0];
@@ -617,7 +633,7 @@ function handleDetachedTouch(event) {
 document.addEventListener('touchstart',event=>{
   suppressTap = event.touches.length > 1;
   if (suppressTap) {
-    clearSwipe();
+    cancelSwipe();
     return;
   }
   const finger = event.touches[0];
@@ -643,16 +659,16 @@ function ownsPointer(event) {
 }
 window.addEventListener('pointermove',event=>{ if (ownsPointer(event)) trackSwipe(event,event.timeStamp); });
 window.addEventListener('pointerup',event=>{ if (ownsPointer(event)) finishSwipe(event,event); });
-window.addEventListener('pointercancel',event=>{ if (ownsPointer(event)) clearSwipe(); });
+window.addEventListener('pointercancel',event=>{ if (ownsPointer(event)) cancelSwipe(); });
 document.body.addEventListener('lostpointercapture',event=>{
-  if (event.target === document.body && ownsPointer(event)) clearSwipe();
+  if (event.target === document.body && ownsPointer(event)) cancelSwipe();
 });
 document.addEventListener('pointerdown',event=>{
   suppressTap = !event.isPrimary;
-  if (suppressTap) clearSwipe();
+  if (suppressTap) cancelSwipe();
 },true);
-window.addEventListener('blur',clearSwipe);
-document.addEventListener('visibilitychange',()=>{ if (document.hidden) clearSwipe(); });
+window.addEventListener('blur',cancelSwipe);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) cancelSwipe(); });
 document.addEventListener('click',event=>{
   if (suppressTap && (event.detail !== 0 || event.pointerType === 'touch')) {
     suppressTap = false;

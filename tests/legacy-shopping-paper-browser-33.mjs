@@ -98,6 +98,25 @@ try{
   assert.equal(await boughtOil.locator('.sig:visible').count(),2,'dismissing restores both signatures');
   await page.emulateMedia({reducedMotion:'no-preference'});
   const butter=paper.locator('#rows .row').filter({hasText:'Masło'});
+  const markerStart=await butter.evaluate(el=>{
+    const row=el.parentElement,next=el.ownerDocument.getElementById('boughtLabel');
+    const start={height:row.offsetHeight,neighbor:next.getBoundingClientRect().top};
+    const samples=[];
+    el.ownerDocument.defaultView.removalSamples=samples;
+    function frame(){
+      if(!row.isConnected)return;
+      if(row.classList.contains('has-bin')){
+        const name=el.querySelector('.name');
+        samples.push({mask:parseFloat(getComputedStyle(row,'::before').maskPosition),
+          height:row.offsetHeight,neighbor:next.getBoundingClientRect().top,
+          flight:name.getAnimations()[0]?.effect.getTiming().duration,
+          collapse:row.getAnimations().find(a=>a.effect.getKeyframes().some(k=>'height' in k))?.effect.getTiming().duration});
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return start;
+  });
   await butter.click({delay:620});
   assert.equal(await butter.getByRole('checkbox').isChecked(),false);
   const butterBin=paper.locator('.paper-product.has-bin .paper-bin');
@@ -116,9 +135,22 @@ try{
       inBin:tip.y<level-mouth.ry.baseVal.value && mouth.isPointInFill(projected)};
   });
   assert.ok(artwork.tilt>.5&&artwork.inBin&&artwork.stroke==='bin-arrow-stroke','the lid opens at reveal and the drawn arrow points into the mouth');
+  const marker=await butter.evaluate(el=>{
+    const row=el.parentElement,ink=getComputedStyle(row,'::before');
+    return {duration:ink.animationDuration,name:ink.animationName,scale:new DOMMatrix(getComputedStyle(row).transform).a};
+  });
+  assert.equal(marker.name,'marker-stroke');
+  assert.equal(marker.duration,'0.43s');
+  assert.ok(Math.abs(marker.scale-1.03)<.001);
   await button('Usuń produkt: Masło').tap();
   await paper.locator('#rows .row').filter({hasText:'Masło'}).waitFor({state:'detached'});
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
+  const samples=await paper.locator('#sheet').evaluate(el=>el.ownerDocument.defaultView.removalSamples);
+  assert.ok(samples.some(s=>s.mask>10&&s.mask<90),'the nib crosses the row before it is fully marked');
+  assert.ok(samples.some(s=>s.flight===380&&!s.collapse&&Math.abs(s.neighbor-markerStart.neighbor)<1),
+    'the next section stays still during the flight');
+  assert.ok(samples.some(s=>s.collapse===300&&s.height>0&&s.height<markerStart.height&&s.neighbor<markerStart.neighbor-1),
+    'after landing the gap closes progressively and the next section follows');
   assert.ok(!(await api('read',{actor})).rows.some(row=>row.text==='Masło'));
   const rename=button('Zmień nazwę listy'),titleBox=paper.getByLabel('Nazwa listy',{exact:true});
   await rename.tap();
