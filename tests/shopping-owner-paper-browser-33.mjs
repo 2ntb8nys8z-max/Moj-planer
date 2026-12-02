@@ -138,6 +138,7 @@ try{
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
   assert.equal(await paper.locator('.underlay').count(),1);
   assert.equal(await paper.locator('#rows .row').count(),1);
+  assert.ok(await paper.locator('#noteMount').isHidden(),'an unshared card has no participants note');
   await button('Udostępnij').click();
   const panel=page.locator('#shoppingCardPanel');
   await panel.getByRole('heading',{name:'Ile osób chcesz zaprosić?'}).waitFor();
@@ -147,7 +148,14 @@ try{
   assert.equal(new URL(link).origin,guest);
   await panel.getByRole('button',{name:'Wróć do kartki'}).click();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
-  await paper.locator('#people').tap();
+  const note=paper.locator('#noteMount'),toggle=paper.locator('#people');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await toggle.tap();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  await note.getByText('Oczekiwanie na dołączenie').waitFor();
+  await toggle.press('Escape');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await more();await button('Uczestnicy').tap();
   const membersSheet=page.locator('#shoppingAccessDialog[open]');
   await membersSheet.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
   assert.ok(await membersSheet.locator('.access-tape').isVisible());

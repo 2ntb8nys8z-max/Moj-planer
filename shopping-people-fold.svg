@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="56" viewBox="0 0 156 56" preserveAspectRatio="none">
+  <defs>
+    <!-- Soft daylight crosses the convex face, then falls away under the bend. -->
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="79" y1="8" x2="84" y2="49">
+      <stop stop-color="#b6c4a4"/>
+      <stop offset=".18" stop-color="#d8e2c6"/>
+      <stop offset=".39" stop-color="#edf0d9"/>
+      <stop offset=".54" stop-color="#e4ebd0"/>
+      <stop offset=".74" stop-color="#c5d3b3"/>
+      <stop offset=".90" stop-color="#a7ba97"/>
+      <stop offset="1" stop-color="#91a684"/>
+    </linearGradient>
+    <linearGradient id="lining" gradientUnits="userSpaceOnUse" x1="108" y1="28" x2="146" y2="24">
+      <stop stop-color="#8d9f7f"/>
+      <stop offset=".34" stop-color="#6b805f"/>
+      <stop offset=".67" stop-color="#92a785"/>
+      <stop offset=".92" stop-color="#c6d3b6"/>
+      <stop offset="1" stop-color="#dce4ca"/>
+    </linearGradient>
+    <linearGradient id="return" gradientUnits="userSpaceOnUse" x1="123" y1="20" x2="133" y2="38">
+      <stop stop-color="#91a582"/>
+      <stop offset=".58" stop-color="#b5c5a5"/>
+      <stop offset="1" stop-color="#d6e0c3"/>
+    </linearGradient>
+    <filter id="soft" x="-15%" y="-90%" width="135%" height="290%">
+      <feGaussianBlur stdDeviation="1.85"/>
+    </filter>
+  </defs>
+  <path d="M7 27C48 27 91 8 118 6Q134 3 143 22L135 29Q100 19 70 25Q35 35 9 32Z"
+        fill="#56674f" opacity=".34" filter="url(#soft)"/>
+  <!-- The inner surface turns back into the opening; there is no end cap. -->
+  <path d="M5 26C41 26 88 15 118 7C130 4.5 141.8 12.4 144.3 24.7C146.3 33.5 139.8 39.4 129 36.2L17 39.8Q7 38 5 26Z"
+        fill="url(#lining)"/>
+  <path d="M16 38.8C54 41 98 37.6 129 36.2C126 34.8 123.8 31.7 122.8 27.2L121.5 21.3C90 31.5 48 36.5 13.8 34.8Z"
+        fill="url(#return)"/>
+  <path d="M121.5 21.3L122.8 27.2Q124.5 34.5 129 36.2" fill="none" stroke="#e8eed5" stroke-width="1.1"/>
+  <!-- The near edge of the bowed outer face is visible against the lining. -->
+  <path d="M5 26C40 27.5 88 13.9 118 7C109.7 8.8 105.5 18.7 108.1 29.6C110.8 40.1 122.4 48.5 135.3 47.6C96 51.1 51 51.3 17.8 46.7C7.2 44.6 2 34.1 5 26Z"
+        fill="url(#face)"/>
+  <path d="M118 7C109.7 8.8 105.5 18.7 108.1 29.6C110.8 40.1 122.4 48.5 135.3 47.6"
+        fill="none" stroke="#f0f3db" stroke-width="1" stroke-linecap="round"/>
+  <path d="M118 7C130 4.5 141.8 12.4 144.3 24.7C146.3 33.5 139.8 39.4 129 36.2"
+        fill="none" stroke="#d7e2c7" stroke-width=".75"/>
+</svg>

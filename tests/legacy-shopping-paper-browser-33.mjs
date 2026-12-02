@@ -56,7 +56,18 @@ try{
   assert.equal(await paper.locator('.underlay').count(),1);
   await paper.locator('#choose').tap();
   await paper.getByRole('button',{name:/Zakupy rodzinne.*Dotychczasowa/}).tap();
-  await paper.locator('#people').getByText(/Zosia/).waitFor();
+  const toggle=paper.locator('#people');
+  await toggle.getByText('2 osoby').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  const firstProduct=paper.locator('#rows .row').first();
+  const firstY=(await firstProduct.boundingBox()).y;
+  const header=paper.locator('#sheet header'),line=(await header.boundingBox()).y+(await header.boundingBox()).height;
+  await toggle.tap();
+  await paper.locator('#noteMount').getByText('Zosia',{exact:true}).waitFor();
+  const opened=await paper.locator('#noteMount aside').boundingBox();
+  assert.ok(opened.y+opened.height>line,'the note overlaps the header rule');
+  assert.equal((await firstProduct.boundingBox()).y,firstY,'opening leaves the products in place');
+  await toggle.tap();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.deepEqual(await size(),privateSize);
   assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Zosia)').isVisible());
@@ -114,7 +125,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.renames),['Pierwsza nazwa','Druga nazwa','Dom i ogród']);
   assert.equal((await api('read',{actor})).title,'Dom i ogród');
   assert.equal((await api('invite-info',{invite})).available,true,'existing unspent seat survives');
-  await paper.locator('#people').tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
+  await paper.locator('#more').tap();await button('Uczestnicy').tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
   const access=page.locator('#shoppingAccessDialog[open]');
   await access.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
   assert.ok(await access.locator('.access-paper image').count()===3);

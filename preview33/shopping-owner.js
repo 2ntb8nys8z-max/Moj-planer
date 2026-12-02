@@ -12,10 +12,44 @@ function action(label,fn,{sub='',tail='',danger=false}={}){
   const b=node('button',undefined,'choice'+(danger?' danger':'')),t=node('span',label);
   if(sub)t.append(node('small',sub));b.append(t);if(tail)b.append(node('span',tail));b.onclick=fn;$('body').append(b);return b;
 }
+const peoplePlural=new Intl.PluralRules('pl');
+function activeGuests(c){
+  return (c.members||[]).filter(member=>!member.revoked && member.nick).map(member=>member.nick);
+}
 function peopleLabel(c){
-  if(c.private)return 'Lista prywatna';
-  const names=(c.members||[]).filter(p=>!p.revoked).map(p=>p.nick);
-  return names.length?'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...names]):'Lista wspólna · Robert';
+  if(!c.shared)return 'Prywatna';
+  return 'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...activeGuests(c)]);
+}
+function setNoteOpen(note,open){
+  note.dataset.open=String(open);
+  const toggle=note.querySelector('.note-summary');
+  if(toggle.disabled)toggle.removeAttribute('aria-expanded');
+  else toggle.setAttribute('aria-expanded',String(open));
+  note.querySelector('.note-unfold').setAttribute('aria-hidden',String(!open));
+  if(!open)note.querySelector('ul').scrollTop=0;
+}
+function paintPeople(c,field){
+  const mount=field('noteMount'),note=mount.firstElementChild;
+  const shared=!!c.shared;
+  mount.hidden=!shared;
+  mount.closest('header').classList.toggle('is-shared',shared);
+  field('listKind').textContent=shared?'Lista':'Lista prywatna';
+  field('pendingHeading').hidden=!shared;
+  if(!shared){delete note.dataset.listId;setNoteOpen(note,false);return;}
+  const guests=activeGuests(c),count=1+guests.length;
+  const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
+  const waiting=!guests.length && c.waiting && !c.archived;
+  const foldable=guests.length>0 || !!waiting;
+  const open=foldable && note.dataset.listId===c.id && note.dataset.open==='true';
+  note.dataset.listId=c.id;
+  note.dataset.foldable=String(foldable);
+  field('peopleCount').textContent=label;
+  field('people').setAttribute('aria-label','Uczestnicy listy, '+label+', Robert');
+  field('people').disabled=!foldable;
+  const names=note.querySelector('ul');
+  names.replaceChildren(...guests.map(name=>node('li',name)));
+  note.querySelector('.note-wait').hidden=!waiting;
+  setNoteOpen(note,open);
 }
 async function run(fn,reportError=notice){
   if(busy)return false;
@@ -175,7 +209,8 @@ function paintList(c,field,interactive){
   const visibleRows=Math.ceil(innerHeight/44)+1;
   const hadPurchases=bought.childElementCount>0;
   const hadPending=!!rows.querySelector('.row');
-  field('editTitle').disabled=!!(c.archived||c.loading);field('title').textContent=c.title;field('people').textContent=peopleLabel(c);field('people').disabled=!!(c.private||c.archived||c.loading);
+  field('editTitle').disabled=!!(c.archived||c.loading);field('title').textContent=c.title;
+  paintPeople(c,field);
   field('add').disabled=field('share').disabled=!!c.loading;
   rows.replaceChildren();bought.replaceChildren();let count=0;
   for(const item of c.items){
@@ -221,6 +256,7 @@ function paintList(c,field,interactive){
   const finished=field('finished');
   if(!count)finished.open=false;
   else if(!hadPurchases || (hadPending && count===c.items.length))finished.open=true;
+  field('pendingCount').textContent=c.items.length-count;
   field('boughtLabel').textContent='Kupione ('+count+')';field('foot').hidden=!!c.archived;field('closed').hidden=!c.archived;
 }
 const deck = $('deck');
@@ -436,7 +472,7 @@ function clearSwipe() {
 
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
-  if (event.target.closest('.paper-bin')) return;
+  if (event.target.closest('.paper-bin,.people-note')) return;
   if (event.target.closest('input:not(.paper-action-touch),textarea,select,[contenteditable="true"]')) return;
   if (swipe) clearSwipe();
   swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
@@ -648,7 +684,7 @@ function share(){
 }
 function members(){
   const c=card();
-  if(!c.private)run(()=>data.controls(c.id,'members'));
+  if(!c.private){close();run(()=>data.controls(c.id,'members'));}
 }
 function more(){
   const c=card();panel('Opcje listy');
@@ -692,7 +728,21 @@ $('editTitle').onchange=e=>{
     await reload();
   },reportError),close);
 };
-$('choose').onclick=()=>choose();$('more').onclick=more;$('people').onclick=members;
+$('choose').onclick=()=>choose();$('more').onclick=more;
+$('noteMount').onclick=event=>{
+  const note=event.target.closest('.people-note[data-foldable="true"]');
+  if(!note)return;
+  const names=event.target.closest('.note-names');
+  if(names && names.scrollHeight>names.clientHeight)return;
+  pulse(8,event);
+  setNoteOpen(note,note.dataset.open!=='true');
+};
+$('noteMount').addEventListener('keydown',event=>{
+  const note=$('noteMount').firstElementChild;
+  if(event.key==='Escape' && note.dataset.open==='true'){
+    event.preventDefault();event.stopPropagation();setNoteOpen(note,false);$('people').focus();
+  }
+});
 $('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
 $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target===$('panel'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').open){e.preventDefault();data.close();}});
