@@ -1,7 +1,3 @@
-// The journal's source summary is still available from the owner's private sheet.
-exports.openSourceShopping=async page=>{
-  await page.locator('#phoneShopping').click();
-  const paper=page.frameLocator('#ownerPaperDialog iframe');
-  await paper.getByRole('button',{name:'Więcej opcji listy'}).click();
-  await paper.getByRole('button',{name:'Zestawienie list źródłowych'}).click();
-};
+// Journal and compatibility tests exercise the summary via its voice action.
+// The normal shopping button opens the owner's paper instead.
+exports.openSourceShopping=page=>page.evaluate(()=>applyVoiceUiAction(null,{type:'shopping_summary'}));

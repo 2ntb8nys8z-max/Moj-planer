@@ -668,7 +668,11 @@ function setupShoppingCards() {
     async controls(id,mode) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
-      if(mode==='members'){participants(card);return;}
+      if(mode==='members'){
+        const paper=$('ownerPaperDialog');
+        if(paper.open && paper.dataset.listId===id)participants(card);
+        return;
+      }
       exitOwnerPaper();openShoppingSummary();returningToPaper=id;
       startSharing(card);
     },

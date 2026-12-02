@@ -26,7 +26,6 @@ try{
   });
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
-  const more=()=>paper.locator('#more').click();
   async function checkArrival() {
     const flight=paper.locator('#deck > .arriving');
     const samples=await flight.evaluate(wrapper=>{
@@ -66,8 +65,8 @@ try{
     assert.deepEqual(style,['none','underline']);
   }
   assert.equal(await focused(),'sheet');
+  assert.equal(await paper.getByRole('button',{name:'Więcej opcji listy'}).count(),0);
   await checkKeyboardIndicator('choose');
-  await page.keyboard.press('Tab');
   await checkKeyboardIndicator('exit');
   await paper.locator('#choose').tap();
   assert.equal(await focused(),'dialogTitle');
@@ -177,12 +176,15 @@ try{
     headers:{'Content-Type':'application/json'},body:JSON.stringify({id:invitation.get('lista'),
       invite:invitation.get('zaproszenie'),actor:crypto.randomUUID(),nick:'Zosia'})}));
   assert.equal(join.status,200);
+  await paper.locator('#peopleCount').filter({hasText:'2 osoby'}).waitFor();
+  await note.locator('[data-open="false"]').waitFor();
+  await toggle.tap();
   await note.getByText('Zosia',{exact:true}).waitFor();
   assert.ok(await note.getByText('Oczekujemy na dołączenie').isHidden());
   assert.equal(await paper.locator('#peopleCount').textContent(),'2 osoby');
   await toggle.press('Escape');
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-  await more();await button('Uczestnicy').tap();
+  await toggle.press('Enter');await note.getByText('Zosia',{exact:true}).tap();
   const membersSheet=page.locator('#shoppingAccessDialog[open]');
   await membersSheet.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
   assert.ok(await membersSheet.locator('.access-tape').isVisible());
@@ -235,7 +237,8 @@ try{
     return win.shoppingPulses;
   });
   assert.deepEqual(pulses,[8,10],'hold and confirmation request distinct feedback');
-  await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
+  await menu();await paper.getByRole('button',{name:/Zamknij listę.*Na weekend/}).click();
+  await paper.getByRole('heading',{name:'Zamknąć listę „Na weekend”?'}).waitFor();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   assert.equal(await paper.locator('.underlay').count(),0);
   await page.reload();await permissions.dismissInitialPermissions(page);await page.locator('#phoneShopping').click();

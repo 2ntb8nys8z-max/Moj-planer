@@ -63,7 +63,7 @@ async function check() {
     assert.equal(await panel.locator('input:checked').count(),0);
     await button('Zmień nazwę').click();
     await panel.getByRole('textbox',{name:'Nazwa listy'}).fill('Zakupy na sobotę');
-    await button('Zapisz').click();
+    await panel.getByRole('textbox',{name:'Nazwa listy'}).press('Enter');
     await title('Zakupy na sobotę');
     await panel.getByLabel('Mleko 2 l').click();
     await panel.locator('s',{hasText:'Mleko 2 l'}).waitFor();

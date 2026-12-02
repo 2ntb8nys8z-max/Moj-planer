@@ -67,7 +67,9 @@ try{
   const opened=await paper.locator('#noteMount aside').boundingBox();
   assert.ok(opened.y+opened.height>line,'the note overlaps the header rule');
   assert.equal((await firstProduct.boundingBox()).y,firstY,'opening leaves the products in place');
-  await toggle.tap();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await toggle.tap();
+  await page.locator('#shoppingAccessDialog[open]').getByRole('button',{name:'Zamknij kartkę'}).tap();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.deepEqual(await size(),privateSize);
   assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Zosia)').isVisible());
@@ -185,7 +187,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.renames),['Pierwsza nazwa','Druga nazwa','Dom i ogród']);
   assert.equal((await api('read',{actor})).title,'Dom i ogród');
   assert.equal((await api('invite-info',{invite})).available,true,'existing unspent seat survives');
-  await paper.locator('#more').tap();await button('Uczestnicy').tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
+  await toggle.tap();await toggle.tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
   const access=page.locator('#shoppingAccessDialog[open]');
   await access.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
   assert.ok(await access.locator('.access-paper image').count()===3);
@@ -211,11 +213,16 @@ try{
   await button('Zamknij zakupy').tap();
   assert.deepEqual(await page.evaluate(()=>ideas.flatMap(i=>i.list?.items||[]).map(i=>i.text)),['Tylko prywatne']);
   await page.reload();await permissions.dismissInitialPermissions(page);
-  await page.locator('#phoneShopping').tap();await paper.locator('#more').tap();await button('Zestawienie list źródłowych').tap();
+  await page.locator('#phoneShopping').tap();await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  assert.equal(await paper.locator('#more').count(),0);
+  await paper.locator('#choose').tap();
+  assert.equal(await paper.getByRole('button',{name:'Zestawienie list źródłowych'}).count(),0);
+  await button('Zamknij okno').tap();await button('Zamknij zakupy').tap();
+  await page.evaluate(()=>applyVoiceUiAction(null,{type:'shopping_summary'}));
   await page.locator('#shoppingResumeLegacy').tap();await paper.getByRole('heading',{name:'Dom i ogród'}).waitFor();
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.ok(await paper.locator('#bought').getByText('Herbata').isVisible());
   assert.ok(!actions.includes('/shopping/create'));
   assert.deepEqual(errors,[]);
-  console.log('Legacy list: stack, real server read without republishing, owner and guest purchases, signatures, existing invitation, members, native invitation controls, cached reopen and source shortcut verified.');
+  console.log('Legacy list: stack, real server read without republishing, owner and guest purchases, signatures, existing invitation, members, native invitation controls, cached reopen and voice summary verified.');
 }finally{await browser.close();db.close();}
