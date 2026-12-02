@@ -112,13 +112,16 @@ try{
  assert.ok(o('stoppedTracks')>=1);assert.equal(o("shoppingStore('title')"),'Zakupy na sobotę');
  o("$('shoppingNameInput').value='Dla Zosi i Roberta';$('shoppingNameSave').click()");
  await wait(()=>JSON.parse(db.prepare('SELECT content FROM shared_shopping').get().content).title==='Dla Zosi i Roberta');
- // Only completion of native sharing launches the folding close.
+ // Only completion of native sharing launches the folding close and marks the invitation shared.
+ const receipt=()=>o('shoppingInviteWasShared(legacyPaperId(),shoppingInviteState.generation)');
  o("navigator.share=async()=>{throw new DOMException('cancelled','AbortError')}");
- await o('prepareShoppingInvite()');await o('sendShoppingLink()');assert.ok(o('!!shoppingSummary && !shoppingPaperMotion?.closing'));
+ await o('prepareShoppingInvite()');await o('sendShoppingLink()');assert.ok(o('!!shoppingSummary && !shoppingPaperMotion?.closing'));assert.equal(receipt(),false);
  o("navigator.share=undefined;navigator.clipboard={writeText:async url=>window.copied=url}");
  await o('sendShoppingLink()');assert.ok(o('!!shoppingSummary'));assert.equal(new URLSearchParams(new URL(o('copied')).hash.slice(1)).get('lista'),id);
+ assert.equal(receipt(),false);
  o("navigator.share=()=>new Promise(resolve=>window.completeShare=resolve);window.launchCount=0;startShoppingPaper=(closing,plane)=>{if(closing&&plane)launchCount++;finishShoppingSummaryClose()}");
  await o('prepareShoppingInvite()');const sharing=o('sendShoppingLink()');await o('sendShoppingLink()');assert.equal(o('launchCount'),0);o('completeShare()');await sharing;
+ assert.equal(receipt(),true);
  assert.equal(o('launchCount'),1);assert.equal(o('shoppingSummary'),null);
  // Each invitation is independent, with a browser-bound membership and per-person write permissions.
  const host=installed;

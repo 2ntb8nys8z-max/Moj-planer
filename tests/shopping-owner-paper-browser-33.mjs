@@ -149,10 +149,27 @@ try{
   await panel.getByRole('button',{name:'Wróć do kartki'}).click();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   const note=paper.locator('#noteMount'),toggle=paper.locator('#people');
+  assert.ok(await note.isHidden(),'a prepared link is not a completed share');
+  await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Anulowano','AbortError');}}));
+  await button('Udostępnij').tap();await panel.getByRole('button',{name:'Wyślij zaproszenie'}).click();
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  assert.ok(await note.isHidden(),'cancelling the share does not show the waiting note');
+  await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{}}));
+  await button('Udostępnij').tap();await panel.getByRole('button',{name:'Wyślij zaproszenie'}).click();
+  await page.waitForFunction(()=>!shoppingSummary && !shoppingPaperMotion?.closing);
+  await page.locator('#phoneShopping').tap();await menu();await paper.getByRole('button',{name:/Na weekend/}).tap();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await toggle.tap();
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-  await note.getByText('Oczekiwanie na dołączenie').waitFor();
+  await note.getByText('Oczekujemy na dołączenie').waitFor();
+  const invitation=new URLSearchParams(new URL(link).hash.slice(1));
+  const join=await service.fetch(new Request(guest+'/shopping/join',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({id:invitation.get('lista'),
+      invite:invitation.get('zaproszenie'),actor:crypto.randomUUID(),nick:'Zosia'})}));
+  assert.equal(join.status,200);
+  await note.getByText('Zosia',{exact:true}).waitFor();
+  assert.ok(await note.getByText('Oczekujemy na dołączenie').isHidden());
+  assert.equal(await paper.locator('#peopleCount').textContent(),'2 osoby');
   await toggle.press('Escape');
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await more();await button('Uczestnicy').tap();

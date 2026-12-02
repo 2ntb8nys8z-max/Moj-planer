@@ -31,11 +31,12 @@ function setNoteOpen(note,open,animate=false,reset=false){
 function paintPeople(c,field){
   const mount=field('noteMount'),note=mount.firstElementChild;
   const shared=!!c.shared;
-  mount.hidden=!shared;
-  mount.closest('header').classList.toggle('is-shared',shared);
+  const showNote=shared && (c.hadGuests || c.members?.length>0 || (c.waiting && !c.archived));
+  mount.hidden=!showNote;
+  mount.closest('header').classList.toggle('is-shared',!!showNote);
   field('listKind').textContent=shared?'Lista':'Lista prywatna';
   field('pendingHeading').hidden=!shared;
-  if(!shared){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
+  if(!showNote){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
   const guests=activeGuests(c),count=1+guests.length;
   const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
   const waiting=!guests.length && c.waiting && !c.archived;

@@ -517,6 +517,7 @@ function setupShoppingCards() {
     saving=lock;
     try{
       await navigator.share({title:card.title,url:inviteUrl(card)});
+      recordShoppingInviteShare(card.id,card.share.generation);
       if(page!==here)return;
       returningToPaper=null;
       showCard(card);
