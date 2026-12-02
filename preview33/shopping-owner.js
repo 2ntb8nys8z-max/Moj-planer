@@ -78,7 +78,7 @@ async function markItem(c,item,button){
     await reload();
     if(card().id!==c.id)return;
     const rows=$(restoring?'rows':'bought');
-    const dest=[...rows.children].find(row=>row.dataset.rowId===(targetId||item.id));
+    const dest=[...rows.querySelectorAll('.row')].find(row=>row.dataset.rowId===(targetId||item.id));
     if(!dest)return;
     const folded=!restoring&&!$('finished').open;
     const target=folded?$('boughtLabel'):dest.querySelector('.name');
@@ -91,7 +91,81 @@ async function markItem(c,item,button){
     button.classList.remove('is-marking','is-unmarking');
   }
 }
+// The actual tapped switch supplies native feedback in WebKit. Other browsers
+// can vibrate immediately when the hold is recognised or the action confirmed.
+function pulse(ms,event){
+  if(event && !event.isTrusted)return;
+  if(typeof navigator.vibrate==='function'){
+    try{navigator.vibrate(ms);}catch{}
+  }
+}
+const nativeRowTouch=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
+let binRow=null;
+function hideProductBin(){
+  if(!binRow)return;
+  binRow.querySelector('.paper-bin')?.remove();
+  binRow.classList.remove('has-bin');
+  binRow=null;
+}
+function revealProductBin(row){
+  if(binRow===row)return row.querySelector('.paper-action-touch');
+  hideProductBin();
+  binRow=row;
+  row.classList.add('has-bin');
+  const label=node('label',undefined,'paper-bin'),touch=node('input',undefined,'paper-action-touch');
+  touch.type='checkbox';touch.setAttribute('switch','');touch.setAttribute('role','button');
+  touch.setAttribute('aria-label','Usuń produkt: '+row.querySelector('.name').textContent);
+  label.append($('trashArtwork').content.cloneNode(true),touch);
+  row.append(label);
+  touch.onchange=e=>{
+    if(binRow!==row||busy)return;
+    pulse(20,e);
+    run(row.removeProduct);
+  };
+  return touch;
+}
+document.addEventListener('pointerdown',e=>{
+  if(binRow&&!e.target.closest('.paper-bin'))hideProductBin();
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&binRow){
+    e.preventDefault();e.stopImmediatePropagation();
+    binRow.querySelector('.row').focus();hideProductBin();
+  }
+},true);
+async function removeProduct(c,item,row){
+  const button=row.querySelector('.paper-action-touch');
+  button.disabled=true;
+  const name=row.querySelector('.name');
+  let flight;
+  try{
+    await data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint});
+    if(card().id!==c.id||!row.isConnected)return;
+    const mouth=row.querySelector('.bin-mouth');
+    if(mouth && !reducedMotion.matches && name.animate){
+      row.classList.add('removing');
+      const from=name.getBoundingClientRect(),to=mouth.getBoundingClientRect();
+      const dx=to.left+to.width/2-from.left-from.width/2;
+      const dy=to.top+to.height/2-from.top-from.height/2;
+      const arc=Math.max(18,Math.min(42,Math.abs(dx)*.19));
+      flight=name.animate([
+        {transform:'none'},
+        {offset:.3,transform:`translate(${dx*.18}px,${-arc*.72}px) rotate(-6deg) scale(.9)`},
+        {offset:.65,transform:`translate(${dx*.75}px,${dy-arc}px) rotate(7deg) scale(.5)`},
+        {offset:.87,transform:`translate(${dx}px,${dy-7}px) rotate(14deg) scale(.2)`,opacity:1},
+        {transform:`translate(${dx}px,${dy+6}px) rotate(18deg) scale(.06)`,opacity:0}
+      ],{duration:540,easing:'ease-in-out',fill:'forwards'});
+      await flight.finished.catch(()=>{});
+    }
+    const before=reducedMotion.matches?null:paperPositions();
+    await reload();
+    if(before)await moveNeighbors(before,null,190);
+  }finally{
+    flight?.cancel();row.classList.remove('removing');button.disabled=false;
+  }
+}
 function render(){
+  hideProductBin();
   data.activate(card().id);
   paintList(card(),$,true);
 }
@@ -101,7 +175,7 @@ function paintList(c,field,interactive){
   const visibleRows=Math.ceil(innerHeight/44)+1;
   const hadPurchases=bought.childElementCount>0;
   const hadPending=!!rows.querySelector('.row');
-  field('title').textContent=c.title;field('people').textContent=peopleLabel(c);field('people').disabled=!!(c.private||c.archived||c.loading);
+  field('editTitle').disabled=!!(c.archived||c.loading);field('title').textContent=c.title;field('people').textContent=peopleLabel(c);field('people').disabled=!!(c.private||c.archived||c.loading);
   field('add').disabled=field('share').disabled=!!c.loading;
   rows.replaceChildren();bought.replaceChildren();let count=0;
   for(const item of c.items){
@@ -123,7 +197,23 @@ function paintList(c,field,interactive){
     }
     b.dataset.rowId=item.id;
     if(interactive)b.onclick=()=>run(()=>markItem(c,item,b));
-    destination.append(b);
+    if(interactive && !c.archived && !c.loading){
+      const wrap=node('div',undefined,'paper-product');
+      wrap.append(b);destination.append(wrap);
+      if(nativeRowTouch){
+        const touch=node('input',undefined,'paper-action-touch row-touch');
+        touch.type='checkbox';touch.setAttribute('switch','');touch.tabIndex=-1;
+        touch.setAttribute('aria-hidden','true');
+        touch.onchange=()=>{if(binRow!==wrap&&!b.disabled)b.click();};
+        wrap.append(touch);
+      }
+      wrap.onkeydown=e=>{
+        if(e.key==='Delete'||(e.key==='F10'&&e.shiftKey)){
+          e.preventDefault();revealProductBin(wrap).focus();
+        }
+      };
+      wrap.removeProduct=()=>removeProduct(c,item,wrap);
+    }else destination.append(b);
   }
   if(c.error || !c.items.length)rows.append(node('p',c.error||(c.loading?'Wczytywanie listy…':'Lista jest pusta.'),'blank'));
   // Rows to buy come first in the same scroll area. Purchases use the space
@@ -282,6 +372,7 @@ function takeSnapshot(source=sheet) {
 }
 
 function select(index, placingNew=false, direction=1, swipeSpeed=null) {
+  hideProductBin();
   close();
   if (swipeSpeed === null) queuedSwipes.length = 0;
   if (index === active) return;
@@ -333,6 +424,7 @@ let showedSwipeHint = false;
 
 function clearSwipe() {
   const previous = swipe;
+  clearTimeout(previous?.holdTimer);
   swipe = null;
   previous?.listeners?.abort();
   delete sheet.dataset.swipeEdge;
@@ -344,10 +436,21 @@ function clearSwipe() {
 
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
-  if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  if (event.target.closest('.paper-bin')) return;
+  if (event.target.closest('input:not(.paper-action-touch),textarea,select,[contenteditable="true"]')) return;
   if (swipe) clearSwipe();
   swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
     scrollTop:$('paperContent').scrollTop,threshold:(window.visualViewport?.width || window.innerWidth)/2};
+  swipe.nativeRow=event.target.classList.contains('row-touch');
+  const row=event.target.closest('.paper-product');
+  if(row && !busy){
+    swipe.holdTimer=setTimeout(()=>{
+      if(!row.isConnected||busy||deck.inert)return;
+      revealProductBin(row);
+      swipe.held=true;
+      pulse(12);
+    },460);
+  }
 }
 
 function readyToTurn(distance,vertical,time) {
@@ -363,6 +466,7 @@ function trackSwipe(point,time) {
   const dx = point.clientX - swipe.x;
   const distance = Math.abs(dx);
   const dy = Math.abs(point.clientY - swipe.y);
+  if (Math.max(distance,dy)>8){clearTimeout(swipe.holdTimer);hideProductBin();}
   if (!swipe.horizontal) {
     if (Math.abs($('paperContent').scrollTop-swipe.scrollTop)>5 && dy>distance) {
       suppressTap = true;
@@ -402,14 +506,17 @@ function turnBySwipe(direction,speed) {
 }
 
 function finishSwipe(point,event) {
-  const {x,y,time,threshold,crossedHalf} = swipe;
+  const {x,y,time,threshold,crossedHalf,held,nativeRow} = swipe;
   const dx = point.clientX - x;
   const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
   const ready = readyToTurn(distance,dy,event.timeStamp);
   clearSwipe();
-  if (Math.max(distance,dy) > 9 || elapsed >= 350) suppressTap = true;
+  // Let the stationary finger finish its own native toggle on release.
+  // Its change handler sees the revealed bin and leaves the purchase state alone.
+  if(held && nativeRow && binRow && Math.max(distance,dy)<=8)return;
+  if (Math.max(distance,dy) > 8 || elapsed >= 350 || held) suppressTap = true;
   if (distance <= dy) return;
   if (!sheet.classList.contains('turnable')) {
     if (distance > 45) notice('Masz jedną otwartą listę zakupów.');
@@ -511,7 +618,7 @@ function form(title,label,initial,accept,max,onSubmit){
   const f=node('form'),wrap=node('div',undefined,'formline'),input=node('input');
   input.placeholder=label;input.setAttribute('aria-label',label);input.value=initial;input.required=true;input.maxLength=max;
   wrap.append(input);f.append(wrap);const ok=node('button',accept,'choice');ok.type='submit';f.append(ok);$('body').append(f);
-  f.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(value)run(()=>onSubmit(value));};input.focus();
+  f.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(value)run(()=>onSubmit(value));};input.focus();if(initial)input.select();
 }
 function create(){
   form('Nowa lista wspólna','Nazwa listy','','Dalej',80,title=>{
@@ -547,12 +654,7 @@ function members(){
 function more(){
   const c=card();panel('Opcje listy');
   if(c.archived){action('Wybierz listę',()=>choose());return;}
-  action('Zmień nazwę',()=>form('Zmień nazwę','Nazwa listy',c.title,'Zapisz',80,title=>mutate({type:'rename',title})));
   if(!c.private)action('Uczestnicy',members);
-  action('Usuń produkt',()=>{
-    panel('Usuń produkt');if(!c.items.length)$('body').append(node('p','Lista jest pusta.','note'));
-    for(const item of c.items)action(item.text,()=>run(()=>mutate({type:'remove',id:item.id,fingerprint:item.fingerprint})));
-  });
   if(c.private)action('Zestawienie list źródłowych',()=>data.source());
   else if(!c.legacy)action('Zamknij listę',()=>{
     panel('Zamknąć listę?');
@@ -581,6 +683,12 @@ async function refresh(){
   finally{refreshing=false;}
 }
 window.addEventListener('legacy-shopping-updated',()=>{if(card()?.legacy)refresh();});
+$('editTitle').onchange=e=>{
+  const c=card();
+  if(!c||c.loading||c.archived||busy)return;
+  pulse(10,e);
+  form('Zmień nazwę','Nazwa listy',c.title,'Zapisz',80,title=>mutate({type:'rename',title}));
+};
 $('choose').onclick=()=>choose();$('more').onclick=more;$('people').onclick=members;
 $('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
 $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target===$('panel'))close();});

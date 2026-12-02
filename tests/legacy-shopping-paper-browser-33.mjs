@@ -74,11 +74,14 @@ try{
   const oil=guestView.rows.find(row=>row.text==='Oliwa');
   await api('mark',{actor,keys:[oil.key],done:true,revision:guestView.revision});
   await paper.locator('#bought .row').filter({hasText:'Oliwa'}).getByText('(Zosia)').waitFor();
-  await paper.locator('#more').tap();await button('Usuń produkt').tap();await button('Masło').tap();
+  const butter=paper.locator('#rows .row').filter({hasText:'Masło'});
+  await butter.click({delay:620});
+  assert.equal(await butter.getAttribute('aria-pressed'),'false');
+  await button('Usuń produkt: Masło').tap();
   await paper.locator('#rows .row').filter({hasText:'Masło'}).waitFor({state:'detached'});
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
   assert.ok(!(await api('read',{actor})).rows.some(row=>row.text==='Masło'));
-  await paper.locator('#more').tap();await button('Zmień nazwę').tap();
+  await button('Zmień nazwę listy').tap();
   await paper.getByLabel('Nazwa listy').fill('Dom i ogród');await button('Zapisz').tap();
   await paper.getByRole('heading',{name:'Dom i ogród'}).waitFor();
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);

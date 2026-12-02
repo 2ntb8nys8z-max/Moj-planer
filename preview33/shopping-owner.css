@@ -100,3 +100,18 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
   background:linear-gradient(var(--lip-angle),transparent,#8b79612d 28%,#a590703b 51%,#fff9eac9 81%,#cdbda37d 96%,transparent);
   mask-image:linear-gradient(to bottom,transparent,#000 11%,#000 87%,transparent);
 }
+
+.paper-title{position:relative;display:inline-block;max-width:100%;min-height:44px;cursor:pointer}
+.paper-action-touch{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation}
+.paper-title:has(input:focus-visible),.paper-bin:has(input:focus-visible){outline:2px solid #436e9c;outline-offset:2px}
+.paper-product{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.paper-product>.row:disabled{pointer-events:none}
+.paper-product.has-bin>.row{padding-right:46px}
+.paper-bin{position:absolute;right:0;top:50%;transform:translateY(-50%);width:46px;height:44px;display:grid;place-items:center;cursor:pointer}
+.paper-bin svg{width:41px;height:42px;overflow:visible}
+.paper-bin .bin-lid{transform-origin:39px 20px;transition:transform 150ms ease-out}
+.paper-product.removing .bin-lid{transform:translateY(-2px) rotate(47deg)}
+@media(prefers-reduced-motion:no-preference){
+ .paper-bin svg{animation:paper-bin-appear 160ms ease-out}
+ @keyframes paper-bin-appear{from{opacity:0;transform:translateX(5px) scale(.83)}to{opacity:1;transform:none}}
+}

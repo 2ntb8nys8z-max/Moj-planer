@@ -167,7 +167,29 @@ try{
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
   await mouseSwipe(-1,215);
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
-  await more();await button('Usuń produkt').click();await button('Herbata').click();await paper.getByText('Lista jest pusta.').waitFor();
+  const tea=paper.locator('#rows .row').filter({hasText:'Herbata'});
+  const touch=await page.context().newCDPSession(page);
+  const sendTouch=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,radiusX:3,radiusY:3}]
+  });
+  const teaRect=await tea.boundingBox();
+  await tea.evaluate(el=>{
+    const win=el.ownerDocument.defaultView;
+    win.shoppingPulses=[];
+    Object.defineProperty(win.navigator,'vibrate',{configurable:true,value:ms=>{win.shoppingPulses.push(ms);return true;}});
+  });
+  await sendTouch('touchStart',teaRect.x+30,teaRect.y+teaRect.height/2);
+  const bin=button('Usuń produkt: Herbata');
+  await bin.waitFor();
+  await sendTouch('touchEnd');
+  assert.equal(await tea.getAttribute('aria-pressed'),'false','holding reveals the bin without buying');
+  await bin.tap();await paper.getByText('Lista jest pusta.').waitFor();
+  const pulses=await sheet.evaluate(el=>{
+    const win=el.ownerDocument.defaultView;
+    delete win.navigator.vibrate;
+    return win.shoppingPulses;
+  });
+  assert.deepEqual(pulses,[12,20],'hold and confirmation request distinct feedback');
   await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   assert.equal(await paper.locator('.underlay').count(),0);
@@ -258,10 +280,6 @@ try{
   }
   await flight.waitFor({state:'detached'});
   assert.equal(await paper.locator('#underlays > .underlay').count(),2);
-  const touch=await page.context().newCDPSession(page);
-  const sendTouch=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{
-    type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,radiusX:3,radiusY:3}]
-  });
   const content=paper.locator('#paperContent');
   const bounds=await content.boundingBox();
   const center={x:Math.round(bounds.x+bounds.width*.34),y:Math.round(bounds.y+bounds.height*.54)};
