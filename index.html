@@ -242,7 +242,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.421-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.422-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -293,22 +293,53 @@ body.okti-weather-open{overflow:hidden}
   <div><button type="button" id="shoppingPrepareInvite">Wyślij zaproszenie</button><button type="button" id="shoppingShareInvite" hidden>Wyślij zaproszenie</button></div>
   <p id="shoppingInviteStatus" role="status"></p>
   <button id="shoppingManageAccess" type="button">Uczestnicy i dostęp</button>
+  <details id="shoppingInviteSettings"><summary>Ustawienia zaproszeń</summary>
+   <button id="shoppingCloseJoining" type="button" hidden>Wyłącz link dla nowych osób</button>
+   <button id="shoppingPushToggle" type="button" hidden>Powiadomienia o nowych osobach</button>
+  </details>
   <button type="button" id="shoppingInviteClose">Zamknij</button>
 </dialog>
 <dialog id="shoppingAccessDialog" aria-labelledby="shoppingAccessTitle">
-  <h2 id="shoppingAccessTitle">Kto ma dostęp</h2>
-  <p>Robert · właściciel</p><p id="shoppingLegacyAccess" hidden>Stary link pozwala też oglądać kartkę bez podpisu.</p>
-  <section id="shoppingInviteMembers"><ul></ul></section>
-  <div id="shoppingRevokeBox" hidden><p id="shoppingRevokeQuestion"></p>
-    <button id="shoppingConfirmRevoke" type="button">Cofnij dostęp</button>
-    <button id="shoppingRevokeClose" type="button">Cofnij dostęp i zamknij dołączanie</button>
-    <button id="shoppingCancelRevoke" type="button">Anuluj</button>
-  </div>
-  <button id="shoppingInviteMore" type="button">Zaproś kolejne osoby</button>
-  <button id="shoppingCloseJoining" type="button" hidden>Zamknij dołączanie</button>
-  <button id="shoppingPushToggle" type="button" hidden>Włącz powiadomienia na tym urządzeniu</button>
+ <article class="access-sheet">
+    <svg class="access-paper" viewBox="14 5 485 821" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- Dye the photographed paper blue, preserving its grain and transparent edges. -->
+        <filter id="paper-dye" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values=".34 .55 .085 0 -.135  .30 .51 .075 0 .05  .27 .49 .075 0 .15  0 0 0 1 0"/>
+        </filter>
+        <clipPath id="lifted-tip">
+          <path d="M0 0H512V757Q505 792 483 804Q463 814 438 830H0Z"/>
+        </clipPath>
+        <linearGradient id="turned-paper" x1="0%" y1="0%" x2="95%" y2="95%">
+          <stop offset="0" stop-color="#f0f8f9"/>
+          <stop offset=".54" stop-color="#deedf1"/>
+          <stop offset="1" stop-color="#a1bbc8"/>
+        </linearGradient>
+        <filter id="corner-shadow" x="-.25" y="-.8" width="1.5" height="2.6">
+          <feGaussianBlur stdDeviation="3 7"/>
+        </filter>
+      </defs>
+      <path d="M340 815Q425 820 489 782Q497 797 487 806Q441 838 344 821Z"
+            fill="#2b3840" opacity=".29" filter="url(#corner-shadow)"/>
+      <g clip-path="url(#lifted-tip)">
+        <g filter="url(#paper-dye)">
+          <image href="shopping-paper-top.webp?v=366c717e483c4ff6" width="512" height="112" preserveAspectRatio="none"/>
+          <image href="shopping-paper-body.webp?v=3eb3c5662957cbd2" y="111" width="512" height="606" preserveAspectRatio="none"/>
+          <image href="shopping-paper-bottom.webp?v=1e6376677dd7bcea" y="716" width="512" height="112" preserveAspectRatio="none"/>
+        </g>
+      </g>
+      <path d="M459 818Q478 810 485 796Q491 792 495 784Q491 802 483 805Q470 814 459 818Z"
+            fill="url(#turned-paper)"/>
+    </svg>
+    <img class="access-tape" src="shopping-top-tape-v2.webp" alt="">
+
+  <header><h2 id="shoppingAccessTitle" tabindex="-1" autofocus>Uczestnicy listy</h2><button id="shoppingAccessDone" type="button" aria-label="Zamknij kartkę">×</button></header>
+  <div class="access-person"><span class="access-avatar owner" aria-hidden="true">R</span><div><strong>Robert</strong><small>Właściciel</small></div></div>
+  <section id="shoppingInviteMembers" aria-label="Uczestnicy"><ul></ul></section>
+  <p id="shoppingLegacyAccess" hidden>Stary link pozwala też oglądać kartkę bez podpisu.</p>
   <p id="shoppingAccessStatus" role="status"></p>
-  <button id="shoppingAccessDone" type="button">Zamknij</button>
+  <button id="shoppingInviteMore" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="7" r="3.3"/><path d="M2.5 20v-1.6c0-3.1 3-5.3 6.5-5.3s6.5 2.2 6.5 5.3V20zM19 8v7m-3.5-3.5h7"/></svg>Zaproś osobę</button>
+ </article>
 </dialog>
 <button type="button" id="shoppingJoinAlert" aria-live="polite" hidden></button>
 <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionTitle"><section class="action-card event-sheet">
@@ -354,7 +385,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.421-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.422-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -2783,7 +2814,7 @@ let shoppingInviteCount=3,shoppingInviteAdditional=false,shoppingInviteDraft=nul
 let shoppingPreparedInvite=null,shoppingInviteState={revision:-1,inviteOnly:false,invitations:[]};
 // BEGIN SHOPPING ACCESS PANEL
 let pendingShoppingAccess=null;
-let shoppingRevokeKey=null,shoppingHighlightKey=null,shoppingAlertKey=null,shoppingTone=null;
+let shoppingHighlightKey=null,shoppingAlertKey=null,shoppingTone=null;
 let shoppingPushDevice=null,shoppingPushBusy=false,shoppingPushGeneration=0;
 function armShoppingTone(){
   if(!shoppingOwner||!shoppingCreated||shoppingTone?.state==='running')return;
@@ -2803,7 +2834,7 @@ function announceShoppingJoins(data){
   shoppingAlertKey=news.at(-1).key;
   const alert=$('shoppingJoinAlert');
   alert.textContent='Do zakupów '+(news.length===1?'dołącza ':'dołączają ')+news.map(e=>e.nick).join(', ')+'. Zobacz uczestników';
-  if($('shoppingAccessDialog').open){
+  if($('shoppingAccessDialog').open&&!shoppingCardAccess){
     shoppingHighlightKey=shoppingAlertKey;$('shoppingAccessStatus').textContent=alert.textContent.split('. Zobacz')[0]+'.';
   }else{
     alert.hidden=false;
@@ -2829,55 +2860,190 @@ function updateShoppingInvitations(data){
   shoppingInviteState={revision:data.revision,generation:data.inviteGeneration||0,inviteOnly:data.inviteOnly,invitations:data.invitations,joiningOpen:data.joiningOpen,removedParticipants:removed};
   if($('shoppingInviteDialog').open)setShoppingInviteCount(shoppingInviteCount);
   $('shoppingInviteMigration').hidden=data.inviteOnly;
-  $('shoppingLegacyAccess').hidden=data.inviteOnly;
+  if(!shoppingCardAccess)$('shoppingLegacyAccess').hidden=data.inviteOnly;
   $('shoppingCloseJoining').hidden=!data.joiningOpen;
   if(changed || !$('shoppingInviteMembers').querySelector('li'))renderShoppingMembers();
 }
-function renderShoppingMembers(){
-  const ul=$('shoppingInviteMembers').querySelector('ul');ul.replaceChildren();
-  const seats=shoppingInviteState.invitations,batches=new Map(),shown=new Set();
-  for(const seat of seats)if(seat.group){
-    const batch=batches.get(seat.group)||{total:0,joined:0};batch.total++;if(seat.nick)batch.joined++;batches.set(seat.group,batch);
+// Keep each owner operation bound to the list and member that opened the sheet.
+let shoppingCardAccess=null,shoppingLockBusy=false;
+const drawShoppingLock=(()=>{
+const clamp = t => Math.max(0, Math.min(1, t));
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+// The hinge is the right socket. The free tip travels a half-circle around it.
+const wire = [[0, 0], [0, -13]];
+for (let i = 0; i <= 28; i++) {
+  const a = i / 28 * Math.PI;
+  wire.push([9.5 * (1 - Math.cos(a)), -13 - 9.5 * Math.sin(a)]);
+}
+wire.push([19, -4.5], [19, -.3]);
+
+function lockPose(closure) {
+  const rotation = Math.PI * smooth(closure / .76);
+  const lift = 5 * (1 - smooth((closure - .76) / .24));
+  const bow = [], shade = [];
+  for (const [radius, height] of wire) {
+    const z = radius * Math.sin(rotation);
+    const x = 42 + Math.cos(rotation) * radius;
+    const y = 33 + height - lift * Math.min(1, radius / 19 + Math.abs(height) / 8) + z * .29;
+    const depth = 1 + z / 200;
+    const px = 42 + (x - 42) * depth;
+    const py = 33 + (y - 33) * depth;
+    bow.push([px, py]);
+    // The bow sits above the face. Its projected shadow moves across the paper.
+    shade.push([px + 3.2 + z * .28 + (33 - py) * .17, py + 4.2 + z * .18 + (33 - py) * .16]);
   }
-  for(const seat of seats){
-    if(seat.group&&!shown.has(seat.group)){
-      shown.add(seat.group);const batch=batches.get(seat.group),heading=document.createElement('li');
-      heading.className='shopping-batch-label';heading.textContent='Wspólny link · zajęte miejsca '+batch.joined+'/'+batch.total;ul.append(heading);
+  const path = coords => coords.map(([x,y],i) => (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
+  return { bow: path(bow), shade: path(shade) };
+}
+
+let sequence = 0;
+function drawLock(button, blocked) {
+  const id = 'access-padlock-' + ++sequence;
+  button.innerHTML = `<svg viewBox="0 0 78 68" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="${id}-metal" x1="0" x2=".8" y1="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(70 56)">
+        <stop stop-color="#f8f2e7"/><stop offset=".38" stop-color="#e2ddd3"/><stop offset=".74" stop-color="#c5c1ba"/><stop offset="1" stop-color="#adafae"/>
+      </linearGradient>
+      <linearGradient id="${id}-gold" x2="1" y2=".25" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 31) scale(36 28)">
+        <stop stop-color="#f3c572"/><stop offset=".52" stop-color="#e6b25e"/><stop offset="1" stop-color="#d9a051"/>
+      </linearGradient>
+    </defs>
+    <g fill="#4a6b75" opacity=".29">
+      <path d="M17 33 Q17 30 20 30 H45 L58 42 V62 Q58 65 54 65 H30 L16 55Z"/>
+      <path data-shadow fill="none" stroke="#4a6b75" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.6"/>
+    </g>
+    <path data-bow fill="none" stroke="#8c908e" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-metal fill="none" stroke="url(#${id}-metal)" stroke-width="4.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-shine transform="translate(-.65 -.6)" fill="none" stroke="#fff9ee" opacity=".69" stroke-width="1" stroke-linecap="round"/>
+    <rect x="15.3" y="30" width="35.2" height="28.4" rx="3" fill="#bf8d46"/>
+    <rect x="15" y="29.5" width="33.6" height="27.8" rx="2.7" fill="url(#${id}-gold)"/>
+    <path d="M18 31.7H45" stroke="#f5d894" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M28.5 41.3a3.35 3.35 0 1 1 4.8 3.02l.65 5.2h-4.1l.67-5.22a3.35 3.35 0 0 1-2.02-3Z" fill="#704822"/>
+  </svg>`;
+  const shadow = button.querySelector('[data-shadow]');
+  const metal = ['bow', 'metal', 'shine'].map(part => button.querySelector('[data-' + part + ']'));
+  function paint(value) {
+    const pose=lockPose(value);
+    shadow.setAttribute('d',pose.shade);
+    metal.forEach(part=>part.setAttribute('d',pose.bow));
+  }
+  paint(Number(blocked));
+  return function turn(next) {
+    if (!window.requestAnimationFrame || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      paint(Number(next));return Promise.resolve();
     }
-    const row=document.createElement('li'),name=document.createElement('span'),bin=document.createElement('button');
-    row.classList.toggle('is-new',seat.key===shoppingHighlightKey);
-    name.textContent=seat.nick||'Oczekujące zaproszenie';bin.type='button';bin.className='shopping-member-remove';
-    bin.setAttribute('aria-label',seat.nick?'Usuń dostęp: '+seat.nick:'Anuluj oczekujące zaproszenie');
-    bin.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 7l1 14h10l1-14M10 10v8m4-8v8"/></svg>';
-    bin.onclick=()=>{
-      shoppingRevokeKey=seat.key;
-      $('shoppingRevokeQuestion').textContent=seat.nick?'Odebrać dostęp osobie „'+seat.nick+'”?':'Anulować to zaproszenie?';
-      $('shoppingRevokeClose').hidden=!shoppingInviteState.joiningOpen||!seat.nick;
-      $('shoppingRevokeBox').hidden=false;$('shoppingConfirmRevoke').focus();
+    const start=performance.now(),from=next?0:1,to=Number(next);
+    return new Promise(resolve=>{
+      function frame(now) {
+        const t=clamp((now-start)/590);
+        paint(from+(to-from)*t);
+        if(t<1 && button.isConnected && !document.hidden)requestAnimationFrame(frame);else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  };
+}
+return drawLock;
+})();
+function accessElement(tag,text,cls){
+  const n=document.createElement(tag);
+  if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+function renderShoppingMembers(){
+  if(shoppingLockBusy)return;
+  const ul=$('shoppingInviteMembers').querySelector('ul');
+  const current=shoppingCardAccess;
+  const people=current?(current.card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
+    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))];
+  const pending=current?[]:shoppingInviteState.invitations.filter(s=>!s.nick);
+  const oldFocus=document.activeElement?.dataset?.memberKey;
+  ul.replaceChildren();
+  people.forEach((person,index)=>{
+    const row=accessElement('li',undefined,'access-person');
+    row.classList.toggle('is-new',!current && person.key===shoppingHighlightKey);
+    const avatar=accessElement('span',[...person.nick][0]?.toLocaleUpperCase('pl'), 'access-avatar'+(index%2?' sage':''));
+    avatar.setAttribute('aria-hidden','true');
+    const info=accessElement('div');info.append(accessElement('strong',person.nick));
+    if(person.blocked)info.append(accessElement('small','Dostęp zablokowany','blocked'));
+    const native=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
+    const lock=accessElement(native?'label':'button',undefined,'access-lock');
+    const control=native?accessElement('input'):lock;
+    const turn=drawShoppingLock(lock,!!person.blocked);
+    if(native){
+      control.type='checkbox';control.setAttribute('switch','');control.checked=!!person.blocked;
+      control.setAttribute('role','button');lock.append(control);
+    }else control.type='button';
+    control.dataset.memberKey=person.key;
+    control.setAttribute('aria-label',(person.blocked?'Przywróć dostęp: ':'Zablokuj dostęp: ')+person.nick);
+    control.onclick=async event=>{
+      if(shoppingLockBusy)return;
+      if(event?.isTrusted)navigator.vibrate?.(16);
+      shoppingLockBusy=true;
+      $('shoppingInviteMore').disabled=true;
+      const status=$('shoppingAccessStatus');status.textContent='';
+      try{
+        const blocked=!person.blocked;
+        await Promise.all([turn(blocked), current?current.change(person.key,blocked):changeShoppingAccess(blocked?'revoke':'restore-access',false,person.key)]);
+        if(current===shoppingCardAccess)status.textContent=blocked?'Dostęp zablokowany.':'Dostęp przywrócony.';
+      }catch(error){if(current===shoppingCardAccess)status.textContent=error.message||'Nie udało się zmienić dostępu.';}
+      finally{
+        shoppingLockBusy=false;$('shoppingInviteMore').disabled=false;renderShoppingMembers();
+        if($('shoppingAccessDialog').open && current===shoppingCardAccess && document.activeElement===document.body){
+          const buttons=ul.querySelectorAll('.access-lock button,button.access-lock,.access-lock input');
+          (Array.from(buttons).find(n=>n.dataset.memberKey===person.key)||buttons[index])?.focus({preventScroll:true});
+        }
+      }
     };
-    row.append(name,bin);ul.append(row);
+    row.append(avatar,info,lock);ul.append(row);
+    if(oldFocus===person.key)control.focus({preventScroll:true});
+  });
+  const groups=new Map();
+  if(!current)for(const seat of shoppingInviteState.invitations){
+    if(!seat.group)continue;
+    const batch=groups.get(seat.group)||{used:0,total:0};
+    batch.total++;if(seat.nick)batch.used++;
+    groups.set(seat.group,batch);
   }
-  for(const person of shoppingInviteState.removedParticipants || []){
-    const row=document.createElement('li'),name=document.createElement('s'),restore=document.createElement('button');
-    name.textContent=person.nick;
-    restore.type='button';restore.className='shopping-member-restore';restore.textContent='Przywróć';
-    restore.setAttribute('aria-label','Przywróć dostęp: '+person.nick);
-    restore.onclick=()=>changeShoppingAccess('restore-access',false,person.key);
-    row.append(name,restore);ul.append(row);
+  if(pending.length||groups.size){
+    const li=accessElement('li'),details=accessElement('details');
+    const label=pending.length?'Oczekujące zaproszenia ('+pending.length+')':'Wysłane zaproszenia';
+    details.append(accessElement('summary',label));
+    for(const {used,total} of groups.values()){
+      details.append(accessElement('p','Wspólny link · zajęte miejsca '+used+'/'+total,'access-places'));
+    }
+    for(const seat of pending){
+      const row=accessElement('div',undefined,'access-pending'),cancel=accessElement('button','Anuluj');
+      cancel.type='button';cancel.setAttribute('aria-label','Anuluj oczekujące zaproszenie');
+      cancel.onclick=async()=>{
+        if(shoppingLockBusy||!window.confirm('Anulować to zaproszenie?'))return;
+        cancel.disabled=true;
+        try{await changeShoppingAccess('revoke',false,seat.key);}catch(e){$('shoppingAccessStatus').textContent=e.message;cancel.disabled=false;}
+      };
+      row.append(accessElement('span','Oczekujące zaproszenie'),cancel);details.append(row);
+    }
+    li.append(details);ul.append(li);
+  }
+  if(current?.card.share?.ready){
+    const s=current.card.share;
+    ul.append(accessElement('li','Aktywni goście: '+s.active+' · Zajęte miejsca: '+s.used+' · Wolne: '+s.remaining,'access-places'));
   }
 }
-async function changeShoppingAccess(action,closeJoining=false,key=shoppingRevokeKey){
-  const status=$('shoppingAccessStatus'),id=shoppingStore('id');
-  const controls=[$('shoppingConfirmRevoke'),$('shoppingRevokeClose'),$('shoppingCloseJoining')];
-  if(controls.some(b=>b.disabled))return;
-  controls.forEach(b=>b.disabled=true);
-  try{
-    const data=await shoppingRequest(action,{id,key,closeJoining},shoppingStore('owner'));
-    shoppingRevokeKey=null;$('shoppingRevokeBox').hidden=true;updateShoppingInvitations(data);resetPreparedInvite();
-    status.textContent=action==='restore-access'?'Dostęp przywrócony.':action==='close-joining'?'Dołączanie zamknięte.':closeJoining?'Dostęp cofnięty. Dołączanie zamknięte.':'Dostęp cofnięty.';
-    await syncSharedShopping();
-  }catch(error){status.textContent=error.message}
-  finally{controls.forEach(b=>b.disabled=false)}
+async function changeShoppingAccess(action,closeJoining=false,key){
+  const id=shoppingStore('id');
+  const data=await shoppingRequest(action,{id,key,closeJoining},shoppingStore('owner'));
+  if(id!==shoppingStore('id'))return;
+  updateShoppingInvitations(data);resetPreparedInvite();
+  await syncSharedShopping();
+}
+function showShoppingAccessSheet(){
+  $('shoppingAccessStatus').textContent='';
+  const dialog=$('shoppingAccessDialog');
+  renderShoppingMembers();
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
 }
 function openShoppingAccess(key){
   if(!shoppingOwner||!shoppingStore('id'))return;
@@ -2886,12 +3052,10 @@ function openShoppingAccess(key){
     if(!showingLegacyPaper())return;
   }
   if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
-  shoppingHighlightKey=key||null;shoppingRevokeKey=null;
-  $('shoppingRevokeBox').hidden=true;$('shoppingAccessStatus').textContent='';
-  $('shoppingJoinAlert').hidden=true;renderShoppingMembers();
-  const dialog=$('shoppingAccessDialog');
-  if(!dialog.open)dialog.showModal();
-  syncSharedShopping();prepareShoppingPush();
+  shoppingCardAccess=null;
+  shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
+  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet();syncSharedShopping();
+
 }
 function openShoppingAccessFromLink(){
   if(pendingShoppingAccess){
@@ -2945,8 +3109,8 @@ async function toggleShoppingPush(){
       await shoppingRequest('push-on',{id:d.id,subscription:sub.toJSON()},shoppingStore('owner'));
       saveShopping('push:'+d.id,'on');
     }
-    $('shoppingAccessStatus').textContent=d.enabled?'Powiadomienia wyłączone.':'Powiadomienia włączone.';
-  }catch{$('shoppingAccessStatus').textContent='Nie udało się zmienić powiadomień. Sprawdź zgodę w ustawieniach urządzenia.'}
+    $('shoppingInviteStatus').textContent=d.enabled?'Powiadomienia wyłączone.':'Powiadomienia włączone.';
+  }catch{$('shoppingInviteStatus').textContent='Nie udało się zmienić powiadomień. Sprawdź zgodę w ustawieniach urządzenia.'}
   finally{shoppingPushBusy=false;await prepareShoppingPush()}
 }
 function initializeShoppingAccess(){
@@ -2954,11 +3118,23 @@ function initializeShoppingAccess(){
   $('shoppingManageAccess').onclick=()=>openShoppingAccess();
   $('shoppingAccessDone').onclick=()=>$('shoppingAccessDialog').close();
   $('shoppingJoinAlert').onclick=()=>openShoppingAccess(shoppingAlertKey);
-  $('shoppingConfirmRevoke').onclick=()=>changeShoppingAccess('revoke');
-  $('shoppingRevokeClose').onclick=()=>changeShoppingAccess('revoke',true);
-  $('shoppingCancelRevoke').onclick=()=>$('shoppingRevokeBox').hidden=true;
-  $('shoppingInviteMore').onclick=()=>openShoppingInvitations(true);
-  $('shoppingCloseJoining').onclick=()=>changeShoppingAccess('close-joining');
+  $('shoppingInviteMore').onclick=()=>{
+    if(shoppingLockBusy)return;
+    if(shoppingCardAccess)shoppingCardAccess.invite();else openShoppingInvitations(true);
+  };
+  $('shoppingAccessDialog').addEventListener('close',()=>{
+    if(!$('shoppingAccessDialog').open)shoppingCardAccess=null;
+  });
+  $('shoppingCloseJoining').onclick=async()=>{
+    const button=$('shoppingCloseJoining');
+    if(button.disabled || !confirm('Wyłączyć link dla nowych osób? Osoby na liście zachowają dostęp.'))return;
+    button.disabled=true;
+    try{await changeShoppingAccess('close-joining');$('shoppingInviteStatus').textContent='Link dla nowych osób został wyłączony.';}
+    catch(e){$('shoppingInviteStatus').textContent=e.message;}finally{button.disabled=false;}
+  };
+  $('shoppingInviteSettings').ontoggle=()=>{
+    if($('shoppingInviteSettings').open)prepareShoppingPush();
+  };
   $('shoppingPushToggle').onclick=toggleShoppingPush;
   document.addEventListener('pointerdown',armShoppingTone,{passive:true});
   navigator.serviceWorker?.addEventListener('message',e=>{
@@ -2994,7 +3170,7 @@ function openShoppingInvitations(additional=false){
   resetPreparedInvite();setShoppingInviteCount(shoppingInviteAdditional?1:3);
   $('shoppingInviteAdd').checked=true;$('shoppingInviteStatus').textContent='';
   $('shoppingInviteMigration').hidden=shoppingInviteState.inviteOnly;
-  $('shoppingInviteDialog').showModal();syncSharedShopping();
+  $('shoppingInviteSettings').open=false;$('shoppingInviteDialog').showModal();syncSharedShopping();
 }
 async function prepareShoppingInvite(){
   const button=$('shoppingPrepareInvite');
@@ -3431,6 +3607,16 @@ function setupShoppingCards() {
     }
     change(0);
     button(actions,'Anuluj',()=>showCard(card));
+    if(ready&&share.open&&!share.next){
+      const settings=element('details');
+      settings.append(element('summary','Ustawienia zaproszeń'));
+      button(settings,'Wyłącz link dla nowych osób',()=>{
+        if(confirm('Wyłączyć link dla nowych osób? Osoby na liście zachowają dostęp.')){
+          runShare(async()=>remember(card.id,await api('close-joining',card)),showCard);
+        }
+      });
+      content.append(settings);
+    }
     if(verify){
       // Show the counter immediately, even while the owner is waiting for the current seats.
       send.disabled=true;
@@ -3499,22 +3685,32 @@ function setupShoppingCards() {
     }finally{if(saving===lock)saving=false;}
   }
   function participants(card) {
-    view('Uczestnicy');
-    const s=card.share;
-    content.append(element('p','Aktywni goście: '+s.active+' · Zajęte miejsca: '+s.used+' · Wolne: '+s.remaining));
-    for(const member of s.members){
-      const row=element('div',undefined,'shopping-card-member');
-      row.append(element('span',member.nick+(member.revoked?' · dostęp odebrany':'')));
-      button(row,member.revoked?'Przywróć dostęp':'Odbierz dostęp',()=>{
-        if(!member.revoked&&!confirm('Odebrać dostęp osobie '+member.nick+'?'))return;
-        runShare(async()=>remember(card.id,await api(member.revoked?'restore-access':'revoke',card,{member:member.id})),participants);
-      });content.append(row);
+    const session={
+      card,
+      async change(member,blocked){
+        const result=await api(blocked?'revoke':'restore-access',session.card,{member});
+        session.card=await remember(card.id,result);
+      },
+      invite(){
+        const latest=session.card;
+        $('shoppingAccessDialog').close();
+        if($('ownerPaperDialog').open){
+          exitOwnerPaper();openShoppingSummary();returningToPaper=card.id;
+        }
+        countPeople(latest,!!latest.share?.ready);
+      }
+    };
+    shoppingCardAccess=session;
+    $('shoppingLegacyAccess').hidden=true;
+    showShoppingAccessSheet();
+    if(card.share?.ready){
+      api('owner-read',card).then(result=>remember(card.id,result)).then(fresh=>{
+        if(shoppingCardAccess!==session||shoppingLockBusy||fresh.share.revision<session.card.share.revision)return;
+        if(!document.getElementById('shoppingAccessDialog').open)return;
+        const changed=JSON.stringify(session.card.share)!==JSON.stringify(fresh.share);
+        session.card=fresh;if(changed)renderShoppingMembers();
+      }).catch(()=>{if(shoppingCardAccess===session)$('shoppingAccessStatus').textContent='Brak połączenia. Wyświetlam zapisanych uczestników.';});
     }
-    button(actions,s.next?'Dokończ wysyłkę':'Zaproś kolejne osoby',()=>countPeople(card,true));
-    if(s.open&&!s.next)button(actions,'Zablokuj dołączanie',()=>{
-      if(confirm('Zablokować dołączanie nowych osób przez ten link?'))runShare(async()=>remember(card.id,await api('close-joining',card)),participants);
-    });
-    button(actions,'Wróć do kartki',()=>showCard(card));
   }
   function startSharing(card) {
     countPeople(card,!!card.share?.next,!!card.share?.ready);
@@ -3621,16 +3817,9 @@ function setupShoppingCards() {
     async controls(id,mode) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
-      exitOwnerPaper();
-      openShoppingSummary();
-      returningToPaper=id;
-      if(mode==='members' && card.share?.ready){
-        participants(card);
-        const here=page;
-        api('owner-read',card).then(remote=>remember(id,remote)).then(fresh=>{
-          if(page===here && !saving)participants(fresh);
-        }).catch(()=>{if(page===here)message.textContent='Brak połączenia. Spróbuj ponownie.';});
-      } else startSharing(card);
+      if(mode==='members'){participants(card);return;}
+      exitOwnerPaper();openShoppingSummary();returningToPaper=id;
+      startSharing(card);
     },
     resetReturn(){returningToPaper=null;}
   };
@@ -3651,7 +3840,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=421';
+  frame.src='shopping-owner.html?v=422';
   dialog.replaceChildren(frame);
   dialog.showModal();
 }
@@ -7357,25 +7546,39 @@ button.shopping-item-trash[hidden]{display:none}
 #shoppingCardPrivate{align-self:flex-start}
 #shoppingCardMessage{font:14px/1.3 system-ui;margin:4px 0}
 #shoppingCardMessage:empty{display:none}
-#shoppingInviteDialog,#shoppingAccessDialog{width:min(92vw,410px);max-height:85dvh;overflow:auto;border:1px solid #aa9877;border-radius:14px;padding:20px;background:#fff9ef;color:#193e66;font:16px/1.45 system-ui}
+#shoppingInviteDialog{width:min(92vw,410px);max-height:85dvh;overflow:auto;border:1px solid #aa9877;border-radius:14px;padding:20px;background:#fff9ef;color:#193e66;font:16px/1.45 system-ui}
 #shoppingModal .shopping-sheet header #shoppingAccess{margin:-5px 0 0 auto;padding:4px 6px;width:auto;min-width:44px;height:44px;color:#234b6c;font:15px 'Okti Kalam',cursive;text-decoration:underline}
 #shoppingAccessDialog [hidden],#shoppingJoinAlert[hidden],#shoppingModal #shoppingAccess[hidden]{display:none!important}
-#shoppingAccessDialog h2{font-size:1.25em;margin:0}
-#shoppingAccessDialog button{font:inherit;color:#234b6c;min-height:44px;margin:2px 4px 0 0}
-#shoppingAccessDialog .shopping-member-remove{width:44px;border:0;background:transparent;color:#9b343b}
-.shopping-member-remove svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
-#shoppingAccessDialog li.is-new{background:#fae8c4;border-radius:6px}
-#shoppingAccessDialog::backdrop{background:#17263566}
 #shoppingJoinAlert{position:fixed;z-index:99999;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:12px 18px;border:1px solid #b5a383;border-radius:12px;background:#fff9ed;color:#21486b;font:16px system-ui;box-shadow:0 3px 12px #28231c38}
 #shoppingInviteDialog::backdrop{background:#17263566}
 #shoppingInviteDialog .shopping-invite-counter{display:flex;align-items:center;gap:16px}
 #shoppingInviteDialog .shopping-invite-counter button{min-width:44px;font-size:24px}
 #shoppingInviteDialog h2,#shoppingInviteDialog h3{margin:.3em 0}#shoppingInviteDialog button{min-height:44px;margin:4px 4px 0 0}
 #shoppingInviteDialog label{display:flex;align-items:center;gap:8px;min-height:44px}#shoppingInviteDialog input{width:auto}
-#shoppingInviteMembers s{color:#655e55;text-decoration-thickness:1.5px}
-#shoppingInviteMembers .shopping-member-restore{flex:none;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:3px 8px}
-#shoppingInviteMembers .shopping-batch-label{font-weight:600;margin-top:12px}
-#shoppingInviteMembers ul{list-style:none;padding:0}#shoppingInviteMembers li{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}#shoppingInviteDialog [hidden]{display:none!important}
+#shoppingInviteDialog [hidden],#shoppingAccessDialog [hidden]{display:none!important}
+#shoppingAccessDialog{box-sizing:border-box;width:min(462px,100%);max-width:100%;max-height:calc(100dvh - 8px);padding:24px 12px 30px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#183f5c;font:16px/1.35 var(--okti-font),system-ui;overflow:auto;overscroll-behavior:contain}
+#shoppingAccessDialog::backdrop{background:#20282c7a}
+#shoppingAccessDialog .access-sheet{position:relative;isolation:isolate;padding:22px clamp(19px,5.6vw,32px) 25px}
+.access-paper{position:absolute;inset:-1px -2px;width:calc(100% + 4px);height:calc(100% + 2px);z-index:-1;overflow:visible;pointer-events:none;transform:rotate(-.65deg);transform-origin:50% 2%}
+.access-tape{position:absolute;top:-15px;left:50%;width:92px;height:34px;transform:translateX(-50%) rotate(-2.2deg);pointer-events:none}
+#shoppingAccessDialog header{position:relative;border-bottom:1px solid #95b9c9;padding:3px 36px 12px 0}
+#shoppingAccessTitle{margin:4px 0 0;color:inherit;font:400 clamp(1.7rem,7vw,2.15rem)/1.2 'Okti Kalam',cursive;letter-spacing:-.055em;outline:none}
+#shoppingAccessDone{position:absolute;top:-6px;right:-9px;width:44px;height:44px;font:300 28px/1 system-ui}
+#shoppingAccessDone,#shoppingAccessDialog .access-lock{padding:0;background:none;color:inherit;border:0;box-shadow:none}
+#shoppingInviteMembers ul{margin:0;padding:0;list-style:none}
+#shoppingAccessDialog .access-person{display:flex;align-items:center;gap:12px;min-height:65px;border-bottom:1px solid #95b9c9}
+.access-avatar{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:48% 52% 50% 49%;font-size:1.13rem;color:#203e49;background:#f1c5a6}
+.access-avatar.owner{background:#a7c7d7}.access-avatar.sage{background:#b3cab5}
+.access-person strong,.access-person small{display:block;overflow-wrap:anywhere}.access-person strong{font-size:1.15rem;line-height:1.18;font-weight:650}.access-person small{margin-top:3px;color:#425d6c;font-size:.88rem}.access-person small.blocked{color:#844736}
+.access-lock{position:relative;flex:none;display:grid;place-items:center;margin-left:auto;width:68px;height:60px;cursor:pointer;touch-action:manipulation}.access-lock svg{display:block;width:68px;height:58px;overflow:visible}
+.access-lock input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.access-lock:focus-visible,.access-lock:has(input:focus-visible){outline:2px solid #1e5d7e;outline-offset:1px}
+#shoppingInviteMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:20px 0 0;border-radius:12px;border:0;background:#214f70;color:white;font:650 1rem/1.25 var(--okti-font),system-ui}
+#shoppingInviteMore svg{width:21px;height:21px}
+#shoppingAccessStatus:empty{display:none}#shoppingAccessStatus,#shoppingLegacyAccess,.access-places{font-size:.875rem;margin:10px 0 0}.access-person.is-new{background:#f8eaca55}
+.access-pending{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #95b9c9;font-size:.9rem}.access-pending button{background:none;border:0;text-decoration:underline;color:inherit;min-height:44px}
+#shoppingInviteSettings{margin:12px 0}#shoppingInviteSettings summary{cursor:pointer}
+
 #shoppingOwnerActions button{font:inherit;padding:4px 12px;border:1px solid #456881;border-radius:8px;background:#fffcf1;color:inherit}
 #shoppingSharedLabel{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #shoppingSharedLabel[hidden]{display:none!important}

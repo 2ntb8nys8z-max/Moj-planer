@@ -648,8 +648,7 @@ function share(){
 }
 function members(){
   const c=card();
-  if(c.shared){run(()=>data.controls(c.id,'members'));return;}
-  panel('Uczestnicy');$('body').append(node('p','Robert · właściciel','note'));action('Zaproś osoby',share);
+  if(!c.private)run(()=>data.controls(c.id,'members'));
 }
 function more(){
   const c=card();panel('Opcje listy');

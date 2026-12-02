@@ -131,8 +131,12 @@ try {
   await page.locator('#shoppingCardCatalog').click();
   await panel.getByRole('button',{name:/Wyjazd/}).click();
   await button('Uczestnicy').click();
-  await panel.getByText(/Aktywni goście: 1.*Zajęte miejsca: 1.*Wolne: 2/).waitFor();
-  await button('Zaproś kolejne osoby').click();
+  const access=page.locator('#shoppingAccessDialog[open]');
+  await access.getByRole('button',{name:'Zablokuj dostęp: Robert 1'}).tap();
+  await access.getByRole('button',{name:'Przywróć dostęp: Robert 1'}).tap();
+  await access.getByRole('button',{name:'Zablokuj dostęp: Robert 1'}).waitFor();
+  await access.getByText(/Aktywni goście: 1.*Zajęte miejsca: 1.*Wolne: 2/).waitFor();
+  await access.getByRole('button',{name:'Zaproś osobę'}).tap();
   await panel.getByText(/Poprzedni link przestanie działać/).waitFor();
   await panel.getByRole('heading',{name:'Ile kolejnych osób chcesz zaprosić?'}).waitFor();
   assert.equal(await panel.locator('output').textContent(),'1');
@@ -158,8 +162,8 @@ try {
   assert.notEqual(await field.inputValue(),expandedLink);
   await button('Wróć do kartki').click();
   await button('Uczestnicy').click();
-  await panel.getByText(/Zajęte miejsca: 1.*Wolne: 4/).waitFor();
-  await button('Wróć do kartki').click();
+  await access.getByText(/Zajęte miejsca: 1.*Wolne: 4/).waitFor();
+  await access.getByRole('button',{name:'Zamknij kartkę'}).tap();
   await button('Moje listy wspólne').click();
   await button('Utwórz listę wspólną').click();
   await button('Nie, utwórz pustą listę').click();
@@ -174,7 +178,7 @@ try {
   await panel.getByRole('heading',{name:'Lista wspólna'}).waitFor();
   assert.equal(await field.count(),0);
   await button('Uczestnicy').click();
-  await panel.getByText(/Zajęte miejsca: 0.*Wolne: 2/).waitFor();
+  await access.getByText(/Zajęte miejsca: 0.*Wolne: 2/).waitFor();
   await gp.goto(await page.evaluate(()=>window.newInvite));
   await gp.locator('#joinNick').waitFor();
   assert.equal(await gp.locator('#joinNick').inputValue(),'');

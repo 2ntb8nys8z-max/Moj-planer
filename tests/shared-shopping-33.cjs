@@ -50,7 +50,8 @@ try{
  assert.equal(subtitle(o),'Listę udostępnia Robert');assert.equal(subtitle(g),subtitle(o));
  g("identity.showModal=()=>{};document.querySelector('#pending button').click();nick.value='Jaga';identity.returnValue='ok';identity.dispatchEvent(new Event('close'))");
  await wait(()=>g("document.querySelector('#bought').textContent.includes('(Jaga)')"));
- await o('syncSharedShopping()');assert.match(o("$('shoppingSummaryPurchased').textContent"),/mleko \(Jaga\)/);
+ await wait(()=>!o('shoppingSyncBusy'));
+ await o('syncSharedShopping()');await wait(()=>o("$('shoppingSummaryPurchased').textContent").includes('mleko (Jaga)'));
  assert.equal(subtitle(o),'Razem kupują: Robert i Jaga');assert.equal(subtitle(g),subtitle(o));
  assert.equal((await g("request('read',{})")).participantNames,undefined);
  await assert.rejects(o("shoppingRequest('read',{id:shoppingStore('id')},'incorrect')"),e=>e.status===403);
@@ -225,18 +226,16 @@ try{
  const previousAccess=await host("shoppingRequest('read',{id:shoppingStore('id')},shoppingStore('owner'))");
  host("window.normalShoppingRequest=shoppingRequest;window.delayedShoppingRead="+JSON.stringify(previousAccess));
  host("shoppingRequest=(action,...args)=>action==='read'?Promise.resolve(window.delayedShoppingRead):normalShoppingRequest(action,...args)");
- host("$('shoppingInviteMembers').querySelector('li button').onclick()");
- await host("$('shoppingConfirmRevoke').onclick()");
+ await host("document.querySelector('[aria-label=\"Zablokuj dostęp: Zosia\"]').onclick()");
  await zosia('refresh()');assert.ok(zosia("gated && document.querySelector('main').hidden"));
  assert.equal(subtitle(host),'Razem kupują: Robert i Ania','a stale poll cannot reinstate a revoked name');
  host("shoppingRequest=window.normalShoppingRequest");
  await ania('refresh()');
  assert.equal(subtitle(ania),subtitle(host));
  assert.match(ania("$('bought').textContent"),/woda\(Zosia\)/);
- host(`document.querySelector('[aria-label="Usuń dostęp: Ania"]').click()`);
- await host("$('shoppingConfirmRevoke').onclick()");
+ await host(`document.querySelector('[aria-label="Zablokuj dostęp: Ania"]').onclick()`);
  assert.equal(subtitle(host),'Listę udostępnia Robert');
- host(`document.querySelector('[aria-label="Przywróć dostęp: Ania"]').click()`);
+ await host(`document.querySelector('[aria-label="Przywróć dostęp: Ania"]').onclick()`);
  await wait(()=>subtitle(host)==='Razem kupują: Robert i Ania');
  await assert.rejects(returning("request('read',{})"),e=>e.status===403);
  assert.match((await ania("request('read',{})")).shoppersLabel,/Robert i Ania/);
@@ -306,6 +305,7 @@ try{
  const afterOwner=(await shop('read',{},true)).data;
  assert.equal(afterOwner.rows.filter(r=>r.text==='Gruszki').length,2);
  await host("document.querySelector('[data-product=woda] .shopping-item-options').click();document.querySelector('[data-product=woda] .shopping-item-trash').onclick()");
+ await wait(()=>!host('shoppingSyncBusy || shoppingSyncAgain'));
  assert.ok(!(await shop('read',{},true)).data.rows.some(row=>row.text==='woda'));
  // A group invitation created before 33.365 retains its original capacity.
  const groupHash=new URL(await oldInvitation(2)).hash;
@@ -361,25 +361,24 @@ try{
  assert.equal((await shop('read',{},true)).data.revision,history.data.revision);
  host("$('shoppingAccessDialog').showModal=function(){this.open=true};$('shoppingJoinAlert').click()");
  assert.ok(host("$('shoppingAccessDialog').open && $('shoppingJoinAlert').hidden"));
- assert.equal(host("$('shoppingInviteMembers').querySelector('li.is-new span').textContent"),'Marek');
+ assert.equal(host("$('shoppingInviteMembers').querySelector('li.is-new strong').textContent"),'Marek');
  assert.ok(!host("$('shoppingSummaryInfo').closest('dialog')"));
  await observer("$('openAddProduct').click();$('newProduct').value='Daktyle';$('addProductForm').onsubmit({preventDefault(){}})");
  await supplier('refresh()');
  assert.match(supplier("[...document.querySelectorAll('.item-name')].find(n=>n.textContent.startsWith('Daktyle')).textContent"),/^Daktyle\(M/);
  assert.equal(supplier("document.querySelector('.item-name .shopping-author[title$=Robert]')"),null);
- host("document.querySelector('[aria-label=\"Usuń dostęp: Marek\"]').click()");
- await host("$('shoppingConfirmRevoke').onclick()");
+ await host("document.querySelector('[aria-label=\"Zablokuj dostęp: Marek\"]').onclick()");
  await observer('refresh()');assert.ok(observer("gated && document.querySelector('main').hidden"));
  await assert.rejects(observer("request('join',{invite,nick:person.nick})"),e=>e.status===403);
  assert.equal((await shop('invite-info',{invite:openToken})).data.available,true);
- host("document.querySelector('[aria-label=\"Usuń dostęp: Hania\"]').click()");
- await host("$('shoppingRevokeClose').onclick()");
+ await host("document.querySelector('[aria-label=\"Zablokuj dostęp: Hania\"]').onclick()");
+ await host("$('shoppingCloseJoining').onclick()");
  assert.equal((await shop('invite-info',{invite:openToken})).data.available,false);
  assert.equal((await shop('join',{invite:openToken,actor:crypto.randomUUID(),nick:'Nowa osoba'})).status,403);
  assert.equal((await shop('read',{},true)).data.rows.find(r=>r.text==='Daktyle').authorName,'Marek');
  assert.equal((await twoGuests[0].page("request('read',{})")).canAdd,true);
  // Restore the original credential, including its add/purchase rights, with joining still closed.
- assert.equal(host("document.querySelector('[aria-label=\"Przywróć dostęp: Marek\"]').parentElement.querySelector('s').textContent"),'Marek');
+ assert.equal(host("document.querySelector('[aria-label=\"Przywróć dostęp: Marek\"]').closest('li').querySelector('strong').textContent"),'Marek');
  const former=(await shop('read',{},true)).data.removedParticipants.find(p=>p.nick==='Marek');
  assert.equal((await shop('restore-access',{key:former.key})).status,403);
  assert.equal((await twoGuests[0].page("request('read',{})")).removedParticipants,undefined);
@@ -401,6 +400,7 @@ try{
  const saved=JSON.parse(db.prepare('SELECT content FROM shared_shopping WHERE id=?').get(listId).content);
  const legacyKey=restored.removedParticipants.find(p=>p.nick==='Hania').key;
  saved.blocked[legacyKey]=true;
+ for(const [key,seat] of Object.entries(saved.invites))if(seat.actor===legacyKey)delete saved.invites[key];
  db.prepare('UPDATE shared_shopping SET content=? WHERE id=?').run(JSON.stringify(saved),listId);
  await host("document.querySelector('[aria-label=\"Przywróć dostęp: Hania\"]').onclick()");
  await supplier('refresh()');

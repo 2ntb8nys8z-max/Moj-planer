@@ -41,7 +41,7 @@ try{
   });
   const page=await owner.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);await permissions.dismissInitialPermissions(page);
+  await page.goto(base+'?source=home-screen');await permissions.dismissInitialPermissions(page);
   await page.evaluate(async({token,id})=>{
     saveShopping('id',id);saveShopping('title','Zakupy rodzinne');await setupShoppingOwner(token);
     addIdea({text:'Moje produkty',list:{type:'shopping',items:['Tylko prywatne']}});
@@ -88,6 +88,24 @@ try{
   assert.equal((await api('read',{actor})).title,'Dom i ogród');
   assert.equal((await api('invite-info',{invite})).available,true,'existing unspent seat survives');
   await paper.locator('#people').tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
+  const access=page.locator('#shoppingAccessDialog[open]');
+  await access.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
+  assert.ok(await access.locator('.access-paper image').count()===3);
+  assert.ok(await access.locator('.access-tape').evaluate(el=>el.complete&&el.naturalWidth>0));
+  assert.equal(await access.getByRole('button',{name:/powiadomienia|dołączanie/i}).count(),0);
+  const lock=access.getByRole('button',{name:'Zablokuj dostęp: Zosia'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const openBow=await access.locator('[data-bow]').getAttribute('d');
+  if(process.env.SHOPPING_ACCESS_SCREENSHOT)await page.screenshot({path:process.env.SHOPPING_ACCESS_SCREENSHOT});
+  await lock.tap();
+  await access.getByText('Dostęp zablokowany',{exact:true}).waitFor();
+  assert.notEqual(await access.locator('[data-bow]').getAttribute('d'),openBow);
+  assert.ok((await api('read',{},true)).removedParticipants.some(m=>m.nick==='Zosia'));
+  await access.getByRole('button',{name:'Przywróć dostęp: Zosia'}).tap();
+  await lock.waitFor();
+  assert.equal(await access.locator('[data-bow]').getAttribute('d'),openBow);
+  assert.ok((await api('read',{actor})).rows.length);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#shoppingAccessDone').tap();
   await button('Udostępnij').tap();await page.locator('#shoppingInviteDialog[open]').waitFor();
   await page.locator('#shoppingInviteClose').tap();

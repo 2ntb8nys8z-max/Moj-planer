@@ -373,6 +373,16 @@ function setupShoppingCards() {
     }
     change(0);
     button(actions,'Anuluj',()=>showCard(card));
+    if(ready&&share.open&&!share.next){
+      const settings=element('details');
+      settings.append(element('summary','Ustawienia zaproszeń'));
+      button(settings,'Wyłącz link dla nowych osób',()=>{
+        if(confirm('Wyłączyć link dla nowych osób? Osoby na liście zachowają dostęp.')){
+          runShare(async()=>remember(card.id,await api('close-joining',card)),showCard);
+        }
+      });
+      content.append(settings);
+    }
     if(verify){
       // Show the counter immediately, even while the owner is waiting for the current seats.
       send.disabled=true;
@@ -441,22 +451,32 @@ function setupShoppingCards() {
     }finally{if(saving===lock)saving=false;}
   }
   function participants(card) {
-    view('Uczestnicy');
-    const s=card.share;
-    content.append(element('p','Aktywni goście: '+s.active+' · Zajęte miejsca: '+s.used+' · Wolne: '+s.remaining));
-    for(const member of s.members){
-      const row=element('div',undefined,'shopping-card-member');
-      row.append(element('span',member.nick+(member.revoked?' · dostęp odebrany':'')));
-      button(row,member.revoked?'Przywróć dostęp':'Odbierz dostęp',()=>{
-        if(!member.revoked&&!confirm('Odebrać dostęp osobie '+member.nick+'?'))return;
-        runShare(async()=>remember(card.id,await api(member.revoked?'restore-access':'revoke',card,{member:member.id})),participants);
-      });content.append(row);
+    const session={
+      card,
+      async change(member,blocked){
+        const result=await api(blocked?'revoke':'restore-access',session.card,{member});
+        session.card=await remember(card.id,result);
+      },
+      invite(){
+        const latest=session.card;
+        $('shoppingAccessDialog').close();
+        if($('ownerPaperDialog').open){
+          exitOwnerPaper();openShoppingSummary();returningToPaper=card.id;
+        }
+        countPeople(latest,!!latest.share?.ready);
+      }
+    };
+    shoppingCardAccess=session;
+    $('shoppingLegacyAccess').hidden=true;
+    showShoppingAccessSheet();
+    if(card.share?.ready){
+      api('owner-read',card).then(result=>remember(card.id,result)).then(fresh=>{
+        if(shoppingCardAccess!==session||shoppingLockBusy||fresh.share.revision<session.card.share.revision)return;
+        if(!document.getElementById('shoppingAccessDialog').open)return;
+        const changed=JSON.stringify(session.card.share)!==JSON.stringify(fresh.share);
+        session.card=fresh;if(changed)renderShoppingMembers();
+      }).catch(()=>{if(shoppingCardAccess===session)$('shoppingAccessStatus').textContent='Brak połączenia. Wyświetlam zapisanych uczestników.';});
     }
-    button(actions,s.next?'Dokończ wysyłkę':'Zaproś kolejne osoby',()=>countPeople(card,true));
-    if(s.open&&!s.next)button(actions,'Zablokuj dołączanie',()=>{
-      if(confirm('Zablokować dołączanie nowych osób przez ten link?'))runShare(async()=>remember(card.id,await api('close-joining',card)),participants);
-    });
-    button(actions,'Wróć do kartki',()=>showCard(card));
   }
   function startSharing(card) {
     countPeople(card,!!card.share?.next,!!card.share?.ready);
@@ -563,16 +583,9 @@ function setupShoppingCards() {
     async controls(id,mode) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
-      exitOwnerPaper();
-      openShoppingSummary();
-      returningToPaper=id;
-      if(mode==='members' && card.share?.ready){
-        participants(card);
-        const here=page;
-        api('owner-read',card).then(remote=>remember(id,remote)).then(fresh=>{
-          if(page===here && !saving)participants(fresh);
-        }).catch(()=>{if(page===here)message.textContent='Brak połączenia. Spróbuj ponownie.';});
-      } else startSharing(card);
+      if(mode==='members'){participants(card);return;}
+      exitOwnerPaper();openShoppingSummary();returningToPaper=id;
+      startSharing(card);
     },
     resetReturn(){returningToPaper=null;}
   };

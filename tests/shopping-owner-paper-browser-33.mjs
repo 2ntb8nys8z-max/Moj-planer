@@ -147,6 +147,13 @@ try{
   assert.equal(new URL(link).origin,guest);
   await panel.getByRole('button',{name:'Wróć do kartki'}).click();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await paper.locator('#people').tap();
+  const membersSheet=page.locator('#shoppingAccessDialog[open]');
+  await membersSheet.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
+  assert.ok(await membersSheet.locator('.access-tape').isVisible());
+  assert.equal(await page.locator('#ownerPaperDialog[open]').count(),1,'the selected shopping sheet stays underneath');
+  await membersSheet.getByRole('button',{name:'Zamknij kartkę'}).tap();
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await page.emulateMedia({reducedMotion:'no-preference'});await menu();
   await paper.getByRole('button',{name:/Moja lista.*Prywatna/}).click();
   await paper.locator('.paper-turn').waitFor({state:'attached'});await paper.locator('.paper-turn').waitFor({state:'detached'});

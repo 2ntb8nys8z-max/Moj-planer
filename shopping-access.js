@@ -1,5 +1,5 @@
 let pendingShoppingAccess=null;
-let shoppingRevokeKey=null,shoppingHighlightKey=null,shoppingAlertKey=null,shoppingTone=null;
+let shoppingHighlightKey=null,shoppingAlertKey=null,shoppingTone=null;
 let shoppingPushDevice=null,shoppingPushBusy=false,shoppingPushGeneration=0;
 function armShoppingTone(){
   if(!shoppingOwner||!shoppingCreated||shoppingTone?.state==='running')return;
@@ -19,7 +19,7 @@ function announceShoppingJoins(data){
   shoppingAlertKey=news.at(-1).key;
   const alert=$('shoppingJoinAlert');
   alert.textContent='Do zakupów '+(news.length===1?'dołącza ':'dołączają ')+news.map(e=>e.nick).join(', ')+'. Zobacz uczestników';
-  if($('shoppingAccessDialog').open){
+  if($('shoppingAccessDialog').open&&!shoppingCardAccess){
     shoppingHighlightKey=shoppingAlertKey;$('shoppingAccessStatus').textContent=alert.textContent.split('. Zobacz')[0]+'.';
   }else{
     alert.hidden=false;
@@ -45,55 +45,190 @@ function updateShoppingInvitations(data){
   shoppingInviteState={revision:data.revision,generation:data.inviteGeneration||0,inviteOnly:data.inviteOnly,invitations:data.invitations,joiningOpen:data.joiningOpen,removedParticipants:removed};
   if($('shoppingInviteDialog').open)setShoppingInviteCount(shoppingInviteCount);
   $('shoppingInviteMigration').hidden=data.inviteOnly;
-  $('shoppingLegacyAccess').hidden=data.inviteOnly;
+  if(!shoppingCardAccess)$('shoppingLegacyAccess').hidden=data.inviteOnly;
   $('shoppingCloseJoining').hidden=!data.joiningOpen;
   if(changed || !$('shoppingInviteMembers').querySelector('li'))renderShoppingMembers();
 }
-function renderShoppingMembers(){
-  const ul=$('shoppingInviteMembers').querySelector('ul');ul.replaceChildren();
-  const seats=shoppingInviteState.invitations,batches=new Map(),shown=new Set();
-  for(const seat of seats)if(seat.group){
-    const batch=batches.get(seat.group)||{total:0,joined:0};batch.total++;if(seat.nick)batch.joined++;batches.set(seat.group,batch);
+// Keep each owner operation bound to the list and member that opened the sheet.
+let shoppingCardAccess=null,shoppingLockBusy=false;
+const drawShoppingLock=(()=>{
+const clamp = t => Math.max(0, Math.min(1, t));
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+// The hinge is the right socket. The free tip travels a half-circle around it.
+const wire = [[0, 0], [0, -13]];
+for (let i = 0; i <= 28; i++) {
+  const a = i / 28 * Math.PI;
+  wire.push([9.5 * (1 - Math.cos(a)), -13 - 9.5 * Math.sin(a)]);
+}
+wire.push([19, -4.5], [19, -.3]);
+
+function lockPose(closure) {
+  const rotation = Math.PI * smooth(closure / .76);
+  const lift = 5 * (1 - smooth((closure - .76) / .24));
+  const bow = [], shade = [];
+  for (const [radius, height] of wire) {
+    const z = radius * Math.sin(rotation);
+    const x = 42 + Math.cos(rotation) * radius;
+    const y = 33 + height - lift * Math.min(1, radius / 19 + Math.abs(height) / 8) + z * .29;
+    const depth = 1 + z / 200;
+    const px = 42 + (x - 42) * depth;
+    const py = 33 + (y - 33) * depth;
+    bow.push([px, py]);
+    // The bow sits above the face. Its projected shadow moves across the paper.
+    shade.push([px + 3.2 + z * .28 + (33 - py) * .17, py + 4.2 + z * .18 + (33 - py) * .16]);
   }
-  for(const seat of seats){
-    if(seat.group&&!shown.has(seat.group)){
-      shown.add(seat.group);const batch=batches.get(seat.group),heading=document.createElement('li');
-      heading.className='shopping-batch-label';heading.textContent='Wspólny link · zajęte miejsca '+batch.joined+'/'+batch.total;ul.append(heading);
+  const path = coords => coords.map(([x,y],i) => (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
+  return { bow: path(bow), shade: path(shade) };
+}
+
+let sequence = 0;
+function drawLock(button, blocked) {
+  const id = 'access-padlock-' + ++sequence;
+  button.innerHTML = `<svg viewBox="0 0 78 68" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="${id}-metal" x1="0" x2=".8" y1="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(70 56)">
+        <stop stop-color="#f8f2e7"/><stop offset=".38" stop-color="#e2ddd3"/><stop offset=".74" stop-color="#c5c1ba"/><stop offset="1" stop-color="#adafae"/>
+      </linearGradient>
+      <linearGradient id="${id}-gold" x2="1" y2=".25" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 31) scale(36 28)">
+        <stop stop-color="#f3c572"/><stop offset=".52" stop-color="#e6b25e"/><stop offset="1" stop-color="#d9a051"/>
+      </linearGradient>
+    </defs>
+    <g fill="#4a6b75" opacity=".29">
+      <path d="M17 33 Q17 30 20 30 H45 L58 42 V62 Q58 65 54 65 H30 L16 55Z"/>
+      <path data-shadow fill="none" stroke="#4a6b75" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.6"/>
+    </g>
+    <path data-bow fill="none" stroke="#8c908e" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-metal fill="none" stroke="url(#${id}-metal)" stroke-width="4.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-shine transform="translate(-.65 -.6)" fill="none" stroke="#fff9ee" opacity=".69" stroke-width="1" stroke-linecap="round"/>
+    <rect x="15.3" y="30" width="35.2" height="28.4" rx="3" fill="#bf8d46"/>
+    <rect x="15" y="29.5" width="33.6" height="27.8" rx="2.7" fill="url(#${id}-gold)"/>
+    <path d="M18 31.7H45" stroke="#f5d894" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M28.5 41.3a3.35 3.35 0 1 1 4.8 3.02l.65 5.2h-4.1l.67-5.22a3.35 3.35 0 0 1-2.02-3Z" fill="#704822"/>
+  </svg>`;
+  const shadow = button.querySelector('[data-shadow]');
+  const metal = ['bow', 'metal', 'shine'].map(part => button.querySelector('[data-' + part + ']'));
+  function paint(value) {
+    const pose=lockPose(value);
+    shadow.setAttribute('d',pose.shade);
+    metal.forEach(part=>part.setAttribute('d',pose.bow));
+  }
+  paint(Number(blocked));
+  return function turn(next) {
+    if (!window.requestAnimationFrame || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      paint(Number(next));return Promise.resolve();
     }
-    const row=document.createElement('li'),name=document.createElement('span'),bin=document.createElement('button');
-    row.classList.toggle('is-new',seat.key===shoppingHighlightKey);
-    name.textContent=seat.nick||'Oczekujące zaproszenie';bin.type='button';bin.className='shopping-member-remove';
-    bin.setAttribute('aria-label',seat.nick?'Usuń dostęp: '+seat.nick:'Anuluj oczekujące zaproszenie');
-    bin.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 7l1 14h10l1-14M10 10v8m4-8v8"/></svg>';
-    bin.onclick=()=>{
-      shoppingRevokeKey=seat.key;
-      $('shoppingRevokeQuestion').textContent=seat.nick?'Odebrać dostęp osobie „'+seat.nick+'”?':'Anulować to zaproszenie?';
-      $('shoppingRevokeClose').hidden=!shoppingInviteState.joiningOpen||!seat.nick;
-      $('shoppingRevokeBox').hidden=false;$('shoppingConfirmRevoke').focus();
+    const start=performance.now(),from=next?0:1,to=Number(next);
+    return new Promise(resolve=>{
+      function frame(now) {
+        const t=clamp((now-start)/590);
+        paint(from+(to-from)*t);
+        if(t<1 && button.isConnected && !document.hidden)requestAnimationFrame(frame);else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  };
+}
+return drawLock;
+})();
+function accessElement(tag,text,cls){
+  const n=document.createElement(tag);
+  if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+function renderShoppingMembers(){
+  if(shoppingLockBusy)return;
+  const ul=$('shoppingInviteMembers').querySelector('ul');
+  const current=shoppingCardAccess;
+  const people=current?(current.card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
+    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))];
+  const pending=current?[]:shoppingInviteState.invitations.filter(s=>!s.nick);
+  const oldFocus=document.activeElement?.dataset?.memberKey;
+  ul.replaceChildren();
+  people.forEach((person,index)=>{
+    const row=accessElement('li',undefined,'access-person');
+    row.classList.toggle('is-new',!current && person.key===shoppingHighlightKey);
+    const avatar=accessElement('span',[...person.nick][0]?.toLocaleUpperCase('pl'), 'access-avatar'+(index%2?' sage':''));
+    avatar.setAttribute('aria-hidden','true');
+    const info=accessElement('div');info.append(accessElement('strong',person.nick));
+    if(person.blocked)info.append(accessElement('small','Dostęp zablokowany','blocked'));
+    const native=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
+    const lock=accessElement(native?'label':'button',undefined,'access-lock');
+    const control=native?accessElement('input'):lock;
+    const turn=drawShoppingLock(lock,!!person.blocked);
+    if(native){
+      control.type='checkbox';control.setAttribute('switch','');control.checked=!!person.blocked;
+      control.setAttribute('role','button');lock.append(control);
+    }else control.type='button';
+    control.dataset.memberKey=person.key;
+    control.setAttribute('aria-label',(person.blocked?'Przywróć dostęp: ':'Zablokuj dostęp: ')+person.nick);
+    control.onclick=async event=>{
+      if(shoppingLockBusy)return;
+      if(event?.isTrusted)navigator.vibrate?.(16);
+      shoppingLockBusy=true;
+      $('shoppingInviteMore').disabled=true;
+      const status=$('shoppingAccessStatus');status.textContent='';
+      try{
+        const blocked=!person.blocked;
+        await Promise.all([turn(blocked), current?current.change(person.key,blocked):changeShoppingAccess(blocked?'revoke':'restore-access',false,person.key)]);
+        if(current===shoppingCardAccess)status.textContent=blocked?'Dostęp zablokowany.':'Dostęp przywrócony.';
+      }catch(error){if(current===shoppingCardAccess)status.textContent=error.message||'Nie udało się zmienić dostępu.';}
+      finally{
+        shoppingLockBusy=false;$('shoppingInviteMore').disabled=false;renderShoppingMembers();
+        if($('shoppingAccessDialog').open && current===shoppingCardAccess && document.activeElement===document.body){
+          const buttons=ul.querySelectorAll('.access-lock button,button.access-lock,.access-lock input');
+          (Array.from(buttons).find(n=>n.dataset.memberKey===person.key)||buttons[index])?.focus({preventScroll:true});
+        }
+      }
     };
-    row.append(name,bin);ul.append(row);
+    row.append(avatar,info,lock);ul.append(row);
+    if(oldFocus===person.key)control.focus({preventScroll:true});
+  });
+  const groups=new Map();
+  if(!current)for(const seat of shoppingInviteState.invitations){
+    if(!seat.group)continue;
+    const batch=groups.get(seat.group)||{used:0,total:0};
+    batch.total++;if(seat.nick)batch.used++;
+    groups.set(seat.group,batch);
   }
-  for(const person of shoppingInviteState.removedParticipants || []){
-    const row=document.createElement('li'),name=document.createElement('s'),restore=document.createElement('button');
-    name.textContent=person.nick;
-    restore.type='button';restore.className='shopping-member-restore';restore.textContent='Przywróć';
-    restore.setAttribute('aria-label','Przywróć dostęp: '+person.nick);
-    restore.onclick=()=>changeShoppingAccess('restore-access',false,person.key);
-    row.append(name,restore);ul.append(row);
+  if(pending.length||groups.size){
+    const li=accessElement('li'),details=accessElement('details');
+    const label=pending.length?'Oczekujące zaproszenia ('+pending.length+')':'Wysłane zaproszenia';
+    details.append(accessElement('summary',label));
+    for(const {used,total} of groups.values()){
+      details.append(accessElement('p','Wspólny link · zajęte miejsca '+used+'/'+total,'access-places'));
+    }
+    for(const seat of pending){
+      const row=accessElement('div',undefined,'access-pending'),cancel=accessElement('button','Anuluj');
+      cancel.type='button';cancel.setAttribute('aria-label','Anuluj oczekujące zaproszenie');
+      cancel.onclick=async()=>{
+        if(shoppingLockBusy||!window.confirm('Anulować to zaproszenie?'))return;
+        cancel.disabled=true;
+        try{await changeShoppingAccess('revoke',false,seat.key);}catch(e){$('shoppingAccessStatus').textContent=e.message;cancel.disabled=false;}
+      };
+      row.append(accessElement('span','Oczekujące zaproszenie'),cancel);details.append(row);
+    }
+    li.append(details);ul.append(li);
+  }
+  if(current?.card.share?.ready){
+    const s=current.card.share;
+    ul.append(accessElement('li','Aktywni goście: '+s.active+' · Zajęte miejsca: '+s.used+' · Wolne: '+s.remaining,'access-places'));
   }
 }
-async function changeShoppingAccess(action,closeJoining=false,key=shoppingRevokeKey){
-  const status=$('shoppingAccessStatus'),id=shoppingStore('id');
-  const controls=[$('shoppingConfirmRevoke'),$('shoppingRevokeClose'),$('shoppingCloseJoining')];
-  if(controls.some(b=>b.disabled))return;
-  controls.forEach(b=>b.disabled=true);
-  try{
-    const data=await shoppingRequest(action,{id,key,closeJoining},shoppingStore('owner'));
-    shoppingRevokeKey=null;$('shoppingRevokeBox').hidden=true;updateShoppingInvitations(data);resetPreparedInvite();
-    status.textContent=action==='restore-access'?'Dostęp przywrócony.':action==='close-joining'?'Dołączanie zamknięte.':closeJoining?'Dostęp cofnięty. Dołączanie zamknięte.':'Dostęp cofnięty.';
-    await syncSharedShopping();
-  }catch(error){status.textContent=error.message}
-  finally{controls.forEach(b=>b.disabled=false)}
+async function changeShoppingAccess(action,closeJoining=false,key){
+  const id=shoppingStore('id');
+  const data=await shoppingRequest(action,{id,key,closeJoining},shoppingStore('owner'));
+  if(id!==shoppingStore('id'))return;
+  updateShoppingInvitations(data);resetPreparedInvite();
+  await syncSharedShopping();
+}
+function showShoppingAccessSheet(){
+  $('shoppingAccessStatus').textContent='';
+  const dialog=$('shoppingAccessDialog');
+  renderShoppingMembers();
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
 }
 function openShoppingAccess(key){
   if(!shoppingOwner||!shoppingStore('id'))return;
@@ -102,12 +237,10 @@ function openShoppingAccess(key){
     if(!showingLegacyPaper())return;
   }
   if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
-  shoppingHighlightKey=key||null;shoppingRevokeKey=null;
-  $('shoppingRevokeBox').hidden=true;$('shoppingAccessStatus').textContent='';
-  $('shoppingJoinAlert').hidden=true;renderShoppingMembers();
-  const dialog=$('shoppingAccessDialog');
-  if(!dialog.open)dialog.showModal();
-  syncSharedShopping();prepareShoppingPush();
+  shoppingCardAccess=null;
+  shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
+  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet();syncSharedShopping();
+
 }
 function openShoppingAccessFromLink(){
   if(pendingShoppingAccess){
@@ -161,8 +294,8 @@ async function toggleShoppingPush(){
       await shoppingRequest('push-on',{id:d.id,subscription:sub.toJSON()},shoppingStore('owner'));
       saveShopping('push:'+d.id,'on');
     }
-    $('shoppingAccessStatus').textContent=d.enabled?'Powiadomienia wyłączone.':'Powiadomienia włączone.';
-  }catch{$('shoppingAccessStatus').textContent='Nie udało się zmienić powiadomień. Sprawdź zgodę w ustawieniach urządzenia.'}
+    $('shoppingInviteStatus').textContent=d.enabled?'Powiadomienia wyłączone.':'Powiadomienia włączone.';
+  }catch{$('shoppingInviteStatus').textContent='Nie udało się zmienić powiadomień. Sprawdź zgodę w ustawieniach urządzenia.'}
   finally{shoppingPushBusy=false;await prepareShoppingPush()}
 }
 function initializeShoppingAccess(){
@@ -170,11 +303,23 @@ function initializeShoppingAccess(){
   $('shoppingManageAccess').onclick=()=>openShoppingAccess();
   $('shoppingAccessDone').onclick=()=>$('shoppingAccessDialog').close();
   $('shoppingJoinAlert').onclick=()=>openShoppingAccess(shoppingAlertKey);
-  $('shoppingConfirmRevoke').onclick=()=>changeShoppingAccess('revoke');
-  $('shoppingRevokeClose').onclick=()=>changeShoppingAccess('revoke',true);
-  $('shoppingCancelRevoke').onclick=()=>$('shoppingRevokeBox').hidden=true;
-  $('shoppingInviteMore').onclick=()=>openShoppingInvitations(true);
-  $('shoppingCloseJoining').onclick=()=>changeShoppingAccess('close-joining');
+  $('shoppingInviteMore').onclick=()=>{
+    if(shoppingLockBusy)return;
+    if(shoppingCardAccess)shoppingCardAccess.invite();else openShoppingInvitations(true);
+  };
+  $('shoppingAccessDialog').addEventListener('close',()=>{
+    if(!$('shoppingAccessDialog').open)shoppingCardAccess=null;
+  });
+  $('shoppingCloseJoining').onclick=async()=>{
+    const button=$('shoppingCloseJoining');
+    if(button.disabled || !confirm('Wyłączyć link dla nowych osób? Osoby na liście zachowają dostęp.'))return;
+    button.disabled=true;
+    try{await changeShoppingAccess('close-joining');$('shoppingInviteStatus').textContent='Link dla nowych osób został wyłączony.';}
+    catch(e){$('shoppingInviteStatus').textContent=e.message;}finally{button.disabled=false;}
+  };
+  $('shoppingInviteSettings').ontoggle=()=>{
+    if($('shoppingInviteSettings').open)prepareShoppingPush();
+  };
   $('shoppingPushToggle').onclick=toggleShoppingPush;
   document.addEventListener('pointerdown',armShoppingTone,{passive:true});
   navigator.serviceWorker?.addEventListener('message',e=>{
