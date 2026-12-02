@@ -20,13 +20,13 @@ function peopleLabel(c){
   if(!c.shared)return 'Prywatna';
   return 'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...activeGuests(c)]);
 }
-function setNoteOpen(note,open){
+function setNoteOpen(note,open,animate=false,reset=false){
   note.dataset.open=String(open);
   const toggle=note.querySelector('.note-summary');
   if(toggle.disabled)toggle.removeAttribute('aria-expanded');
   else toggle.setAttribute('aria-expanded',String(open));
   note.querySelector('.note-unfold').setAttribute('aria-hidden',String(!open));
-  if(!open)note.querySelector('ul').scrollTop=0;
+  shoppingPaperRoll.set(note,open,animate,reset);
 }
 function paintPeople(c,field){
   const mount=field('noteMount'),note=mount.firstElementChild;
@@ -35,12 +35,13 @@ function paintPeople(c,field){
   mount.closest('header').classList.toggle('is-shared',shared);
   field('listKind').textContent=shared?'Lista':'Lista prywatna';
   field('pendingHeading').hidden=!shared;
-  if(!shared){delete note.dataset.listId;setNoteOpen(note,false);return;}
+  if(!shared){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
   const guests=activeGuests(c),count=1+guests.length;
   const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
   const waiting=!guests.length && c.waiting && !c.archived;
   const foldable=guests.length>0 || !!waiting;
-  const open=foldable && note.dataset.listId===c.id && note.dataset.open==='true';
+  const changed=note.dataset.listId!==c.id;
+  const open=foldable && !changed && note.dataset.open==='true';
   note.dataset.listId=c.id;
   note.dataset.foldable=String(foldable);
   field('peopleCount').textContent=label;
@@ -49,7 +50,7 @@ function paintPeople(c,field){
   const names=note.querySelector('ul');
   names.replaceChildren(...guests.map(name=>node('li',name)));
   note.querySelector('.note-wait').hidden=!waiting;
-  setNoteOpen(note,open);
+  setNoteOpen(note,open,false,changed || !foldable);
 }
 async function run(fn,reportError=notice){
   if(busy)return false;
@@ -735,12 +736,12 @@ $('noteMount').onclick=event=>{
   const names=event.target.closest('.note-names');
   if(names && names.scrollHeight>names.clientHeight)return;
   pulse(8,event);
-  setNoteOpen(note,note.dataset.open!=='true');
+  setNoteOpen(note,note.dataset.open!=='true',true);
 };
 $('noteMount').addEventListener('keydown',event=>{
   const note=$('noteMount').firstElementChild;
   if(event.key==='Escape' && note.dataset.open==='true'){
-    event.preventDefault();event.stopPropagation();setNoteOpen(note,false);$('people').focus();
+    event.preventDefault();event.stopPropagation();setNoteOpen(note,false,true);$('people').focus();
   }
 });
 $('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
