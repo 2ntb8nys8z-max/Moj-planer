@@ -30,7 +30,8 @@ function setNoteOpen(note,open,animate=false,reset=false){
   if(manage)toggle.setAttribute('aria-haspopup','dialog');else toggle.removeAttribute('aria-haspopup');
   if(toggle.disabled)toggle.removeAttribute('aria-expanded');
   else toggle.setAttribute('aria-expanded',String(open));
-  note.querySelector('.note-unfold').setAttribute('aria-hidden',String(!open));
+  const unfold=note.querySelector('.note-unfold');
+  unfold.inert=!open;unfold.setAttribute('aria-hidden',String(!open));
   shoppingPaperRoll.set(note,open,animate,reset);
 }
 function closeNotePreview(animate=false){
@@ -807,9 +808,12 @@ noteMount.onclick=async event=>{
   pulse(8,event);
   const id=card().id;
   $('people').focus({preventScroll:true});
-  await run(()=>data.controls(id,'members'));
-  if(card()?.id===id)closeNotePreview();
+  await run(()=>data.controls(id,'members',note));
+  if(card()?.id===id && !note.hasAttribute('data-access-origin'))closeNotePreview();
 };
+noteMount.addEventListener('shopping-access-return',event=>{
+  if(noteMount.firstElementChild===event.target)closeNotePreview(true);
+});
 // Give someone scrolling a long list time to read the next names.
 noteMount.addEventListener('scroll',event=>{
   if(event.target.matches('.note-names') && noteMount.firstElementChild.dataset.open==='true')scheduleNoteClose();

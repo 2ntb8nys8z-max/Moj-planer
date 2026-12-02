@@ -223,14 +223,84 @@ async function changeShoppingAccess(action,closeJoining=false,key){
   updateShoppingInvitations(data);resetPreparedInvite();
   await syncSharedShopping();
 }
-function showShoppingAccessSheet(){
+// Keep the source note in place beneath the modal. Its iframe and the dialog
+// have different coordinate systems, so measure both in the top-level viewport.
+let accessPaperTrip=null;
+function accessPaperPose(dialog,note){
+  const frame=note?.ownerDocument.defaultView?.frameElement;
+  if(!frame?.isConnected || !note.isConnected || note.dataset.open!=='true')return;
+  const local=note.getBoundingClientRect(),frameBox=frame.getBoundingClientRect();
+  const sheet=dialog.querySelector('.access-sheet').getBoundingClientRect();
+  const box=dialog.getBoundingClientRect();
+  if(!local.width || !local.height || !sheet.width || !box.height)return;
+  const top=Math.max(sheet.top,box.top),bottom=Math.min(sheet.bottom,box.bottom);
+  if(bottom<=top)return;
+  const x=sheet.left+sheet.width/2,y=(top+bottom)/2;
+  const dx=frameBox.left+local.left+local.width/2-x;
+  const dy=frameBox.top+local.top+local.height/2-y;
+  const sx=note.offsetWidth/sheet.width,sy=note.offsetHeight/(bottom-top);
+  return {origin:(x-box.left)+'px '+(y-box.top)+'px',
+    transform:'translate('+dx+'px,'+dy+'px) rotate(-2.6deg) scale('+sx+','+sy+')'};
+}
+function releaseAccessPaper(){
+  const trip=accessPaperTrip;
+  if(!trip)return;
+  accessPaperTrip=null;
+  trip.animation?.cancel();
+  delete trip.dialog.dataset.noteTrip;
+  delete trip.note.dataset.accessOrigin;
+  if(trip.note.isConnected && trip.note.dataset.listId===trip.id){
+    trip.note.dispatchEvent(new Event('shopping-access-return',{bubbles:true}));
+  }
+}
+function moveAccessPaper(trip,pose,opening){
+  const small={transform:pose.transform,transformOrigin:pose.origin};
+  const full={transform:'none',transformOrigin:pose.origin};
+  const animation=trip.dialog.animate(opening?[small,full]:[full,small],{
+    duration:opening?460:350,easing:opening?'cubic-bezier(.27,.12,.19,1)':'cubic-bezier(.48,.04,.47,1)',fill:'both'
+  });
+  trip.animation=animation;
+  animation.onfinish=()=>{
+    if(accessPaperTrip!==trip || trip.animation!==animation)return;
+    if(trip.closing){
+      trip.dialog.close();releaseAccessPaper();
+    }else{
+      animation.cancel();trip.animation=null;trip.dialog.dataset.noteTrip='open';
+    }
+  };
+}
+function closeShoppingAccessSheet(){
+  const dialog=$('shoppingAccessDialog'),trip=accessPaperTrip;
+  if(!trip){dialog.close();return;}
+  if(trip.closing)return;
+  trip.closing=true;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced && trip.animation){
+    dialog.dataset.noteTrip='return';trip.animation.reverse();return;
+  }
+  const pose=!reduced && typeof dialog.animate==='function' && accessPaperPose(dialog,trip.note);
+  if(!pose){dialog.close();releaseAccessPaper();return;}
+  dialog.dataset.noteTrip='return';moveAccessPaper(trip,pose,false);
+}
+function showShoppingAccessSheet(origin){
   $('shoppingAccessStatus').textContent='';
   const dialog=$('shoppingAccessDialog');
   renderShoppingMembers();
-  if(!dialog.open)dialog.showModal();
-  dialog.scrollTop=0;
+  if(dialog.open)return;
+  releaseAccessPaper();
+  if(origin)dialog.dataset.noteTrip='launch';
+  dialog.showModal();dialog.scrollTop=0;
+  if(!origin)return;
+  const pose=accessPaperPose(dialog,origin);
+  if(!pose){delete dialog.dataset.noteTrip;return;}
+  const trip=accessPaperTrip={note:origin,id:origin.dataset.listId,dialog,closing:false,animation:null};
+  origin.dataset.accessOrigin='';
+  if(typeof dialog.animate==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    getComputedStyle(dialog,'::backdrop').backgroundColor;
+    dialog.dataset.noteTrip='expand';moveAccessPaper(trip,pose,true);
+  }else dialog.dataset.noteTrip='open';
 }
-function openShoppingAccess(key){
+function openShoppingAccess(key,origin){
   if(!shoppingOwner||!shoppingStore('id'))return;
   if(!legacyShoppingActive&&!showingLegacyPaper()){
     openStoredSharedPaper();
@@ -239,7 +309,7 @@ function openShoppingAccess(key){
   if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
   shoppingCardAccess=null;
   shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
-  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet();syncSharedShopping();
+  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin);syncSharedShopping();
 
 }
 function openShoppingAccessFromLink(){
@@ -301,14 +371,17 @@ async function toggleShoppingPush(){
 function initializeShoppingAccess(){
   $('shoppingAccess').onclick=()=>openShoppingAccess();
   $('shoppingManageAccess').onclick=()=>openShoppingAccess();
-  $('shoppingAccessDone').onclick=()=>$('shoppingAccessDialog').close();
+  $('shoppingAccessDone').onclick=closeShoppingAccessSheet;
+  $('shoppingAccessDialog').addEventListener('cancel',event=>{
+    if(accessPaperTrip){event.preventDefault();closeShoppingAccessSheet();}
+  });
   $('shoppingJoinAlert').onclick=()=>openShoppingAccess(shoppingAlertKey);
   $('shoppingInviteMore').onclick=()=>{
     if(shoppingLockBusy)return;
     if(shoppingCardAccess)shoppingCardAccess.invite();else openShoppingInvitations(true);
   };
   $('shoppingAccessDialog').addEventListener('close',()=>{
-    if(!$('shoppingAccessDialog').open)shoppingCardAccess=null;
+    if(!$('shoppingAccessDialog').open){releaseAccessPaper();shoppingCardAccess=null;}
   });
   $('shoppingCloseJoining').onclick=async()=>{
     const button=$('shoppingCloseJoining');

@@ -59,6 +59,8 @@ try{
   const toggle=paper.locator('#people');
   await toggle.getByText('2 osoby').waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  const settings=paper.getByRole('button',{name:'Ustawienia uczestników'});
+  assert.equal(await settings.count(),0,'the folded note has no settings in the accessibility tree');
   const firstProduct=paper.locator('#rows .row').first();
   const firstY=(await firstProduct.boundingBox()).y;
   const header=paper.locator('#sheet header'),line=(await header.boundingBox()).y+(await header.boundingBox()).height;
@@ -67,7 +69,9 @@ try{
   const opened=await paper.locator('#noteMount aside').boundingBox();
   assert.ok(opened.y+opened.height>line,'the note overlaps the header rule');
   assert.equal((await firstProduct.boundingBox()).y,firstY,'opening leaves the products in place');
-  await toggle.tap();
+  assert.ok(await settings.isVisible());
+  await settings.tap();
+  assert.equal(await page.locator('#shoppingAccessDialog').getAttribute('data-note-trip'),'open','reduced motion goes straight to the sheet');
   await page.locator('#shoppingAccessDialog[open]').getByRole('button',{name:'Zamknij kartkę'}).tap();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.ok(await page.locator('#shoppingModal').isHidden());
@@ -187,7 +191,29 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.renames),['Pierwsza nazwa','Druga nazwa','Dom i ogród']);
   assert.equal((await api('read',{actor})).title,'Dom i ogród');
   assert.equal((await api('invite-info',{invite})).available,true,'existing unspent seat survives');
-  await toggle.tap();await toggle.tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
+  await toggle.tap();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await paper.locator('#noteMount aside[data-open="true"]:not(.unrolling)').waitFor();
+  const origin=await paper.locator('#noteMount aside').boundingBox();
+  if(process.env.SHOPPING_NOTE_SCREENSHOT)await page.screenshot({path:process.env.SHOPPING_NOTE_SCREENSHOT});
+  await settings.tap();
+  const travel=await page.locator('#shoppingAccessDialog').evaluate(dialog=>{
+    const animation=dialog.getAnimations().find(a=>a.effect.target===dialog && a.effect.getKeyframes().some(k=>k.transform));
+    if(!animation)return null;
+    animation.pause();
+    const sheet=dialog.querySelector('.access-sheet'),duration=animation.effect.getTiming().duration;
+    const boxes=[0,.5,1].map(t=>{
+      animation.currentTime=t*duration;
+      const b=sheet.getBoundingClientRect();return {width:b.width,x:b.x+b.width/2,y:b.y+b.height/2};
+    });
+    animation.play();
+    return boxes;
+  });
+  assert.ok(travel,'the actual access sheet travels out of the note');
+  assert.ok(Math.abs(travel[0].x-origin.x-origin.width/2)<3 && Math.abs(travel[0].y-origin.y-origin.height/2)<3,JSON.stringify({origin,travel}));
+  assert.ok(Math.abs(travel[0].width-origin.width)<5 && travel[0].width<travel[1].width && travel[1].width<travel[2].width);
+  await page.locator('#shoppingAccessDialog[data-note-trip="open"]').waitFor();
+  await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();
   const access=page.locator('#shoppingAccessDialog[open]');
   await access.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
   assert.ok(await access.locator('.access-paper image').count()===3);
@@ -205,8 +231,12 @@ try{
   await lock.waitFor();
   assert.equal(await access.locator('[data-bow]').getAttribute('d'),openBow);
   assert.ok((await api('read',{actor})).rows.length);
-  await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#shoppingAccessDone').tap();
+  await page.locator('#shoppingAccessDialog[data-note-trip="return"]').waitFor();
+  await access.waitFor({state:'hidden'});
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await paper.locator('#noteMount [data-access-origin]').count(),0);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await button('Udostępnij').tap();await page.locator('#shoppingInviteDialog[open]').waitFor();
   await page.locator('#shoppingInviteClose').tap();
   assert.ok(await paper.getByRole('heading',{name:'Dom i ogród'}).isVisible());

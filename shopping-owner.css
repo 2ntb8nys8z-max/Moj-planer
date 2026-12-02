@@ -163,6 +163,11 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .people-note[data-foldable=true]::before{background-image:linear-gradient(to top,#61785770,transparent),linear-gradient(156deg,#d1ddc2ed,#e1e9d2df 37%,#ccdbb9e8 80%,#beceadef),url(shopping-paper-body.webp);background-repeat:no-repeat,no-repeat,repeat-y;background-size:100% var(--curl-shadow),auto,100% auto;background-position:bottom,top,center top;clip-path:polygon(0 1px,30% 0,58% 1px,100% 0,100% calc(100% - var(--crease-right) + .4px),0 calc(100% - var(--crease-left) + .4px))}
 .note-unfold{height:0;overflow:hidden}
 .note-face{display:flow-root}
+.note-settings{display:grid;place-items:center;width:44px;height:44px;margin:-5px 1px 0 auto;padding:0;color:#365445;touch-action:manipulation}
+.note-settings svg{width:21px;height:21px}
+.note-settings:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:9px}
+.people-note:not([data-manageable=true]) .note-settings{display:none}
+.people-note[data-access-origin]{opacity:0}
 .note-flap{display:none;position:absolute;z-index:1;pointer-events:none;left:0;bottom:0;width:100%;height:48px;overflow:visible}
 [data-foldable=true][data-open=false] .note-unfold{height:22px}
 [data-foldable=true][data-open=false] .note-face{visibility:hidden}

@@ -242,7 +242,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.432-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.433-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -303,17 +303,25 @@ body.okti-weather-open{overflow:hidden}
  <article class="access-sheet">
     <svg class="access-paper" viewBox="14 5 485 821" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
-        <!-- Dye the photographed paper blue, preserving its grain and transparent edges. -->
-        <filter id="paper-dye" color-interpolation-filters="sRGB">
-          <feColorMatrix type="matrix" values=".34 .55 .085 0 -.135  .30 .51 .075 0 .05  .27 .49 .075 0 .15  0 0 0 1 0"/>
-        </filter>
+        <linearGradient id="participants-sage" x1="30%" y1="0%" x2="70%" y2="100%">
+          <stop stop-color="#d1ddc2" stop-opacity=".93"/>
+          <stop offset=".37" stop-color="#e1e9d2" stop-opacity=".875"/>
+          <stop offset=".8" stop-color="#ccdbb9" stop-opacity=".91"/>
+          <stop offset="1" stop-color="#becead" stop-opacity=".94"/>
+        </linearGradient>
+        <g id="participants-grain">
+          <image href="shopping-paper-top.webp?v=366c717e483c4ff6" width="512" height="112" preserveAspectRatio="none"/>
+          <image href="shopping-paper-body.webp?v=3eb3c5662957cbd2" y="111" width="512" height="606" preserveAspectRatio="none"/>
+          <image href="shopping-paper-bottom.webp?v=1e6376677dd7bcea" y="716" width="512" height="112" preserveAspectRatio="none"/>
+        </g>
+        <mask id="participants-edge" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="828" style="mask-type:alpha"><use href="#participants-grain"/></mask>
         <clipPath id="lifted-tip">
           <path d="M0 0H512V757Q505 792 483 804Q463 814 438 830H0Z"/>
         </clipPath>
         <linearGradient id="turned-paper" x1="0%" y1="0%" x2="95%" y2="95%">
-          <stop offset="0" stop-color="#f0f8f9"/>
-          <stop offset=".54" stop-color="#deedf1"/>
-          <stop offset="1" stop-color="#a1bbc8"/>
+          <stop offset="0" stop-color="#edf2e4"/>
+          <stop offset=".54" stop-color="#dce6cd"/>
+          <stop offset="1" stop-color="#a6b998"/>
         </linearGradient>
         <filter id="corner-shadow" x="-.25" y="-.8" width="1.5" height="2.6">
           <feGaussianBlur stdDeviation="3 7"/>
@@ -322,11 +330,8 @@ body.okti-weather-open{overflow:hidden}
       <path d="M340 815Q425 820 489 782Q497 797 487 806Q441 838 344 821Z"
             fill="#2b3840" opacity=".29" filter="url(#corner-shadow)"/>
       <g clip-path="url(#lifted-tip)">
-        <g filter="url(#paper-dye)">
-          <image href="shopping-paper-top.webp?v=366c717e483c4ff6" width="512" height="112" preserveAspectRatio="none"/>
-          <image href="shopping-paper-body.webp?v=3eb3c5662957cbd2" y="111" width="512" height="606" preserveAspectRatio="none"/>
-          <image href="shopping-paper-bottom.webp?v=1e6376677dd7bcea" y="716" width="512" height="112" preserveAspectRatio="none"/>
-        </g>
+        <use href="#participants-grain"/>
+        <rect width="512" height="828" fill="url(#participants-sage)" mask="url(#participants-edge)"/>
       </g>
       <path d="M459 818Q478 810 485 796Q491 792 495 784Q491 802 483 805Q470 814 459 818Z"
             fill="url(#turned-paper)"/>
@@ -385,7 +390,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.432-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.433-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -3052,14 +3057,84 @@ async function changeShoppingAccess(action,closeJoining=false,key){
   updateShoppingInvitations(data);resetPreparedInvite();
   await syncSharedShopping();
 }
-function showShoppingAccessSheet(){
+// Keep the source note in place beneath the modal. Its iframe and the dialog
+// have different coordinate systems, so measure both in the top-level viewport.
+let accessPaperTrip=null;
+function accessPaperPose(dialog,note){
+  const frame=note?.ownerDocument.defaultView?.frameElement;
+  if(!frame?.isConnected || !note.isConnected || note.dataset.open!=='true')return;
+  const local=note.getBoundingClientRect(),frameBox=frame.getBoundingClientRect();
+  const sheet=dialog.querySelector('.access-sheet').getBoundingClientRect();
+  const box=dialog.getBoundingClientRect();
+  if(!local.width || !local.height || !sheet.width || !box.height)return;
+  const top=Math.max(sheet.top,box.top),bottom=Math.min(sheet.bottom,box.bottom);
+  if(bottom<=top)return;
+  const x=sheet.left+sheet.width/2,y=(top+bottom)/2;
+  const dx=frameBox.left+local.left+local.width/2-x;
+  const dy=frameBox.top+local.top+local.height/2-y;
+  const sx=note.offsetWidth/sheet.width,sy=note.offsetHeight/(bottom-top);
+  return {origin:(x-box.left)+'px '+(y-box.top)+'px',
+    transform:'translate('+dx+'px,'+dy+'px) rotate(-2.6deg) scale('+sx+','+sy+')'};
+}
+function releaseAccessPaper(){
+  const trip=accessPaperTrip;
+  if(!trip)return;
+  accessPaperTrip=null;
+  trip.animation?.cancel();
+  delete trip.dialog.dataset.noteTrip;
+  delete trip.note.dataset.accessOrigin;
+  if(trip.note.isConnected && trip.note.dataset.listId===trip.id){
+    trip.note.dispatchEvent(new Event('shopping-access-return',{bubbles:true}));
+  }
+}
+function moveAccessPaper(trip,pose,opening){
+  const small={transform:pose.transform,transformOrigin:pose.origin};
+  const full={transform:'none',transformOrigin:pose.origin};
+  const animation=trip.dialog.animate(opening?[small,full]:[full,small],{
+    duration:opening?460:350,easing:opening?'cubic-bezier(.27,.12,.19,1)':'cubic-bezier(.48,.04,.47,1)',fill:'both'
+  });
+  trip.animation=animation;
+  animation.onfinish=()=>{
+    if(accessPaperTrip!==trip || trip.animation!==animation)return;
+    if(trip.closing){
+      trip.dialog.close();releaseAccessPaper();
+    }else{
+      animation.cancel();trip.animation=null;trip.dialog.dataset.noteTrip='open';
+    }
+  };
+}
+function closeShoppingAccessSheet(){
+  const dialog=$('shoppingAccessDialog'),trip=accessPaperTrip;
+  if(!trip){dialog.close();return;}
+  if(trip.closing)return;
+  trip.closing=true;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced && trip.animation){
+    dialog.dataset.noteTrip='return';trip.animation.reverse();return;
+  }
+  const pose=!reduced && typeof dialog.animate==='function' && accessPaperPose(dialog,trip.note);
+  if(!pose){dialog.close();releaseAccessPaper();return;}
+  dialog.dataset.noteTrip='return';moveAccessPaper(trip,pose,false);
+}
+function showShoppingAccessSheet(origin){
   $('shoppingAccessStatus').textContent='';
   const dialog=$('shoppingAccessDialog');
   renderShoppingMembers();
-  if(!dialog.open)dialog.showModal();
-  dialog.scrollTop=0;
+  if(dialog.open)return;
+  releaseAccessPaper();
+  if(origin)dialog.dataset.noteTrip='launch';
+  dialog.showModal();dialog.scrollTop=0;
+  if(!origin)return;
+  const pose=accessPaperPose(dialog,origin);
+  if(!pose){delete dialog.dataset.noteTrip;return;}
+  const trip=accessPaperTrip={note:origin,id:origin.dataset.listId,dialog,closing:false,animation:null};
+  origin.dataset.accessOrigin='';
+  if(typeof dialog.animate==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    getComputedStyle(dialog,'::backdrop').backgroundColor;
+    dialog.dataset.noteTrip='expand';moveAccessPaper(trip,pose,true);
+  }else dialog.dataset.noteTrip='open';
 }
-function openShoppingAccess(key){
+function openShoppingAccess(key,origin){
   if(!shoppingOwner||!shoppingStore('id'))return;
   if(!legacyShoppingActive&&!showingLegacyPaper()){
     openStoredSharedPaper();
@@ -3068,7 +3143,7 @@ function openShoppingAccess(key){
   if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
   shoppingCardAccess=null;
   shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
-  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet();syncSharedShopping();
+  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin);syncSharedShopping();
 
 }
 function openShoppingAccessFromLink(){
@@ -3130,14 +3205,17 @@ async function toggleShoppingPush(){
 function initializeShoppingAccess(){
   $('shoppingAccess').onclick=()=>openShoppingAccess();
   $('shoppingManageAccess').onclick=()=>openShoppingAccess();
-  $('shoppingAccessDone').onclick=()=>$('shoppingAccessDialog').close();
+  $('shoppingAccessDone').onclick=closeShoppingAccessSheet;
+  $('shoppingAccessDialog').addEventListener('cancel',event=>{
+    if(accessPaperTrip){event.preventDefault();closeShoppingAccessSheet();}
+  });
   $('shoppingJoinAlert').onclick=()=>openShoppingAccess(shoppingAlertKey);
   $('shoppingInviteMore').onclick=()=>{
     if(shoppingLockBusy)return;
     if(shoppingCardAccess)shoppingCardAccess.invite();else openShoppingInvitations(true);
   };
   $('shoppingAccessDialog').addEventListener('close',()=>{
-    if(!$('shoppingAccessDialog').open)shoppingCardAccess=null;
+    if(!$('shoppingAccessDialog').open){releaseAccessPaper();shoppingCardAccess=null;}
   });
   $('shoppingCloseJoining').onclick=async()=>{
     const button=$('shoppingCloseJoining');
@@ -3785,7 +3863,7 @@ function setupShoppingCards() {
       deliveryOptions(card,error.name==='NotAllowedError'&&!retried);
     }finally{if(saving===lock)saving=false;}
   }
-  function participants(card) {
+  function participants(card,origin) {
     const session={
       card,
       async change(member,blocked){
@@ -3803,7 +3881,7 @@ function setupShoppingCards() {
     };
     shoppingCardAccess=session;
     $('shoppingLegacyAccess').hidden=true;
-    showShoppingAccessSheet();
+    showShoppingAccessSheet(origin);
     if(card.share?.ready){
       api('owner-read',card).then(result=>remember(card.id,result)).then(fresh=>{
         if(shoppingCardAccess!==session||shoppingLockBusy||fresh.share.revision<session.card.share.revision)return;
@@ -3916,12 +3994,12 @@ function setupShoppingCards() {
       if(card.share?.ready && !card.archived)return remember(id,await api('owner-read',card));
       return card;
     },
-    async controls(id,mode) {
+    async controls(id,mode,origin) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
       if(mode==='members'){
         const paper=$('ownerPaperDialog');
-        if(paper.open && paper.dataset.listId===id)participants(card);
+        if(paper.open && paper.dataset.listId===id)participants(card,origin);
         return;
       }
       exitOwnerPaper();openShoppingSummary();returningToPaper=id;
@@ -3946,7 +4024,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=432';
+  frame.src='shopping-owner.html?v=433';
   dialog.replaceChildren(frame);
   dialog.showModal();
 }
@@ -4006,10 +4084,10 @@ window.ownerPaperData={
     dialog.dataset.listId=id;
     if(showingLegacyPaper())queueMicrotask(syncSharedShopping);
   },
-  controls(id,mode){
-    if(id!==legacyPaperId())return ownerShoppingCards.controls(id,mode);
+  controls(id,mode,origin){
+    if(id!==legacyPaperId())return ownerShoppingCards.controls(id,mode,origin);
     if(!showingLegacyPaper()||!legacyPaperLoaded)throw Error('Poczekaj na wczytanie wspólnej listy.');
-    if(mode==='members')openShoppingAccess();else openShoppingInvitations();
+    if(mode==='members')openShoppingAccess(null,origin);else openShoppingInvitations();
   },
   source(){exitOwnerPaper();openShoppingSummary();},
   async change(id,change){
@@ -7666,27 +7744,35 @@ button.shopping-item-trash[hidden]{display:none}
 #shoppingInviteDialog h2,#shoppingInviteDialog h3{margin:.3em 0}#shoppingInviteDialog button{min-height:44px;margin:4px 4px 0 0}
 #shoppingInviteDialog label{display:flex;align-items:center;gap:8px;min-height:44px}#shoppingInviteDialog input{width:auto}
 #shoppingInviteDialog [hidden],#shoppingAccessDialog [hidden]{display:none!important}
-#shoppingAccessDialog{box-sizing:border-box;width:min(462px,100%);max-width:100%;max-height:calc(100dvh - 8px);padding:24px 12px 30px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#183f5c;font:16px/1.35 var(--okti-font),system-ui;overflow:auto;overscroll-behavior:contain}
+#shoppingAccessDialog{box-sizing:border-box;width:min(462px,100%);max-width:100%;max-height:calc(100dvh - 8px);padding:24px 12px 30px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#304d44;font:16px/1.35 var(--okti-font),system-ui;overflow:auto;overscroll-behavior:contain}
 #shoppingAccessDialog::backdrop{background:#20282c7a}
+#shoppingAccessDialog[data-note-trip]::backdrop{transition:background-color .35s ease}
+#shoppingAccessDialog[data-note-trip=launch]::backdrop,#shoppingAccessDialog[data-note-trip=return]::backdrop{background-color:transparent}
+@media (prefers-reduced-motion:no-preference){
+  #shoppingAccessDialog[data-note-trip=expand] .access-sheet>:not(.access-paper,.access-tape){animation:access-ink-arrive .36s ease-out both}
+  #shoppingAccessDialog[data-note-trip=return] .access-sheet>:not(.access-paper,.access-tape){animation:access-ink-leave .16s ease-in both}
+  @keyframes access-ink-arrive{0%,25%{opacity:0}100%{opacity:1}}
+  @keyframes access-ink-leave{to{opacity:0}}
+}
 #shoppingAccessDialog .access-sheet{position:relative;isolation:isolate;padding:22px clamp(19px,5.6vw,32px) 25px}
 .access-paper{position:absolute;inset:-1px -2px;width:calc(100% + 4px);height:calc(100% + 2px);z-index:-1;overflow:visible;pointer-events:none;transform:rotate(-.65deg);transform-origin:50% 2%}
-.access-tape{position:absolute;top:-15px;left:50%;width:92px;height:34px;transform:translateX(-50%) rotate(-2.2deg);pointer-events:none}
-#shoppingAccessDialog header{position:relative;border-bottom:1px solid #95b9c9;padding:3px 36px 12px 0}
+.access-tape{position:absolute;top:-15px;left:48%;width:92px;height:34px;transform:translateX(-50%) rotate(-7deg);pointer-events:none}
+#shoppingAccessDialog header{position:relative;border-bottom:1px solid #a8b99a;padding:3px 36px 12px 0}
 #shoppingAccessTitle{margin:4px 0 0;color:inherit;font:400 clamp(1.7rem,7vw,2.15rem)/1.2 'Okti Kalam',cursive;letter-spacing:-.055em;outline:none}
 #shoppingAccessDone{position:absolute;top:-6px;right:-9px;width:44px;height:44px;font:300 28px/1 system-ui}
 #shoppingAccessDone,#shoppingAccessDialog .access-lock{padding:0;background:none;color:inherit;border:0;box-shadow:none}
 #shoppingInviteMembers ul{margin:0;padding:0;list-style:none}
-#shoppingAccessDialog .access-person{display:flex;align-items:center;gap:12px;min-height:65px;border-bottom:1px solid #95b9c9}
-.access-avatar{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:48% 52% 50% 49%;font-size:1.13rem;color:#203e49;background:#f1c5a6}
-.access-avatar.owner{background:#a7c7d7}.access-avatar.sage{background:#b3cab5}
-.access-person strong,.access-person small{display:block;overflow-wrap:anywhere}.access-person strong{font-size:1.15rem;line-height:1.18;font-weight:650}.access-person small{margin-top:3px;color:#425d6c;font-size:.88rem}.access-person small.blocked{color:#844736}
+#shoppingAccessDialog .access-person{display:flex;align-items:center;gap:12px;min-height:65px;border-bottom:1px solid #a8b99a}
+.access-avatar{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:48% 52% 50% 49%;font-size:1.13rem;color:#304d44;background:#f1c5a6}
+.access-avatar.owner{background:#bdd0ae}.access-avatar.sage{background:#b3cab5}
+.access-person strong,.access-person small{display:block;overflow-wrap:anywhere}.access-person strong{font-size:1.15rem;line-height:1.18;font-weight:650}.access-person small{margin-top:3px;color:#435b4c;font-size:.88rem}.access-person small.blocked{color:#844736}
 .access-lock{position:relative;flex:none;display:grid;place-items:center;margin-left:auto;width:68px;height:60px;cursor:pointer;touch-action:manipulation}.access-lock svg{display:block;width:68px;height:58px;overflow:visible}
 .access-lock input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.access-lock:focus-visible,.access-lock:has(input:focus-visible){outline:2px solid #1e5d7e;outline-offset:1px}
-#shoppingInviteMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:20px 0 0;border-radius:12px;border:0;background:#214f70;color:white;font:650 1rem/1.25 var(--okti-font),system-ui}
+.access-lock:focus-visible,.access-lock:has(input:focus-visible){outline:2px solid #385f48;outline-offset:1px}
+#shoppingInviteMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:20px 0 0;border-radius:12px;border:0;background:#365743;color:white;font:650 1rem/1.25 var(--okti-font),system-ui}
 #shoppingInviteMore svg{width:21px;height:21px}
 #shoppingAccessStatus:empty{display:none}#shoppingAccessStatus,#shoppingLegacyAccess,.access-places{font-size:.875rem;margin:10px 0 0}.access-person.is-new{background:#f8eaca55}
-.access-pending{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #95b9c9;font-size:.9rem}.access-pending button{background:none;border:0;text-decoration:underline;color:inherit;min-height:44px}
+.access-pending{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #a8b99a;font-size:.9rem}.access-pending button{background:none;border:0;text-decoration:underline;color:inherit;min-height:44px}
 #shoppingInviteSettings{margin:12px 0}#shoppingInviteSettings summary{cursor:pointer}
 
 #shoppingOwnerActions button{font:inherit;padding:4px 12px;border:1px solid #456881;border-radius:8px;background:#fffcf1;color:inherit}

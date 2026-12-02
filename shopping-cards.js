@@ -534,7 +534,7 @@ function setupShoppingCards() {
       deliveryOptions(card,error.name==='NotAllowedError'&&!retried);
     }finally{if(saving===lock)saving=false;}
   }
-  function participants(card) {
+  function participants(card,origin) {
     const session={
       card,
       async change(member,blocked){
@@ -552,7 +552,7 @@ function setupShoppingCards() {
     };
     shoppingCardAccess=session;
     $('shoppingLegacyAccess').hidden=true;
-    showShoppingAccessSheet();
+    showShoppingAccessSheet(origin);
     if(card.share?.ready){
       api('owner-read',card).then(result=>remember(card.id,result)).then(fresh=>{
         if(shoppingCardAccess!==session||shoppingLockBusy||fresh.share.revision<session.card.share.revision)return;
@@ -665,12 +665,12 @@ function setupShoppingCards() {
       if(card.share?.ready && !card.archived)return remember(id,await api('owner-read',card));
       return card;
     },
-    async controls(id,mode) {
+    async controls(id,mode,origin) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
       if(mode==='members'){
         const paper=$('ownerPaperDialog');
-        if(paper.open && paper.dataset.listId===id)participants(card);
+        if(paper.open && paper.dataset.listId===id)participants(card,origin);
         return;
       }
       exitOwnerPaper();openShoppingSummary();returningToPaper=id;
