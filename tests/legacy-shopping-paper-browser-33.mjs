@@ -81,10 +81,37 @@ try{
   await paper.locator('#rows .row').filter({hasText:'Masło'}).waitFor({state:'detached'});
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
   assert.ok(!(await api('read',{actor})).rows.some(row=>row.text==='Masło'));
-  await button('Zmień nazwę listy').tap();
-  await paper.getByLabel('Nazwa listy').fill('Dom i ogród');await button('Zapisz').tap();
+  const rename=button('Zmień nazwę listy'),titleBox=paper.getByLabel('Nazwa listy',{exact:true});
+  await rename.tap();
+  assert.equal(await titleBox.getAttribute('enterkeyhint'),'done');
+  assert.equal(await button('Zapisz').count(),0);
+  await titleBox.fill('Anulowana nazwa');await paper.locator('#dismiss').tap();
+  await paper.getByRole('heading',{name:'Zakupy rodzinne',exact:true}).waitFor();
+  await page.evaluate(()=>{
+    const change=ownerPaperData.change;
+    window.renames=[];
+    ownerPaperData.change=(id,changeSet)=>{
+      if(changeSet.type==='rename')window.renames.push(changeSet.title);
+      return change.call(ownerPaperData,id,changeSet);
+    };
+  });
+  await rename.tap();
+  await titleBox.fill('Pierwsza nazwa');await titleBox.press('Enter');
+  await paper.getByRole('heading',{name:'Pierwsza nazwa',exact:true}).waitFor();
+  await rename.tap();await titleBox.fill('Druga nazwa');
+  await titleBox.evaluate(el=>el.blur());
+  await paper.getByRole('heading',{name:'Druga nazwa',exact:true}).waitFor();
+  await rename.tap();await titleBox.fill('Dom i ogród');
+  // Simulate a keyboard which retracts while the field keeps focus in the iframe.
+  await page.evaluate(()=>{
+    const viewport=window.visualViewport,height=viewport.height;
+    Object.defineProperty(viewport,'height',{configurable:true,value:height-270});
+    viewport.dispatchEvent(new Event('resize'));
+    delete viewport.height;viewport.dispatchEvent(new Event('resize'));
+  });
   await paper.getByRole('heading',{name:'Dom i ogród'}).waitFor();
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
+  assert.deepEqual(await page.evaluate(()=>window.renames),['Pierwsza nazwa','Druga nazwa','Dom i ogród']);
   assert.equal((await api('read',{actor})).title,'Dom i ogród');
   assert.equal((await api('invite-info',{invite})).available,true,'existing unspent seat survives');
   await paper.locator('#people').tap();await page.locator('#shoppingAccessDialog[open]').getByText('Zosia',{exact:true}).waitFor();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.422</title>
+<title>Mój Planer — test integracji 33.423</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,7 +242,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.422</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.422</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.422-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.423</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.423</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.02.33.423-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -387,7 +387,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.422-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.02.33.423-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -3234,6 +3234,88 @@ async function sendShoppingLink(){
 }
 
 // BEGIN OWNER SHOPPING CARDS
+// Both the installed shopping sheet and the catalog edit the same title.
+// Some phone keyboards finish editing by dismissing the keyboard without submitting the form.
+function editShoppingTitle(container, original, save, closeEditor) {
+  const doc=container.ownerDocument, win=doc.defaultView;
+  const dialog=container.closest('dialog'), form=doc.createElement('form');
+  const line=doc.createElement('div'), input=doc.createElement('input');
+  line.className='formline';
+  input.type='text';input.value=original;input.maxLength=80;
+  input.setAttribute('aria-label','Nazwa listy');input.enterKeyHint='done';
+  line.append(input);form.append(line);container.prepend(form);
+
+  const error=doc.createElement('p');
+  error.setAttribute('role','alert');error.hidden=true;form.append(error);
+  let saving=false,composing=false,leaving=false;
+  const listeners=new win.AbortController(), options={signal:listeners.signal};
+  const viewport=win.top.visualViewport;
+  let height=viewport?.height, width=viewport?.width, keyboardSeen=false;
+
+  function active(){
+    return !listeners.signal.aborted && form.isConnected && (!dialog || dialog.open);
+  }
+  function done(){
+    if(!active())return;
+    form.remove();closeEditor?.();
+  }
+  function showError(message){
+    error.textContent=message;
+    error.hidden=false;
+  }
+  async function finish(){
+    if(!active() || saving || composing || doc.hidden)return;
+    const value=input.value.trim();
+    if(!value || value===original){done();return;}
+    saving=true;
+    input.readOnly=true;
+    error.hidden=true;
+    try{
+      if(await save(value,showError)!==false)done();
+    }catch(reason){
+      showError(reason?.message||'Nie udało się zmienić nazwy. Spróbuj ponownie.');
+    }finally{input.readOnly=false;saving=false;}
+  }
+  form.onsubmit=event=>{event.preventDefault();finish();};
+  input.oncompositionstart=()=>{composing=true;};
+  input.oncompositionend=()=>{composing=false;};
+  input.onkeydown=event=>{
+    if(event.key==='Escape')leaving=true;
+    if(event.key==='Enter' && !composing && !event.isComposing && event.keyCode!==229){
+      event.preventDefault();finish();
+    }
+  };
+  doc.addEventListener('pointerdown',event=>{
+    leaving=event.target===dialog || (!form.contains(event.target) &&
+      !!event.target.closest('button,a,input,summary,[role="button"]'));
+  },{...options,capture:true});
+  input.onfocus=()=>{leaving=false;};
+  input.onblur=event=>{
+    if(!event.relatedTarget && !leaving){
+      win.setTimeout(()=>{if(!leaving && doc.hasFocus())finish();},0);
+    }
+  };
+  // Only a keyboard-sized shrink followed by a return to the original height
+  // counts as Done. Ignore rotation, zoom and changes to browser toolbars.
+  viewport?.addEventListener('resize',()=>{
+    if(!active() || doc.activeElement!==input || !doc.hasFocus() || leaving || viewport.scale!==1)return;
+    if(Math.abs(viewport.width-width)>3){
+      width=viewport.width;height=viewport.height;keyboardSeen=false;return;
+    }
+    const loss=height-viewport.height;
+    if(loss>=120)keyboardSeen=true;
+    if(keyboardSeen && loss<=45){keyboardSeen=false;finish();}
+  },options);
+  const observer=new win.MutationObserver(()=>{if(!form.isConnected)cleanup();});
+  function cleanup(){
+    listeners.abort();observer.disconnect();
+  }
+  observer.observe(container,{childList:true});
+  dialog?.addEventListener('close',()=>{if(!dialog.open)cleanup();},options);
+  win.addEventListener('pagehide',cleanup,options);
+  input.focus();input.select();
+}
+
 // Owner-side cards. Only selected product labels cross from the planner
 // into this store. Existing shared-list sessions and credentials live separately.
 function setupShoppingCards() {
@@ -3359,13 +3441,14 @@ function setupShoppingCards() {
   }
 
   async function commit(operation) {
-    if (saving) return;
+    if (saving) return false;
     saving = operation;
     const expectedPage = page;
     actions.inert = content.inert = true;
     try {
       const card = await operation();
       if (page === expectedPage) showCard(card);
+      return true;
     } catch (error) {
       if (page === expectedPage) message.textContent = error instanceof Error ? error.message : 'Nie udało się zapisać kartki. Spróbuj ponownie.';
     } finally {
@@ -3772,7 +3855,8 @@ function setupShoppingCards() {
     add.setAttribute('aria-label','Dodaj produkt');
     button(actions, 'Zmień nazwę', () => {
       if (content.querySelector('form')) return;
-      inputForm('Nazwa listy',card.title,80,'Zapisz',title => update({type:'rename',title}));
+      editShoppingTitle(content,card.title,
+        title=>commit(()=>changeProduct(card.id,{type:'rename',title})));
     });
     button(actions,'Udostępnij',()=>startSharing(card));
     if(card.share?.ready)button(actions,'Uczestnicy',()=>runShare(async()=>remember(card.id,await api('owner-read',card)),participants));
@@ -3842,7 +3926,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=422';
+  frame.src='shopping-owner.html?v=423';
   dialog.replaceChildren(frame);
   dialog.showModal();
 }

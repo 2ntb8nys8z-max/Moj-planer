@@ -17,10 +17,10 @@ function peopleLabel(c){
   const names=(c.members||[]).filter(p=>!p.revoked).map(p=>p.nick);
   return names.length?'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...names]):'Lista wspólna · Robert';
 }
-async function run(fn){
-  if(busy)return;
+async function run(fn,reportError=notice){
+  if(busy)return false;
   changeVersion++;busy=true;document.body.setAttribute('aria-busy','true');
-  try{await fn();}catch(error){notice(error.message||'Nie udało się zapisać zmiany.');}
+  try{await fn();return true;}catch(error){reportError(error.message||'Nie udało się zapisać zmiany.');return false;}
   finally{busy=false;document.body.removeAttribute('aria-busy');}
 }
 function update(next){
@@ -686,7 +686,11 @@ $('editTitle').onchange=e=>{
   const c=card();
   if(!c||c.loading||c.archived||busy)return;
   pulse(10,e);
-  form('Zmień nazwę','Nazwa listy',c.title,'Zapisz',80,title=>mutate({type:'rename',title}));
+  const container=panel('Zmień nazwę');
+  window.parent.editShoppingTitle(container,c.title,(title,reportError)=>run(async()=>{
+    await data.change(c.id,{type:'rename',title});
+    await reload();
+  },reportError),close);
 };
 $('choose').onclick=()=>choose();$('more').onclick=more;$('people').onclick=members;
 $('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));

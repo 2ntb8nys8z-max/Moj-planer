@@ -1,3 +1,85 @@
+// Both the installed shopping sheet and the catalog edit the same title.
+// Some phone keyboards finish editing by dismissing the keyboard without submitting the form.
+function editShoppingTitle(container, original, save, closeEditor) {
+  const doc=container.ownerDocument, win=doc.defaultView;
+  const dialog=container.closest('dialog'), form=doc.createElement('form');
+  const line=doc.createElement('div'), input=doc.createElement('input');
+  line.className='formline';
+  input.type='text';input.value=original;input.maxLength=80;
+  input.setAttribute('aria-label','Nazwa listy');input.enterKeyHint='done';
+  line.append(input);form.append(line);container.prepend(form);
+
+  const error=doc.createElement('p');
+  error.setAttribute('role','alert');error.hidden=true;form.append(error);
+  let saving=false,composing=false,leaving=false;
+  const listeners=new win.AbortController(), options={signal:listeners.signal};
+  const viewport=win.top.visualViewport;
+  let height=viewport?.height, width=viewport?.width, keyboardSeen=false;
+
+  function active(){
+    return !listeners.signal.aborted && form.isConnected && (!dialog || dialog.open);
+  }
+  function done(){
+    if(!active())return;
+    form.remove();closeEditor?.();
+  }
+  function showError(message){
+    error.textContent=message;
+    error.hidden=false;
+  }
+  async function finish(){
+    if(!active() || saving || composing || doc.hidden)return;
+    const value=input.value.trim();
+    if(!value || value===original){done();return;}
+    saving=true;
+    input.readOnly=true;
+    error.hidden=true;
+    try{
+      if(await save(value,showError)!==false)done();
+    }catch(reason){
+      showError(reason?.message||'Nie udało się zmienić nazwy. Spróbuj ponownie.');
+    }finally{input.readOnly=false;saving=false;}
+  }
+  form.onsubmit=event=>{event.preventDefault();finish();};
+  input.oncompositionstart=()=>{composing=true;};
+  input.oncompositionend=()=>{composing=false;};
+  input.onkeydown=event=>{
+    if(event.key==='Escape')leaving=true;
+    if(event.key==='Enter' && !composing && !event.isComposing && event.keyCode!==229){
+      event.preventDefault();finish();
+    }
+  };
+  doc.addEventListener('pointerdown',event=>{
+    leaving=event.target===dialog || (!form.contains(event.target) &&
+      !!event.target.closest('button,a,input,summary,[role="button"]'));
+  },{...options,capture:true});
+  input.onfocus=()=>{leaving=false;};
+  input.onblur=event=>{
+    if(!event.relatedTarget && !leaving){
+      win.setTimeout(()=>{if(!leaving && doc.hasFocus())finish();},0);
+    }
+  };
+  // Only a keyboard-sized shrink followed by a return to the original height
+  // counts as Done. Ignore rotation, zoom and changes to browser toolbars.
+  viewport?.addEventListener('resize',()=>{
+    if(!active() || doc.activeElement!==input || !doc.hasFocus() || leaving || viewport.scale!==1)return;
+    if(Math.abs(viewport.width-width)>3){
+      width=viewport.width;height=viewport.height;keyboardSeen=false;return;
+    }
+    const loss=height-viewport.height;
+    if(loss>=120)keyboardSeen=true;
+    if(keyboardSeen && loss<=45){keyboardSeen=false;finish();}
+  },options);
+  const observer=new win.MutationObserver(()=>{if(!form.isConnected)cleanup();});
+  function cleanup(){
+    listeners.abort();observer.disconnect();
+  }
+  observer.observe(container,{childList:true});
+  dialog?.addEventListener('close',()=>{if(!dialog.open)cleanup();},options);
+  win.addEventListener('pagehide',cleanup,options);
+  input.focus();input.select();
+}
+
 // Owner-side cards. Only selected product labels cross from the planner
 // into this store. Existing shared-list sessions and credentials live separately.
 function setupShoppingCards() {
@@ -123,13 +205,14 @@ function setupShoppingCards() {
   }
 
   async function commit(operation) {
-    if (saving) return;
+    if (saving) return false;
     saving = operation;
     const expectedPage = page;
     actions.inert = content.inert = true;
     try {
       const card = await operation();
       if (page === expectedPage) showCard(card);
+      return true;
     } catch (error) {
       if (page === expectedPage) message.textContent = error instanceof Error ? error.message : 'Nie udało się zapisać kartki. Spróbuj ponownie.';
     } finally {
@@ -536,7 +619,8 @@ function setupShoppingCards() {
     add.setAttribute('aria-label','Dodaj produkt');
     button(actions, 'Zmień nazwę', () => {
       if (content.querySelector('form')) return;
-      inputForm('Nazwa listy',card.title,80,'Zapisz',title => update({type:'rename',title}));
+      editShoppingTitle(content,card.title,
+        title=>commit(()=>changeProduct(card.id,{type:'rename',title})));
     });
     button(actions,'Udostępnij',()=>startSharing(card));
     if(card.share?.ready)button(actions,'Uczestnicy',()=>runShare(async()=>remember(card.id,await api('owner-read',card)),participants));

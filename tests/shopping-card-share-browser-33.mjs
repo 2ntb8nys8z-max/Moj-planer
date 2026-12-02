@@ -52,6 +52,14 @@ try {
   const panel=page.locator('#shoppingCardPanel');
   const button=name=>panel.getByRole('button',{name,exact:true});
   await panel.getByRole('button',{name:/Wyjazd/}).click();
+  await button('Zmień nazwę').click();
+  const renameBox=panel.getByLabel('Nazwa listy',{exact:true});
+  assert.equal(await button('Zapisz').count(),0);
+  await renameBox.fill('Na wyjazd');await renameBox.press('Enter');
+  await panel.getByRole('heading',{name:'Na wyjazd',exact:true}).waitFor();
+  await button('Zmień nazwę').click();await renameBox.fill('Wyjazd');
+  await renameBox.evaluate(input=>input.blur());
+  await panel.getByRole('heading',{name:'Wyjazd',exact:true}).waitFor();
   await button('Udostępnij').click();
   await panel.getByRole('heading',{name:'Ile osób chcesz zaprosić?'}).waitFor();
   assert.equal(await panel.locator('output').textContent(),'3');
