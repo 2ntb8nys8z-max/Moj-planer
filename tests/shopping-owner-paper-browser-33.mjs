@@ -77,7 +77,14 @@ try{
   const size=await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]);
   assert.ok(size[1]>size[0]);assert.equal(await paper.locator('.underlay').count(),0);
   await button('Dodaj').click();await paper.getByLabel('Nazwa produktu').fill('Mleko');await paper.locator('form button').click();
-  await paper.locator('#rows').getByText('Mleko').click();
+  const milk=paper.getByRole('checkbox',{name:'Mleko',exact:true});
+  await paper.locator('#rows').getByText('Mleko').tap();
+  const milkRow=paper.locator('#rows .row').filter({hasText:'Mleko'});
+  const milkBox=await milkRow.boundingBox();
+  await page.touchscreen.tap(milkBox.x+milkBox.width-12,milkBox.y+milkBox.height/2);
+  assert.equal(await milk.isChecked(),false,'short taps on the name and empty space leave the product pending');
+  assert.equal(await paper.locator('.paper-bin').count(),0);
+  await milk.tap();
   await paper.locator('#bought .row').waitFor({state:'attached'});
   assert.equal(await paper.locator('#bought').getByText('Mleko').isVisible(),true,'first purchase is shown automatically');
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -85,7 +92,10 @@ try{
     const source=paper.locator(restoring?'#bought .row':'#rows .row').filter({hasText:'Herbata'});
     const label=paper.locator('#boughtLabel');
     const labelStart=await label.evaluate(el=>el.getBoundingClientRect().top);
-    await source.tap();
+    await source.locator('.name').tap();
+    const square=source.getByRole('checkbox');
+    assert.equal(await square.isChecked(),restoring,'tapping the name in either section leaves its state alone');
+    await square.tap();
     const drawing=paper.locator(restoring?'.is-unmarking .tick':'.is-marking .tick');
     await drawing.waitFor({state:'attached'});
     await drawing.evaluate(el=>new Promise((resolve,reject)=>{
@@ -129,7 +139,7 @@ try{
   await checkPurchaseMotion(false);await checkPurchaseMotion(true);
   await page.emulateMedia({reducedMotion:'reduce'});
   await menu();await button('＋ Nowa lista wspólna').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
-  await button('Dalej').click();await paper.getByLabel(/Herbata/).check();
+  await button('Dalej').click();await paper.locator('#panel').getByLabel(/Herbata/).check();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await button('Utwórz z zaznaczonymi').click();
   await checkArrival();
@@ -210,11 +220,11 @@ try{
     win.shoppingPulses=[];
     Object.defineProperty(win.navigator,'vibrate',{configurable:true,value:ms=>{win.shoppingPulses.push(ms);return true;}});
   });
-  await sendTouch('touchStart',teaRect.x+30,teaRect.y+teaRect.height/2);
+  await sendTouch('touchStart',teaRect.x+teaRect.width-20,teaRect.y+teaRect.height/2);
   const bin=button('Usuń produkt: Herbata');
   await bin.waitFor();
   await sendTouch('touchEnd');
-  assert.equal(await tea.getAttribute('aria-pressed'),'false','holding reveals the bin without buying');
+  assert.equal(await tea.getByRole('checkbox').isChecked(),false,'releasing over the newly revealed bin leaves the product pending');
   await bin.tap();await paper.getByText('Lista jest pusta.').waitFor();
   const pulses=await sheet.evaluate(el=>{
     const win=el.ownerDocument.defaultView;
@@ -251,7 +261,7 @@ try{
   assert.ok(await last.evaluate(row=>row.getBoundingClientRect().bottom<=document.getElementById('paperContent').getBoundingClientRect().bottom+2));
   await paper.locator('#paperContent').evaluate(el=>el.scrollTop=0);
   for(let i=1;i<=3;i++){
-    await paper.locator('#bought').getByText('Produkt '+i,{exact:true}).click();
+    await paper.locator('#bought').getByRole('checkbox',{name:'Produkt '+i,exact:true}).click();
     await paper.locator('#rows').getByText('Produkt '+i,{exact:true}).waitFor();
   }
   const mixedVisible=await visibleBought();
@@ -262,10 +272,10 @@ try{
   await page.setViewportSize({width:390,height:844});
   assert.equal(await visibleBought(),mixedVisible);
   await paper.locator('#boughtLabel').click();
-  await paper.locator('#rows').getByText('Produkt 1',{exact:true}).click();
+  await paper.locator('#rows').getByRole('checkbox',{name:'Produkt 1',exact:true}).click();
   await paper.locator('#boughtLabel').getByText('Kupione (22)').waitFor();
   assert.ok(await paper.locator('#bought').isHidden(),'manual fold survives a mixed-list update');
-  for(let i=2;i<=3;i++)await paper.locator('#rows').getByText('Produkt '+i,{exact:true}).click();
+  for(let i=2;i<=3;i++)await paper.locator('#rows').getByRole('checkbox',{name:'Produkt '+i,exact:true}).click();
   await paper.locator('#boughtLabel').getByText('Kupione (24)').waitFor();
   assert.equal(await visibleBought(),initiallyVisible,'finishing the last pending row shows purchases again');
   assert.deepEqual(await sheet.evaluate(e=>[e.offsetWidth,e.offsetHeight]),size);
@@ -414,7 +424,7 @@ try{
   const touched=await purchased.nth(1).elementHandle();
   await touched.scrollIntoViewIfNeeded();
   const rect=await touched.boundingBox(),x=Math.round(rect.x+30),y=Math.round(rect.y+22);
-  await purchased.first().tap();
+  await purchased.first().getByRole('checkbox').tap();
   await sendTouch('touchStart',x,y);
   await sendTouch('touchMove',x+30,y);
   await touched.waitForElementState('hidden');
@@ -489,6 +499,29 @@ try{
   assert.equal(await title.textContent(),'Do warzywniaka');
   await paper.locator('#choose').tap();
   await paper.locator('#panel').waitFor();
+  // Exercise the alternate hit targets used by touch browsers with native switches.
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined});
+    if(!('switch' in HTMLInputElement.prototype))Object.defineProperty(HTMLInputElement.prototype,'switch',{configurable:true,value:false});
+  });
+  await page.reload();await permissions.dismissInitialPermissions(page);
+  await page.evaluate(()=>addIdea({text:'Test dotyku',list:{type:'shopping',items:['Szczypiorek']}}));
+  await page.locator('#phoneShopping').tap();
+  const nativeItem=paper.locator('#sheet .paper-product').filter({hasText:'Szczypiorek'});
+  const nativeSquare=nativeItem.getByRole('checkbox');
+  const nativeHold=nativeItem.locator('.row-touch');
+  await nativeHold.tap();
+  assert.equal(await nativeSquare.isChecked(),false);
+  await nativeSquare.tap();
+  await paper.locator('#bought').getByRole('checkbox',{name:'Szczypiorek'}).waitFor();
+  const hit=await nativeHold.boundingBox();
+  await sendTouch('touchStart',hit.x+hit.width-18,hit.y+hit.height/2);
+  const nativeBin=button('Usuń produkt: Szczypiorek');
+  await nativeBin.waitFor();
+  await sendTouch('touchEnd');
+  assert.equal(await nativeSquare.isChecked(),true,'a hold on a purchased row leaves it purchased');
+  await nativeBin.tap();
+  await nativeItem.waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
   console.log('Owner shopping sheet: private writes, selected copy, fixed portrait dimensions, left-side arrival and settling curl, layers, menu and pointer page turn, real invitation handler, archive and reload passed.');
 } finally{await browser.close();await service.close();}

@@ -71,11 +71,15 @@ try{
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.deepEqual(await size(),privateSize);
   assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Zosia)').isVisible());
-  assert.ok(await paper.locator('#bought .row').filter({hasText:'Herbata'}).isDisabled());
+  assert.ok(await paper.locator('#bought').getByRole('checkbox',{name:'Herbata'}).isDisabled());
   assert.equal((await api('read',{},true)).revision,initial.revision,'merely opening the sheet must not republish it');
   await button('Dodaj').tap();await paper.getByLabel('Nazwa produktu').fill('Oliwa');await paper.locator('form button').tap();
   await paper.locator('#rows').getByText('Oliwa').waitFor();
-  await paper.locator('#rows').getByText('Chleb').tap();
+  const bread=paper.locator('#rows .row').filter({hasText:'Chleb'});
+  await bread.locator('.sig').tap();
+  await bread.locator('.name').tap();
+  assert.equal(await bread.getByRole('checkbox').isChecked(),false);
+  await bread.getByRole('checkbox').tap();
   await paper.locator('#bought .row').filter({hasText:'Chleb'}).waitFor();
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
   const guestView=await api('read',{actor});
@@ -87,7 +91,7 @@ try{
   await paper.locator('#bought .row').filter({hasText:'Oliwa'}).getByText('(Zosia)').waitFor();
   const butter=paper.locator('#rows .row').filter({hasText:'Masło'});
   await butter.click({delay:620});
-  assert.equal(await butter.getAttribute('aria-pressed'),'false');
+  assert.equal(await butter.getByRole('checkbox').isChecked(),false);
   await button('Usuń produkt: Masło').tap();
   await paper.locator('#rows .row').filter({hasText:'Masło'}).waitFor({state:'detached'});
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);
