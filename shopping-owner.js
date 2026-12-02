@@ -136,39 +136,32 @@ function pulse(ms,event){
   }
 }
 const nativeRowTouch=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
+const touchLabel=nativeRowTouch || (navigator.maxTouchPoints>0 && CSS.supports('-webkit-touch-callout','none'));
 let binRow=null;
-function resetRowTouch(row){
-  const surface=row.querySelector('.row-touch');
-  if(surface){
-    surface.removeAttribute('switch');
-    surface.type='button';
-    surface.value='';
-  }
-}
 function hideProductBin(){
   if(!binRow)return;
   binRow.querySelector('.paper-bin')?.remove();
-  resetRowTouch(binRow);
+  binRow.querySelector('.hold-switch')?.remove();
   binRow.style.removeProperty('--resting-row-height');
   binRow.classList.remove('has-bin');
   binRow=null;
 }
 function revealProductBin(row){
-  if(binRow===row)return row.querySelector('.paper-bin input');
+  if(binRow===row)return row.querySelector('.paper-bin');
   hideProductBin();
   binRow=row;
   row.style.setProperty('--resting-row-height',row.offsetHeight+'px');
   row.classList.add('has-bin');
-  const label=node('label',undefined,'paper-bin'),touch=node('input',undefined,'paper-action-touch');
-  touch.type='checkbox';touch.setAttribute('switch','');touch.setAttribute('role','button');
-  touch.setAttribute('aria-label','Usuń produkt: '+row.querySelector('.name').textContent);
-  label.append($('trashArtwork').content.cloneNode(true),touch);
-  row.append(label);
-  touch.onchange=e=>{
+  const button=node('button',undefined,'paper-bin');
+  button.type='button';
+  button.setAttribute('aria-label','Usuń produkt: '+row.querySelector('.name').textContent);
+  button.append($('trashArtwork').content.cloneNode(true));
+  row.append(button);
+  button.onclick=e=>{
     if(binRow!==row||busy)return;
     run(()=>row.removeProduct(e));
   };
-  return touch;
+  return button;
 }
 document.addEventListener('pointerdown',e=>{
   if(binRow&&!busy&&!e.target.closest('.paper-bin'))hideProductBin();
@@ -181,7 +174,7 @@ document.addEventListener('keydown',e=>{
   }
 },true);
 async function removeProduct(c,item,row,event){
-  const button=row.querySelector('.paper-bin input');
+  const button=row.querySelector('.paper-bin');
   button.disabled=true;
   const name=row.querySelector('.name');
   let flight,collapse;
@@ -205,7 +198,7 @@ async function removeProduct(c,item,row,event){
       await flight.finished.catch(()=>{});
     }
     if(card()?.id!==c.id||!row.isConnected)return;
-    pulse(34,event);
+    pulse(10,event);
     if(!reducedMotion.matches && row.animate){
       row.style.overflow='hidden';
       collapse=row.animate([{height:row.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],
@@ -269,12 +262,10 @@ function paintList(c,field,interactive){
       const wrap=node('div',undefined,'paper-product');
       if(check.disabled)wrap.tabIndex=0;
       wrap.append(row);destination.append(wrap);
-      if(nativeRowTouch){
-        // Keep the original touch target when arming native switch feedback on a hold.
-        const surface=node('input',undefined,'paper-action-touch row-touch');
-        surface.type='button';surface.value='';surface.tabIndex=-1;
+      if(touchLabel){
+        // Keep the finger on an empty label, away from selectable ink and form inputs.
+        const surface=node('label',undefined,'paper-action-touch row-touch');
         surface.setAttribute('aria-hidden','true');
-        surface.onchange=()=>resetRowTouch(wrap);
         wrap.append(surface);
       }
       wrap.onkeydown=e=>{
@@ -524,9 +515,12 @@ function startSwipe(source,id,point,event) {
       revealProductBin(row);
       swipe.held=true;
       const surface=event.target.closest('.row-touch');
-      if(surface){
-        surface.type='checkbox';surface.setAttribute('switch','');surface.checked=false;
-      }else pulse(22,event);
+      if(nativeRowTouch && surface){
+        const feedback=node('input',undefined,'hold-switch');
+        feedback.type='checkbox';feedback.setAttribute('switch','');feedback.tabIndex=-1;
+        feedback.onchange=()=>feedback.remove();
+        surface.append(feedback);
+      }else pulse(8,event);
     },500);
   }
 }
@@ -672,14 +666,19 @@ document.addEventListener('visibilitychange',()=>{ if (document.hidden) cancelSw
 document.addEventListener('click',event=>{
   if (suppressTap && (event.detail !== 0 || event.pointerType === 'touch')) {
     suppressTap = false;
-    // Only the original passive switch may finish a hold. A newly revealed
+    // Only the label under the finger may finish the native hold. A newly revealed
     // bin under the finger must wait for a separate tap.
     if(event.target.matches('.row-touch') && binRow?.contains(event.target))return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }
 },true);
-sheet.addEventListener('contextmenu',event=>{ if (swipe) event.preventDefault(); });
+sheet.addEventListener('selectstart',event=>{
+  if(event.composedPath().some(node=>node.classList?.contains('paper-product')))event.preventDefault();
+});
+sheet.addEventListener('contextmenu',event=>{
+  if(swipe || event.target.closest('.paper-product'))event.preventDefault();
+});
 
 function choose(archived=false){
   panel(archived?'Archiwum':'Wybierz listę');

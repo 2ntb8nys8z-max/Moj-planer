@@ -106,7 +106,9 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .row,.paper-product{--check-width:40px}
 .product-check{position:relative;display:grid;place-items:center;flex:0 0 var(--check-width);height:43px;margin:0 -6px;-webkit-tap-highlight-color:transparent}
 .product-check input:disabled,.row-touch{cursor:default}
-.paper-product>.row-touch{appearance:none;-webkit-appearance:none;border:0;background:transparent;left:calc(var(--check-width) - 6px);width:calc(100% - var(--check-width) + 6px)}
+.paper-product *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.paper-product .hold-switch{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.paper-product>.row-touch{touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;left:calc(var(--check-width) - 6px);width:calc(100% - var(--check-width) + 6px)}
 .product-check:has(input:enabled:active) .box{filter:drop-shadow(0 0 2px #6b91af80)}
 .paper-product.has-bin{z-index:1;transform:translateY(-1px) scale(1.03)}
 .paper-product.has-bin::before{

@@ -225,7 +225,7 @@ try{
   await sendTouch('touchStart',teaRect.x+teaRect.width-20,teaRect.y+teaRect.height/2);
   const bin=button('Usuń produkt: Herbata');
   await bin.waitFor();
-  assert.deepEqual(await tea.evaluate(el=>el.ownerDocument.defaultView.shoppingPulses),[22],'the hold pulse coincides with the bin while the finger is still down');
+  assert.deepEqual(await tea.evaluate(el=>el.ownerDocument.defaultView.shoppingPulses),[8],'the hold pulse coincides with the bin while the finger is still down');
   await sendTouch('touchEnd');
   assert.equal(await tea.getByRole('checkbox').isChecked(),false,'releasing over the newly revealed bin leaves the product pending');
   await bin.tap();await paper.getByText('Lista jest pusta.').waitFor();
@@ -234,7 +234,7 @@ try{
     delete win.navigator.vibrate;
     return win.shoppingPulses;
   });
-  assert.deepEqual(pulses,[22,34],'hold and confirmation request distinct feedback');
+  assert.deepEqual(pulses,[8,10],'hold and confirmation request distinct feedback');
   await more();await button('Zamknij listę').click();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   assert.equal(await paper.locator('.underlay').count(),0);
@@ -513,7 +513,13 @@ try{
   const nativeItem=paper.locator('#sheet .paper-product').filter({hasText:'Szczypiorek'});
   const nativeSquare=nativeItem.getByRole('checkbox');
   const nativeHold=nativeItem.locator('.row-touch');
-  assert.equal(await nativeHold.evaluate(el=>el.type),'button','a quick tap has no linked native switch');
+  assert.ok(await nativeHold.evaluate(el=>el.tagName==='LABEL'&&!el.control&&!el.textContent),'the touch target is empty and non-editable');
+  const selection=await nativeItem.locator('.name').evaluate(el=>({
+    style:getComputedStyle(el).userSelect,
+    cancelled:!el.firstChild.dispatchEvent(new Event('selectstart',{bubbles:true,cancelable:true})),
+    calloutCancelled:!el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
+  }));
+  assert.deepEqual(selection,{style:'none',cancelled:true,calloutCancelled:true});
   await nativeHold.tap();
   assert.equal(await nativeSquare.isChecked(),false);
   const cancelHit=await nativeHold.boundingBox();
@@ -521,7 +527,7 @@ try{
   await nativeItem.locator('.paper-bin').waitFor();
   await sendTouch('touchCancel');
   await nativeItem.locator('.paper-bin').waitFor({state:'detached'});
-  assert.equal(await nativeHold.evaluate(el=>el.type),'button','a cancelled hold disarms native feedback');
+  assert.equal(await nativeHold.evaluate(el=>el.control),null,'a cancelled hold disarms native feedback');
   await nativeSquare.tap();
   await paper.locator('#bought').getByRole('checkbox',{name:'Szczypiorek'}).waitFor();
   const hit=await nativeHold.boundingBox();
@@ -532,12 +538,12 @@ try{
   const nativeBin=button('Usuń produkt: Szczypiorek');
   await sendTouch('touchStart',hit.x+hit.width/2,hit.y+hit.height/2);
   await nativeBin.waitFor();
-  assert.ok(await nativeHold.evaluate(el=>el.type==='checkbox'&&el.hasAttribute('switch')),'only a recognised hold arms the native switch');
+  assert.ok(await nativeHold.evaluate(el=>el.control?.hasAttribute('switch')&&getComputedStyle(el.control).pointerEvents==='none'),'only a recognised hold arms the native switch');
   await sendTouch('touchEnd');
   assert.equal(await nativeHold.getAttribute('data-toggles'),'1','a stationary trusted release reaches the feedback switch');
-  assert.equal(await nativeHold.evaluate(el=>el.type),'button','the native feedback switch is disarmed after release');
+  assert.equal(await nativeHold.evaluate(el=>el.control),null,'the native feedback switch is disarmed after release');
   await nativeHold.tap();
-  assert.equal(await nativeHold.evaluate(el=>el.type),'button','dismissing the bin with a short tap is silent');
+  assert.equal(await nativeHold.evaluate(el=>el.control),null,'dismissing the bin with a short tap is silent');
   assert.equal(await nativeHold.getAttribute('data-toggles'),'1');
   await sendTouch('touchStart',hit.x+hit.width-18,hit.y+hit.height/2);
   await nativeBin.waitFor();
