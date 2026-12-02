@@ -89,9 +89,33 @@ try{
   const oil=guestView.rows.find(row=>row.text==='Oliwa');
   await api('mark',{actor,keys:[oil.key],done:true,revision:guestView.revision});
   await paper.locator('#bought .row').filter({hasText:'Oliwa'}).getByText('(Zosia)').waitFor();
+  const boughtOil=paper.locator('#bought .paper-product').filter({hasText:'Oliwa'});
+  assert.equal(await boughtOil.locator('.sig:visible').count(),2);
+  await boughtOil.locator('.name').click({delay:620});
+  await boughtOil.locator('.paper-bin').waitFor();
+  assert.equal(await boughtOil.locator('.sig:visible').count(),0,'both author and buyer disappear in delete mode');
+  await paper.locator('#pendingHeading').tap();
+  assert.equal(await boughtOil.locator('.sig:visible').count(),2,'dismissing restores both signatures');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const butter=paper.locator('#rows .row').filter({hasText:'Masło'});
   await butter.click({delay:620});
   assert.equal(await butter.getByRole('checkbox').isChecked(),false);
+  const butterBin=paper.locator('.paper-product.has-bin .paper-bin');
+  await butterBin.waitFor();
+  assert.equal(await butter.locator('.sig:visible').count(),0,'Zosia gives way to the bin');
+  assert.ok(await butter.locator('.name').isVisible());
+  const artwork=await butterBin.evaluate(async el=>{
+    const lid=el.querySelector('.bin-lid'),arrow=el.querySelector('.bin-arrow');
+    await Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished));
+    const shaft=arrow.children[5],end=shaft.getTotalLength();
+    const tip=shaft.getPointAtLength(end),before=shaft.getPointAtLength(end-1);
+    const mouth=el.querySelector('.bin-mouth'),level=mouth.cy.baseVal.value;
+    const projected=new DOMPoint(tip.x+(tip.x-before.x)*(level-tip.y)/(tip.y-before.y),level);
+    return {tilt:new DOMMatrix(getComputedStyle(lid).transform).b,
+      stroke:getComputedStyle(arrow.firstElementChild).animationName,
+      inBin:tip.y<level-mouth.ry.baseVal.value && mouth.isPointInFill(projected)};
+  });
+  assert.ok(artwork.tilt>.5&&artwork.inBin&&artwork.stroke==='bin-arrow-stroke','the lid opens at reveal and the drawn arrow points into the mouth');
   await button('Usuń produkt: Masło').tap();
   await paper.locator('#rows .row').filter({hasText:'Masło'}).waitFor({state:'detached'});
   await page.waitForFunction(()=>!legacyPaperDirty&&!shoppingSyncBusy);

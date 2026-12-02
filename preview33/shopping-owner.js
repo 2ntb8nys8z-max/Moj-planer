@@ -140,6 +140,8 @@ let binRow=null;
 function hideProductBin(){
   if(!binRow)return;
   binRow.querySelector('.paper-bin')?.remove();
+  binRow.querySelector('.row-touch')?.replaceChildren();
+  binRow.style.removeProperty('--resting-row-height');
   binRow.classList.remove('has-bin');
   binRow=null;
 }
@@ -147,6 +149,7 @@ function revealProductBin(row){
   if(binRow===row)return row.querySelector('.paper-bin input');
   hideProductBin();
   binRow=row;
+  row.style.setProperty('--resting-row-height',row.offsetHeight+'px');
   row.classList.add('has-bin');
   const label=node('label',undefined,'paper-bin'),touch=node('input',undefined,'paper-action-touch');
   touch.type='checkbox';touch.setAttribute('switch','');touch.setAttribute('role','button');
@@ -253,12 +256,10 @@ function paintList(c,field,interactive){
       if(check.disabled)wrap.tabIndex=0;
       wrap.append(row);destination.append(wrap);
       if(nativeRowTouch){
-        const touch=node('input',undefined,'paper-action-touch row-touch');
-        touch.type='checkbox';touch.setAttribute('switch','');touch.tabIndex=-1;
-        touch.setAttribute('aria-hidden','true');
-        // WebKit supplies hold feedback on release through this passive switch.
-        touch.onclick=e=>{if(binRow!==wrap)e.preventDefault();};
-        wrap.append(touch);
+        // This label has no control on a short tap. Only an accepted hold arms it.
+        const surface=node('label',undefined,'paper-action-touch row-touch');
+        surface.setAttribute('aria-hidden','true');
+        wrap.append(surface);
       }
       wrap.onkeydown=e=>{
         if(e.key==='Delete'||(e.key==='F10'&&e.shiftKey)){
@@ -501,7 +502,15 @@ function startSwipe(source,id,point,event) {
       if(!row.isConnected||busy||deck.inert)return;
       revealProductBin(row);
       swipe.held=true;
-      pulse(12);
+      const surface=event.target.closest('.row-touch');
+      if(surface){
+        // Safari supplies switch feedback on trusted release. Keep this control
+        // away from hit testing so a short tap can never land on a switch here.
+        const feedback=node('input',undefined,'hold-feedback');
+        feedback.type='checkbox';feedback.setAttribute('switch','');feedback.tabIndex=-1;
+        feedback.onchange=()=>feedback.remove();
+        surface.replaceChildren(feedback);
+      }else pulse(12);
     },460);
   }
 }

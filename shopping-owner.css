@@ -106,16 +106,23 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .row,.paper-product{--check-width:40px}
 .product-check{position:relative;display:grid;place-items:center;flex:0 0 var(--check-width);height:43px;margin:0 -6px;-webkit-tap-highlight-color:transparent}
 .product-check input:disabled,.row-touch{cursor:default}
+.hold-feedback{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 .paper-product>.row-touch{left:calc(var(--check-width) - 6px);width:calc(100% - var(--check-width) + 6px)}
 .product-check:has(input:enabled:active) .box{filter:drop-shadow(0 0 2px #6b91af80)}
-.paper-product.has-bin>.row{padding-right:46px}
+.paper-product.has-bin>.row{min-height:var(--resting-row-height,44px);padding-right:84px}
+.paper-product.has-bin .sig{display:none}
 .paper-bin{position:absolute;right:0;top:50%;transform:translateY(-50%);width:46px;height:44px;display:grid;place-items:center;cursor:pointer}
-.paper-bin svg{width:41px;height:42px;overflow:visible}
-.paper-bin .bin-lid{transform-origin:39px 20px;transition:transform 150ms ease-out}
-.paper-product.removing .bin-lid{transform:translateY(-2px) rotate(47deg)}
+.paper-bin svg{width:41px;height:42px;overflow:visible;pointer-events:none}
+.paper-bin .bin-lid{transform-origin:40px 20px;transform:rotate(47deg)}
+.paper-product.removing .bin-arrow{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- .paper-bin svg{animation:paper-bin-appear 160ms ease-out}
- @keyframes paper-bin-appear{from{opacity:0;transform:translateX(5px) scale(.83)}to{opacity:1;transform:none}}
+ .paper-bin svg{animation:paper-bin-appear 130ms ease-out}
+ .paper-bin .bin-lid{animation:bin-lid-open 245ms ease-out}
+ .paper-bin .bin-arrow path{stroke-dasharray:1;animation:bin-arrow-stroke 85ms ease-out backwards;animation-delay:calc(65ms + var(--step)*38ms)}
+ .paper-bin .bin-arrow{transition:opacity 85ms}
+ @keyframes paper-bin-appear{from{opacity:0}to{opacity:1}}
+ @keyframes bin-lid-open{0%{transform:rotate(0)}76%{transform:rotate(50deg)}100%{transform:rotate(47deg)}}
+ @keyframes bin-arrow-stroke{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 }
 
 .list-heading.is-shared{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(6.4rem,30%,7.2rem);gap:10px;align-items:start;padding:17px 7px 7px 1px;border-bottom:1px solid var(--rule)}
