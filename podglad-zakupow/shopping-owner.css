@@ -98,6 +98,16 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
   mask-image:linear-gradient(to bottom,transparent,#000 11%,#000 87%,transparent);
 }
 
+/* Only the pale reverse of the curling edge needs an extra surface.
+   The lettering travels on its original sheet for the whole entrance. */
+.stack-fold{
+  position:absolute;pointer-events:none;z-index:4;right:.45%;top:2.1%;bottom:1.8%;
+  width:clamp(16px,6%,36px);transform-origin:right center;
+  border-radius:55% 9% 37% 26% / 1.7% 1.2% 2.1% 2.8%;
+  background:linear-gradient(90deg,#785e3f36,#fffaf0 30%,#e8dfd0 76%,#bfb09a);
+  box-shadow:-2px 2px 4px #58442b35;
+}
+
 .paper-title{position:relative;display:inline-block;max-width:100%;min-height:44px;cursor:pointer}
 .paper-action-touch{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation}
 :is(.paper-title,.paper-bin,.product-check):has(input:focus-visible){outline:2px solid #436e9c;outline-offset:2px}
