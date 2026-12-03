@@ -185,11 +185,11 @@ try{
   await toggle.press('Escape');
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await toggle.press('Enter');await note.getByText('Zosia',{exact:true}).tap();
-  const membersSheet=page.locator('#shoppingAccessDialog[open]');
-  await membersSheet.getByRole('heading',{name:'Uczestnicy listy'}).waitFor();
-  assert.ok(await membersSheet.locator('.access-tape').isVisible());
+  const membersSheet=page.locator('#phoneSettingsModal[open] #shoppingAccessDialog');
+  await membersSheet.getByRole('button',{name:'Zablokuj dostęp: Zosia'}).waitFor();
+  assert.deepEqual((await membersSheet.innerText()).split(/\s+/),['Robert','Zosia']);
   assert.equal(await page.locator('#ownerPaperDialog[open]').count(),1,'the selected shopping sheet stays underneath');
-  await membersSheet.getByRole('button',{name:'Zamknij kartkę'}).tap();
+  await page.locator('#phoneSettingsButton').tap();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await page.emulateMedia({reducedMotion:'no-preference'});await menu();
   await paper.getByRole('button',{name:/Moja lista.*Prywatna/}).click();

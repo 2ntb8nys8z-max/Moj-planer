@@ -534,29 +534,20 @@ function setupShoppingCards() {
       deliveryOptions(card,error.name==='NotAllowedError'&&!retried);
     }finally{if(saving===lock)saving=false;}
   }
-  function participants(card,origin) {
+  function participants(card,origin,general=false) {
     const session={
       card,
       async change(member,blocked){
         const result=await api(blocked?'revoke':'restore-access',session.card,{member});
         session.card=await remember(card.id,result);
-      },
-      invite(){
-        const latest=session.card;
-        $('shoppingAccessDialog').close();
-        if($('ownerPaperDialog').open){
-          exitOwnerPaper();openShoppingSummary();returningToPaper=card.id;
-        }
-        countPeople(latest,!!latest.share?.ready);
       }
     };
     shoppingCardAccess=session;
-    $('shoppingLegacyAccess').hidden=true;
-    showShoppingAccessSheet(origin);
+    showShoppingAccessSheet(origin,general);
     if(card.share?.ready){
       api('owner-read',card).then(result=>remember(card.id,result)).then(fresh=>{
         if(shoppingCardAccess!==session||shoppingLockBusy||fresh.share.revision<session.card.share.revision)return;
-        if(!document.getElementById('shoppingAccessDialog').open)return;
+        if(!shoppingAccessIsOpen())return;
         const changed=JSON.stringify(session.card.share)!==JSON.stringify(fresh.share);
         session.card=fresh;if(changed)renderShoppingMembers();
       }).catch(()=>{if(shoppingCardAccess===session)$('shoppingAccessStatus').textContent='Brak połączenia. Wyświetlam zapisanych uczestników.';});
@@ -668,9 +659,9 @@ function setupShoppingCards() {
     async controls(id,mode,origin) {
       const card=await loadCard(id);
       if(card.archived)throw Error('Ta lista została zamknięta.');
-      if(mode==='members'){
+      if(mode==='members'||mode==='settings'){
         const paper=$('ownerPaperDialog');
-        if(paper.open && paper.dataset.listId===id)participants(card,origin);
+        if(paper.open && paper.dataset.listId===id)participants(card,origin,mode==='settings');
         return;
       }
       exitOwnerPaper();openShoppingSummary();returningToPaper=id;

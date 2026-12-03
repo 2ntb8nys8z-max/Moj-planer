@@ -120,6 +120,10 @@ async function checkGuestHandoff(page){
    // Both visible entry points ask before issuing an invitation.
    await page.locator('#shoppingSendShared').click();
    await page.locator('#shoppingManageAccess').click();
+   await page.locator('#phoneSettingsModal[open] #shoppingAccessDialog').waitFor();
+   await page.locator('#phoneSettingsButton').click();
+   await page.locator('#shoppingSendShared').click();
+   await page.locator('#shoppingInviteSettings summary').click();
    await page.locator('#shoppingInviteMore').click();
    const dialog=page.locator('#shoppingInviteDialog');
    await dialog.getByRole('heading',{name:'Ile kolejnych osób chcesz zaprosić?'}).waitFor();

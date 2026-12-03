@@ -318,7 +318,7 @@ try{
  assert.equal((await shop('invite-info',{invite:groupInvite})).data.available,true);
  await Promise.all(twoGuests.map(guest=>accept(guest.page,guest.nick)));
  await host('syncSharedShopping()');
- assert.match(host("$('shoppingInviteMembers').textContent"),/zajęte miejsca 2\/2/);
+ assert.match(host("$('shoppingInviteHistory').textContent"),/zajęte miejsca 2\/2/);
  for(const guest of twoGuests){
    const existing=(await guest.page("request('read',{})"));
    assert.match(existing.shoppersLabel,/Dorota/);assert.match(existing.shoppersLabel,/Ewa/);
@@ -362,8 +362,8 @@ try{
  assert.equal(history.data.joinEvents.filter(e=>e.key===marek.key).length,1);
  await observer("request('join',{invite,nick:person.nick})");
  assert.equal((await shop('read',{},true)).data.revision,history.data.revision);
- host("$('shoppingAccessDialog').showModal=function(){this.open=true};$('shoppingJoinAlert').click()");
- assert.ok(host("$('shoppingAccessDialog').open && $('shoppingJoinAlert').hidden"));
+ host("window.matchMedia=()=>({matches:true});initializePhoneSkin();$('shoppingJoinAlert').click()");
+ assert.ok(host("$('phoneSettingsModal').open && !$('shoppingAccessDialog').hidden && $('shoppingJoinAlert').hidden"));
  assert.equal(host("$('shoppingInviteMembers').querySelector('li.is-new strong').textContent"),'Marek');
  assert.ok(!host("$('shoppingSummaryInfo').closest('dialog')"));
  await observer("$('openAddProduct').click();$('newProduct').value='Daktyle';$('addProductForm').onsubmit({preventDefault(){}})");

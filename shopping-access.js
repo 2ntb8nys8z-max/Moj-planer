@@ -1,3 +1,5 @@
+let phoneSettingsPanel=null;
+function shoppingAccessIsOpen(){return !!phoneSettingsPanel?.isShoppingOpen();}
 let pendingShoppingAccess=null;
 let shoppingHighlightKey=null,shoppingAlertKey=null,shoppingTone=null;
 let shoppingPushDevice=null,shoppingPushBusy=false,shoppingPushGeneration=0;
@@ -19,7 +21,7 @@ function announceShoppingJoins(data){
   shoppingAlertKey=news.at(-1).key;
   const alert=$('shoppingJoinAlert');
   alert.textContent='Do zakupów '+(news.length===1?'dołącza ':'dołączają ')+news.map(e=>e.nick).join(', ')+'. Zobacz uczestników';
-  if($('shoppingAccessDialog').open&&!shoppingCardAccess){
+  if(shoppingAccessIsOpen()&&!shoppingCardAccess){
     shoppingHighlightKey=shoppingAlertKey;$('shoppingAccessStatus').textContent=alert.textContent.split('. Zobacz')[0]+'.';
   }else{
     alert.hidden=false;
@@ -45,7 +47,7 @@ function updateShoppingInvitations(data){
   shoppingInviteState={revision:data.revision,generation:data.inviteGeneration||0,inviteOnly:data.inviteOnly,invitations:data.invitations,joiningOpen:data.joiningOpen,removedParticipants:removed};
   if($('shoppingInviteDialog').open)setShoppingInviteCount(shoppingInviteCount);
   $('shoppingInviteMigration').hidden=data.inviteOnly;
-  if(!shoppingCardAccess)$('shoppingLegacyAccess').hidden=data.inviteOnly;
+  $('shoppingLegacyAccess').hidden=data.inviteOnly;
   $('shoppingCloseJoining').hidden=!data.joiningOpen;
   if(changed || !$('shoppingInviteMembers').querySelector('li'))renderShoppingMembers();
 }
@@ -90,7 +92,7 @@ function drawLock(button, blocked) {
       <linearGradient id="${id}-metal" x1="0" x2=".8" y1="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(70 56)">
         <stop stop-color="#f8f2e7"/><stop offset=".38" stop-color="#e2ddd3"/><stop offset=".74" stop-color="#c5c1ba"/><stop offset="1" stop-color="#adafae"/>
       </linearGradient>
-      <linearGradient id="${id}-gold" x2="1" y2=".25" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 31) scale(36 28)">
+      <linearGradient data-body-color id="${id}-gold" x2="1" y2=".25" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 31) scale(36 28)">
         <stop stop-color="#f3c572"/><stop offset=".52" stop-color="#e6b25e"/><stop offset="1" stop-color="#d9a051"/>
       </linearGradient>
     </defs>
@@ -101,14 +103,25 @@ function drawLock(button, blocked) {
     <path data-bow fill="none" stroke="#8c908e" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
     <path data-metal fill="none" stroke="url(#${id}-metal)" stroke-width="4.65" stroke-linecap="round" stroke-linejoin="round"/>
     <path data-shine transform="translate(-.65 -.6)" fill="none" stroke="#fff9ee" opacity=".69" stroke-width="1" stroke-linecap="round"/>
-    <rect x="15.3" y="30" width="35.2" height="28.4" rx="3" fill="#bf8d46"/>
+    <rect data-body-edge x="15.3" y="30" width="35.2" height="28.4" rx="3" fill="#bf8d46"/>
     <rect x="15" y="29.5" width="33.6" height="27.8" rx="2.7" fill="url(#${id}-gold)"/>
-    <path d="M18 31.7H45" stroke="#f5d894" stroke-width="1.2" stroke-linecap="round"/>
-    <path d="M28.5 41.3a3.35 3.35 0 1 1 4.8 3.02l.65 5.2h-4.1l.67-5.22a3.35 3.35 0 0 1-2.02-3Z" fill="#704822"/>
+    <path data-body-shine d="M18 31.7H45" stroke="#f5d894" stroke-width="1.2" stroke-linecap="round"/>
+    <path data-keyhole d="M28.5 41.3a3.35 3.35 0 1 1 4.8 3.02l.65 5.2h-4.1l.67-5.22a3.35 3.35 0 0 1-2.02-3Z" fill="#704822"/>
   </svg>`;
   const shadow = button.querySelector('[data-shadow]');
   const metal = ['bow', 'metal', 'shine'].map(part => button.querySelector('[data-' + part + ']'));
+  const surfaces=[...button.querySelectorAll('[data-body-color] stop'),
+    button.querySelector('[data-body-edge]'),button.querySelector('[data-body-shine]'),button.querySelector('[data-keyhole]')];
+  const colors=[['#f3c572','#df9e90'],['#e6b25e','#bf7466'],['#d9a051','#a85f54'],
+    ['#bf8d46','#924e47'],['#f5d894','#edb8a9'],['#704822','#60372f']];
+  const attributes=['stop-color','stop-color','stop-color','fill','stroke','fill'];
+  const channel=(hex,i)=>parseInt(hex.slice(1+i*2,3+i*2),16);
   function paint(value) {
+    const mix=smooth((value-.54)/.46);
+    surfaces.forEach((surface,k)=>{
+      const [from,to]=colors[k];
+      surface.setAttribute(attributes[k],'rgb('+[0,1,2].map(i=>Math.round(channel(from,i)+(channel(to,i)-channel(from,i))*mix)).join(',')+')');
+    });
     const pose=lockPose(value);
     shadow.setAttribute('d',pose.shade);
     metal.forEach(part=>part.setAttribute('d',pose.bow));
@@ -137,22 +150,19 @@ function accessElement(tag,text,cls){
   if(cls)n.className=cls;
   return n;
 }
-function renderShoppingMembers(){
-  if(shoppingLockBusy)return;
+function renderShoppingMembers(opening=false){
+  if(shoppingLockBusy&&!opening)return;
   const ul=$('shoppingInviteMembers').querySelector('ul');
   const current=shoppingCardAccess;
   const people=current?(current.card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
     [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))];
-  const pending=current?[]:shoppingInviteState.invitations.filter(s=>!s.nick);
+  const pending=shoppingInviteState.invitations.filter(s=>!s.nick);
   const oldFocus=document.activeElement?.dataset?.memberKey;
   ul.replaceChildren();
   people.forEach((person,index)=>{
     const row=accessElement('li',undefined,'access-person');
     row.classList.toggle('is-new',!current && person.key===shoppingHighlightKey);
-    const avatar=accessElement('span',[...person.nick][0]?.toLocaleUpperCase('pl'), 'access-avatar'+(index%2?' sage':''));
-    avatar.setAttribute('aria-hidden','true');
     const info=accessElement('div');info.append(accessElement('strong',person.nick));
-    if(person.blocked)info.append(accessElement('small','Dostęp zablokowany','blocked'));
     const native=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
     const lock=accessElement(native?'label':'button',undefined,'access-lock');
     const control=native?accessElement('input'):lock;
@@ -172,21 +182,23 @@ function renderShoppingMembers(){
       try{
         const blocked=!person.blocked;
         await Promise.all([turn(blocked), current?current.change(person.key,blocked):changeShoppingAccess(blocked?'revoke':'restore-access',false,person.key)]);
-        if(current===shoppingCardAccess)status.textContent=blocked?'Dostęp zablokowany.':'Dostęp przywrócony.';
+        if(current===shoppingCardAccess)status.textContent='';
       }catch(error){if(current===shoppingCardAccess)status.textContent=error.message||'Nie udało się zmienić dostępu.';}
       finally{
         shoppingLockBusy=false;$('shoppingInviteMore').disabled=false;renderShoppingMembers();
-        if($('shoppingAccessDialog').open && current===shoppingCardAccess && document.activeElement===document.body){
+        if(shoppingAccessIsOpen() && current===shoppingCardAccess && document.activeElement===document.body){
           const buttons=ul.querySelectorAll('.access-lock button,button.access-lock,.access-lock input');
           (Array.from(buttons).find(n=>n.dataset.memberKey===person.key)||buttons[index])?.focus({preventScroll:true});
         }
       }
     };
-    row.append(avatar,info,lock);ul.append(row);
+    row.append(info,lock);ul.append(row);
     if(oldFocus===person.key)control.focus({preventScroll:true});
   });
+  const history=$('shoppingInviteHistory');
+  history.replaceChildren();
   const groups=new Map();
-  if(!current)for(const seat of shoppingInviteState.invitations){
+  for(const seat of shoppingInviteState.invitations){
     if(!seat.group)continue;
     const batch=groups.get(seat.group)||{used:0,total:0};
     batch.total++;if(seat.nick)batch.used++;
@@ -205,15 +217,11 @@ function renderShoppingMembers(){
       cancel.onclick=async()=>{
         if(shoppingLockBusy||!window.confirm('Anulować to zaproszenie?'))return;
         cancel.disabled=true;
-        try{await changeShoppingAccess('revoke',false,seat.key);}catch(e){$('shoppingAccessStatus').textContent=e.message;cancel.disabled=false;}
+        try{await changeShoppingAccess('revoke',false,seat.key);}catch(e){$('shoppingInviteStatus').textContent=e.message;cancel.disabled=false;}
       };
       row.append(accessElement('span','Oczekujące zaproszenie'),cancel);details.append(row);
     }
-    li.append(details);ul.append(li);
-  }
-  if(current?.card.share?.ready){
-    const s=current.card.share;
-    ul.append(accessElement('li','Aktywni goście: '+s.active+' · Zajęte miejsca: '+s.used+' · Wolne: '+s.remaining,'access-places'));
+    li.append(details);history.append(li);
   }
 }
 async function changeShoppingAccess(action,closeJoining=false,key){
@@ -223,84 +231,14 @@ async function changeShoppingAccess(action,closeJoining=false,key){
   updateShoppingInvitations(data);resetPreparedInvite();
   await syncSharedShopping();
 }
-// Keep the source note in place beneath the modal. Its iframe and the dialog
-// have different coordinate systems, so measure both in the top-level viewport.
-let accessPaperTrip=null;
-function accessPaperPose(dialog,note){
-  const frame=note?.ownerDocument.defaultView?.frameElement;
-  if(!frame?.isConnected || !note.isConnected || note.dataset.open!=='true')return;
-  const local=note.getBoundingClientRect(),frameBox=frame.getBoundingClientRect();
-  const sheet=dialog.querySelector('.access-sheet').getBoundingClientRect();
-  const box=dialog.getBoundingClientRect();
-  if(!local.width || !local.height || !sheet.width || !box.height)return;
-  const top=Math.max(sheet.top,box.top),bottom=Math.min(sheet.bottom,box.bottom);
-  if(bottom<=top)return;
-  const x=sheet.left+sheet.width/2,y=(top+bottom)/2;
-  const dx=frameBox.left+local.left+local.width/2-x;
-  const dy=frameBox.top+local.top+local.height/2-y;
-  const sx=note.offsetWidth/sheet.width,sy=note.offsetHeight/(bottom-top);
-  return {origin:(x-box.left)+'px '+(y-box.top)+'px',
-    transform:'translate('+dx+'px,'+dy+'px) rotate(-2.6deg) scale('+sx+','+sy+')'};
-}
-function releaseAccessPaper(){
-  const trip=accessPaperTrip;
-  if(!trip)return;
-  accessPaperTrip=null;
-  trip.animation?.cancel();
-  delete trip.dialog.dataset.noteTrip;
-  delete trip.note.dataset.accessOrigin;
-  if(trip.note.isConnected && trip.note.dataset.listId===trip.id){
-    trip.note.dispatchEvent(new Event('shopping-access-return',{bubbles:true}));
-  }
-}
-function moveAccessPaper(trip,pose,opening){
-  const small={transform:pose.transform,transformOrigin:pose.origin};
-  const full={transform:'none',transformOrigin:pose.origin};
-  const animation=trip.dialog.animate(opening?[small,full]:[full,small],{
-    duration:opening?460:350,easing:opening?'cubic-bezier(.27,.12,.19,1)':'cubic-bezier(.48,.04,.47,1)',fill:'both'
-  });
-  trip.animation=animation;
-  animation.onfinish=()=>{
-    if(accessPaperTrip!==trip || trip.animation!==animation)return;
-    if(trip.closing){
-      trip.dialog.close();releaseAccessPaper();
-    }else{
-      animation.cancel();trip.animation=null;trip.dialog.dataset.noteTrip='open';
-    }
-  };
-}
-function closeShoppingAccessSheet(){
-  const dialog=$('shoppingAccessDialog'),trip=accessPaperTrip;
-  if(!trip){dialog.close();return;}
-  if(trip.closing)return;
-  trip.closing=true;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced && trip.animation){
-    dialog.dataset.noteTrip='return';trip.animation.reverse();return;
-  }
-  const pose=!reduced && typeof dialog.animate==='function' && accessPaperPose(dialog,trip.note);
-  if(!pose){dialog.close();releaseAccessPaper();return;}
-  dialog.dataset.noteTrip='return';moveAccessPaper(trip,pose,false);
-}
-function showShoppingAccessSheet(origin){
+// Every settings entry uses the same modal and the bottom-left settings anchor.
+function closeShoppingAccessSheet(){phoneSettingsPanel?.close();}
+function showShoppingAccessSheet(origin,general=false){
   $('shoppingAccessStatus').textContent='';
-  const dialog=$('shoppingAccessDialog');
-  renderShoppingMembers();
-  if(dialog.open)return;
-  releaseAccessPaper();
-  if(origin)dialog.dataset.noteTrip='launch';
-  dialog.showModal();dialog.scrollTop=0;
-  if(!origin)return;
-  const pose=accessPaperPose(dialog,origin);
-  if(!pose){delete dialog.dataset.noteTrip;return;}
-  const trip=accessPaperTrip={note:origin,id:origin.dataset.listId,dialog,closing:false,animation:null};
-  origin.dataset.accessOrigin='';
-  if(typeof dialog.animate==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    getComputedStyle(dialog,'::backdrop').backgroundColor;
-    dialog.dataset.noteTrip='expand';moveAccessPaper(trip,pose,true);
-  }else dialog.dataset.noteTrip='open';
+  renderShoppingMembers(true);
+  phoneSettingsPanel?.openShopping(origin,general);
 }
-function openShoppingAccess(key,origin){
+function openShoppingAccess(key,origin,general=false){
   if(!shoppingOwner||!shoppingStore('id'))return;
   if(!legacyShoppingActive&&!showingLegacyPaper()){
     openStoredSharedPaper();
@@ -309,7 +247,7 @@ function openShoppingAccess(key,origin){
   if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
   shoppingCardAccess=null;
   shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
-  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin);syncSharedShopping();
+  $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin,general);syncSharedShopping();
 
 }
 function openShoppingAccessFromLink(){
@@ -371,18 +309,11 @@ async function toggleShoppingPush(){
 function initializeShoppingAccess(){
   $('shoppingAccess').onclick=()=>openShoppingAccess();
   $('shoppingManageAccess').onclick=()=>openShoppingAccess();
-  $('shoppingAccessDone').onclick=closeShoppingAccessSheet;
-  $('shoppingAccessDialog').addEventListener('cancel',event=>{
-    if(accessPaperTrip){event.preventDefault();closeShoppingAccessSheet();}
-  });
   $('shoppingJoinAlert').onclick=()=>openShoppingAccess(shoppingAlertKey);
   $('shoppingInviteMore').onclick=()=>{
     if(shoppingLockBusy)return;
-    if(shoppingCardAccess)shoppingCardAccess.invite();else openShoppingInvitations(true);
+    openShoppingInvitations(true);
   };
-  $('shoppingAccessDialog').addEventListener('close',()=>{
-    if(!$('shoppingAccessDialog').open){releaseAccessPaper();shoppingCardAccess=null;}
-  });
   $('shoppingCloseJoining').onclick=async()=>{
     const button=$('shoppingCloseJoining');
     if(button.disabled || !confirm('Wyłączyć link dla nowych osób? Osoby na liście zachowają dostęp.'))return;

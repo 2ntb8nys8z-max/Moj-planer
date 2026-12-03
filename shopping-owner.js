@@ -809,7 +809,7 @@ noteMount.onclick=async event=>{
   const id=card().id;
   $('people').focus({preventScroll:true});
   await run(()=>data.controls(id,'members',note));
-  if(card()?.id===id && !note.hasAttribute('data-access-origin'))closeNotePreview();
+  if(card()?.id===id && !note.hasAttribute('data-settings-source'))closeNotePreview();
 };
 noteMount.addEventListener('shopping-access-return',event=>{
   if(noteMount.firstElementChild===event.target)closeNotePreview(true);
