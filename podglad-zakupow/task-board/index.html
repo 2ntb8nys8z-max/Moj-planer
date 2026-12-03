@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6e9">
+  <title>Zadania · Okti</title>
+  <link rel="stylesheet" href="board.css?v=ac2e1b2097">
+</head>
+<body class="adhesive">
+  <template id="task-paper-card">
+    <div class="note">
+      <button class="note-open" type="button" aria-haspopup="dialog" aria-controls="task-detail" aria-expanded="false"></button>
+      <span class="paper-tape" data-paper-part aria-hidden="true"></span>
+      <span class="note-glyph" data-paper-part aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13.5 20.5H4.6a1.1 1.1 0 0 1-1.1-1.1V3.9a1.1 1.1 0 0 1 1.1-1.1h10.5l3.2 3.3v2M14.4 3v3.8h3.5M7 8.3h4.5M7 11.6h3.5"/>
+        <path d="m11.9 18.5 1-3.5 6.7-6.7a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1 0 1.4l-6.7 6.7-3.4 1.1Zm5.9-8.3 2.4 2.4"/>
+      </svg></span>
+      <span class="title" data-paper-part></span>
+      <span class="minutes" data-paper-part></span>
+    </div>
+  </template>
+  <template id="task-mic-control">
+    <button type="button" class="task-mic" aria-label="Edytuj zadanie głosem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5M9 21.5h6"/>
+      </svg>
+    </button>
+  </template>
+  <main>
+    <header>
+      <div class="heading"><button id="back" class="back" type="button" aria-label="Wróć do Okti">‹ Okti</button><button id="add" class="accent" type="button">+ Dodaj zadanie</button></div>
+      <h1>Zadania</h1>
+      <p id="hint">Stuknij, żeby otworzyć. Przytrzymaj, żeby odkleić i przesunąć.</p>
+      <nav aria-label="Stan zadań"><button id="todo" aria-pressed="true">Do zrobienia</button><button id="done" aria-pressed="false">Wykonane</button></nav>
+    </header>
+    <div id="paper-field">
+      <button id="restore-sample" type="button" hidden>Przywróć przykład</button>
+      <div id="empty" hidden>
+        <button id="first-note" type="button"><i class="paper-tape" aria-hidden="true"></i><span aria-hidden="true">+</span>Dodaj pierwszą kartkę</button>
+        <p id="empty-text"></p>
+      </div>
+      <section id="board" aria-label="Tablica zadań" aria-describedby="hint"></section>
+      <figure id="sample-ad" tabindex="0" aria-label="Przykładowa reklama notesu. Przesuń w bok palcem lub strzałkami." hidden>
+        <figcaption>Reklama · przykład</figcaption>
+        <img src="notes-demo.webp" width="125" height="125" alt="Granatowy notes z czerwoną zakładką" draggable="false">
+      </figure>
+    </div>
+    <p id="feedback" role="status"></p>
+  </main>
+  <dialog id="compose" aria-labelledby="compose-title">
+    <form>
+      <h2 id="compose-title">Nowe zadanie</h2>
+      <label for="name">Co chcesz zrobić?</label>
+      <input id="name" required autofocus autocomplete="off">
+      <label for="body">Szczegóły (opcjonalnie)</label>
+      <textarea id="body" rows="3"></textarea>
+      <div class="actions"><button id="cancel-add" type="button">Anuluj</button><button class="accent">Dodaj kartkę</button></div>
+      <p class="error" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog id="task-detail" aria-labelledby="detail-title">
+    <div class="detail-veil" aria-hidden="true"></div>
+    <div class="detail-slot">
+      <article class="detail-paper">
+        <div class="detail-compact" aria-hidden="true"></div>
+        <div class="detail-scroll">
+          <div class="detail-copy">
+            <div class="detail-heading">
+              <svg class="detail-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>
+              <h2 id="detail-title"></h2>
+            </div>
+            <div class="detail-timer">
+              <div class="timer-dial">
+                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint"></div>
+                <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
+                <div class="timer-mechanism">
+                  <svg class="timer-glint" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id="orbit-light" gradientUnits="userSpaceOnUse" x1="13" y1="110" x2="141" y2="7">
+                        <stop stop-color="var(--accent)" stop-opacity="0"/>
+                        <stop offset=".38" stop-color="var(--accent)" stop-opacity=".55"/>
+                        <stop offset=".76" stop-color="var(--accent)"/>
+                        <stop offset=".94" stop-color="var(--paper-light)"/>
+                        <stop offset="1" stop-color="#fffdf3"/>
+                      </linearGradient>
+                    </defs>
+                    <path transform="translate(280 0) scale(-1 1)" fill="url(#orbit-light)" d="M8.2 112.6C22 49 81 3 139.5 2.8C145 2.8 145 11.6 139.5 11.6C83.8 11.5 27 52.3 8.2 112.6Z"/>
+                  </svg>
+                  <span class="timer-hand" aria-hidden="true"></span>
+                  <div class="timer-face">
+                    <span class="timer-unit" aria-hidden="true">godz. : min</span>
+                    <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
+                    <span class="timer-action" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+              <p id="timer-hint" class="visually-hidden">Przesuń palcem po obwodzie, żeby ustawić minuty.</p>
+              <span class="timer-notice" role="status"></span>
+            </div>
+            <p class="detail-description"></p>
+            <ul class="detail-steps"></ul>
+            <div class="task-finish">
+              <div class="finish-control">
+                <button id="task-finished" class="finish-track" type="button" aria-pressed="false">
+                  <span class="finish-handle" aria-hidden="true"></span>
+                  <span id="finish-label">Przesuń, aby zakończyć</span>
+                  <span class="finish-mark" aria-hidden="true">✓</span>
+                </button>
+                <input class="finish-touch" type="checkbox" tabindex="-1" aria-hidden="true" hidden>
+              </div>
+              <button id="entry" type="button">Otwórz pełny wpis <span aria-hidden="true">→</span></button>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+        <button class="detail-close" type="button" aria-label="Zamknij kartkę" autofocus>×</button>
+      </article>
+    </div>
+  </dialog>
+  <script src="kartka.js?v=5e0fcf48e1"></script>
+  <script src="odklejanie.js?v=b361d27bf8"></script>
+  <script src="minutnik.js?v=83ec5ae521"></script>
+  <script src="celebration.js?v=7411b889d4"></script>
+  <script src="szczegoly.js?v=0308c8d1f6"></script>
+  <script src="reklama.js?v=c36b4c3db5"></script>
+  <script src="board.js?v=2b5f98fe97"></script>
+</body>
+</html>
