@@ -26,26 +26,27 @@ try{
   });
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
-  async function checkArrival() {
-    const flight=paper.locator('#deck > .arriving');
-    const samples=await flight.evaluate(wrapper=>{
+  async function checkArrival(stack=false) {
+    const flight=paper.locator(stack?'#sheet > .stack-fold':'#deck > .arriving');
+    const samples=await flight.evaluate((wrapper,stack)=>{
       const animations=wrapper.ownerDocument.getAnimations();
-      const edge=wrapper.lastElementChild;
+      const edge=stack?wrapper:wrapper.lastElementChild;
+      const face=stack?wrapper.parentElement:wrapper;
       const timing=wrapper.getAnimations()[0].effect.getTiming();
       for(const animation of animations)animation.pause();
       function sample(fraction){
         for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
-        return {x:wrapper.getBoundingClientRect().x,
+        return {x:face.getBoundingClientRect().x,
           slope:new DOMMatrix(getComputedStyle(edge).transform).b,
-          reverse:Number(getComputedStyle(edge.children[1]).opacity)};
+          reverse:Number(getComputedStyle(stack?edge:edge.children[1]).opacity)};
       }
       const values=[sample(0),sample(.44),sample(.98)];
       for(const animation of animations)animation.play();
       return values;
-    });
+    },stack);
     assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x);
     assert.ok(samples[1].slope < -.15 && samples[1].reverse > .9,'right edge lifts and shows the unprinted back');
-    assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse===0,'edge flattens at landing');
+    assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse<.02,'edge flattens at landing');
     await flight.waitFor({state:'detached'});
     assert.equal(await sheet.evaluate(el=>getComputedStyle(el).opacity),'1');
   }
@@ -74,6 +75,10 @@ try{
     function sample(){
       if(win.frameElement.hasAttribute('data-paper-ready')){
         win.openingFrames.push(deck.getBoundingClientRect().left);
+        if(win.openingFrames.length===1){
+          win.openingAnimationCount=deck.getAnimations({subtree:true}).length;
+          win.openingCopies=deck.querySelectorAll('.snapshot-rows').length;
+        }
         if(!deck.getAnimations().length)return;
       }
       win.requestAnimationFrame(sample);
@@ -90,10 +95,13 @@ try{
   const appearance=await sheet.evaluate(el=>{
     const doc=el.ownerDocument;
     return {positions:doc.defaultView.openingFrames,width:el.offsetWidth,
+      animations:doc.defaultView.openingAnimationCount,copies:doc.defaultView.openingCopies,
       html:getComputedStyle(doc.documentElement).backgroundColor,
       body:getComputedStyle(doc.body).backgroundImage,
       paper:getComputedStyle(el,'::before').backgroundImage};
   });
+  assert.equal(appearance.animations,2,'the private sheet enters with one stack motion and one fold');
+  assert.equal(appearance.copies,0,'opening does not duplicate the printed product rows');
   assert.equal(appearance.html,'rgba(0, 0, 0, 0)');
   assert.equal(appearance.body,'none');
   assert.match(appearance.paper,/linear-gradient/,'paper remains opaque while image textures download');
@@ -102,7 +110,7 @@ try{
   assert.ok(appearance.positions.at(-1)>0);
   await button('Zamknij zakupy').click();
   await page.locator('#phoneShopping').tap();
-  await checkArrival();
+  await checkArrival(true);
   await paper.locator('#rows').getByText('Herbata').waitFor();
   await page.emulateMedia({reducedMotion:'reduce'});
   const focused=()=>sheet.evaluate(el=>el.ownerDocument.activeElement.id);
@@ -345,14 +353,14 @@ try{
   });
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#phoneShopping').tap();
-  const flight=paper.locator('#deck > .arriving');
-  const stack=await flight.evaluate(wrapper=>{
-    const deck=wrapper.parentElement;
+  const flight=paper.locator('#sheet > .stack-fold');
+  const stack=await flight.evaluate(fold=>{
+    const deck=fold.closest('#deck');
     const travel=deck.getAnimations()[0];
     const animations=deck.getAnimations({subtree:true});
     for(const a of animations)a.pause();
     const layers=[...deck.querySelectorAll('#underlays > .underlay')];
-    const actualSheets=[...layers,wrapper];
+    const actualSheets=[...layers,fold.parentElement];
     function positions(time){
       for(const a of animations)a.currentTime=time;
       return actualSheets.map(s=>{
@@ -363,10 +371,12 @@ try{
     const duration=travel.effect.getTiming().duration;
     const start=positions(0),mid=positions(duration*.43),end=positions(duration);
     const labels=layers.map(s=>[s.querySelector('.snapshot-title').textContent,s.querySelector('.name')?.textContent]);
-    const curled=deck.querySelector('#underlays > .arriving .snapshot-title')?.textContent;
+    const curled=layers.find(layer=>layer.querySelector('.stack-fold'))?.querySelector('.snapshot-title').textContent;
     for(const a of animations)a.play();
-    return {start,mid,end,labels,curled};
+    return {start,mid,end,labels,curled,count:animations.length,copies:deck.querySelectorAll('.snapshot-rows').length};
   });
+  assert.equal(stack.count,3,'one stack transform and two curling edges');
+  assert.equal(stack.copies,2,'each covered list is rendered exactly once');
   assert.deepEqual(stack.labels.sort(),[['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]);
   assert.ok(stack.labels.some(([title])=>title===stack.curled),'curled lower sheet keeps its own list content');
   assert.ok(stack.start.every(x=>x<0) && stack.end.every(x=>x>100));
