@@ -187,7 +187,7 @@ try{
   await toggle.press('Enter');await note.getByText('Zosia',{exact:true}).tap();
   const membersSheet=page.locator('#phoneSettingsModal[open] #shoppingAccessDialog');
   await membersSheet.getByRole('button',{name:'Zablokuj dostęp: Zosia'}).waitFor();
-  assert.deepEqual((await membersSheet.innerText()).split(/\s+/),['Robert','Zosia']);
+  assert.deepEqual((await membersSheet.innerText()).split(/\s+/),['Zosia']);
   assert.equal(await page.locator('#ownerPaperDialog[open]').count(),1,'the selected shopping sheet stays underneath');
   await page.locator('#phoneSettingsButton').tap();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();

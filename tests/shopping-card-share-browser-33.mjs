@@ -143,7 +143,7 @@ try {
   await access.getByRole('button',{name:'Zablokuj dostęp: Robert 1'}).tap();
   await access.getByRole('button',{name:'Przywróć dostęp: Robert 1'}).tap();
   await access.getByRole('button',{name:'Zablokuj dostęp: Robert 1'}).waitFor();
-  assert.deepEqual((await access.locator('.access-person strong').allTextContents()),['Robert','Robert 1']);
+  assert.deepEqual((await access.locator('.access-person strong').allTextContents()),['Robert 1']);
   await page.locator('#phoneSettingsButton').tap();
   await button('Udostępnij').click();
   await panel.getByText(/Zajęte miejsca: 1.*Wolne miejsca: 2/).waitFor();
@@ -190,7 +190,8 @@ try {
   await panel.getByRole('heading',{name:'Lista wspólna'}).waitFor();
   assert.equal(await field.count(),0);
   await button('Uczestnicy').click();
-  assert.equal((await access.innerText()).trim(),'Robert');
+  assert.equal((await access.innerText()).trim(),'');
+  assert.equal(await access.locator('.access-lock').count(),0);
   await page.locator('#phoneSettingsButton').tap();
   await button('Udostępnij').click();
   await panel.getByText(/Zajęte miejsca: 0.*Wolne miejsca: 2/).waitFor();

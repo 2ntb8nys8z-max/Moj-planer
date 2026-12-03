@@ -155,9 +155,10 @@ function renderShoppingMembers(opening=false){
   const ul=$('shoppingInviteMembers').querySelector('ul');
   const current=shoppingCardAccess;
   const people=current?(current.card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
-    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))];
+    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))]
+      .sort((a,b)=>(a.position??Infinity)-(b.position??Infinity));
   const pending=shoppingInviteState.invitations.filter(s=>!s.nick);
-  const oldFocus=document.activeElement?.dataset?.memberKey;
+  const oldFocus=document.activeElement?.dataset?.memberRow;
   ul.replaceChildren();
   people.forEach((person,index)=>{
     const row=accessElement('li',undefined,'access-person');
@@ -171,6 +172,8 @@ function renderShoppingMembers(opening=false){
       control.type='checkbox';control.setAttribute('switch','');control.checked=!!person.blocked;
       control.setAttribute('role','button');lock.append(control);
     }else control.type='button';
+    const memberRow=String(person.position??person.key);
+    control.dataset.memberRow=memberRow;
     control.dataset.memberKey=person.key;
     control.setAttribute('aria-label',(person.blocked?'Przywróć dostęp: ':'Zablokuj dostęp: ')+person.nick);
     control.onclick=async event=>{
@@ -188,12 +191,12 @@ function renderShoppingMembers(opening=false){
         shoppingLockBusy=false;$('shoppingInviteMore').disabled=false;renderShoppingMembers();
         if(shoppingAccessIsOpen() && current===shoppingCardAccess && document.activeElement===document.body){
           const buttons=ul.querySelectorAll('.access-lock button,button.access-lock,.access-lock input');
-          (Array.from(buttons).find(n=>n.dataset.memberKey===person.key)||buttons[index])?.focus({preventScroll:true});
+          (Array.from(buttons).find(n=>n.dataset.memberRow===memberRow)||buttons[index])?.focus({preventScroll:true});
         }
       }
     };
     row.append(info,lock);ul.append(row);
-    if(oldFocus===person.key)control.focus({preventScroll:true});
+    if(oldFocus===memberRow)control.focus({preventScroll:true});
   });
   const history=$('shoppingInviteHistory');
   history.replaceChildren();
