@@ -50,6 +50,57 @@ try{
     assert.equal(await sheet.evaluate(el=>getComputedStyle(el).opacity),'1');
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
+  // Delay the iframe script like a cold first visit. Only the dimmed previous
+  // screen should paint until the paper and its lettering can travel together.
+  let startPaper;
+  const scriptGate=new Promise(resolve=>{startPaper=resolve;});
+  await page.route('**/shopping-owner.js?*',async route=>{
+    await scriptGate;await route.fallback();
+  },{times:1});
+  await page.locator('#phoneShopping').tap();
+  await paper.locator('#choose').waitFor({state:'attached'});
+  const dialog=page.locator('#ownerPaperDialog');
+  const cold=await dialog.evaluate(el=>({
+    background:getComputedStyle(el).backgroundColor,
+    shade:getComputedStyle(el,'::backdrop').backgroundColor,
+    opacity:getComputedStyle(el.querySelector('iframe')).opacity
+  }));
+  assert.equal(cold.background,'rgba(0, 0, 0, 0)');
+  assert.equal(cold.shade,'rgba(38, 42, 48, 0.28)');
+  assert.equal(cold.opacity,'0','empty iframe and unpainted text stay hidden');
+  await sheet.evaluate(el=>{
+    const doc=el.ownerDocument,win=doc.defaultView,deck=doc.getElementById('deck');
+    win.openingFrames=[];
+    function sample(){
+      if(win.frameElement.hasAttribute('data-paper-ready')){
+        win.openingFrames.push(deck.getBoundingClientRect().left);
+        if(!deck.getAnimations().length)return;
+      }
+      win.requestAnimationFrame(sample);
+    }
+    win.requestAnimationFrame(sample);
+  });
+  startPaper();
+  await dialog.locator('iframe[data-paper-ready]').waitFor();
+  await sheet.evaluate(el=>new Promise(resolve=>{
+    const panel=el.closest('.deck');
+    if(!panel.getAnimations().length)return resolve();
+    panel.getAnimations()[0].finished.then(resolve);
+  }));
+  const appearance=await sheet.evaluate(el=>{
+    const doc=el.ownerDocument;
+    return {positions:doc.defaultView.openingFrames,width:el.offsetWidth,
+      html:getComputedStyle(doc.documentElement).backgroundColor,
+      body:getComputedStyle(doc.body).backgroundImage,
+      paper:getComputedStyle(el,'::before').backgroundImage};
+  });
+  assert.equal(appearance.html,'rgba(0, 0, 0, 0)');
+  assert.equal(appearance.body,'none');
+  assert.match(appearance.paper,/linear-gradient/,'paper remains opaque while image textures download');
+  assert.ok(appearance.positions[0]<-appearance.width);
+  assert.ok(appearance.positions.filter(x=>x<0 && x>-appearance.width).length>=3,'several painted frames carry the stack across the left edge');
+  assert.ok(appearance.positions.at(-1)>0);
+  await button('Zamknij zakupy').click();
   await page.locator('#phoneShopping').tap();
   await checkArrival();
   await paper.locator('#rows').getByText('Herbata').waitFor();

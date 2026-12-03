@@ -1,5 +1,5 @@
 @font-face{font-family:Kalam;src:url(fonts/kalam-regular.ttf) format('truetype');font-display:swap}
-*{box-sizing:border-box}html{background:#886547;color:#21436a}body{
+*{box-sizing:border-box}html{background:transparent;color:#21436a}body{
   /* A rotated corner projects onto the opposite axis. Reserve that distance
      once, plus the exposed edges of the pile, for every sheet. */
   --turn-x:calc(2px + 1.7vh);
@@ -12,8 +12,8 @@
           calc(env(safe-area-inset-right,0px) + var(--turn-x) + 15px)
           calc(env(safe-area-inset-bottom,0px) + var(--turn-y) + 19px)
           calc(env(safe-area-inset-left,0px) + var(--turn-x));
-  isolation:isolate;background:linear-gradient(115deg,#ffe1c21f,transparent 52%,#34251c29),url(shopping-wood-table.webp) center / max(960px,100vw) auto fixed;font:1.125rem/1.35 Kalam,"Bradley Hand",cursive}
-:root{--paper-texture:url(shopping-paper-top.webp) center top/100% 68px no-repeat,url(shopping-paper-bottom.webp) center bottom/100% 66px no-repeat,url(shopping-paper-body.webp) center/100% calc(100% - 105px) no-repeat;--ink:#21436a;--red:#953939;--rule:#6f879c85}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0;min-height:44px;-webkit-tap-highlight-color:transparent}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #436e9c;outline-offset:2px}
+  isolation:isolate;background:transparent;font:1.125rem/1.35 Kalam,"Bradley Hand",cursive}
+:root{--paper-texture:url(shopping-paper-top.webp) center top/100% 68px no-repeat,url(shopping-paper-bottom.webp) center bottom/100% 66px no-repeat,url(shopping-paper-body.webp) center/100% calc(100% - 105px) no-repeat,linear-gradient(#f5efe6,#f1ebe2) center/90% calc(100% - 20px) no-repeat;--ink:#21436a;--red:#953939;--rule:#6f879c85}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0;min-height:44px;-webkit-tap-highlight-color:transparent}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #436e9c;outline-offset:2px}
 .paper{position:relative;isolation:isolate;margin:0;padding:16px clamp(18px,4vw,38px) 18px}
 .paper::before,.underlay::before,dialog article::before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:var(--paper-texture)}
 .paper::before{filter:drop-shadow(2px 7px 5px #39241357)}
