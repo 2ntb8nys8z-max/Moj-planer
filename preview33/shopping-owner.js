@@ -309,6 +309,8 @@ const sheet = $('sheet');
 const emptyPaper = sheet.cloneNode(true);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motion = [];
+let clearCurvedEntry=null;
+const entryPaperImages=new Map();
 let transitionNumber = 0;
 const queuedSwipes = [];
 let stackOrder = lists.map((_, index) => index);
@@ -325,6 +327,7 @@ function paperPose(index, depth = 0) {
 }
 
 function settle() {
+  clearCurvedEntry?.();clearCurvedEntry=null;
   ++transitionNumber;
   for (const animation of motion) animation.cancel();
   motion = [];
@@ -444,10 +447,12 @@ function arrive() {
   layers();
   if (reducedMotion.matches || typeof sheet.animate !== 'function') return;
   deck.style.willChange='transform';
-  motion.push(deck.animate(arrivalPath(deck,'translateZ(0)'),{duration:arrivalDuration,fill:'both'}));
+  clearCurvedEntry=shoppingCurvedEntry.begin(sheet,entryPaperImages,arrivalDuration,motion);
+  const travel=deck.animate(arrivalPath(deck,'translateZ(0)'),{duration:arrivalDuration,fill:'both'});
+  motion.push(travel);
   const lower=$('underlays').children;
   if(lower.length>=2)curlStackEdge(lower[lower.length-2]);
-  curlStackEdge(sheet);
+  if(!clearCurvedEntry)curlStackEdge(sheet);
   const flight=motion;
   for(const animation of flight){animation.pause();animation.currentTime=0;}
   // Let the first pose paint before the compositor starts the timeline.
@@ -852,6 +857,7 @@ async function preparePaperFace(){
   const textures=Array.from(document.querySelectorAll('link[rel="preload"][as="image"]'),link=>{
     const image=new Image();
     image.src=link.href;
+    entryPaperImages.set(new URL(link.href).pathname.split('/').pop(),image);
     return image.decode?.();
   });
   const pen=$('add').querySelector('img');

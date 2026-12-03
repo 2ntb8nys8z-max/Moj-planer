@@ -27,23 +27,52 @@ try{
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
   async function checkArrival(stack=false) {
-    const flight=paper.locator(stack?'#sheet > .stack-fold':'#deck > .arriving');
-    const samples=await flight.evaluate((wrapper,stack)=>{
+    const flight=paper.locator(stack?'.curved-paper-face':'#deck > .arriving');
+    if(stack){
+      const samples=await flight.evaluate(async wrapper=>{
+        const deck=wrapper.closest('#deck'),travel=deck.getAnimations()[0];
+        const duration=travel.effect.getTiming().duration,face=deck.querySelector('#sheet');
+        const result={renderer:wrapper.dataset.renderer,canvas:wrapper.querySelectorAll('canvas').length,clip:face.style.clipPath,x:[]};
+        const animations=deck.getAnimations({subtree:true});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        for(const animation of animations)animation.pause();
+        for(const fraction of [0,.45,.98]){
+          for(const animation of animations)animation.currentTime=duration*fraction;
+          result.x.push(deck.getBoundingClientRect().x);
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        }
+        for(const animation of animations)animation.play();
+        return result;
+      });
+      assert.match(samples.renderer,/^(webgl|canvas2d)$/);
+      assert.equal(samples.canvas,1);
+      assert.match(samples.clip,/inset/);
+      assert.ok(samples.x[0]<-200 && samples.x[1]>samples.x[0] && samples.x[2]>samples.x[1]);
+      await flight.waitFor({state:'detached'});
+      assert.equal(await sheet.evaluate(el=>el.style.clipPath),'');
+      const bends=await page.evaluate(()=>window.entryBends);
+      if(samples.renderer==='webgl'){
+        assert.ok(bends.ink>30,'the top-facing texture contains writing over the same unprinted reverse');
+        assert.ok(bends.lift>20 && bends.reversed,'the curved edge rises and turns back over the front');
+        assert.ok(bends.lastLift<1,'surface opens flat at handoff');
+      }
+      return;
+    }
+    const samples=await flight.evaluate(wrapper=>{
       const animations=wrapper.ownerDocument.getAnimations();
-      const edge=stack?wrapper:wrapper.lastElementChild;
-      const face=stack?wrapper.parentElement:wrapper;
+      const edge=wrapper.lastElementChild,face=wrapper;
       const timing=wrapper.getAnimations()[0].effect.getTiming();
       for(const animation of animations)animation.pause();
       function sample(fraction){
         for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
         return {x:face.getBoundingClientRect().x,
           slope:new DOMMatrix(getComputedStyle(edge).transform).b,
-          reverse:Number(getComputedStyle(stack?edge:edge.children[1]).opacity)};
+          reverse:Number(getComputedStyle(edge.children[1]).opacity)};
       }
       const values=[sample(0),sample(.44),sample(.98)];
       for(const animation of animations)animation.play();
       return values;
-    },stack);
+    });
     assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x);
     assert.ok(samples[1].slope < -.15 && samples[1].reverse > .9,'right edge lifts and shows the unprinted back');
     assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse<.02,'edge flattens at landing');
@@ -85,6 +114,23 @@ try{
     }
     win.requestAnimationFrame(sample);
   });
+  await page.evaluate(()=>{
+    const original=prepareShoppingPaperGL;
+    window.prepareShoppingPaperGL=(canvas,face,grid,viewport)=>{
+      const renderer=original(canvas,face,grid,viewport);
+      if(!viewport||!renderer)return renderer;
+      const pixels=tex=>tex.getContext('2d').getImageData(0,0,tex.width,tex.height).data;
+      const front=pixels(face.texture),back=pixels(face.backTexture);
+      const bends=window.entryBends={ink:0,lift:0,reversed:false,lastLift:0};
+      for(let i=0;i<front.length;i+=4)if(back[i]-front[i]>65)bends.ink++;
+      return {dispose:renderer.dispose,draw(mesh,opacity,tile){
+        const edge=mesh.points.at(-1),neighbor=mesh.points.at(-3);
+        bends.lastLift=edge.z;bends.lift=Math.max(bends.lift,edge.z);
+        bends.reversed ||= edge.x<neighbor.x;
+        renderer.draw(mesh,opacity,tile);
+      }};
+    };
+  });
   startPaper();
   await dialog.locator('iframe[data-paper-ready]').waitFor();
   await sheet.evaluate(el=>new Promise(resolve=>{
@@ -100,7 +146,7 @@ try{
       body:getComputedStyle(doc.body).backgroundImage,
       paper:getComputedStyle(el,'::before').backgroundImage};
   });
-  assert.equal(appearance.animations,2,'the private sheet enters with one stack motion and one fold');
+  assert.equal(appearance.animations,2,'stack travel and prepared curl playback run on the same timeline');
   assert.equal(appearance.copies,0,'opening does not duplicate the printed product rows');
   assert.equal(appearance.html,'rgba(0, 0, 0, 0)');
   assert.equal(appearance.body,'none');
@@ -353,14 +399,14 @@ try{
   });
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#phoneShopping').tap();
-  const flight=paper.locator('#sheet > .stack-fold');
+  const flight=paper.locator('.curved-paper-face');
   const stack=await flight.evaluate(fold=>{
     const deck=fold.closest('#deck');
     const travel=deck.getAnimations()[0];
     const animations=deck.getAnimations({subtree:true});
     for(const a of animations)a.pause();
     const layers=[...deck.querySelectorAll('#underlays > .underlay')];
-    const actualSheets=[...layers,fold.parentElement];
+    const actualSheets=[...layers,deck.querySelector('#sheet')];
     function positions(time){
       for(const a of animations)a.currentTime=time;
       return actualSheets.map(s=>{
@@ -375,7 +421,7 @@ try{
     for(const a of animations)a.play();
     return {start,mid,end,labels,curled,count:animations.length,copies:deck.querySelectorAll('.snapshot-rows').length};
   });
-  assert.equal(stack.count,3,'one stack transform and two curling edges');
+  assert.equal(stack.count,3,'stack travel, prepared curl playback and one lower fold');
   assert.equal(stack.copies,2,'each covered list is rendered exactly once');
   assert.deepEqual(stack.labels.sort(),[['Do piekarni','Bułki'],['Do warzywniaka','Rzodkiewki']]);
   assert.ok(stack.labels.some(([title])=>title===stack.curled),'curled lower sheet keeps its own list content');
