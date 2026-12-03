@@ -362,7 +362,7 @@ function move(element, frames, duration, delay=0) {
   return animation;
 }
 
-function playSwipeFlight(duration) {
+function playPaperFlight(duration) {
   const flight = motion;
   for (const animation of flight) {
     animation.pause();
@@ -435,7 +435,8 @@ function arrive() {
   const lower=$('underlays').children;
   if(lower.length>=2)liftIncomingEdge(lower[lower.length-2],1.76);
   liftIncomingEdge(sheet,2.16);
-  whenSettled(transitionNumber);
+  playPaperFlight(arrivalDuration);
+  return whenSettled(transitionNumber);
 }
 
 function takeSnapshot(source=sheet) {
@@ -495,7 +496,7 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
     const curl = swipeSpeed === null ? 1 : Math.max(0,Math.min(1,(swipeSpeed-.16)/.95));
     move(sheet,[{transform:raisedFrom || target},{transform:target}],duration);
     motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl,swipe:swipeSpeed !== null}));
-    if (swipeSpeed !== null) playSwipeFlight(duration);
+    if (swipeSpeed !== null) playPaperFlight(duration);
   }
   whenSettled(number);
 }
@@ -762,14 +763,14 @@ function confirmArchive(c){
   action('Wróć do kartki',close);
 }
 async function refresh(){
-  if(refreshing||busy||!card()||document.hidden||deck.inert||swipe||$('panel').open)return;
+  if(refreshing||busy||!card()||document.hidden||motion.length||deck.inert||swipe||$('panel').open)return;
   const before=JSON.stringify(lists,(key,value)=>key==='tilt'?undefined:value);
   const id=card().id,version=changeVersion;
   refreshing=true;
   try{
     if(card().shared&&!card().legacy&&!card().archived)await data.refresh(id);
     const fresh=await data.list();
-    if(version===changeVersion&&!busy&&!swipe&&!deck.inert&&!$('panel').open&&card().id===id&&JSON.stringify(fresh)!==before){
+    if(version===changeVersion&&!busy&&!swipe&&!motion.length&&!deck.inert&&!$('panel').open&&card().id===id&&JSON.stringify(fresh)!==before){
       const old=card().members||[];
       update(fresh);render();layers();
       const joined=(card().members||[]).find(m=>!old.some(prior=>prior.id===m.id));
@@ -831,9 +832,17 @@ async function start(){
   try{
     update(await data.list());
     active=Math.max(0,lists.findIndex(c=>c.id===window.frameElement.dataset.initialId));
-    render();arrive();sheet.focus({preventScroll:true});
-    setInterval(refresh,4000);if(card().shared)refresh();
+    deck.hidden=false;
+    render();
+    const landed=arrive();
+    window.frameElement.dataset.paperReady='';
+    sheet.focus({preventScroll:true});
+    setInterval(refresh,4000);
+    await landed;
+    if(card().shared)refresh();
   } catch {
+    if(window.frameElement)window.frameElement.dataset.paperReady='';
+    deck.hidden=true;
     panel('Nie udało się wczytać kartek');
     action('Spróbuj ponownie',()=>{close();start();});
     if(data)action('Otwórz zestawienie zakupów',()=>data.source());
