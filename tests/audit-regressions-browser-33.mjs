@@ -25,6 +25,15 @@ await page.route('**/*',async route=>{
   if(url.origin===origin)return route.fulfill({path:path.resolve(url.pathname.slice('/Moj-planer/'.length)||'index.html')});
   return route.fulfill({json:{}});
 });
+await page.addInitScript(()=>{
+  if(window===window.parent)return;
+  window.runningPaperSeeks=0;
+  const time=Object.getOwnPropertyDescriptor(Animation.prototype,'currentTime');
+  Object.defineProperty(Animation.prototype,'currentTime',{...time,set(value){
+    if(this.playState==='running'&&this.effect?.target?.closest('#deck'))runningPaperSeeks++;
+    time.set.call(this,value);
+  }});
+});
 try{
   await page.goto(origin+'/Moj-planer/');await permissions.dismissInitialPermissions(page);
   assert.equal(await page.locator('#ideasList .idea').count(),0,'hidden journal has no cards on startup');
@@ -70,6 +79,8 @@ try{
   await page.evaluate(()=>openOwnerPaper());
   await page.locator('#ownerPaperDialog iframe[data-paper-ready]').waitFor();
   const paperFrame=await (await page.locator('#ownerPaperDialog iframe').elementHandle()).contentFrame();
+  await page.waitForTimeout(120);
+  assert.equal(await paperFrame.evaluate(()=>runningPaperSeeks),0,'the running flight has one clock and is not repeatedly sought by a competing JS loop');
   const flight=await paperFrame.evaluate(()=>{
     const face=document.querySelector('.curved-paper-face');
     const animations=document.getAnimations();
@@ -77,7 +88,14 @@ try{
     return {printed:!!face?.querySelector('canvas'),elements:document.querySelectorAll('#deck *').length,animations:animations.length};
   });
   assert.ok(flight.printed,'opening uses the printed curved texture');
-  assert.ok(flight.elements<700&&flight.animations<20,'opening avoids cloned text in dozens of strips '+JSON.stringify(flight));
+  assert.equal(await paperFrame.evaluate(()=>{
+    const strips=[...document.querySelector('.curved-paper-face').children];
+    return strips.length===12&&strips.every(strip=>{
+      const frames=strip.getAnimations()[0].effect.getKeyframes();
+      return frames.length>=60&&frames.every(frame=>!frame.easing.includes('steps'));
+    });
+  }),true,'curvature uses continuously interpolated geometry rather than a stepped filmstrip');
+  assert.ok(flight.elements<700&&flight.animations<45,'opening avoids cloned text in dozens of strips '+JSON.stringify(flight));
   if(process.env.PLANNER_AUDIT_SCREENSHOT)await page.screenshot({path:process.env.PLANNER_AUDIT_SCREENSHOT});
   await page.evaluate(()=>exitOwnerPaper());
   await page.emulateMedia({reducedMotion:'reduce'});

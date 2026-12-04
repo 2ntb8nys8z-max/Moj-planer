@@ -444,20 +444,30 @@ function curlStackEdge(layer){
   ],{duration:arrivalDuration,fill:'both'}));
 }
 
-function arrive() {
+async function arrive() {
   layers();
-  if (reducedMotion.matches || typeof sheet.animate !== 'function') return;
+  const frame=window.frameElement;
+  if (reducedMotion.matches || typeof sheet.animate !== 'function') {
+    frame.dataset.paperReady='';return;
+  }
   deck.style.willChange='transform';
   clearCurvedEntry=shoppingCurvedEntry.begin(sheet,entryPaperImages,arrivalDuration,motion);
-  const travel=deck.animate(arrivalPath(deck,'translateZ(0)'),{duration:arrivalDuration,fill:'both'});
-  motion.push(travel);
   const lower=$('underlays').children;
   if(lower.length>=2)curlStackEdge(lower[lower.length-2]);
-  if(!clearCurvedEntry)liftIncomingEdge(sheet,2.16);
-  playPaperFlight(arrivalDuration);
+  if(!clearCurvedEntry)curlStackEdge(sheet);
   const flight=motion;
   for(const animation of flight){animation.pause();animation.currentTime=0;}
-  // Let the first pose paint before the compositor starts the timeline.
+  // Rasterize the real surfaces while they intersect the viewport. An entirely
+  // offscreen first pose can defer that work until after the flight has begun.
+  frame.dataset.paperWarming='';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  if(motion!==flight || !frame.isConnected){
+    if(frame.isConnected){frame.dataset.paperReady='';delete frame.dataset.paperWarming;}
+    return;
+  }
+  const travel=deck.animate(arrivalPath(deck,'translateZ(0)'),{duration:arrivalDuration,fill:'both'});
+  travel.pause();travel.currentTime=0;motion.push(travel);
+  frame.dataset.paperReady='';delete frame.dataset.paperWarming;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(motion===flight)for(const animation of flight)animation.play();
   }));
@@ -867,7 +877,7 @@ async function preparePaperFace(){
   try{
     await Promise.race([
       Promise.allSettled([...textures,pen?.decode?.(),document.fonts?.load('18px Kalam')]),
-      new Promise(resolve=>{timer=setTimeout(resolve,120);})
+      new Promise(resolve=>{timer=setTimeout(resolve,1500);})
     ]);
   }finally{clearTimeout(timer);}
 }
@@ -879,7 +889,6 @@ async function start(){
     deck.hidden=false;
     render();
     const landed=arrive();
-    window.frameElement.dataset.paperReady='';
     sheet.focus({preventScroll:true});
     setInterval(refresh,4000);
     await landed;

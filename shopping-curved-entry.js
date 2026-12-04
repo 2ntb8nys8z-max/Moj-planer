@@ -3,7 +3,7 @@
 // The left part stays live. Only the leading band is printed to a texture, so
 // the moving letters, paper fibres and torn edge all follow the same surface.
 const shoppingCurvedEntry=(()=>{
-  const columns=44;
+  const columns=12;
 
   function printBand(sheet,images){
     const pose=sheet.style.transform;
@@ -57,7 +57,7 @@ const shoppingCurvedEntry=(()=>{
         for(const m of str.matchAll(/\S+/gu))run(m.index,m.index+m[0].length);
       }
       function paint(el){
-        if(el.hidden||el.matches('input,template,svg,style,script'))return;
+        if(el.hidden||el.id==='noteMount'||el.matches('input,template,svg,style,script'))return;
         const r=el.getBoundingClientRect();
         if(!r.width||!r.height||r.right<box.left+hinge-1||r.top>box.bottom||r.bottom<box.top)return;
         if(el.closest('.paper-content')&&(r.bottom<scroll.top||r.top>scroll.bottom))return;
@@ -88,97 +88,73 @@ const shoppingCurvedEntry=(()=>{
     }finally{sheet.style.transform=pose;}
   }
 
-  function mesh(face,angle,pad){
-    const points=[];
-    for(let i=0;i<=columns;i++){
-      const u=i/columns,a=u*angle;
-      const x=angle?face.width*Math.sin(a)/angle:face.width*u;
-      const z=angle?face.width*(1-Math.cos(a))/angle:0;
-      const light=1-.22*Math.sin(a)**2;
-      for(const v of [0,1])points.push({u,v,x:2+x,y:pad+v*face.height-.65*z,z,light});
-    }
-    return {points};
-  }
-
-  // A cylindrical bend has straight vertical rulings. Each band is affine,
-  // so the same projected mesh can also be painted on a single 2D canvas.
-  function software(canvas,face,width,height){
-    const ctx=canvas.getContext('2d');
-    if(!ctx)return null;
-    const rx=canvas.width/width,ry=canvas.height/height,step=face.width/columns;
-    return {draw({points}){
-      ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
-      for(let i=0;i<columns;i++){
-        const a=points[i*2],b=points[(i+1)*2],dx=b.x-a.x;
-        if(Math.abs(dx)<.015)continue;
-        const src=dx<0?face.backTexture:face.texture,sw=src.width/columns;
-        ctx.setTransform(rx*dx/step,ry*(b.y-a.y)/step,0,ry,rx*a.x,ry*a.y);
-        ctx.drawImage(src,i*sw,0,sw,src.height,0,0,step+.35,face.height);
-        ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(53,38,19,'+(1-a.light)+')';
-        ctx.fillRect(0,0,step+.35,face.height);ctx.globalCompositeOperation='source-over';
-      }
-    },dispose(){}};
-  }
-
-  // Print a short sequence once. During the entrance the compositor moves
-  // a window over these frames in sync with the real stack.
+  // Paint once, then let the compositor interpolate the cylindrical bend.
+  // Each narrow surface contains pixels, rather than another copy of the list.
   function begin(sheet,images,duration,animations){
-    if(!sheet.querySelector('#noteMount').hidden)return null;
-    let renderer,disposed=false;
-    const wrapper=document.createElement('div'),clip=sheet.style.clipPath;
+    const wrapper=document.createElement('div');
+    const clip=sheet.style.clipPath,note=sheet.querySelector('#noteMount');
+    const noteVisibility=note.style.visibility;
+    let noteOverlay,disposed=false;
     function dispose(){
-      if(disposed)return;
-      disposed=true;
-      window.removeEventListener('resize',dispose);
-      window.removeEventListener('pagehide',dispose);
-      wrapper.remove();sheet.style.clipPath=clip;renderer?.dispose();
+      if(disposed)return;disposed=true;
+      note.style.visibility=noteVisibility;
+      noteOverlay?.remove();wrapper.remove();sheet.style.clipPath=clip;
+      window.removeEventListener('resize',dispose);window.removeEventListener('pagehide',dispose);
     }
     try{
       const face=printBand(sheet,images);
       if(!face)return null;
-      const pad=Math.ceil(face.width*.65)+8;
-      const width=face.width+12,height=Math.ceil(face.height+pad+12);
-      const across=6,down=3,count=across*down;
-      const scale=Math.min(face.ratio,Math.sqrt(3200000/(width*height*count)),4092/(down*height),4092/(across*width));
-      const tileWidth=Math.max(1,Math.floor(width*scale)),tileHeight=Math.max(1,Math.floor(height*scale));
-      function atlas(){
-        const c=document.createElement('canvas');
-        c.width=tileWidth*across;c.height=tileHeight*down;
-        c.style.width=(width*across)+'px';c.style.height=(height*down)+'px';
-        return c;
-      }
-      let canvas=atlas(),paintTile;
-      try{renderer=window.parent.prepareShoppingPaperGL(canvas,face,{cols:columns,rows:1},{width,height});}catch{renderer=null;}
-      wrapper.dataset.renderer=renderer?'webgl':'canvas2d';
-      if(renderer){
-        paintTile=(shape,tile)=>renderer.draw(shape,1,tile);
-      }else{
-        canvas=atlas();
-        const ctx=canvas.getContext('2d'),cell=document.createElement('canvas');
-        cell.width=tileWidth;cell.height=tileHeight;
-        renderer=software(cell,face,width,height);
-        if(!ctx||!renderer)return null;
-        paintTile=(shape,tile)=>{renderer.draw(shape);ctx.drawImage(cell,tile.x,tile.y);};
-      }
-      const frames=[];
-      for(let i=0;i<count;i++){
-        const step=i/(count-1),angle=2.62*(1-step*step*(3-2*step));
-        const col=i%across,row=Math.floor(i/across);
-        paintTile(mesh(face,angle,pad),{x:col*tileWidth,y:row*tileHeight,width:tileWidth,height:tileHeight});
-        frames.push({offset:i===0?0:.36+.56*step,transform:'translate3d('+(-col*width)+'px,'+(-row*height)+'px,0)',easing:'steps(1,end)'});
-      }
-      frames.push({...frames[frames.length-1],offset:1});
-      const view=document.createElement('div');
-      Object.assign(view.style,{left:(face.hinge-2)+'px',top:-pad+'px',width:width+'px',height:height+'px'});
       wrapper.className='curved-paper-face';wrapper.setAttribute('aria-hidden','true');
       wrapper.style.transform=face.pose;
-      view.append(canvas);wrapper.append(view);sheet.before(wrapper);
-      const playback=canvas.animate(frames,{duration,fill:'both'});
-      playback.pause();playback.currentTime=0;animations.push(playback);
+      const step=face.width/columns;
+      if(!note.hidden){
+        let left=0,top=-sheet.querySelector('.paper-content').scrollTop;
+        for(let node=note;node&&node!==sheet;node=node.offsetParent){left+=node.offsetLeft;top+=node.offsetTop;}
+        const width=note.offsetWidth,height=note.offsetHeight;
+        const printedNote=note.cloneNode(true);
+        printedNote.removeAttribute('id');
+        for(const element of printedNote.querySelectorAll('[id]'))element.removeAttribute('id');
+        note.style.visibility='hidden';
+        noteOverlay=document.createElement('div');
+        noteOverlay.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4;transform:'+face.pose;
+        const position=document.createElement('div');
+        position.style.cssText='position:absolute;left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px';
+        position.append(printedNote);noteOverlay.append(position);sheet.before(noteOverlay);
+      }
+      function pixels(source,index){
+        const canvas=document.createElement('canvas'),sourceWidth=source.width/columns;
+        canvas.width=Math.ceil(sourceWidth);canvas.height=source.height;
+        canvas.style.width=(step+.6)+'px';canvas.style.height=face.height+'px';
+        canvas.getContext('2d').drawImage(source,index*sourceWidth,0,sourceWidth,source.height,0,0,canvas.width,canvas.height);
+        return canvas;
+      }
+      for(let i=0;i<columns;i++){
+        const strip=document.createElement('div');
+        strip.style.cssText='left:'+(face.hinge+i*step)+'px;top:0;width:'+(step+.6)+'px;height:'+face.height+'px;overflow:visible;transform-origin:0 0;will-change:transform';
+        const front=pixels(face.texture,i),back=pixels(face.backTexture,i);
+        for(const canvas of [front,back])canvas.style.cssText+=';position:absolute;inset:0;will-change:auto';
+        strip.append(front,back);wrapper.append(strip);
+        const frames=[],frontFrames=[],backFrames=[];
+        for(let k=0;k<=60;k++){
+          const t=k/60,landing=Math.max(0,Math.min(1,(t-.36)/.56));
+          const angle=2.62*(1-landing*landing*(3-2*landing));
+          const a=i/columns*angle,b=(i+1)/columns*angle;
+          const radius=angle?face.width/angle:0;
+          const x=angle?radius*Math.sin(a):i*step,z=angle?radius*(1-Math.cos(a)):0;
+          const dx=angle?radius*(Math.sin(b)-Math.sin(a)):step;
+          const dy=angle?-.65*radius*(Math.cos(a)-Math.cos(b)):0;
+          frames.push({offset:t,transform:'matrix('+[dx/step,dy/step,0,1,x-i*step,-.65*z].join(',')+')'});
+          frontFrames.push({offset:t,opacity:dx>=0?1:0,easing:'steps(1,end)'});
+          backFrames.push({offset:t,opacity:dx<0?1:0,easing:'steps(1,end)'});
+        }
+        for(const [element,keyframes] of [[strip,frames],[front,frontFrames],[back,backFrames]]){
+          const animation=element.animate(keyframes,{duration,fill:'both',easing:'linear'});
+          animation.pause();animation.currentTime=0;animations.push(animation);
+        }
+      }
+      sheet.before(wrapper);
       sheet.style.clipPath='inset(-20% '+(sheet.offsetWidth-face.hinge-1)+'px -20% -10%)';
-      canvas.addEventListener('webglcontextlost',dispose,{once:true});
-      window.addEventListener('resize',dispose,{once:true});
-      window.addEventListener('pagehide',dispose,{once:true});
+      window.addEventListener('resize',dispose,{once:true});window.addEventListener('pagehide',dispose,{once:true});
       return dispose;
     }catch{dispose();return null;}
   }
