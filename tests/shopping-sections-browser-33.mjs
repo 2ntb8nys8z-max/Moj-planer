@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {chromium,webkit} from 'playwright';
+import permissions from './permission-fixture.cjs';
+import {shoppingFixture} from './shopping-card-service-fixture.mjs';
+const engine=process.env.PLANNER_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{}),service=await shoppingFixture();
+const guest='https://okti-wspolne-zakupy.oakgait2.chatgpt.site',owner=crypto.randomUUID(),id=crypto.randomUUID(),invite=crypto.randomUUID(),actor=crypto.randomUUID(),names=['Chleb','Mleko','Pomidory'];
+async function api(action,body={},key=owner){const r=await service.fetch(new Request(guest+'/shopping/'+action,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({id,...body})}));const d=await r.json();assert.equal(r.status,200,JSON.stringify(d));return d;}
+async function check(scope,pending,bought){
+ assert.equal(await scope.locator('#pendingHeading').isVisible(),pending>0);
+ assert.equal(await scope.locator('#pendingCount').textContent(),pending?'('+pending+')':'');
+ assert.equal(await scope.locator('#finished').isVisible(),bought>0);
+ assert.equal(await scope.locator('#count').textContent(),bought?'('+bought+')':'');
+ assert.equal(await scope.locator('.section-heading').filter({hasText:/\(0\)/}).count(),0);
+ if(pending&&bought){
+  const styles=await scope.locator('.section-heading').evaluateAll(heads=>heads.map(el=>{const s=getComputedStyle(el);return [s.color,s.fontFamily,s.fontSize,s.fontWeight,s.borderBottomColor,s.borderBottomWidth];}));
+  assert.deepEqual(styles[0],styles[1],'the headings share blue ink, font and underline');
+ }
+}
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.origin===guest){const r=await service.fetch(new Request(u,{method:req.method(),headers:await req.allHeaders(),body:req.postDataBuffer()}));return route.fulfill({status:r.status,headers:Object.fromEntries(r.headers),body:Buffer.from(await r.arrayBuffer())});}
+  if(u.origin==='https://planner.test')return route.fulfill({path:path.resolve(u.pathname.slice(1)||'index.html')});
+  return route.fulfill({json:{}});
+ });
+ await page.goto('https://planner.test/');await permissions.dismissInitialPermissions(page);
+ await page.evaluate(names=>{
+  const list={id:'headers',shared:true,invitationShared:true,members:[{id:'z',nick:'Zosia'}],title:'Dom i ogród',items:names.map((text,id)=>({id:String(id),text,done:false,authorName:'Robert',canUndo:true}))};
+  ownerPaperData={...ownerPaperData,list:async()=>structuredClone([list]),activate(){},refresh:async()=>{},change:async(id,change)=>{const item=list.items.find(i=>i.id===change.id);item.done=change.done;item.by=change.done?'Robert':'';return change.id;}};
+  openOwnerPaper('headers');
+ },names);
+ const frame=await(await page.locator('#ownerPaperDialog iframe').elementHandle()).contentFrame();
+ await frame.waitForFunction(()=>window.frameElement.dataset.paperReady!==undefined&&!motion.length);
+ const before=await frame.locator('#sheet').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
+ await check(frame,3,0);
+ for(let i=0;i<3;i++){await frame.getByRole('checkbox',{name:names[i],exact:true}).check();await frame.waitForFunction(()=>!busy);await check(frame,2-i,i+1);}
+ for(let i=0;i<3;i++){await frame.getByRole('checkbox',{name:names[i],exact:true}).uncheck();await frame.waitForFunction(()=>!busy);await check(frame,i+1,2-i);}
+ assert.deepEqual(await frame.locator('#sheet').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight})),before);
+ await api('create',{invite,seats:1,title:'Dom i ogród',items:names.map(text=>({id:crypto.randomUUID(),text,done:false}))});
+ await api('join',{invite,actor,nick:'Zosia'},null);
+ await page.addInitScript(({id,actor})=>localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick:'Zosia'})),{id,actor});
+ await page.goto(guest+'/#'+new URLSearchParams({lista:id,zaproszenie:invite}));
+ await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
+ await check(page,3,0);
+ const guestSize=await page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
+ for(let i=0;i<3;i++){await page.locator('#pending .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,2-i,i+1);}
+ for(let i=0;i<3;i++){await page.locator('#bought .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,i+1,2-i);}
+ assert.deepEqual(await page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight})),guestSize);
+ assert.deepEqual(errors,[]);
+ console.log('Owner and guest sections: 3/0 → 2/1 → 1/2 → 0/3 and reverse, hidden empty headings, no zeros, equal typography and stable paper size passed. Owner data simulated; guest uses real local service/SQLite.');
+}finally{await browser.close();await service.close();}

@@ -120,87 +120,14 @@ async function markItem(c,item,row){
 }
 // The actual tapped switch supplies native feedback in WebKit. Other browsers
 // can vibrate immediately when the hold is recognised or the action confirmed.
-function pulse(ms,event){
-  if(event && !event.isTrusted)return;
-  if(typeof navigator.vibrate==='function'){
-    try{navigator.vibrate(ms);}catch{}
-  }
-}
-const nativeRowTouch=navigator.maxTouchPoints>0 && !navigator.vibrate && 'switch' in document.createElement('input');
-const touchLabel=nativeRowTouch || (navigator.maxTouchPoints>0 && CSS.supports('-webkit-touch-callout','none'));
-let binRow=null;
-function hideProductBin(){
-  if(!binRow)return;
-  binRow.querySelector('.paper-bin')?.remove();
-  binRow.querySelector('.hold-switch')?.remove();
-  binRow.style.removeProperty('--resting-row-height');
-  binRow.classList.remove('has-bin');
-  binRow=null;
-}
-function revealProductBin(row){
-  if(binRow===row)return row.querySelector('.paper-bin');
-  hideProductBin();
-  binRow=row;
-  row.style.setProperty('--resting-row-height',row.offsetHeight+'px');
-  row.classList.add('has-bin');
-  const button=node('button',undefined,'paper-bin');
-  button.type='button';
-  button.setAttribute('aria-label','Usuń produkt: '+row.querySelector('.name').textContent);
-  button.append($('trashArtwork').content.cloneNode(true));
-  row.append(button);
-  button.onclick=e=>{
-    if(binRow!==row||busy)return;
-    run(()=>row.removeProduct(e));
-  };
-  return button;
-}
-document.addEventListener('pointerdown',e=>{
-  if(binRow&&!busy&&!e.target.closest('.paper-bin'))hideProductBin();
-},true);
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&binRow&&!busy){
-    e.preventDefault();e.stopImmediatePropagation();
-    const target=binRow.querySelector('.product-check input:enabled')||binRow;
-    hideProductBin();target.focus();
-  }
-},true);
-async function removeProduct(c,item,row,event){
-  const button=row.querySelector('.paper-bin');
-  button.disabled=true;
-  const name=row.querySelector('.name');
-  let flight,collapse;
-  try{
-    await data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint});
-    if(card()?.id!==c.id||!row.isConnected)return;
-    const mouth=row.querySelector('.bin-mouth');
-    row.classList.add('removing');
-    if(mouth && !reducedMotion.matches && name.animate){
-      const from=name.getBoundingClientRect(),to=mouth.getBoundingClientRect();
-      // The selected row is enlarged. Convert the distance back to its own pixels.
-      const scale=row.getBoundingClientRect().width/row.offsetWidth;
-      const dx=(to.left+to.width/2-from.left-from.width/2)/scale;
-      const dy=(to.top+to.height/2-from.top-from.height/2)/scale;
-      flight=name.animate([
-        {transform:'none'},
-        {offset:.48,transform:`translate(${dx*.47}px,${dy*.47-13}px) rotate(4deg) scale(.72)`,opacity:1},
-        {offset:.78,transform:`translate(${dx*.84}px,${dy*.84-8}px) rotate(9deg) scale(.35)`,opacity:.95},
-        {transform:`translate(${dx}px,${dy}px) rotate(12deg) scale(.08)`,opacity:0}
-      ],{duration:380,easing:'cubic-bezier(.36,.06,.63,.95)',fill:'forwards'});
-      await flight.finished.catch(()=>{});
-    }
-    if(card()?.id!==c.id||!row.isConnected)return;
-    pulse(10,event);
-    if(!reducedMotion.matches && row.animate){
-      row.style.overflow='hidden';
-      collapse=row.animate([{height:row.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],
-        {duration:300,easing:'cubic-bezier(.38,0,.28,1)',fill:'forwards'});
-      await collapse.finished.catch(()=>{});
-    }
-    await reload();
-  }finally{
-    flight?.cancel();collapse?.cancel();row.style.removeProperty('overflow');
-    row.classList.remove('removing');button.disabled=false;
-  }
+function pulse(...args){return ShoppingProductRemoval.pulse(...args);}
+const {nativeRowTouch,touchLabel}=ShoppingProductRemoval;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const productRemoval=ShoppingProductRemoval.create({artwork:$('trashArtwork'),isBusy:()=>busy,run:fn=>run(fn),reducedMotion});
+function hideProductBin(){productRemoval.hide();}
+function revealProductBin(row){return productRemoval.reveal(row);}
+function removeProduct(c,item,row,event){
+ return productRemoval.remove(row,event,()=>data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint}),reload,()=>card()?.id===c.id);
 }
 function render(){
   hideProductBin();
@@ -273,13 +200,12 @@ function paintList(c,field,interactive){
   const finished=field('finished');
   if(!count)finished.open=false;
   else if(!hadPurchases || (hadPending && count===c.items.length))finished.open=true;
-  field('pendingCount').textContent=c.items.length-count;
-  field('boughtLabel').textContent='Kupione ('+count+')';field('foot').hidden=!!c.archived;field('closed').hidden=!c.archived;
+  ShoppingSections.update({pendingHeading:field('pendingHeading'),pendingCount:field('pendingCount'),pendingRows:rows,finished,boughtLabel:field('boughtLabel')},c.items.length-count,count,interactive);field('foot').hidden=!!c.archived;field('closed').hidden=!c.archived;
 }
 const deck = $('deck');
 const sheet = $('sheet');
 const emptyPaper = sheet.cloneNode(true);
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 let motion = [];
 let clearCurvedEntry=null;
 const entryPaperImages=new Map();
@@ -542,14 +468,8 @@ function startSwipe(source,id,point,event) {
       if(!row.isConnected||busy||deck.inert)return;
       revealProductBin(row);
       swipe.held=true;
-      const surface=event.target.closest('.row-touch');
-      if(nativeRowTouch && surface){
-        const feedback=node('input',undefined,'hold-switch');
-        feedback.type='checkbox';feedback.setAttribute('switch','');feedback.tabIndex=-1;
-        feedback.onchange=()=>feedback.remove();
-        surface.append(feedback);
-      }else pulse(8,event);
-    },500);
+      productRemoval.armHold(row,event.target.closest('.row-touch'),event);
+    },ShoppingProductRemoval.holdDelay);
   }
 }
 
@@ -643,7 +563,7 @@ function handleTouch(event) {
     trackSwipe(finger,event.timeStamp);
     if (swipe?.horizontal && event.cancelable) event.preventDefault();
   } else {
-    const heldNativeSwitch=swipe.held && finger.target.matches('.row-touch') && binRow?.contains(finger.target);
+    const heldNativeSwitch=swipe.held && finger.target.matches('.row-touch') && productRemoval.row?.contains(finger.target);
     finishSwipe(finger,event);
     if (suppressTap && !heldNativeSwitch && event.cancelable) event.preventDefault();
   }
@@ -696,7 +616,7 @@ document.addEventListener('click',event=>{
     suppressTap = false;
     // Only the label under the finger may finish the native hold. A newly revealed
     // bin under the finger must wait for a separate tap.
-    if(event.target.matches('.row-touch') && binRow?.contains(event.target))return;
+    if(event.target.matches('.row-touch') && productRemoval.row?.contains(event.target))return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }

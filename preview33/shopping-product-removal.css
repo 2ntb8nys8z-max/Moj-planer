@@ -1,0 +1,47 @@
+.paper-product{position:relative;isolation:isolate;transform-origin:center;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.row,.paper-product{--check-width:40px}
+.product-check{position:relative;display:grid;place-items:center;flex:0 0 var(--check-width);height:43px;margin:0 -6px;-webkit-tap-highlight-color:transparent}
+.product-check input:disabled,.row-touch{cursor:default}
+.paper-product *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.paper-product .hold-switch{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.paper-product>.row-touch{touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;left:calc(var(--check-width) - 6px);width:calc(100% - var(--check-width) + 6px)}
+.product-check:has(input:enabled:active) .box{filter:drop-shadow(0 0 2px #6b91af80)}
+.paper-product.has-bin{z-index:1;transform:translateY(-1px) scale(1.03)}
+.paper-product.has-bin::before{
+ content:'';position:absolute;inset:1px -3px 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(178deg,#e7c67575 0 9%,#e0bd6fa3 17%,#e5c7859c 69%,#e6c982ad 90%,#e4c38470 97%);
+ clip-path:polygon(.3% 12%,12% 6%,30% 8%,49% 3%,72% 5%,96% 0,99.5% 4%,99.1% 26%,100% 45%,99.3% 60%,99.7% 87%,86% 93%,66% 91%,44% 98%,23% 94%,.6% 100%,1% 80%,0 63%,.5% 40%)
+}
+.paper-product.has-bin>.row{height:var(--resting-row-height,44px);padding-right:clamp(82px,24%,104px);border-bottom-color:transparent}
+.paper-product.has-bin .name{max-height:calc(var(--resting-row-height) - 3px);overflow:hidden;color:#143752;-webkit-text-stroke:.21px currentColor}
+.paper-product.has-bin .product-check{transform:translateX(2px)}
+.paper-product.has-bin .sig{display:none}
+.paper-bin{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:50px;height:48px;display:grid;place-items:center;cursor:pointer}
+.paper-bin svg{width:46px;height:47px;overflow:visible;pointer-events:none}
+.paper-bin .bin-lid{transform-origin:40px 20px;transform:rotate(47deg)}
+.paper-product.removing .bin-arrow{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .paper-product{transition:transform 155ms cubic-bezier(.22,.7,.25,1)}
+ .paper-product.has-bin::before{
+   --ink-mask:linear-gradient(101deg,#000 calc(50% - .8px),transparent calc(50% + .8px));
+   -webkit-mask-image:var(--ink-mask);mask-image:var(--ink-mask);
+   -webkit-mask-size:calc(200% + 32px) 100%;mask-size:calc(200% + 32px) 100%;
+   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+   animation:marker-stroke 430ms cubic-bezier(.28,.11,.61,.94) both;
+ }
+ @keyframes marker-stroke{
+   from{-webkit-mask-position:100% 0;mask-position:100% 0}
+   to{-webkit-mask-position:0% 0;mask-position:0% 0}
+ }
+ .paper-bin svg{animation:paper-bin-appear 130ms ease-out}
+ .paper-bin .bin-lid{animation:bin-lid-open 245ms ease-out}
+ .paper-bin .bin-arrow path{stroke-dasharray:1;animation:bin-arrow-stroke 85ms ease-out backwards;animation-delay:calc(65ms + var(--step)*38ms)}
+ .paper-bin .bin-arrow{transition:opacity 85ms}
+ @keyframes paper-bin-appear{from{opacity:0}to{opacity:1}}
+ @keyframes bin-lid-open{0%{transform:rotate(0)}76%{transform:rotate(50deg)}100%{transform:rotate(47deg)}}
+ @keyframes bin-arrow-stroke{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+}
+.paper-product.has-bin .shopping-author{display:none}
+
+.paper-product>.row-touch{position:absolute;top:0;bottom:0;opacity:0;cursor:default}
+.paper-product.has-bin em{display:none}

@@ -5,10 +5,12 @@ const site='https://2ntb8nys8z-max.github.io/Moj-planer/';
 const windows=[];
 function page(file,hash,stored){
  const dom=new JSDOM(fs.readFileSync(file,'utf8'),{url:site+file+hash,runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,run=s=>vm.runInContext(s,dom.getInternalVMContext());
+ const nativeAbortController=w.AbortController;
  windows.push(w);
  if(file==='wspolne-zakupy.html')w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
  if(stored)for(const [key,value] of Object.entries(stored))w.localStorage.setItem(key,value);
  Object.assign(w,{structuredClone,TextEncoder,TextDecoder,AbortController,Response,Request,confirm:()=>true,alert(){},fetch:async(url,options)=>String(url).includes('/shopping/')?worker.fetch(new Request(url,options),env):new Response('{}')});
+ if(file==='wspolne-zakupy.html')w.AbortController=nativeAbortController;
  w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLMediaElement.prototype.pause=function(){};w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
  for(const s of w.document.querySelectorAll('script'))if(!s.src)run(s.textContent);
  return run;
@@ -210,10 +212,11 @@ try{
  assert.equal(host("document.querySelector('.shopping-author').textContent"),'(Zosia)');
  assert.ok(zosia("document.querySelector('.item-name .shopping-author').textContent==='(Zosia)'"));
  assert.equal((await zosia("request('read',{})")).rows.find(r=>r.text==='woda').authorMark,undefined);
- const ownBin=zosia("document.querySelector('.shopping-item-trash')");
- zosia("document.querySelector('.shopping-item-options').click()");
- assert.equal(ownBin.hidden,false);
- await wait(()=>ownBin.hidden);assert.ok(!carrot.done);
+ zosia("document.querySelector('.paper-product').onkeydown({key:'Delete',preventDefault(){}})");
+ const ownBin=zosia("document.querySelector('.paper-bin')");
+ assert.equal(ownBin.isConnected,true);
+ zosia("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+ assert.equal(ownBin.isConnected,false);assert.ok(!carrot.done);
  await assert.rejects(ania("request('remove',{key:"+JSON.stringify(carrot.key)+"})"),e=>e.status===403);
  await ania("request('mark',{keys:["+JSON.stringify(carrot.key)+"],done:true,revision})");
  await zosia('refresh()');await host('syncSharedShopping()');
@@ -221,7 +224,7 @@ try{
  assert.equal(signed.by,'Ania');assert.equal(signed.authorName,'Zosia');
  assert.equal(signed.canRestore,false);assert.equal(signed.canDelete,true);
  const staleCopy=(await host("shoppingRequest('read',{id:shoppingStore('id')},shoppingStore('owner'))")).rows;
- await zosia("document.querySelector('#bought .shopping-item-options').click();document.querySelector('#bought .shopping-item-trash').onclick()");
+ await zosia("document.querySelector('#bought .paper-product').onkeydown({key:'Delete',preventDefault(){}});document.querySelector('#bought .paper-bin').onclick()");
  await host('syncSharedShopping()');await ania('refresh()');
  assert.equal(host("shoppingLocalRows().size"),2);assert.doesNotMatch(ania("$('bought').textContent"),/Marchew/);
  const staleRevision=(await host("shoppingRequest('read',{id:shoppingStore('id')},shoppingStore('owner'))")).revision;

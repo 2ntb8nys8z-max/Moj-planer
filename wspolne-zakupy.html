@@ -45,8 +45,6 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 .shopping-foot{display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
-.fold-marker{width:12px;height:12px;flex:none;fill:currentColor;stroke:none}
-details[open] .fold-closed,details:not([open]) .fold-open{display:none}
 .shopping-author{display:inline-block;vertical-align:baseline;margin-left:.32em;text-decoration:none;font-size:.75em;line-height:1.15;font-style:italic;color:#842c34;align-self:center;max-width:32%;overflow-wrap:anywhere}
 #openAddProduct:active img{transform:scale(.96)}
 #openAddProduct:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
@@ -119,12 +117,7 @@ details[open] .fold-closed,details:not([open]) .fold-open{display:none}
 }
 
 
-.shopping-has-options{position:relative}
-button.shopping-item-options,button.shopping-item-trash{position:absolute;top:0;bottom:0;background:transparent;padding:0;border:none;cursor:pointer}
-button.shopping-item-options{left:42px;right:0}
-button.shopping-item-trash{right:0;width:44px;background:#f7f1e4;color:#a22932;display:grid;place-items:center;border-radius:5px;z-index:1}
-button.shopping-item-trash svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-button.shopping-item-trash[hidden]{display:none}
+
 
 
 .guest-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;margin:0 -12px}
@@ -170,7 +163,64 @@ button.shopping-item-trash[hidden]{display:none}
 
 .note-wait{margin:0 8px 8px;padding:5px 0 0;border-top:1px solid #9cad94;font:600 .8rem/1.25 Nunito,system-ui,sans-serif}
 .note-names:empty{display:none}
-/* END GUEST PEOPLE CSS */</style></head><body><div class="flyby" aria-hidden="true"><div class="plane-shadow"></div><div class="folded-plane"><img id="incomingPlane" src="shopping-plane-arrival.webp" alt=""></div></div><section id="guestGate" hidden>
+/* END GUEST PEOPLE CSS */
+/* BEGIN GUEST REMOVAL CSS */
+.paper-product{position:relative;isolation:isolate;transform-origin:center;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.row,.paper-product{--check-width:40px}
+.product-check{position:relative;display:grid;place-items:center;flex:0 0 var(--check-width);height:43px;margin:0 -6px;-webkit-tap-highlight-color:transparent}
+.product-check input:disabled,.row-touch{cursor:default}
+.paper-product *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.paper-product .hold-switch{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.paper-product>.row-touch{touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;left:calc(var(--check-width) - 6px);width:calc(100% - var(--check-width) + 6px)}
+.product-check:has(input:enabled:active) .box{filter:drop-shadow(0 0 2px #6b91af80)}
+.paper-product.has-bin{z-index:1;transform:translateY(-1px) scale(1.03)}
+.paper-product.has-bin::before{
+ content:'';position:absolute;inset:1px -3px 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(178deg,#e7c67575 0 9%,#e0bd6fa3 17%,#e5c7859c 69%,#e6c982ad 90%,#e4c38470 97%);
+ clip-path:polygon(.3% 12%,12% 6%,30% 8%,49% 3%,72% 5%,96% 0,99.5% 4%,99.1% 26%,100% 45%,99.3% 60%,99.7% 87%,86% 93%,66% 91%,44% 98%,23% 94%,.6% 100%,1% 80%,0 63%,.5% 40%)
+}
+.paper-product.has-bin>.row{height:var(--resting-row-height,44px);padding-right:clamp(82px,24%,104px);border-bottom-color:transparent}
+.paper-product.has-bin .name{max-height:calc(var(--resting-row-height) - 3px);overflow:hidden;color:#143752;-webkit-text-stroke:.21px currentColor}
+.paper-product.has-bin .product-check{transform:translateX(2px)}
+.paper-product.has-bin .sig{display:none}
+.paper-bin{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:50px;height:48px;display:grid;place-items:center;cursor:pointer}
+.paper-bin svg{width:46px;height:47px;overflow:visible;pointer-events:none}
+.paper-bin .bin-lid{transform-origin:40px 20px;transform:rotate(47deg)}
+.paper-product.removing .bin-arrow{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .paper-product{transition:transform 155ms cubic-bezier(.22,.7,.25,1)}
+ .paper-product.has-bin::before{
+   --ink-mask:linear-gradient(101deg,#000 calc(50% - .8px),transparent calc(50% + .8px));
+   -webkit-mask-image:var(--ink-mask);mask-image:var(--ink-mask);
+   -webkit-mask-size:calc(200% + 32px) 100%;mask-size:calc(200% + 32px) 100%;
+   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+   animation:marker-stroke 430ms cubic-bezier(.28,.11,.61,.94) both;
+ }
+ @keyframes marker-stroke{
+   from{-webkit-mask-position:100% 0;mask-position:100% 0}
+   to{-webkit-mask-position:0% 0;mask-position:0% 0}
+ }
+ .paper-bin svg{animation:paper-bin-appear 130ms ease-out}
+ .paper-bin .bin-lid{animation:bin-lid-open 245ms ease-out}
+ .paper-bin .bin-arrow path{stroke-dasharray:1;animation:bin-arrow-stroke 85ms ease-out backwards;animation-delay:calc(65ms + var(--step)*38ms)}
+ .paper-bin .bin-arrow{transition:opacity 85ms}
+ @keyframes paper-bin-appear{from{opacity:0}to{opacity:1}}
+ @keyframes bin-lid-open{0%{transform:rotate(0)}76%{transform:rotate(50deg)}100%{transform:rotate(47deg)}}
+ @keyframes bin-arrow-stroke{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+}
+.paper-product.has-bin .shopping-author{display:none}
+
+.paper-product>.row-touch{position:absolute;top:0;bottom:0;opacity:0;cursor:default}
+.paper-product.has-bin em{display:none}
+/* END GUEST REMOVAL CSS */
+/* BEGIN GUEST SECTIONS CSS */
+.section-heading{display:flex;align-items:baseline;gap:7px;width:max-content;max-width:100%;margin:12px 0 7px;padding:0 0 3px;border-bottom:1px solid #355981;font:400 1.2rem/1.3 Kalam,"Bradley Hand",cursive;color:#21436a;min-height:0}
+.section-heading .section-count{font:inherit;color:inherit}
+.bought-heading{cursor:pointer;list-style:none}
+.bought-heading::-webkit-details-marker{display:none}
+.bought-heading::before{content:"";align-self:center;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+details[open]>.bought-heading::before{transform:rotate(45deg)}
+/* END GUEST SECTIONS CSS */</style></head><body><div class="flyby" aria-hidden="true"><div class="plane-shadow"></div><div class="folded-plane"><img id="incomingPlane" src="shopping-plane-arrival.webp" alt=""></div></div><section id="guestGate" hidden>
 <form id="joinForm" hidden>
   <input id="joinNick" aria-label="Wpisz swoje imię (nick)" placeholder="Wpisz swoje imię (nick)" maxlength="60" autocomplete="nickname" enterkeyhint="done" required>
   <button type="submit">Zatwierdź</button>
@@ -186,8 +236,8 @@ button.shopping-item-trash[hidden]{display:none}
     </button></div></div>
   <svg class="note-flap" viewBox="0 0 116 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#restingPeopleCurl"/></svg>
 </aside></div><!-- END GUEST PEOPLE MARKUP --></header>
-<div id="pending"></div>
-<details><summary><svg class="fold-marker" viewBox="0 0 12 12" aria-hidden="true"><path class="fold-closed" d="M2 1 10 6 2 11Z"/><path class="fold-open" d="M1 2 11 2 6 10Z"/></svg>Kupione <span id="count"></span></summary><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
+<!-- BEGIN GUEST PENDING HEADING --><h2 class="section-heading pending-heading" id="pendingHeading" hidden><span>Do kupienia</span> <small class="section-count" id="pendingCount"></small></h2><!-- END GUEST PENDING HEADING --><div id="pending"></div>
+<details id="finished"><!-- BEGIN GUEST BOUGHT HEADING --><summary class="section-heading bought-heading" id="boughtLabel"><span>Kupione</span> <span class="section-count" data-section-count id="count"></span></summary><!-- END GUEST BOUGHT HEADING --><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
 </div><footer class="shopping-foot"><form id="addProductForm" hidden>
   <input id="newProduct" aria-label="Nazwa produktu" placeholder="Nazwa produktu" maxlength="160" enterkeyhint="done" autocomplete="off" hidden>
   <button id="openAddProduct" type="submit" aria-label="Dodaj produkt" aria-controls="newProduct" aria-expanded="false"><img id="addProductIcon" src="shopping-add-blue-pen.webp" alt="" width="65" height="65"><span>Dodaj</span></button>
@@ -195,7 +245,24 @@ button.shopping-item-trash[hidden]{display:none}
 <p id="arrivalLoading" role="status" hidden>Wczytywanie kartki…</p>
 <!-- Landing foley adapted from “Page Turn (1)” by OwlStorm / Ashe Kirk (CC0): https://freesound.org/people/OwlStorm/sounds/151220/ -->
 <audio id="flightSound" preload="auto" src="shopping-paper-turn.m4a"></audio>
-<template id="pen"><svg class="pen-box" viewBox="0 0 28 28" aria-hidden="true"><path class="outline" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="ink" pathLength="1" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg></template>
+<!-- BEGIN GUEST TRASH MARKUP --><template id="trashArtwork"><svg viewBox="0 0 52 54" aria-hidden="true" focusable="false">
+        <path d="M12 43l9 6 22 1-3-7z" fill="#75817b" opacity=".22"/>
+        <ellipse class="bin-mouth" cx="26" cy="21" rx="14" ry="4" fill="#334d57"/>
+        <path d="M12 21q14 6 28 0l-3.1 22q-9.9 5-21.8 0Z" fill="#7e9799" stroke="#4b6570" stroke-width="1.5"/>
+        <path d="M17 25l2.2 15m5.1-14 .5 15m7.7-15.5-1.6 15" fill="none" stroke="#bbccca" stroke-width="1.6" stroke-linecap="round"/>
+        <g class="bin-lid" fill="#97acaa" stroke="#4b6570" stroke-linejoin="round" stroke-width="1.5">
+          <path d="M10 19q16-6 32 0v3q-16 5-32 0Z"/><path d="M21 16v-2q0-2 2-2h6q2 0 2 2v2" fill="none"/>
+        </g>
+        <g class="bin-arrow" fill="none" stroke="#375772" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" d="M-42 32q2.5.2 5.1-1" style="--step:0"/>
+          <path pathLength="1" d="M-32 28.5q2.3-1.6 4.5-4" style="--step:1"/>
+          <path pathLength="1" d="M-22.8 20.3q2.4-2.1 4.8-3.8" style="--step:2"/>
+          <path pathLength="1" d="M-13 13.6q2.8-1.4 5.6-2.2" style="--step:3"/>
+          <path pathLength="1" d="M-1.8 10.1q3.5-.5 6.1-.1" style="--step:4"/>
+          <path pathLength="1" d="M8.8 10.8q4.7 1.1 9.1 5" style="--step:5"/>
+          <path pathLength="1" d="m9.3 15.1 8.9 1-1.3-8.6" style="--step:6"/>
+        </g>
+      </svg></template><!-- END GUEST TRASH MARKUP --><template id="pen"><svg class="pen-box" viewBox="0 0 28 28" aria-hidden="true"><path class="outline" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="ink" pathLength="1" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg></template>
 <dialog id="identity"><form method="dialog"><label>Jak podpisać Twoje zakupy?<input id="nick" maxlength="60" autocomplete="nickname" required></label><button value="cancel" formnovalidate>Anuluj</button><button value="ok">Gotowe</button></form></dialog>
 <script>
 // BEGIN GUEST PEOPLE SCRIPT
@@ -397,6 +464,167 @@ return {setOpen,render,fitText,paintBackground};
 })();
 
 // END GUEST PEOPLE SCRIPT
+// BEGIN GUEST REMOVAL SCRIPT
+'use strict';
+// The two shopping views share the bin, marker, feedback and removal animation.
+const ShoppingProductRemoval=(()=>{
+function pulse(ms,event){
+  if(event && !event.isTrusted)return;
+  if(typeof navigator.vibrate==='function'){
+    try{navigator.vibrate(ms);}catch{}
+  }
+}
+const nativeRowTouch=navigator.maxTouchPoints>0&&!navigator.vibrate&&'switch' in document.createElement('input');
+const touchLabel=nativeRowTouch||(navigator.maxTouchPoints>0&&CSS.supports('-webkit-touch-callout','none'));
+const holdDelay=500;
+function create({root=document,artwork,isBusy,run,reducedMotion}){
+const listeners=new AbortController();
+let binRow=null;
+function hideProductBin(){
+  if(!binRow)return;
+  binRow.querySelector('.paper-bin')?.remove();
+  binRow.querySelector('.hold-switch')?.remove();
+  binRow.style.removeProperty('--resting-row-height');
+  binRow.classList.remove('has-bin');
+  binRow=null;
+}
+function revealProductBin(row){
+  if(binRow===row)return row.querySelector('.paper-bin');
+  hideProductBin();
+  binRow=row;
+  row.style.setProperty('--resting-row-height',row.offsetHeight+'px');
+  row.classList.add('has-bin');
+  const button=document.createElement('button');button.className='paper-bin';
+  button.type='button';
+  button.setAttribute('aria-label','Usuń produkt: '+(row.dataset.productName||row.querySelector('.name').textContent));
+  button.append(artwork.content.cloneNode(true));
+  row.append(button);
+  button.onclick=e=>{
+    if(binRow!==row||isBusy())return;
+    return run(()=>row.removeProduct(e));
+  };
+  return button;
+}
+root.addEventListener('pointerdown',e=>{
+  if(binRow&&!isBusy()&&!e.target.closest('.paper-bin'))hideProductBin();
+},{capture:true,signal:listeners.signal});
+root.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&binRow&&!isBusy()){
+    e.preventDefault();e.stopImmediatePropagation();
+    const target=binRow.querySelector('.product-check input:enabled')||binRow;
+    hideProductBin();target.focus();
+  }
+},{capture:true,signal:listeners.signal});
+async function removeProduct(row,event,save,refresh,current=()=>true){
+  const button=row.querySelector('.paper-bin');
+  button.disabled=true;
+  const name=row.querySelector('.name');
+  let flight,collapse;
+  try{
+    await save();
+    if(!current()||!row.isConnected)return;
+    const mouth=row.querySelector('.bin-mouth');
+    row.classList.add('removing');
+    if(mouth && !reducedMotion.matches && name.animate){
+      const from=name.getBoundingClientRect(),to=mouth.getBoundingClientRect();
+      // The selected row is enlarged. Convert the distance back to its own pixels.
+      const scale=row.getBoundingClientRect().width/row.offsetWidth;
+      const dx=(to.left+to.width/2-from.left-from.width/2)/scale;
+      const dy=(to.top+to.height/2-from.top-from.height/2)/scale;
+      flight=name.animate([
+        {transform:'none'},
+        {offset:.48,transform:`translate(${dx*.47}px,${dy*.47-13}px) rotate(4deg) scale(.72)`,opacity:1},
+        {offset:.78,transform:`translate(${dx*.84}px,${dy*.84-8}px) rotate(9deg) scale(.35)`,opacity:.95},
+        {transform:`translate(${dx}px,${dy}px) rotate(12deg) scale(.08)`,opacity:0}
+      ],{duration:380,easing:'cubic-bezier(.36,.06,.63,.95)',fill:'forwards'});
+      await flight.finished.catch(()=>{});
+    }
+    if(!current()||!row.isConnected)return;
+    pulse(10,event);
+    if(!reducedMotion.matches && row.animate){
+      row.style.overflow='hidden';
+      collapse=row.animate([{height:row.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],
+        {duration:300,easing:'cubic-bezier(.38,0,.28,1)',fill:'forwards'});
+      await collapse.finished.catch(()=>{});
+    }
+    await refresh();
+  }finally{
+    flight?.cancel();collapse?.cancel();row.style.removeProperty('overflow');
+    row.classList.remove('removing');button.disabled=false;
+  }
+}
+
+ function armHold(row,surface,event){
+  if(nativeRowTouch&&surface){
+   const feedback=document.createElement('input');feedback.className='hold-switch';
+   feedback.type='checkbox';feedback.setAttribute('switch','');feedback.tabIndex=-1;
+   feedback.onchange=()=>feedback.remove();surface.append(feedback);
+  }else pulse(8,event);
+ }
+ function bindHold(container){
+  let hold=null,suppress=false;
+  function clear(hide=false){clearTimeout(hold?.timer);hold=null;if(hide&&!isBusy())hideProductBin();}
+  root.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary){clear(true);suppress=true;return;}
+   const row=event.target.closest('.paper-product');
+   if(!row||!container.contains(row)||isBusy()||event.button!==0||event.target.closest('.paper-bin,.pen-box'))return;
+   clear();suppress=false;
+   hold={id:event.pointerId,x:event.clientX,y:event.clientY,row,held:false};
+   const pending=hold;
+   pending.timer=setTimeout(()=>{
+    if(hold!==pending||!row.isConnected||isBusy())return;
+    revealProductBin(row);pending.held=true;armHold(row,event.target.closest('.row-touch'),event);
+   },holdDelay);
+  },{signal:listeners.signal});
+  root.addEventListener('pointermove',event=>{
+   if(hold?.id===event.pointerId&&Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>8){suppress=true;clear(true);}
+  },{signal:listeners.signal});
+  root.addEventListener('pointerup',event=>{
+   if(hold?.id!==event.pointerId)return;
+   suppress=hold.held;clear();
+  },{signal:listeners.signal});
+  root.addEventListener('pointercancel',()=>{suppress=true;clear(true);},{signal:listeners.signal});
+  root.addEventListener('click',event=>{
+   if(!suppress||event.detail===0)return;
+   suppress=false;
+   if(event.target.matches('.row-touch')&&binRow?.contains(event.target))return;
+   event.preventDefault();event.stopImmediatePropagation();
+  },{capture:true,signal:listeners.signal});
+  container.addEventListener('contextmenu',event=>{if(event.target.closest('.paper-product'))event.preventDefault();},{signal:listeners.signal});
+  root.addEventListener('visibilitychange',()=>{if(root.hidden)clear(true);},{signal:listeners.signal});
+  root.defaultView.addEventListener('blur',()=>clear(true),{signal:listeners.signal});
+  root.defaultView.addEventListener('pagehide',()=>{clear(true);listeners.abort();},{once:true,signal:listeners.signal});
+ }
+ return {get row(){return binRow;},hide:hideProductBin,reveal:revealProductBin,remove:removeProduct,armHold,bindHold};
+}
+return {create,pulse,nativeRowTouch,touchLabel,holdDelay};
+})();
+
+// END GUEST REMOVAL SCRIPT
+// BEGIN GUEST SECTIONS SCRIPT
+'use strict';
+// One visibility/count rule for the owner, guest and covered paper snapshots.
+const ShoppingSections=(()=>{
+ function update({pendingHeading,pendingCount,pendingRows,finished,boughtLabel},pending,bought,animate=false){
+  const heads=[[pendingHeading,pending>0],[boughtLabel,bought>0]];
+  pendingHeading.hidden=pending===0;
+  pendingRows.hidden=pending===0&&bought>0;
+  finished.hidden=bought===0;
+  if(!bought)finished.open=false;
+  pendingCount.textContent=pending?'('+pending+')':'';
+  boughtLabel.querySelector('[data-section-count]').textContent=bought?'('+bought+')':'';
+  for(const [heading,visible] of heads){
+   const known=heading.dataset.sectionVisible;
+   if(animate&&visible&&known==='false'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&heading.animate){
+    heading.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+   }
+   heading.dataset.sectionVisible=String(visible);
+  }
+ }
+ return {update};
+})();
+
+// END GUEST SECTIONS SCRIPT
 </script><script>
 const api='https://moj-planer-api.yd7ynvj864.workers.dev/shopping/';
 const fragment=location.hash.slice(1),params=new URLSearchParams(fragment);
@@ -691,6 +919,11 @@ async function tossGuestPaper(sheet,art){
   }finally{motion.gpu?.dispose();motion.canvas.remove()}
 }
 // END GUEST TOSS
+const guestRemoval=ShoppingProductRemoval.create({artwork:$('trashArtwork'),isBusy:()=>busy,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)'),run:async operation=>{
+ if(busy||gated)return;busy=true;
+ try{await operation();}catch(error){$('status').textContent=error.message;}finally{busy=false;}
+}});
+guestRemoval.bindHold(document.querySelector('main'));
 let arriving=false;
 $('people').onclick=()=>{const note=$('noteMount').firstElementChild;ShoppingPeopleNote.setOpen(note,note.dataset.open!=='true',true);};
 const purchased=document.querySelector('details');
@@ -806,31 +1039,6 @@ const shoppingInk=(()=>{
   return {draw,capture,fly};
 })();
 
-// Put product options beside the purchase control so each gesture has one action.
-const shoppingRowOptions=(()=>{
-  let activeBin=null,timer=0;
-  function close(){
-    clearTimeout(timer);
-    if(activeBin)activeBin.hidden=true;
-    activeBin=null;
-  }
-  function attach(row,text,remove){
-    const options=document.createElement('button'),bin=document.createElement('button');
-    row.classList.add('shopping-has-options');
-    options.type=bin.type='button';
-    options.className='shopping-item-options';bin.className='shopping-item-trash';bin.hidden=true;
-    options.setAttribute('aria-label','Opcje produktu: '+text);
-    bin.setAttribute('aria-label','Usuń produkt: '+text);
-    bin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6.5 15.6-.5m-11.4.1.7-2.4 5.6-.2 1 2.5M6.2 7.2l1.1 13 10 .2 1.5-13.6M10 10l.4 7.5m3.9-7.8-.5 7.6"/></svg>';
-    options.onclick=()=>{
-      close();bin.hidden=false;activeBin=bin;
-      timer=setTimeout(close,2500);
-    };
-    bin.onclick=()=>{close();return remove()};
-    row.append(options,bin);
-  }
-  return {attach,close};
-})();
 function shoppingAuthorNote(name){
   const note=document.createElement('sup');
   note.className='shopping-author';note.textContent='('+name+')';
@@ -862,7 +1070,7 @@ function show(data,landingKey){
   ShoppingPeopleNote.render($('noteMount').firstElementChild,{
     id,members:data.people||[],manageable:false,waiting:false
   });
-  revision=data.revision;
+  revision=data.revision;guestRemoval.hide();
   $('listTitle').textContent=data.title||'Do kupienia';
   document.title=$('listTitle').textContent+' · Okti';
   const groups=new Map();
@@ -874,7 +1082,7 @@ function show(data,landingKey){
   $('pending').replaceChildren();$('bought').replaceChildren();
   for(const group of groups.values()){
     const button=document.createElement('button'),label=document.createElement('span');
-    button.shoppingGroup=group;button.className='item';button.setAttribute('aria-pressed',String(group.done));label.className='item-name';label.textContent=group.text;button.append($('pen').content.cloneNode(true),label);
+    button.shoppingGroup=group;button.className='item';button.setAttribute('aria-pressed',String(group.done));label.className='item-name name';label.textContent=group.text;button.append($('pen').content.cloneNode(true),label);
     if(group.done&&group.by){const sig=document.createElement('em');sig.textContent='('+group.by+')';sig.title='Kupuje '+group.by;button.append(sig)}
     button.disabled=group.done&&!group.canRestore;
     if(!button.disabled)button.onclick=()=>mark(group,button);
@@ -882,14 +1090,19 @@ function show(data,landingKey){
     if(group.authorName)label.append(shoppingAuthorNote(group.authorName));
     let row=button;
     if(group.canDelete){
-      row=document.createElement('div');row.append(button);
-      shoppingRowOptions.attach(row,group.text,()=>removeGuestProduct(group.keys[0]));
+      row=document.createElement('div');row.className='paper-product';row.dataset.productName=group.text;button.classList.add('row');row.append(button);
+      if(ShoppingProductRemoval.touchLabel){
+        const surface=document.createElement('label');surface.className='paper-action-touch row-touch';surface.setAttribute('aria-hidden','true');row.append(surface);
+      }
+      row.tabIndex=0;
+      row.onkeydown=event=>{if(!busy&&(event.key==='Delete'||event.key==='F10'&&event.shiftKey)){event.preventDefault();guestRemoval.reveal(row).focus();}};
+      row.removeProduct=event=>removeGuestProduct(group.keys[0],row,event);
       button.setAttribute('aria-label',(group.done?'Przywróć do kupienia: ':'Oznacz jako kupione: ')+group.text);
     }
     $(group.done?'bought':'pending').append(row);
     if(group.keys.includes(landingKey))landing=button;
   }
-  $('count').textContent='· '+$('bought').children.length;
+  ShoppingSections.update({pendingHeading:$('pendingHeading'),pendingCount:$('pendingCount'),pendingRows:$('pending'),finished:$('finished'),boughtLabel:$('boughtLabel')},$('pending').childElementCount,$('bought').childElementCount,true);
   if(!$('pending').children.length)$('pending').textContent='Brak produktów do kupienia.';
   if(!busy)fitPurchased();
   return landing;
@@ -916,15 +1129,11 @@ async function showIncoming(data){
     }));
   }finally{busy=false}
 }
-async function removeGuestProduct(key){
-  if(busy||gated)return;
-  busy=true;
-  try{
-    const data=await request('remove',{key});
-    show(data);fitPurchased();$('status').textContent='Usunięto produkt.';
-  }catch(error){$('status').textContent=error.message}
-  finally{busy=false}
+async function removeGuestProduct(key,row,event){
+ let saved;
+ await guestRemoval.remove(row,event,async()=>{saved=await request('remove',{key});},()=>{show(saved);fitPurchased();$('status').textContent='';});
 }
+
 async function refresh(){
   if((gated&&!person.actor)||busy||reading)return;reading=true;
   try{
@@ -981,7 +1190,7 @@ async function openSharedSheet(){
   }finally{clearTimeout(notice);loading.hidden=true;root.classList.remove('arrival-wait')}
 }
 async function displayInvite(){
-  gated=true;revision=-1;
+  gated=true;revision=-1;guestRemoval.hide();
   document.documentElement.classList.remove('arrival-wait');
   document.querySelector('main').hidden=true;$('guestGate').hidden=false;
   $('pending').replaceChildren();$('bought').replaceChildren();$('listTitle').textContent='Do kupienia';
