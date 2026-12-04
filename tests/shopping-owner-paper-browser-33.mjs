@@ -369,7 +369,14 @@ try{
     await paper.locator('#rows').getByText('Produkt '+i,{exact:true}).waitFor();
   }
   const mixedVisible=await visibleBought();
-  assert.equal(mixedVisible,initiallyVisible-3,'three pending rows take the space of three purchased rows');
+  // Restoring from a bought-only list now also reveals its pending heading.
+  const headingRows=await paper.locator('#pendingHeading').evaluate(el=>{
+    const s=getComputedStyle(el),row=document.querySelector('#rows .row');
+    return Math.ceil((el.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom))/row.offsetHeight);
+  });
+  assert.ok(mixedVisible<=initiallyVisible-3&&mixedVisible>=initiallyVisible-3-headingRows,
+    'three pending rows plus their newly visible heading use the available purchased space');
+  assert.equal(await paper.locator('#pendingCount').textContent(),'(3)');
   assert.equal(await paper.locator('#boughtLabel').textContent(),'Kupione (21)');
   await page.setViewportSize({width:390,height:650});
   assert.ok(await visibleBought()<mixedVisible,'shorter viewport shows fewer bought rows');

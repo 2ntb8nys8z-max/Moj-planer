@@ -26,6 +26,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify hidden empty shopping sections and matching headings
+        env:
+          PLANNER_BROWSER: ${{ matrix.browser }}
+        run: npm run test:shopping-sections-browser
+      - name: Verify matching owner and guest product removal
+        env:
+          PLANNER_BROWSER: ${{ matrix.browser }}
+        run: npm run test:shopping-removal-browser
       - name: Verify large guest paper and truncated participant names
         env:
           PLANNER_BROWSER: ${{ matrix.browser }}
