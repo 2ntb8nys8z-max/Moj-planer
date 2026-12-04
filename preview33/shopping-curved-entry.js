@@ -54,6 +54,14 @@ const shoppingCurvedEntry=(()=>{
             ctx.fillRect(r.left-box.left,baseline-ascent*.32,r.width,1);
           }
         }
+        if(style.textOverflow==='ellipsis'){
+          const el=node.parentElement,r=el.getBoundingClientRect(),ascent=parseFloat(style.fontSize)*.9;
+          const left=parseFloat(style.paddingLeft)||0,right=parseFloat(style.paddingRight)||0;
+          const value=ShoppingPeopleNote.fitText(ctx,str,el.clientWidth-left-right);
+          ctx.fillText(value,r.left-box.left+left,r.top-box.top+(parseFloat(style.paddingTop)||0)+ascent);
+          if(style.textDecorationLine.includes('line-through'))ctx.fillRect(r.left-box.left+left,r.top-box.top+ascent*.7,ctx.measureText(value).width,1);
+          return;
+        }
         for(const m of str.matchAll(/\S+/gu))run(m.index,m.index+m[0].length);
       }
       function paint(el){
@@ -64,11 +72,7 @@ const shoppingCurvedEntry=(()=>{
         const style=getComputedStyle(el),x=r.left-box.left,y=r.top-box.top;
         if(style.visibility==='hidden')return;
         if(full&&style.backgroundColor!=='rgba(0, 0, 0, 0)'){ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,r.width,r.height);}
-        if(full&&el.classList.contains('people-note')){
-          const green=ctx.createLinearGradient(x,y,x+r.width,y+r.height);
-          green.addColorStop(0,'#d1ddc2');green.addColorStop(.4,'#e1e9d2');green.addColorStop(1,'#becead');
-          ctx.fillStyle=green;ctx.fillRect(x,y,r.width,r.height);
-        }
+        if(full&&el.classList.contains('people-note'))ShoppingPeopleNote.paintBackground(ctx,el,box);
         ctx.save();
         if(el.classList.contains('paper-content')){
           ctx.beginPath();ctx.rect(x,y,r.width,r.height);ctx.clip();

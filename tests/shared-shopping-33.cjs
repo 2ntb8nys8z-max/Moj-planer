@@ -6,6 +6,7 @@ const windows=[];
 function page(file,hash,stored){
  const dom=new JSDOM(fs.readFileSync(file,'utf8'),{url:site+file+hash,runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,run=s=>vm.runInContext(s,dom.getInternalVMContext());
  windows.push(w);
+ if(file==='wspolne-zakupy.html')w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
  if(stored)for(const [key,value] of Object.entries(stored))w.localStorage.setItem(key,value);
  Object.assign(w,{structuredClone,TextEncoder,TextDecoder,AbortController,Response,Request,confirm:()=>true,alert(){},fetch:async(url,options)=>String(url).includes('/shopping/')?worker.fetch(new Request(url,options),env):new Response('{}')});
  w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLMediaElement.prototype.pause=function(){};w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
@@ -45,7 +46,11 @@ try{
  assert.equal(installed("$('shoppingActivateDevice').hidden"),true);
  const id=o("shoppingStore('id')"), g=page('wspolne-zakupy.html','#'+id);
  await wait(()=>g('revision')>=1);
- const subtitle=session=>session("$('shoppingSharedLabel').textContent");
+ const subtitle=session=>session(`(()=>{
+  const old=$('shoppingSharedLabel');if(old)return old.textContent;
+  const names=[...document.querySelectorAll('.note-first,.note-names li:not(.is-blocked)')].map(el=>el.textContent);
+  return names.length>1?'Razem kupują: '+new Intl.ListFormat('pl').format(names):'Listę udostępnia '+names[0];
+ })()`);
  await o('syncSharedShopping()');
  assert.equal(subtitle(o),'Listę udostępnia Robert');assert.equal(subtitle(g),subtitle(o));
  g("identity.showModal=()=>{};document.querySelector('#pending button').click();nick.value='Jaga';identity.returnValue='ok';identity.dispatchEvent(new Event('close'))");
@@ -54,6 +59,7 @@ try{
  await o('syncSharedShopping()');await wait(()=>o("$('shoppingSummaryPurchased').textContent").includes('mleko (Jaga)'));
  assert.equal(subtitle(o),'Razem kupują: Robert i Jaga');assert.equal(subtitle(g),subtitle(o));
  assert.equal((await g("request('read',{})")).participantNames,undefined);
+ assert.deepEqual(JSON.parse(g("JSON.stringify([...document.querySelectorAll('.note-names li')].map(el=>el.textContent))")),['Jaga']);
  await assert.rejects(o("shoppingRequest('read',{id:shoppingStore('id')},'incorrect')"),e=>e.status===403);
  o("shoppingSummary.groups.find(g=>g.text==='chleb').checked=true;updateShoppingSources()");
  await wait(()=>JSON.parse(db.prepare('SELECT content FROM shared_shopping').get().content).rows.some(r=>r.by==='Robert'));await g('refresh()');assert.match(g("$('bought').textContent"),/chleb\(Robert\)/);
