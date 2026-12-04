@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.443</title>
+<title>Mój Planer — test integracji 33.444</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -248,7 +248,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.443</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.443</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.443-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.444</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.444</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.444-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -290,13 +290,13 @@ body.okti-weather-open{overflow:hidden}
   <div id="shoppingCardButtons"></div>
   <button id="shoppingCardPrivate" type="button">Wróć do zakupów</button>
 </section></div></section></div></div>
-<dialog id="shoppingInviteDialog" aria-labelledby="shoppingInviteTitle">
-  <h2 id="shoppingInviteTitle">Ile osób chcesz zaprosić?</h2>
+<section id="shoppingInviteDialog" aria-labelledby="shoppingInviteTitle" hidden>
+  <h2 id="shoppingInviteTitle" tabindex="-1">Ile osób chcesz zaprosić?</h2>
   <div class="shopping-invite-counter"><button type="button" id="shoppingInviteMinus" aria-label="Mniej osób">−</button><output id="shoppingInviteCount" aria-live="polite">3</output><button type="button" id="shoppingInvitePlus" aria-label="Więcej osób">+</button></div>
   <p id="shoppingInvitePlaces">Liczba zapraszanych osób nie obejmuje właściciela.</p>
   <p id="shoppingInviteMigration" hidden>Nowe zaproszenie wyłączy anonimowy dostęp przez stary link.</p>
   <label><input type="checkbox" id="shoppingInviteAdd" checked> Pozwól dopisywać produkty</label>
-  <div><button type="button" id="shoppingPrepareInvite">Wyślij zaproszenie</button><button type="button" id="shoppingShareInvite" hidden>Wyślij zaproszenie</button></div>
+  <div><button type="button" id="shoppingPrepareInvite">Udostępnij</button><button type="button" id="shoppingShareInvite" hidden>Udostępnij</button></div>
   <p id="shoppingInviteStatus" role="status"></p>
   <button id="shoppingManageAccess" type="button">Uczestnicy i dostęp</button>
   <details id="shoppingInviteSettings"><summary>Ustawienia zaproszeń</summary>
@@ -307,7 +307,7 @@ body.okti-weather-open{overflow:hidden}
    <button id="shoppingPushToggle" type="button" hidden>Powiadomienia o nowych osobach</button>
   </details>
   <button type="button" id="shoppingInviteClose">Zamknij</button>
-</dialog>
+</section>
 <section id="shoppingAccessDialog" aria-labelledby="shoppingAccessTitle" tabindex="-1" hidden>
  <article class="access-sheet">
   <h2 id="shoppingAccessTitle">Uczestnicy listy</h2>
@@ -361,7 +361,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.443-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.444-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -1961,7 +1961,7 @@ function shoppingPaperAnchor(){
 }
 function cancelShoppingPaper(){
   shoppingPaperRun++;const motion=shoppingPaperMotion;shoppingPaperMotion=null;
-  if(motion){cancelAnimationFrame(motion.raf);motion.gpu?.dispose();motion.canvas?.remove();window.removeEventListener('resize',motion.resize);window.visualViewport?.removeEventListener('resize',motion.resize);motion.media?.removeEventListener?.('change',motion.resize);}
+  if(motion){cancelAnimationFrame(motion.raf);motion.gpu?.dispose();motion.canvas?.remove();if(motion.audio){motion.audio.pause();motion.audio.removeAttribute('src');motion.audio.load();}window.removeEventListener('resize',motion.resize);window.visualViewport?.removeEventListener('resize',motion.resize);motion.media?.removeEventListener?.('change',motion.resize);if(motion.source){motion.source.frame.style.visibility='';motion.source.host.inert=false;}}
   const sheet=$('shoppingModal').querySelector('.shopping-sheet');sheet.classList.remove('shopping-paper-entering','shopping-paper-leaving','shopping-paper-canvas-active','shopping-paper-handoff');
 }
 function finishShoppingPaperOpen(){
@@ -2231,16 +2231,17 @@ function drawShoppingPaper(motion,progress){
   }
   ctx.globalAlpha=1;
 }
-function startShoppingPaper(closing=false,plane=false){
+function startShoppingPaper(closing=false,plane=false,source=null){
   cancelShoppingPaper();const modal=$('shoppingModal'),sheet=modal.querySelector('.shopping-sheet');
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){if(closing)finishShoppingSummaryClose();return}
-  const run=shoppingPaperRun,media=window.matchMedia?.('(prefers-reduced-motion: reduce)'),motion={run,closing,plane,raf:0,canvas:null,media,anchor:shoppingPaperAnchor(),progress:0};shoppingPaperMotion=motion;
+  const finish=()=>source?exitOwnerPaper():finishShoppingSummaryClose();
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){if(closing)finish();return}
+  const run=shoppingPaperRun,media=window.matchMedia?.('(prefers-reduced-motion: reduce)'),motion={run,closing,plane,source,raf:0,canvas:null,media,anchor:shoppingPaperAnchor(),progress:0};shoppingPaperMotion=motion;
   sheet.classList.add(closing?'shopping-paper-leaving':'shopping-paper-entering');if(!closing)sheet.classList.add('shopping-paper-canvas-active');
   // Resizing or changing motion preference settles immediately, without stale geometry or loops.
-  motion.resize=()=>{if(shoppingPaperMotion!==motion)return;if(closing)finishShoppingSummaryClose();else finishShoppingPaperOpen()};window.addEventListener('resize',motion.resize);if(!plane)window.visualViewport?.addEventListener('resize',motion.resize);media?.addEventListener?.('change',motion.resize);
-  shoppingPaperSnapshot(true).then(snapshot=>{
+  motion.resize=()=>{if(shoppingPaperMotion!==motion)return;if(closing){cancelShoppingPaper();finish();}else finishShoppingPaperOpen()};window.addEventListener('resize',motion.resize);if(!plane)window.visualViewport?.addEventListener('resize',motion.resize);media?.addEventListener?.('change',motion.resize);
+  Promise.resolve().then(()=>source?source.snapshot():shoppingPaperSnapshot(true)).then(snapshot=>{
     if(shoppingPaperMotion!==motion||run!==shoppingPaperRun)return;
-    motion.snapshot=snapshot;const canvas=document.createElement('canvas');canvas.className='shopping-paper-canvas';canvas.setAttribute('aria-hidden','true');motion.canvas=canvas;motion.dpr=shoppingPaperPixelRatio(innerWidth,innerHeight);canvas.width=Math.ceil(innerWidth*motion.dpr);canvas.height=Math.ceil(innerHeight*motion.dpr);modal.querySelector('.shopping-paper-stage').append(canvas);
+    motion.snapshot=snapshot;const canvas=document.createElement('canvas');canvas.className='shopping-paper-canvas';canvas.setAttribute('aria-hidden','true');motion.canvas=canvas;motion.dpr=shoppingPaperPixelRatio(innerWidth,innerHeight);canvas.width=Math.ceil(innerWidth*motion.dpr);canvas.height=Math.ceil(innerHeight*motion.dpr);(source?.host||modal.querySelector('.shopping-paper-stage')).append(canvas);
     if(plane){
       const reverse=snapshot.backTexture.getContext('2d');
       reverse.save();reverse.globalCompositeOperation='source-atop';reverse.globalAlpha=.15;
@@ -2248,7 +2249,12 @@ function startShoppingPaper(closing=false,plane=false){
     }
     try{motion.gpu=prepareShoppingPaperGL(canvas,snapshot,plane?shoppingPlaneGrid:shoppingPaperGrid)}catch{const replacement=canvas.cloneNode();canvas.replaceWith(replacement);motion.canvas=replacement}
     snapshot.fallback=!motion.gpu;
-    drawShoppingPaper(motion,0);sheet.classList.add('shopping-paper-canvas-active');const start=performance.now(),duration=plane?shoppingPlaneDuration:shoppingTossDuration;motion.canvas.addEventListener('webglcontextlost',motion.resize);
+    if(plane){
+      try{if(localStorage.getItem('okti.shopping.animationSounds')!=='off'){
+        motion.audio=new Audio('shopping-flyby-glide.m4a');motion.audio.play().catch(()=>{});
+      }}catch{}
+    }
+    drawShoppingPaper(motion,0);if(source){source.frame.style.visibility='hidden';source.host.inert=true;}else sheet.classList.add('shopping-paper-canvas-active');const start=performance.now(),duration=plane?shoppingPlaneDuration:shoppingTossDuration;motion.canvas.addEventListener('webglcontextlost',motion.resize);
     // A share target can bring another app to the foreground. Count only
     // visible animation time, so the plane is still there on return to Okti.
     let planeElapsed=0,lastFrame=start;
@@ -2259,16 +2265,25 @@ function startShoppingPaper(closing=false,plane=false){
       const elapsed=plane?planeElapsed:now-start,progress=Math.min(1,elapsed/duration);
       drawShoppingPaper(motion,progress);
       if(progress<1)motion.raf=requestAnimationFrame(frame);
-      else if(closing)finishShoppingSummaryClose();
+      else if(closing){cancelShoppingPaper();finish();}
       else if(elapsed<duration+80){sheet.classList.add('shopping-paper-handoff');motion.canvas.style.opacity=String(1-(elapsed-duration)/80);motion.raf=requestAnimationFrame(frame)}
       else finishShoppingPaperOpen();
     };
     motion.raf=requestAnimationFrame(frame);
-  }).catch(()=>{if(shoppingPaperMotion!==motion)return;if(closing)finishShoppingSummaryClose();else finishShoppingPaperOpen()});
+  }).catch(()=>{if(shoppingPaperMotion!==motion)return;if(closing){cancelShoppingPaper();finish();}else finishShoppingPaperOpen()});
+}
+function flySharedShoppingPaper(){
+  const host=$('ownerPaperDialog'),frame=host.querySelector('iframe');
+  if(!host.open||!frame||shoppingPaperMotion)return;
+  startShoppingPaper(true,true,{host,frame,snapshot:()=>{
+    const face=frame.contentWindow.shoppingPlaneSnapshot();
+    if(!face)throw Error('Nie można przygotować kartki.');
+    const box=frame.getBoundingClientRect();face.center.x+=box.left;face.center.y+=box.top;
+    return face;
+  }});
 }
 function finishShoppingSummaryClose(){
   shoppingShareAttempt=null;
-  ownerShoppingCards?.resetReturn();
   ownerShoppingCards?.close();
   cancelShoppingPaper();const modal=$('shoppingModal');modal.classList.add('hidden');modal.classList.remove('shopping-modal-closing');shoppingSummary=null;legacyShoppingActive=false;shoppingCreated=false;shoppingPurchasedOpen=false;document.body.classList.remove('entry-open');document.querySelector('.app').inert=false;shoppingReturnFocus?.focus?.();
 }
@@ -2839,7 +2854,7 @@ function announceShoppingJoins(data){
     shoppingHighlightKey=shoppingAlertKey;$('shoppingAccessStatus').textContent=alert.textContent.split('. Zobacz')[0]+'.';
   }else{
     alert.hidden=false;
-    if($('shoppingInviteDialog').open)$('shoppingInviteStatus').textContent=alert.textContent;
+    if(!$('shoppingInviteDialog').hidden)$('shoppingInviteStatus').textContent=alert.textContent;
   }
   if(document.hidden||shoppingTone?.state!=='running')return;
   try{
@@ -2859,7 +2874,7 @@ function updateShoppingInvitations(data){
   const changed=JSON.stringify(shoppingInviteState.invitations)!==JSON.stringify(data.invitations) ||
     JSON.stringify(shoppingInviteState.removedParticipants)!==JSON.stringify(removed);
   shoppingInviteState={revision:data.revision,generation:data.inviteGeneration||0,inviteOnly:data.inviteOnly,invitations:data.invitations,joiningOpen:data.joiningOpen,removedParticipants:removed};
-  if($('shoppingInviteDialog').open)setShoppingInviteCount(shoppingInviteCount);
+  if(!$('shoppingInviteDialog').hidden)setShoppingInviteCount(shoppingInviteCount);
   $('shoppingInviteMigration').hidden=data.inviteOnly;
   $('shoppingLegacyAccess').hidden=data.inviteOnly;
   $('shoppingCloseJoining').hidden=!data.joiningOpen;
@@ -3064,7 +3079,7 @@ function openShoppingAccess(key,origin,general=false){
     openStoredSharedPaper();
     if(!showingLegacyPaper())return;
   }
-  if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
+  if(!$('shoppingInviteDialog').hidden)closeShoppingInvitations();
   shoppingCardAccess=null;
   shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
   $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin,general);syncSharedShopping();
@@ -3172,6 +3187,7 @@ function resetPreparedInvite(){
   $('shoppingInviteAdd').disabled=false;$('shoppingPrepareInvite').hidden=false;$('shoppingShareInvite').hidden=true;
   setShoppingInviteCount(shoppingInviteCount);
 }
+function closeShoppingInvitations(){phoneSettingsPanel?.close();}
 function openShoppingInvitations(additional=false){
   shoppingInviteAdditional=additional===true;
   if(shoppingAccessIsOpen())closeShoppingAccessSheet();
@@ -3179,7 +3195,7 @@ function openShoppingInvitations(additional=false){
   resetPreparedInvite();setShoppingInviteCount(shoppingInviteAdditional?1:3);
   $('shoppingInviteAdd').checked=true;$('shoppingInviteStatus').textContent='';
   $('shoppingInviteMigration').hidden=shoppingInviteState.inviteOnly;
-  $('shoppingInviteSettings').open=false;$('shoppingInviteDialog').showModal();syncSharedShopping();
+  $('shoppingInviteSettings').open=false;phoneSettingsPanel?.openShare($('shoppingInviteDialog'),()=>{shoppingShareAttempt=null;});syncSharedShopping();
 }
 async function prepareShoppingInvite(){
   const button=$('shoppingPrepareInvite');
@@ -3223,20 +3239,16 @@ async function sendShoppingLink(){
     if(shoppingPending()&&!confirm('Udostępnić zapisaną listę? Po wysłaniu kartka zamknie się i pominie niezapisane zaznaczenia.'))return;
     await navigator.share({title:'Zaproszenie do zakupów',url:url.href});
     recordShoppingInviteShare(listId,generation);
-    resetPreparedInvite();if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
-    await new Promise(resolve=>requestAnimationFrame(resolve));
     if(shoppingShareAttempt!==attempt||shoppingPaperMotion?.closing)return;
-    if(showingLegacyPaper()){
-      exitOwnerPaper();
-      openLegacyShopping();
-    }
+    resetPreparedInvite();if(!$('shoppingInviteDialog').hidden)closeShoppingInvitations();
+    if(showingLegacyPaper()){flySharedShoppingPaper();return;}
     if(!shoppingSummary)return;
     closeShoppingName();
     $('shoppingModal').classList.add('shopping-modal-closing');
     startShoppingPaper(true,true);
   }catch(e){
     if(e.name==='NotAllowedError'&&navigator.share){
-      $('shoppingInviteStatus').textContent='Stuknij „Wyślij zaproszenie”, aby wybrać odbiorców.';
+      $('shoppingInviteStatus').textContent='Stuknij „Udostępnij”, aby wybrać odbiorców.';
       $('shoppingShareInvite').focus();
     }else if(e.name!=='AbortError'){window.prompt('Skopiuj link do zakupów',url.href);resetPreparedInvite()}
   }
@@ -3338,6 +3350,15 @@ function setupShoppingCards() {
   let page = 0;
   let saving = false;
   let opener = null;
+  let sharing = null;
+  function shareView(card){
+    if(sharing)return;
+    sharing=card;
+    phoneSettingsPanel.openShare(panel,()=>{
+      const current=sharing;sharing=null;close();
+      if(!$('ownerPaperDialog').open&&shoppingSummary)showCard(current);
+    });
+  }
 
   function database() {
     if (opening) return opening;
@@ -3405,6 +3426,7 @@ function setupShoppingCards() {
   }
 
   function close() {
+    if(sharing){phoneSettingsPanel.close();return;}
     clearInterval(refreshTimer);
     page++;
     saving = false;
@@ -3424,12 +3446,12 @@ function setupShoppingCards() {
     page++;
     panel.hidden = false;
     $('shoppingModal').setAttribute('aria-labelledby','shoppingCardTitle');
-    scroll.classList.add('show-shopping-cards');
+    if(!sharing)scroll.classList.add('show-shopping-cards');
     $('shoppingCardTitle').textContent = title;
     content.replaceChildren();
     actions.replaceChildren();
     message.textContent = '';
-    $('shoppingCardPrivate').hidden = false;
+    $('shoppingCardPrivate').hidden = !!sharing;
     content.scrollTop = 0;
     $('shoppingCardTitle').focus({preventScroll:true});
     return page;
@@ -3707,7 +3729,7 @@ function setupShoppingCards() {
     const notice=element('p');
     content.append(counter,notice);
     const extraSeats=()=>adding?count:Math.max(0,count-remaining);
-    const send=button(actions,'Wyślij zaproszenie',()=>{
+    const send=button(actions,'Udostępnij',()=>{
       if(!ready)runShare(()=>prepareFirst(card.id,count),deliver);
       else if(extraSeats()>0)runShare(()=>extend(card,extraSeats()),deliver);
       else deliver(card);
@@ -3723,7 +3745,7 @@ function setupShoppingCards() {
         notice.textContent='Dodatkowe miejsca: '+extraSeats()+'.';
         if(remaining>0)notice.textContent+=' Poprzedni link przestanie działać dla nowych osób. Wyślij nowy link również tym, którzy jeszcze nie dołączyli.';
       }
-      send.textContent=ready&&extraSeats()>0?'Dodaj miejsca i wyślij':'Wyślij zaproszenie';
+      send.textContent='Udostępnij';
     }
     change(0);
     button(actions,'Anuluj',()=>showCard(card));
@@ -3765,7 +3787,7 @@ function setupShoppingCards() {
 
   function deliveryOptions(card,retry) {
     view('Wyślij zaproszenie');
-    if(retry)button(actions,'Wyślij zaproszenie',()=>deliver(card,true));
+    if(retry)button(actions,'Udostępnij',()=>deliver(card,true));
     const url=inviteUrl(card);
     const field=element('input');
     field.type='text';field.readOnly=true;field.value=url;
@@ -3790,13 +3812,8 @@ function setupShoppingCards() {
       await navigator.share({title:card.title,url:inviteUrl(card)});
       recordShoppingInviteShare(card.id,card.share.generation);
       if(page!==here)return;
-      returningToPaper=null;
       showCard(card);
-      try{
-        if(localStorage.getItem('okti.shopping.animationSounds')!=='off'){
-          const audio=new Audio('shopping-flyby-glide.m4a');audio.play().catch(()=>{});
-        }
-      }catch{}
+      if($('ownerPaperDialog').open){flySharedShoppingPaper();return;}
       $('shoppingModal').classList.add('shopping-modal-closing');startShoppingPaper(true,true);
     }catch(error){
       if(page!==here)return;
@@ -3825,6 +3842,7 @@ function setupShoppingCards() {
     }
   }
   function startSharing(card) {
+    shareView(card);
     countPeople(card,!!card.share?.next,!!card.share?.ready);
   }
 
@@ -3833,14 +3851,8 @@ function setupShoppingCards() {
     return names.length?'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...names]):'Listę udostępnia Robert';
   }
 
-  let returningToPaper=null;
   function showCard(card) {
-    if(returningToPaper===card.id){
-      returningToPaper=null;
-      closeShoppingSummary(true);
-      openOwnerPaper(card.id);
-      return;
-    }
+    if(sharing){sharing=card;phoneSettingsPanel.close();return;}
     view(card.title);
     if(card.share?.ready){
       message.textContent=shoppers(card);
@@ -3935,10 +3947,8 @@ function setupShoppingCards() {
         if(paper.open && paper.dataset.listId===id)participants(card,origin,mode==='settings');
         return;
       }
-      exitOwnerPaper();openShoppingSummary();returningToPaper=id;
       startSharing(card);
-    },
-    resetReturn(){returningToPaper=null;}
+    }
   };
 }
 // END OWNER SHOPPING CARDS
@@ -3951,13 +3961,13 @@ function openOwnerPaper(initialId='private'){
     if(dialog.dataset.listId===initialId)return;
     exitOwnerPaper();
   }
-  ownerShoppingCards.resetReturn();
+
   ownerPaperFocus=document.activeElement;
   const frame=document.createElement('iframe');
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=443';
+  frame.src='shopping-owner.html?v=444';
   dialog.replaceChildren(frame);
   dialog.showModal();
   const dock=document.querySelector('.phone-bottom-bar');
@@ -3968,6 +3978,7 @@ function openOwnerPaper(initialId='private'){
   }
 }
 function exitOwnerPaper(){
+  if(shoppingPaperMotion?.source)cancelShoppingPaper();
   const dialog=$('ownerPaperDialog');
   const dock=dialog.querySelector('.phone-bottom-bar');
   if(dock){
@@ -4086,12 +4097,12 @@ function initializeShoppingSummary(){
   $('shoppingSendShared').onclick=openShoppingInvitations;
   $('shoppingInviteMinus').onclick=()=>setShoppingInviteCount(shoppingInviteCount-1);
   $('shoppingInvitePlus').onclick=()=>setShoppingInviteCount(shoppingInviteCount+1);
-  $('shoppingPrepareInvite').onclick=async()=>{if(await prepareShoppingInvite()&&$('shoppingInviteDialog').open)await sendShoppingLink()};
+  $('shoppingPrepareInvite').onclick=async()=>{if(await prepareShoppingInvite()&&!$('shoppingInviteDialog').hidden)await sendShoppingLink()};
   $('shoppingShareInvite').onclick=sendShoppingLink;
-  $('shoppingInviteClose').onclick=()=>$('shoppingInviteDialog').close();
+  $('shoppingInviteClose').onclick=()=>closeShoppingInvitations();
   setupShoppingOwner();
   $('openShoppingSummary').onclick=()=>openOwnerPaper();$('closeShoppingSummary').onclick=()=>closeShoppingSummary();$('shoppingSummaryUpdate').onclick=()=>instantShopping()?closeShoppingSummary():updateShoppingSources();$('shoppingSummaryInfo').onclick=()=>setShoppingHelp($('shoppingSummaryHelp').hidden);$('shoppingPurchasedToggle').onclick=()=>setShoppingPurchasedOpen(!shoppingPurchasedOpen);$('shoppingSummaryRefresh').onclick=()=>{if(shoppingPending()&&!confirm('Odświeżyć i odrzucić niezapisane zaznaczenia?'))return;const filter=shoppingSummary.filter;shoppingSummary=collectShoppingSummary(shoppingRecords(),filter);renderShoppingSummary();$('shoppingSummaryRefresh').hidden=true;$('shoppingSummaryStatus').textContent='Wczytano aktualne listy. Zaznacz produkty ponownie.'};$('shoppingModal').onclick=e=>{if(e.target===$('shoppingModal'))closeShoppingSummary();else if(!e.target.closest('.shopping-help-wrap'))setShoppingHelp(false)};
-  document.addEventListener('keydown',e=>{if($('shoppingModal').classList.contains('hidden')||$('shoppingInviteDialog').open||shoppingAccessIsOpen())return;if(e.key==='Escape'){e.preventDefault();if(!$('shoppingSummaryHelp').hidden){setShoppingHelp(false);$('shoppingSummaryInfo').focus()}else closeShoppingSummary()}if(e.key==='Tab'){const nodes=[...$('shoppingModal').querySelectorAll('button:not(:disabled),input')].filter(n=>n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});
+  document.addEventListener('keydown',e=>{if($('shoppingModal').classList.contains('hidden')||!$('shoppingInviteDialog').hidden||shoppingAccessIsOpen())return;if(e.key==='Escape'){e.preventDefault();if(!$('shoppingSummaryHelp').hidden){setShoppingHelp(false);$('shoppingSummaryInfo').focus()}else closeShoppingSummary()}if(e.key==='Tab'){const nodes=[...$('shoppingModal').querySelectorAll('button:not(:disabled),input')].filter(n=>n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});
 }
 // END SHOPPING SUMMARY
 async function applyVoiceUiAction(session,action,reply=''){
@@ -5202,7 +5213,7 @@ const OktiSettingsGlass=(() => {
       shape?.remove();shape=null;sheet.style.opacity='';delete modal.dataset.glassGrowing;
       dockController?.show();setStage('open');modal.removeAttribute('aria-busy');
       for(const a of animations)a.cancel();animations=[];
-      const focusTarget=modal.dataset.settingsView==='shopping'?'#shoppingAccessDialog':'#phoneSettingsTitle';
+      const focusTarget=modal.dataset.settingsView==='share'?'#shoppingCardTitle,#shoppingInviteTitle':modal.dataset.settingsView==='shopping'?'#shoppingAccessDialog':'#phoneSettingsTitle';
       sheet.querySelector(focusTarget)?.focus({preventScroll:true});
     }
     async function open(){
@@ -5258,7 +5269,12 @@ function initializePhoneSkin(){
  const settingsSheet=settingsModal.firstChild,accessView=$('shoppingAccessDialog'),settingsSections=settingsModal.querySelector('.settings-sections');
  settingsSheet.append(settings,accessView);settingsModal.append(accessView.querySelector('#shoppingAccessStatus'));document.body.append(settingsModal);
  let previousAppInert=false,previousEntryOpen=false;
- let settingsFocus=null,settingsSource=null,settingsClosing=false,settingsDockHome=null,settingsHasShopping=false;
+ let settingsFocus=null,settingsSource=null,settingsClosing=false,settingsDockHome=null,settingsHasShopping=false,settingsShare=null;
+ function restoreShareView(){
+   const current=settingsShare;settingsShare=null;if(!current)return;
+   current.home.insertBefore(current.element,current.next?.parentNode===current.home?current.next:null);
+   current.element.hidden=true;current.closed?.();
+ }
  const settingsGlass=OktiSettingsGlass.panel({modal:settingsModal,sheet:settingsSheet,finishClose:finishSettingsClose});
  function settingsTravel(opening){if(opening)settingsGlass.open();else settingsGlass.close();}
  function closeSettings(immediate=false){
@@ -5279,10 +5295,11 @@ function initializePhoneSkin(){
    }
    settingsModal.dataset.settingsView=view;
    settings.hidden=view!=='general';accessView.hidden=view!=='shopping';
-   const membersOnly=view==='shopping';
+   if(settingsShare)settingsShare.element.hidden=view!=='share';
+   const membersOnly=view==='shopping'||view==='share';
    settingsSheet.querySelector('header').hidden=membersOnly;
    settingsSections.hidden=membersOnly||!settingsHasShopping;
-   settingsModal.setAttribute('aria-labelledby',membersOnly?'shoppingAccessTitle':'phoneSettingsTitle');
+   settingsModal.setAttribute('aria-labelledby',view==='share'?settingsShare.element.getAttribute('aria-labelledby'):view==='shopping'?'shoppingAccessTitle':'phoneSettingsTitle');
    settingsSections.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.settingsView===view)));
    document.getElementById('phoneSettingsButton')?.setAttribute('aria-expanded','true');
    if(!wasOpen)settingsTravel(true);else settingsGlass.position();
@@ -5294,6 +5311,11 @@ function initializePhoneSkin(){
    }else openSettingsView('general');
  }
  phoneSettingsPanel={
+   openShare:(element,closed)=>{
+     if(settingsModal.open)closeSettings(true);
+     settingsShare={element,closed,home:element.parentNode,next:element.nextSibling};
+     settingsSheet.append(element);openSettingsView('share');
+   },
    openShopping:(origin,general)=>{settingsHasShopping=true;openSettingsView(general?'general':'shopping',origin);},
    close:()=>closeSettings(true),
    isShoppingOpen:()=>settingsModal.open&&settingsModal.dataset.settingsView==='shopping'
@@ -5305,6 +5327,7 @@ function initializePhoneSkin(){
  function settingsClosed(){
    if(settingsModal.open||settingsModal.classList.contains('hidden'))return;
    settingsGlass.reset();settingsClosing=false;
+   restoreShareView();
    const dock=settingsModal.querySelector('.phone-bottom-bar');
    if(dock)(settingsDockHome?.isConnected&&(!settingsDockHome.matches('dialog')||settingsDockHome.open)?settingsDockHome:app).append(dock);
    dock?.oktiGlass?.sync();
@@ -7868,7 +7891,6 @@ button.shopping-item-trash[hidden]{display:none}
 #shoppingModal .shopping-sheet header #shoppingAccess{margin:-5px 0 0 auto;padding:4px 6px;width:auto;min-width:44px;height:44px;color:#234b6c;font:15px 'Okti Kalam',cursive;text-decoration:underline}
 #shoppingAccessDialog [hidden],#shoppingJoinAlert[hidden],#shoppingModal #shoppingAccess[hidden]{display:none!important}
 #shoppingJoinAlert{position:fixed;z-index:99999;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:12px 18px;border:1px solid #b5a383;border-radius:12px;background:#fff9ed;color:#21486b;font:16px system-ui;box-shadow:0 3px 12px #28231c38}
-#shoppingInviteDialog::backdrop{background:#17263566}
 #shoppingInviteDialog .shopping-invite-counter{display:flex;align-items:center;gap:16px}
 #shoppingInviteDialog .shopping-invite-counter button{min-width:44px;font-size:24px}
 #shoppingInviteDialog h2,#shoppingInviteDialog h3{margin:.3em 0}#shoppingInviteDialog button{min-height:44px;margin:4px 4px 0 0}
@@ -9119,6 +9141,18 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
   border-bottom: 0;
 }
 
+
+#phoneSettingsModal[data-settings-view="share"] .phone-settings-sheet{overflow:hidden}
+#phoneSettingsModal[data-settings-view="share"] :is(#shoppingCardPanel,#shoppingInviteDialog){box-sizing:border-box;width:100%;max-height:var(--settings-max-height);overflow:auto;margin:0;padding:16px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit}
+#phoneSettingsModal[data-settings-view="share"] :is(h2,#shoppingCardTitle){margin:0 0 14px;font:650 1.05rem/1.35 var(--okti-font),system-ui;color:inherit}
+#phoneSettingsModal[data-settings-view="share"] :is(button,input,output,p,label,summary){font-family:var(--okti-font),system-ui}
+#phoneSettingsModal[data-settings-view="share"] button{min-height:44px;padding:8px 12px;border:1px solid #78909d66;border-radius:12px;background:#ffffff65;color:#243b4c;font-size:.875rem;text-decoration:none}
+#phoneSettingsModal[data-settings-view="share"] :is(.shopping-card-counter,.shopping-invite-counter){justify-content:center;gap:20px;margin:12px 0}
+#phoneSettingsModal[data-settings-view="share"] output{font-size:1.75rem;min-width:2ch;text-align:center}
+#phoneSettingsModal[data-settings-view="share"] :is(#shoppingCardButtons,#shoppingInviteDialog>div:not(.shopping-invite-counter)){display:flex;gap:8px;margin-top:12px}
+#phoneSettingsModal[data-settings-view="share"] :is(#shoppingCardButtons,#shoppingInviteDialog)>button{flex:1}
+#phoneSettingsModal[data-settings-view="share"] :is(#shoppingCardMessage,#shoppingInviteStatus){font-size:.8rem}
+#phoneSettingsModal[data-settings-view="share"] #shoppingCardPanel>header{padding:0}
 </style>
 <script src="event-delete.js?v=252559d65ddfea7b"></script>
 <script src="device-permissions.js?v=6862ddc083a8bb9d"></script>

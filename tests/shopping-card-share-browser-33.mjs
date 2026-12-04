@@ -66,7 +66,7 @@ try {
   await button('Więcej osób').click();
   assert.equal(await panel.locator('output').textContent(),'4');
   await button('Mniej osób').click();
-  await button('Wyślij zaproszenie').click();
+  await button('Udostępnij').click();
   const field=panel.getByRole('textbox',{name:'Link do tej listy'});
   await field.waitFor();
   const url=await field.inputValue();
@@ -123,7 +123,7 @@ try {
   assert.equal(await panel.locator('output').textContent(),'2');
   await button('Więcej osób').click();
   await panel.getByText(/Dodatkowe miejsca: 1.*Poprzedni link przestanie działać/).waitFor();
-  assert.equal(await button('Dodaj miejsca i wyślij').isDisabled(),true);
+  assert.equal(await button('Udostępnij').isDisabled(),true);
   resumeSeatRead();
   pausedSeatRead=null;
   await button('Mniej osób').click();
@@ -132,7 +132,7 @@ try {
   await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{
     window.sentUrl=data.url;
   }}));
-  await button('Wyślij zaproszenie').click();
+  await button('Udostępnij').click();
   await page.waitForFunction(()=>document.getElementById('shoppingModal').classList.contains('hidden'));
   assert.equal(await page.evaluate(()=>window.sentUrl),url);
   await openSourceShopping(page);
@@ -153,10 +153,10 @@ try {
   await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{
     throw new DOMException('Share unavailable','NotAllowedError');
   }}));
-  await button('Dodaj miejsca i wyślij').click();
-  await button('Wyślij zaproszenie').waitFor();
+  await button('Udostępnij').click();
+  await button('Udostępnij').waitFor();
   assert.equal(await field.isVisible(),false);
-  await button('Wyślij zaproszenie').click();
+  await button('Udostępnij').click();
   await field.waitFor();
   const expandedLink=await field.inputValue();
   assert.notEqual(expandedLink,url);
@@ -166,7 +166,7 @@ try {
   await panel.getByRole('heading',{name:'Ile osób chcesz zaprosić?'}).waitFor();
   assert.equal(await panel.locator('output').textContent(),'3');
   await button('Więcej osób').click();
-  await button('Dodaj miejsca i wyślij').click();
+  await button('Udostępnij').click();
   await field.waitFor();
   assert.notEqual(await field.inputValue(),expandedLink);
   await button('Wróć do kartki').click();
@@ -186,7 +186,7 @@ try {
     window.newInvite=data.url;
     throw new DOMException('Dismissed','AbortError');
   }}));
-  await button('Wyślij zaproszenie').click();
+  await button('Udostępnij').click();
   await panel.getByRole('heading',{name:'Lista wspólna'}).waitFor();
   assert.equal(await field.count(),0);
   await button('Uczestnicy').click();

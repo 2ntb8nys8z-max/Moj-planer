@@ -92,6 +92,15 @@ function setupShoppingCards() {
   let page = 0;
   let saving = false;
   let opener = null;
+  let sharing = null;
+  function shareView(card){
+    if(sharing)return;
+    sharing=card;
+    phoneSettingsPanel.openShare(panel,()=>{
+      const current=sharing;sharing=null;close();
+      if(!$('ownerPaperDialog').open&&shoppingSummary)showCard(current);
+    });
+  }
 
   function database() {
     if (opening) return opening;
@@ -159,6 +168,7 @@ function setupShoppingCards() {
   }
 
   function close() {
+    if(sharing){phoneSettingsPanel.close();return;}
     clearInterval(refreshTimer);
     page++;
     saving = false;
@@ -178,12 +188,12 @@ function setupShoppingCards() {
     page++;
     panel.hidden = false;
     $('shoppingModal').setAttribute('aria-labelledby','shoppingCardTitle');
-    scroll.classList.add('show-shopping-cards');
+    if(!sharing)scroll.classList.add('show-shopping-cards');
     $('shoppingCardTitle').textContent = title;
     content.replaceChildren();
     actions.replaceChildren();
     message.textContent = '';
-    $('shoppingCardPrivate').hidden = false;
+    $('shoppingCardPrivate').hidden = !!sharing;
     content.scrollTop = 0;
     $('shoppingCardTitle').focus({preventScroll:true});
     return page;
@@ -461,7 +471,7 @@ function setupShoppingCards() {
     const notice=element('p');
     content.append(counter,notice);
     const extraSeats=()=>adding?count:Math.max(0,count-remaining);
-    const send=button(actions,'Wyślij zaproszenie',()=>{
+    const send=button(actions,'Udostępnij',()=>{
       if(!ready)runShare(()=>prepareFirst(card.id,count),deliver);
       else if(extraSeats()>0)runShare(()=>extend(card,extraSeats()),deliver);
       else deliver(card);
@@ -477,7 +487,7 @@ function setupShoppingCards() {
         notice.textContent='Dodatkowe miejsca: '+extraSeats()+'.';
         if(remaining>0)notice.textContent+=' Poprzedni link przestanie działać dla nowych osób. Wyślij nowy link również tym, którzy jeszcze nie dołączyli.';
       }
-      send.textContent=ready&&extraSeats()>0?'Dodaj miejsca i wyślij':'Wyślij zaproszenie';
+      send.textContent='Udostępnij';
     }
     change(0);
     button(actions,'Anuluj',()=>showCard(card));
@@ -519,7 +529,7 @@ function setupShoppingCards() {
 
   function deliveryOptions(card,retry) {
     view('Wyślij zaproszenie');
-    if(retry)button(actions,'Wyślij zaproszenie',()=>deliver(card,true));
+    if(retry)button(actions,'Udostępnij',()=>deliver(card,true));
     const url=inviteUrl(card);
     const field=element('input');
     field.type='text';field.readOnly=true;field.value=url;
@@ -544,13 +554,8 @@ function setupShoppingCards() {
       await navigator.share({title:card.title,url:inviteUrl(card)});
       recordShoppingInviteShare(card.id,card.share.generation);
       if(page!==here)return;
-      returningToPaper=null;
       showCard(card);
-      try{
-        if(localStorage.getItem('okti.shopping.animationSounds')!=='off'){
-          const audio=new Audio('shopping-flyby-glide.m4a');audio.play().catch(()=>{});
-        }
-      }catch{}
+      if($('ownerPaperDialog').open){flySharedShoppingPaper();return;}
       $('shoppingModal').classList.add('shopping-modal-closing');startShoppingPaper(true,true);
     }catch(error){
       if(page!==here)return;
@@ -579,6 +584,7 @@ function setupShoppingCards() {
     }
   }
   function startSharing(card) {
+    shareView(card);
     countPeople(card,!!card.share?.next,!!card.share?.ready);
   }
 
@@ -587,14 +593,8 @@ function setupShoppingCards() {
     return names.length?'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...names]):'Listę udostępnia Robert';
   }
 
-  let returningToPaper=null;
   function showCard(card) {
-    if(returningToPaper===card.id){
-      returningToPaper=null;
-      closeShoppingSummary(true);
-      openOwnerPaper(card.id);
-      return;
-    }
+    if(sharing){sharing=card;phoneSettingsPanel.close();return;}
     view(card.title);
     if(card.share?.ready){
       message.textContent=shoppers(card);
@@ -689,9 +689,7 @@ function setupShoppingCards() {
         if(paper.open && paper.dataset.listId===id)participants(card,origin,mode==='settings');
         return;
       }
-      exitOwnerPaper();openShoppingSummary();returningToPaper=id;
       startSharing(card);
-    },
-    resetReturn(){returningToPaper=null;}
+    }
   };
 }

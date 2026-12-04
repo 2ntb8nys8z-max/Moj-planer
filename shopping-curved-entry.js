@@ -5,12 +5,12 @@
 const shoppingCurvedEntry=(()=>{
   const columns=12;
 
-  function printBand(sheet,images){
+  function printBand(sheet,images,full=false){
     const pose=sheet.style.transform;
     sheet.style.transform='none';
     try{
       const box=sheet.getBoundingClientRect(),width=box.width,height=box.height;
-      const hinge=Math.floor(width*.60),bleed=width*.03;
+      const hinge=full?0:Math.floor(width*.60),bleed=full?0:width*.03;
       const bandWidth=Math.ceil(width+bleed-hinge);
       const ratio=Math.min(2,window.devicePixelRatio||1,2048/height);
       const texture=document.createElement('canvas');
@@ -57,12 +57,18 @@ const shoppingCurvedEntry=(()=>{
         for(const m of str.matchAll(/\S+/gu))run(m.index,m.index+m[0].length);
       }
       function paint(el){
-        if(el.hidden||el.id==='noteMount'||el.matches('input,template,svg,style,script'))return;
+        if(el.hidden||(!full&&el.id==='noteMount')||el.matches('input,template,svg,style,script'))return;
         const r=el.getBoundingClientRect();
         if(!r.width||!r.height||r.right<box.left+hinge-1||r.top>box.bottom||r.bottom<box.top)return;
         if(el.closest('.paper-content')&&(r.bottom<scroll.top||r.top>scroll.bottom))return;
         const style=getComputedStyle(el),x=r.left-box.left,y=r.top-box.top;
         if(style.visibility==='hidden')return;
+        if(full&&style.backgroundColor!=='rgba(0, 0, 0, 0)'){ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,r.width,r.height);}
+        if(full&&el.classList.contains('people-note')){
+          const green=ctx.createLinearGradient(x,y,x+r.width,y+r.height);
+          green.addColorStop(0,'#d1ddc2');green.addColorStop(.4,'#e1e9d2');green.addColorStop(1,'#becead');
+          ctx.fillStyle=green;ctx.fillRect(x,y,r.width,r.height);
+        }
         ctx.save();
         if(el.classList.contains('paper-content')){
           ctx.beginPath();ctx.rect(x,y,r.width,r.height);ctx.clip();
@@ -158,5 +164,5 @@ const shoppingCurvedEntry=(()=>{
       return dispose;
     }catch{dispose();return null;}
   }
-  return {begin};
+  return {begin,snapshot:(sheet,images)=>printBand(sheet,images,true)};
 })();
