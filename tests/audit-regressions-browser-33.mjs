@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import {shoppingFixture} from './shopping-card-service-fixture.mjs';
 import permissions from './permission-fixture.cjs';
 const service=await shoppingFixture();
-const browser=await chromium.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
+const engine=process.env.PLANNER_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
 const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
 const origin='https://2ntb8nys8z-max.github.io',guest='https://okti-wspolne-zakupy.oakgait2.chatgpt.site';
 let loseReply=false, lostId;
