@@ -248,7 +248,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.447-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.448-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -359,7 +359,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.447-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.448-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -3965,7 +3965,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=447';
+  frame.src='shopping-owner.html?v=448';
   dialog.replaceChildren(frame);
   dialog.showModal();
   const dock=document.querySelector('.phone-bottom-bar');
@@ -3973,15 +3973,25 @@ function openOwnerPaper(initialId='private'){
     dialog.dataset.previousNav=dock.querySelector('button.active')?.id||'phoneCalendar';
     dock.querySelectorAll('button.active').forEach(button=>button.classList.remove('active'));
     $('phoneShopping').classList.add('active');dialog.append(dock);
-    fitOwnerPaperAboveBar();
   }
+  fitOwnerPaperAboveBar();
 }
 function fitOwnerPaperAboveBar(){
   const dialog=$('ownerPaperDialog');
   if(!dialog.open)return;
+  const viewport=window.visualViewport;
+  // Browser chrome and the keyboard can shorten Safari's visible viewport
+  // without resizing the layout viewport. Let native pinch zoom pan as usual.
+  if(viewport && viewport.scale===1 && viewport.height>0){
+    dialog.style.setProperty('--owner-view-height',Math.floor(viewport.height)+'px');
+    dialog.style.setProperty('--owner-view-top',Math.max(0,viewport.offsetTop)+'px');
+  }else{
+    dialog.style.removeProperty('--owner-view-height');
+    dialog.style.removeProperty('--owner-view-top');
+  }
+  // Settings temporarily borrows this same dock. Keep its row beneath the paper.
   const dock=document.querySelector('.phone-bottom-bar');
-  const space=dock?Math.max(0,Math.ceil(dialog.getBoundingClientRect().bottom-dock.getBoundingClientRect().top)):0;
-  dialog.style.setProperty('--owner-nav-space',space+'px');
+  dialog.style.setProperty('--owner-dock-height',(dock?dock.offsetHeight:0)+'px');
 }
 function exitOwnerPaper(){
   if(shoppingPaperMotion?.source)cancelShoppingPaper();
@@ -5422,9 +5432,10 @@ function initializePhoneSkin(){
    const observer=new ResizeObserver(fitAboveDock);
    observer.observe(notebook);
    observer.observe(boardView);
-   observer.observe($('ownerPaperDialog'));
  }
  window.addEventListener('resize',fitAboveDock);
+ window.visualViewport?.addEventListener('resize',fitOwnerPaperAboveBar);
+ window.visualViewport?.addEventListener('scroll',fitOwnerPaperAboveBar);
  let calendarView='day',phoneSection='plan';const originalShowView=showView;function syncPhoneBottomBar(){app.dataset.phoneView=calendarView;const activeSection=boardView.open?'tasks':phoneSection;app.dataset.phoneSection=activeSection;const labels={day:'Dzień',week:'Tydzień',month:'Miesiąc'},plan=$('phoneCalendar');plan.querySelector('.phone-calendar-label').textContent=labels[calendarView];plan.setAttribute('aria-label','Widok '+labels[calendarView].toLowerCase());for(const [id,section] of [['phoneCalendar','plan'],['phoneTasks','tasks'],['phoneEntries','entries']]){
    const button=$(id),active=activeSection===section;
    button.classList.toggle('active',active);
@@ -8020,9 +8031,21 @@ button.shopping-item-trash[hidden]{display:none}
 #phoneSettingsModal .settings-sections button{flex:1;min-height:44px;padding:7px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:650 .875rem/1.2 var(--okti-font),system-ui}
 #phoneSettingsModal .settings-sections button[aria-pressed=true]{background:#ffffff85;box-shadow:inset 0 1px 0 white}
 #phoneSettingsButton[aria-expanded=true]{background:#ffffff75;box-shadow:inset 0 1px 1px white}
-/* Fill the fixed viewport and give the paper all the space above the live dock. */
-#ownerPaperDialog[open]{display:grid;height:auto;grid-template-rows:minmax(0,1fr) var(--owner-nav-space,0px);padding:max(4px,env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#ownerPaperDialog[open]>iframe{grid-row:1;height:100%;min-height:0}
+/* Keep the card and the dock in separate rows of the visible shopping viewport. */
+#ownerPaperDialog[open]{
+  top:var(--owner-view-top,0px);bottom:auto;
+  height:var(--owner-view-height,100vh);height:var(--owner-view-height,100dvh);
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) var(--owner-dock-height,78px);
+  row-gap:clamp(10px,2.4vh,20px);
+  padding:max(4px,env(safe-area-inset-top)) 0 max(4px,calc(env(safe-area-inset-bottom) - 14px));
+}
+#ownerPaperDialog[open]>iframe{
+  grid-row:1;min-height:0;height:100%;
+  width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+  margin-left:env(safe-area-inset-left);
+}
+#ownerPaperDialog[open]>.phone-bottom-bar{grid-row:2;position:relative;inset:auto;align-self:end}
 #phoneSettingsModal .shopping-list-options{display:grid;gap:6px}
 #phoneSettingsModal .shopping-list-options button{text-align:start;min-height:44px}
 @media(max-height:500px){#phoneSettingsModal[open]{padding-bottom:80px}#phoneSettingsModal .phone-settings-sheet{max-height:calc(100dvh - 92px)}}
