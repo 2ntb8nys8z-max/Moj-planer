@@ -30,6 +30,10 @@ jobs:
         env:
           PLANNER_BROWSER: ${{ matrix.browser }}
         run: npm run test:audit-browser
+      - name: Verify participants panel is present throughout sheet changes
+        env:
+          PLANNER_BROWSER: ${{ matrix.browser }}
+        run: npm run test:shopping-note-browser
       - name: Verify compact calendar cards
         env:
           TZ: Europe/Warsaw

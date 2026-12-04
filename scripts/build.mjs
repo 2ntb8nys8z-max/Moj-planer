@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.04.33.441-integration';
-const PREVIEW_VERSION='2026.12.04.33.441-test';
+const APP_VERSION='2026.12.04.33.442-integration';
+const PREVIEW_VERSION='2026.12.04.33.442-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.03.33.70-test';
 const WORKER_LABEL='Worker 33.70-test';
