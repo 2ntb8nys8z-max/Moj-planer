@@ -13,6 +13,7 @@ const requests=[];
 page.on('request',req=>requests.push(req.url()));
 await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
+  if(url.protocol==='blob:'||url.protocol==='data:')return route.continue();
   if(url.origin===guest){
     const result=await service.fetch(new Request(url,{method:req.method(),headers:await req.allHeaders(),body:req.postDataBuffer()}));
     if(loseReply&&url.pathname==='/shopping/edit'){
