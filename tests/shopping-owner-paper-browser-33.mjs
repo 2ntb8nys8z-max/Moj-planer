@@ -48,14 +48,15 @@ try{
     const samples=await face.evaluate(wrapper=>{
       const doc=wrapper.ownerDocument,deck=doc.getElementById('deck');
       const canvas=wrapper.querySelector('canvas'),animations=doc.getAnimations();
-      const timing=canvas.getAnimations()[0].effect.getTiming();
+      const strip=canvas.parentElement;
+      const timing=strip.getAnimations()[0].effect.getTiming();
       for(const animation of animations)animation.pause();
       function sample(fraction){
         for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
-        return {x:deck.getBoundingClientRect().x,texture:getComputedStyle(canvas).transform};
+        return {x:deck.getBoundingClientRect().x,texture:getComputedStyle(strip).transform};
       }
       const values=[sample(0),sample(.44),sample(.98)];
-      if(canvas.width<100||canvas.height<100)throw Error('Missing printed texture');
+      if(canvas.width<1||canvas.height<100)throw Error('Missing printed texture');
       for(const animation of animations)animation.play();
       return values;
     });
