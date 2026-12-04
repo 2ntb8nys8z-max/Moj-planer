@@ -188,6 +188,7 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .people-note.unrolling .note-face{visibility:visible}
 .note-names{margin:0 10px 8px;padding:0 1px;list-style:none;border-top:1px solid #9cad94;max-height:min(37svh,15rem);overflow-y:auto;overscroll-behavior:contain}
 .note-names li{padding:5px 1px 3px;font:400 .98rem/1.17 Kalam,"Bradley Hand",cursive;overflow-wrap:anywhere;border-bottom:1px solid #b4c3a9}
+.note-names li.is-blocked{text-decoration:line-through}
 .note-names li:last-child{border:0}
 
 .note-wait{margin:0 8px 8px;padding:5px 0 0;border-top:1px solid #9cad94;font:600 .8rem/1.25 Nunito,system-ui,sans-serif}

@@ -218,6 +218,9 @@ try{
   const secondKey=await second.getAttribute('data-member-key');
   const rowY=()=>rows.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().y));
   const initialY=await rowY();
+  const topNote=paper.locator('#noteMount aside');
+  const topShape=()=>topNote.evaluate(note=>({height:note.offsetHeight,rows:[...note.querySelectorAll('li')].map(row=>row.offsetTop)}));
+  const initialNote=await topShape();
   await page.emulateMedia({reducedMotion:'no-preference'});
   const openBow=await rows.nth(0).locator('[data-bow]').getAttribute('d');
   if(process.env.SHOPPING_ACCESS_SCREENSHOT)await page.screenshot({path:process.env.SHOPPING_ACCESS_SCREENSHOT});
@@ -228,6 +231,10 @@ try{
   assert.ok((await api('read',{},true)).removedParticipants.some(m=>m.nick==='Zosia'));
   assert.deepEqual(await rowY(),initialY);
   assert.equal(await second.getAttribute('data-member-key'),secondKey);
+  await paper.locator('#sheet').evaluate(el=>el.ownerDocument.defaultView.refresh());
+  await paper.locator('#noteMount .note-names li.is-blocked').waitFor({state:'attached'});
+  assert.deepEqual(await paper.locator('#noteMount .note-names li').allTextContents(),['Zosia','Zosia']);
+  assert.deepEqual(await topShape(),initialNote,'top note keeps size and row order after a real legacy lock');
   await assert.rejects(api('read',{actor}),/wymaga zaproszenia/);
   assert.ok((await api('read',{actor:otherActor})).rows.length);
   await gear.tap();await access.waitFor({state:'hidden'});
@@ -240,6 +247,9 @@ try{
   assert.deepEqual(await rowY(),initialY);
   assert.equal(await second.getAttribute('data-member-key'),secondKey);
   assert.equal(await rows.nth(0).locator('[data-bow]').getAttribute('d'),openBow);
+  await paper.locator('#sheet').evaluate(el=>el.ownerDocument.defaultView.refresh());
+  await paper.locator('#noteMount .note-names li.is-blocked').waitFor({state:'detached'});
+  assert.deepEqual(await topShape(),initialNote,'top note keeps its geometry after access is restored');
   assert.ok((await api('read',{actor})).rows.length);
   await modal.evaluate(el=>{
     window.closeStages=[];

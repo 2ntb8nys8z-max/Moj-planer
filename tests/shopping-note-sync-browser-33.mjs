@@ -29,7 +29,7 @@ try{
     {id:'prepared-test',shared:true,hadGuests:false,members:[],title:'Przygotowany link',items:[]}];
    window.ownerPaperData={...ownerPaperData,list:async()=>structuredClone(cards),activate(){},refresh:async()=>{
     await new Promise(resolve=>setTimeout(resolve,150));
-    cards[1].members=[{id:'zosia',nick:'Zosia'}];cards[1].hadGuests=true;
+    cards[1].members=[{id:'zosia',nick:'Zosia'},{id:'zosia-2',nick:'Zosia'}];cards[1].hadGuests=true;
    }};
    openOwnerPaper();
   });
@@ -58,7 +58,25 @@ try{
   const after=await frame.evaluate(()=>({width:$('title').offsetWidth,height:$('title').closest('header').offsetHeight}));
   assert.deepEqual({width:initial.width,height:initial.height},before,'landing does not reflow the header');
   assert.deepEqual(after,before,'delayed participant data does not reflow the title');
-  assert.equal(await frame.locator('#peopleCount').textContent(),'2 osoby');
+  assert.equal(await frame.locator('#peopleCount').textContent(),'3 osoby');
+  const lockCycles=await frame.evaluate(()=>{
+   const note=$('noteMount').firstElementChild;
+   setNoteOpen(note,true,false);
+   const shape=()=>({height:note.offsetHeight,rows:[...note.querySelectorAll('li')].map(row=>row.offsetTop)});
+   const initial=shape(),failures=[];
+   for(let cycle=0;cycle<20;cycle++){
+    const blocked=cycle%2===0;
+    for(const member of card().members)member.revoked=blocked;
+    render();
+    const rows=[...note.querySelectorAll('.note-names li')];
+    if(JSON.stringify(shape())!==JSON.stringify(initial))failures.push('layout');
+    if(rows.length!==2||rows.some(row=>row.textContent!=='Zosia'))failures.push('names');
+    if(rows.some(row=>getComputedStyle(row).textDecorationLine.includes('line-through')!==blocked))failures.push('strike');
+    if(!note.querySelector('.note-wait').hidden)failures.push('extra status');
+   }
+   return failures;
+  });
+  assert.deepEqual(lockCycles,[],'blocking all participants preserves rows, order and note size, with a reversible strike');
   const baseline=await frame.evaluate(()=>({nodes:document.querySelectorAll('#deck *').length,intervals:noteTestIntervals.size}));
   // Increase the playback rate only after checking the first real transition.
   for(let cycle=0;cycle<10;cycle++){

@@ -242,9 +242,10 @@ try{
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   await note.getByText('Oczekujemy na dołączenie').waitFor();
   const invitation=new URLSearchParams(new URL(link).hash.slice(1));
+  const guestActor=crypto.randomUUID();
   const join=await service.fetch(new Request(guest+'/shopping/join',{method:'POST',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({id:invitation.get('lista'),
-      invite:invitation.get('zaproszenie'),actor:crypto.randomUUID(),nick:'Zosia'})}));
+      invite:invitation.get('zaproszenie'),actor:guestActor,nick:'Zosia'})}));
   assert.equal(join.status,200);
   await paper.locator('#peopleCount').filter({hasText:'2 osoby'}).waitFor();
   await note.locator('[data-open="false"]').waitFor();
@@ -258,6 +259,23 @@ try{
   const membersSheet=page.locator('#phoneSettingsModal[open] #shoppingAccessDialog');
   await membersSheet.getByRole('button',{name:'Zablokuj dostęp: Zosia'}).waitFor();
   assert.deepEqual((await membersSheet.innerText()).split(/\s+/),['Zosia']);
+  const topHeight=await note.locator('aside').evaluate(el=>el.offsetHeight);
+  await membersSheet.getByRole('button',{name:'Zablokuj dostęp: Zosia'}).tap();
+  await membersSheet.getByRole('button',{name:'Przywróć dostęp: Zosia'}).waitFor();
+  await sheet.evaluate(el=>el.ownerDocument.defaultView.refresh());
+  await note.locator('.note-names li.is-blocked').waitFor({state:'attached'});
+  assert.deepEqual(await note.locator('.note-names li').allTextContents(),['Zosia']);
+  assert.equal(await note.locator('aside').evaluate(el=>el.offsetHeight),topHeight,'blocking the last active guest keeps note height');
+  const guestRead=()=>service.fetch(new Request(guest+'/shopping/read',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:invitation.get('lista'),actor:guestActor})}));
+  assert.equal((await guestRead()).status,403,'blocked guest loses server access');
+  await membersSheet.getByRole('button',{name:'Przywróć dostęp: Zosia'}).tap();
+  await membersSheet.getByRole('button',{name:'Zablokuj dostęp: Zosia'}).waitFor();
+  await sheet.evaluate(el=>el.ownerDocument.defaultView.refresh());
+  await note.locator('.note-names li.is-blocked').waitFor({state:'detached'});
+  assert.equal(await note.locator('aside').evaluate(el=>el.offsetHeight),topHeight);
+  assert.equal((await guestRead()).status,200,'restoring access works on the server');
+
   assert.equal(await page.locator('#ownerPaperDialog[open]').count(),1,'the selected shopping sheet stays underneath');
   await page.locator('#phoneSettingsButton').tap();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
