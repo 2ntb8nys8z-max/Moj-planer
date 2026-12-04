@@ -140,6 +140,7 @@ function paintList(c,field,interactive){
   paintPeople(c,field);
   field('add').disabled=field('share').disabled=!!c.loading;
   rows.replaceChildren();bought.replaceChildren();let count=0;
+  const authorMark=ShoppingAttribution.authorMarks(c.members,c.items);
   for(const item of c.items){
     const destination=item.done?bought:rows;
     if(item.done)count++;
@@ -161,15 +162,15 @@ function paintList(c,field,interactive){
       };
     }
     square.append(check);
-    row.append(square,node('span',item.text,'name'));
+    const label=node('span',undefined,'product-label');
+    label.append(node('span',item.text,'name'));row.append(square,label);
     if(!c.private){
-      const author=item.authorName||(!c.shared?'Robert':'');
-      if(author){
-        const sig=node('span','('+author+')','sig');sig.title='Dodaje '+author;row.append(sig);
-      }
-      if(item.done){
-        const buyer=item.by||(!c.shared?'Robert':'');
-        if(buyer){const sig=node('span','('+buyer+')','sig buyer');sig.title='Kupuje '+buyer;row.append(sig);}
+      const mark=authorMark(item);
+      if(mark)label.append(shoppingAuthorNote(mark,item.authorName||mark));
+      const buyer=ShoppingAttribution.buyerName(item,c.shared?'':'Robert');
+      if(buyer){
+        const signature=node('span',buyer,'sig buyer');
+        signature.title='Zakup: '+buyer;row.append(signature);
       }
     }
     if(interactive && !c.archived && !c.loading){

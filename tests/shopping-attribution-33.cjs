@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../shopping-attribution.js'),'utf8');
+const {authorMarks,buyerName}=vm.runInNewContext(source+'\nShoppingAttribution');
+const owner={authorName:'Robert',done:true,by:'Zosia'};
+const guest={authorName:'Zosia',done:true,by:'Robert'};
+assert.equal(authorMarks([], [owner,guest])(owner),'');
+assert.equal(authorMarks([], [owner,guest])(guest),'Z');
+assert.equal(buyerName(owner),'Zosia');
+assert.equal(buyerName(guest),'Robert');
+assert.equal(buyerName({...guest,done:false}),'');
+assert.equal(buyerName({done:true}),'');
+assert.equal(buyerName({done:true},'Robert'),'Robert');
+
+const guests=[{nick:'Zuzia'},{nick:'Zosia'}];
+assert.equal(authorMarks(guests,[guest])(guest),'Zo');
+const historical={authorName:'Zofia'};
+const marks=authorMarks(guests,[owner,guest,historical,{done:true,by:'Zuzanna'}]);
+assert.equal(marks(guest),'Zos');
+assert.equal(marks(historical),'Zof');
+assert.equal(marks({authorName:'Zuzia'}),'Zuzi');
+assert.equal(marks({guestKey:'legacy-product',authorMark:'Ma'}),'Ma');
+assert.equal(marks({authorName:'Zosia',authorMark:'Zosia 2'}),'Zosia 2');
+assert.equal(marks({authorName:'Robert',canDelete:false,authorMark:'Robert 2'}),'Robert 2');
+assert.equal(marks({authorRole:'owner',authorName:'Robert',authorMark:'Robert 1'}),'');
+
+const accented={authorName:'S\u0301liwa'};
+assert.equal(authorMarks(['Śnieżka'],[accented])(accented),'Śl');
+const emoji={authorName:'👩‍🎤 Kasia'};
+assert.equal(authorMarks([], [emoji])(emoji),'👩‍🎤');
+assert.equal(authorMarks(['Ola','Olaf'],[])({authorName:'Ola'}),'Ola');
+assert.equal(authorMarks(['Robert 1'],[])({authorName:'Robert 1'}),'Robert 1');
+console.log('Shopping attribution: distinct initials, historic authors and buyers, legacy namesakes and Unicode verified.');

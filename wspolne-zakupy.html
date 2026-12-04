@@ -99,7 +99,7 @@ summary::-webkit-details-marker{display:none}
   69%{filter:drop-shadow(6px 14px 7px #301a1052);animation-timing-function:ease-out}
 }
 .item{align-items:center;position:relative;min-height:44px}
-.item-name{flex:1;min-width:0}.item em{min-width:0;overflow-wrap:anywhere}
+.item-name{flex:1;min-width:0}.item em{min-width:0;max-width:38%;text-align:right;overflow-wrap:anywhere}
 .pen-box{width:25px;height:27px;flex:none;overflow:visible;color:#264d73}
 .pen-box path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .pen-box .outline{stroke-width:1.5;stroke:#46627c}
@@ -625,6 +625,61 @@ const ShoppingSections=(()=>{
 })();
 
 // END GUEST SECTIONS SCRIPT
+// BEGIN GUEST ATTRIBUTION SCRIPT
+'use strict';
+const ShoppingAttribution=(()=>{
+  // The shopping service currently reserves this nickname for the list owner.
+  const ownerName='Robert';
+  const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('pl',{granularity:'grapheme'}) : null;
+  const clean=value=>typeof value==='string' ? value.trim().normalize('NFC') : '';
+  const key=name=>name.normalize('NFKC').toUpperCase().toLowerCase();
+
+  function buyerName(row,fallbackName=''){
+    return row.done ? clean(row.by) || clean(row.buyer) || clean(fallbackName) : '';
+  }
+
+  function authorMarks(members=[],rows=[]){
+    const names=new Map();
+    function include(value){
+      const name=clean(value);
+      if(name && !names.has(key(name)))names.set(key(name),name);
+    }
+    include(ownerName);
+    for(const member of members)include(typeof member==='string' ? member : member?.nick);
+    for(const row of rows){
+      include(row.authorName);
+      include(row.by || row.buyer);
+    }
+
+    // Only the two neighbouring names in sorted order can share the longest prefix.
+    const sorted=[...names.keys()].sort(),marks=new Map();
+    for(const [index,nameKey] of sorted.entries()){
+      const name=names.get(nameKey);
+      const letters=segmenter ? Array.from(segmenter.segment(name),part=>part.segment) : Array.from(name);
+      let mark='';
+      for(const letter of letters){
+        mark+=letter;
+        const prefix=key(mark);
+        if(mark.trimEnd()===mark && !sorted[index-1]?.startsWith(prefix) && !sorted[index+1]?.startsWith(prefix))break;
+      }
+      marks.set(nameKey,mark);
+    }
+
+    return row=>{
+      const name=clean(row.authorName),savedMark=clean(row.authorMark);
+      const guest=row.authorRole==='guest' || !!row.guestKey || !!row.addedId || typeof row.canDelete==='boolean';
+      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))return '';
+      if(!name)return savedMark;
+      // Older invitations allowed identical nicknames. Only the server knows their join order.
+      const numbered=savedMark.match(/^(.*) ([1-9]\d*)$/u);
+      if(numbered && key(numbered[1])===key(name))return savedMark;
+      return marks.get(key(name)) || savedMark;
+    };
+  }
+  return {authorMarks,buyerName};
+})();
+
+// END GUEST ATTRIBUTION SCRIPT
 </script><script>
 const api='https://moj-planer-api.yd7ynvj864.workers.dev/shopping/';
 const fragment=location.hash.slice(1),params=new URLSearchParams(fragment);
@@ -1039,9 +1094,9 @@ const shoppingInk=(()=>{
   return {draw,capture,fly};
 })();
 
-function shoppingAuthorNote(name){
+function shoppingAuthorNote(mark,name=mark){
   const note=document.createElement('sup');
-  note.className='shopping-author';note.textContent='('+name+')';
+  note.className='shopping-author';note.textContent='('+mark+')';
   note.title='Produkt dopisuje '+name;note.setAttribute('aria-label',note.title);
   return note;
 }
@@ -1074,20 +1129,31 @@ function show(data,landingKey){
   $('listTitle').textContent=data.title||'Do kupienia';
   document.title=$('listTitle').textContent+' · Okti';
   const groups=new Map();
+  const authorMark=ShoppingAttribution.authorMarks(data.people,data.rows);
   for(const row of data.rows){
-    const key=JSON.stringify([row.text,row.done,row.by,!!row.canRestore,typeof row.canDelete==='boolean'?row.key:null]);
-    if(!groups.has(key))groups.set(key,{...row,keys:[]});
+    const markText=authorMark(row);
+    const key=JSON.stringify([row.text,row.done,row.by,markText&&(row.authorName||markText),markText,!!row.canRestore,typeof row.canDelete==='boolean'?row.key:null]);
+    if(!groups.has(key))groups.set(key,{...row,markText,keys:[]});
     groups.get(key).keys.push(row.key);
   }
   $('pending').replaceChildren();$('bought').replaceChildren();
   for(const group of groups.values()){
     const button=document.createElement('button'),label=document.createElement('span');
     button.shoppingGroup=group;button.className='item';button.setAttribute('aria-pressed',String(group.done));label.className='item-name name';label.textContent=group.text;button.append($('pen').content.cloneNode(true),label);
-    if(group.done&&group.by){const sig=document.createElement('em');sig.textContent='('+group.by+')';sig.title='Kupuje '+group.by;button.append(sig)}
+    const buyer=ShoppingAttribution.buyerName(group);
+    const attribution=[];
+    if(group.markText){
+      const author=shoppingAuthorNote(group.markText,group.authorName||group.markText);
+      label.append(author);attribution.push(author.title);
+    }
+    if(buyer){
+      const sig=document.createElement('em');sig.textContent=buyer;sig.title='Zakup: '+buyer;
+      button.append(sig);attribution.push(sig.title);
+    }
+    if(attribution.length)button.setAttribute('aria-description',attribution.join('. '));
     button.disabled=group.done&&!group.canRestore;
     if(!button.disabled)button.onclick=()=>mark(group,button);
     if(group.canRestore)button.setAttribute('aria-label','Przywróć do kupienia: '+group.text);
-    if(group.authorName)label.append(shoppingAuthorNote(group.authorName));
     let row=button;
     if(group.canDelete){
       row=document.createElement('div');row.className='paper-product';row.dataset.productName=group.text;button.classList.add('row');row.append(button);

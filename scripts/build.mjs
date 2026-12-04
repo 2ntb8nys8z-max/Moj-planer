@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.05.33.449-integration';
-const PREVIEW_VERSION='2026.12.05.33.449-test';
+const APP_VERSION='2026.12.05.33.450-integration';
+const PREVIEW_VERSION='2026.12.05.33.450-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -24,6 +24,13 @@ function output(path,content,normalize=true){
   }
   fs.mkdirSync(path.slice(0,path.lastIndexOf('/'))||'.',{recursive:true});
   fs.writeFileSync(path,content);
+}
+
+function inlineAttribution(html,view){
+  const start='// BEGIN '+view+' ATTRIBUTION SCRIPT',end='// END '+view+' ATTRIBUTION SCRIPT';
+  const from=html.indexOf(start),to=html.indexOf(end,from);
+  if(from<0||to<from)throw Error('Missing attribution block in '+view);
+  return html.slice(0,from)+start+'\n'+fs.readFileSync('shopping-attribution.js','utf8')+'\n'+html.slice(to);
 }
 
 let worker=fs.readFileSync('worker.js','utf8');
@@ -48,7 +55,7 @@ function inlineShoppingInk(html,guest=false){
   if(guest){const a=ink.indexOf('// Put product options'),b=ink.indexOf('function shoppingAuthorNote',a);if(a<0||b<a)throw Error('Missing legacy shopping menu');ink=ink.slice(0,a)+ink.slice(b);}
   return html.replace(block,(_,start,end)=>start+ink+end);
 }
-let canonical=inlineShoppingInk(fs.readFileSync('index.html','utf8')).replace(/(\/\/ BEGIN SHOPPING ACCESS PANEL\n)[\s\S]*?(\/\/ END SHOPPING ACCESS PANEL)/,(_,a,b)=>a+fs.readFileSync('shopping-access.js','utf8')+b);
+let canonical=inlineShoppingInk(inlineAttribution(fs.readFileSync('index.html','utf8'),'OWNER')).replace(/(\/\/ BEGIN SHOPPING ACCESS PANEL\n)[\s\S]*?(\/\/ END SHOPPING ACCESS PANEL)/,(_,a,b)=>a+fs.readFileSync('shopping-access.js','utf8')+b);
 canonical=canonical.replace(/(\/\/ BEGIN OWNER SHOPPING CARDS\n)[\s\S]*?(\/\/ END OWNER SHOPPING CARDS)/,(_,a,b)=>a+fs.readFileSync('shopping-cards.js','utf8')+b);
 // Reuse the exact opening mesh and renderers used by the installed planner.
 const slicePaper=(from,to)=>{const a=canonical.indexOf(from),b=canonical.indexOf(to,a);if(a<0||b<=a)throw Error('Missing paper renderer '+from);return canonical.slice(a,b)};
@@ -79,7 +86,7 @@ for(const [label,body] of [['PENDING',pendingHeading],['BOUGHT',boughtHeading]])
 }
 guestSource=guestSource.replace(/(\/\* BEGIN GUEST SECTIONS CSS \*\/)[\s\S]*?(\/\* END GUEST SECTIONS CSS \*\/)/,(_,a,b)=>a+'\n'+fs.readFileSync('shopping-sections.css','utf8')+b);
 guestSource=guestSource.replace(/(\/\/ BEGIN GUEST SECTIONS SCRIPT\n)[\s\S]*?(\/\/ END GUEST SECTIONS SCRIPT)/,(_,a,b)=>a+fs.readFileSync('shopping-sections.js','utf8')+'\n'+b);
-const guest=inlineShoppingInk(guestSource,true).replace(/(\/\/ BEGIN GUEST TOSS\n)[\s\S]*?(\/\/ END GUEST TOSS)/,(_,a,b)=>a+toss+b);
+const guest=inlineShoppingInk(inlineAttribution(guestSource,'GUEST'),true).replace(/(\/\/ BEGIN GUEST TOSS\n)[\s\S]*?(\/\/ END GUEST TOSS)/,(_,a,b)=>a+toss+b);
 output('wspolne-zakupy.html',guest);
 canonical=canonical.replace(/Aplikacja: 2026\.\d{2}\.\d{2}\.\d+(?:\.[^ ·<]+)?/,'Aplikacja: '+APP_VERSION);
 canonical=canonical.replace(/appVersion:'2026\.\d{2}\.\d{2}\.\d+(?:\.[^']+)?'/,`appVersion:'${APP_VERSION}'`);
@@ -206,7 +213,7 @@ output('preview33/wspolne-zakupy.html',fs.readFileSync('wspolne-zakupy.html','ut
 output('release.json',release);
 output('preview33/release.json',release);
 for(const file of ['okti-glass-symbol.svg','octi-glass-key-33-309.webp','fonts/nunito-latin-variable.woff2','fonts/OFL-Nunito.txt','fonts/kalam-regular.ttf','fonts/OFL-Kalam.txt','manifest.webmanifest','app-icon-180.png','app-icon-512.png','header-sky.webp','header-sailboat.webp','octi-liquid-rim-33-181.png','octi-liquid-sphere-33-182.png','octi-glass-33-184.png','octi-caustic-33-196.svg','octi-water-glass.webp','octi-water-mascot.webp','octi-water-motion.mp4','octi-water-motion.webp','octi-water-motion-poster.webp','shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp','shopping-update-button.webp','shopping-close-x-v2.webp','shopping-purchased-note-v3.webp','weather-moon-33-219.webp','weather-icons-33-221.webp','header-autumn.webp','header-glass-lens-33-262.webp','header-glass-lens-33-263.webp','header-glass-lens-33-264.webp'])output('preview33/'+file,fs.readFileSync(file),false);
-for(const file of ['shopping-sections.js','shopping-sections.css','shopping-product-removal.js','shopping-product-removal.css','shopping-people.css','shopping-people-view.js','shopping-people-note.js','shopping-people-fold.svg','shopping-top-tape-v2.webp','shopping-ink.js','shopping-owner.html','shopping-owner.css','shopping-owner.js','shopping-curved-entry.js','shopping-page-turn.js','shopping-access-sw.js','shopping-add-blue-pen.webp','shopping-plane-arrival.webp','shopping-paper-turn.m4a','shopping-wood-table.webp'])output('preview33/'+file,fs.readFileSync(file),false);
+for(const file of ['shopping-attribution.js','shopping-sections.js','shopping-sections.css','shopping-product-removal.js','shopping-product-removal.css','shopping-people.css','shopping-people-view.js','shopping-people-note.js','shopping-people-fold.svg','shopping-top-tape-v2.webp','shopping-ink.js','shopping-owner.html','shopping-owner.css','shopping-owner.js','shopping-curved-entry.js','shopping-page-turn.js','shopping-access-sw.js','shopping-add-blue-pen.webp','shopping-plane-arrival.webp','shopping-paper-turn.m4a','shopping-wood-table.webp'])output('preview33/'+file,fs.readFileSync(file),false);
 for(const file of ['octi-listening.js',...listeningAssets])output('preview33/'+file,fs.readFileSync(file),false);
 for(const file of fs.readdirSync('task-board'))output('preview33/task-board/'+file,fs.readFileSync('task-board/'+file),false);
 output('worker-code.html',workerPage);

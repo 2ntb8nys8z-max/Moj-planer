@@ -583,10 +583,10 @@ try{
   await swipeList(1,[25,halfWidth+2],{target:'#boughtLabel'});
   await cover.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do piekarni','touch can start on the purchased heading');
-  async function flickBetweenProductAndAuthor(direction,expected){
+  async function flickAcrossRowSpace(direction,expected){
     const row=paper.locator('#rows .row').first();
-    const name=await row.locator('.name').boundingBox(),author=await row.locator('.sig').first().boundingBox();
-    const x=Math.round((name.x+name.width+author.x)/2),y=Math.round(name.y+name.height/2);
+    const name=await row.locator('.name').boundingBox(),bounds=await row.boundingBox();
+    const x=Math.round((name.x+name.width+bounds.x+bounds.width)/2),y=Math.round(name.y+name.height/2);
     const stamp=Date.now()/1000;
     for(const [type,delta,ms] of [['touchStart',0,0],['touchMove',35,45],['touchMove',92,90],['touchEnd',92,125]]){
       await touch.send('Input.dispatchTouchEvent',{type,timestamp:stamp+ms/1000,
@@ -596,8 +596,8 @@ try{
     await paper.getByRole('heading',{name:expected,exact:true}).waitFor();
     await cover.waitFor({state:'detached'});
   }
-  await flickBetweenProductAndAuthor(1,'Do warzywniaka');
-  await flickBetweenProductAndAuthor(-1,'Do piekarni');
+  await flickAcrossRowSpace(1,'Do warzywniaka');
+  await flickAcrossRowSpace(-1,'Do piekarni');
   assert.equal(await paper.locator('#rows .row').count(),1,'flicking the row did not purchase the product');
   await swipeList(1,[26,halfWidth+4],{target:'#exit'});
   await cover.waitFor({state:'detached'});

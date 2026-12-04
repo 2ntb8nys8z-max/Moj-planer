@@ -93,9 +93,9 @@ try {
   assert.equal(density.screen,3,'The flight canvas matches the 3× texture');
   assert.ok(density.long*6000<=4096,'Very long shopping lists stay within the texture budget');
   const tea=gp.locator('.item').filter({hasText:'Herbata'});
-  assert.equal(await tea.locator('.shopping-author').textContent(),'(Robert)');
+  assert.equal(await tea.locator('.shopping-author').count(),0);
   await tea.click();
-  await gp.locator('#bought .item em').filter({hasText:'(Robert 1)'}).waitFor({state:'attached'});
+  await gp.locator('#bought .item em').filter({hasText:'Robert 1'}).waitFor({state:'attached'});
   await gp.locator('#openAddProduct').click();
   await gp.locator('#newProduct').fill('Cytryny');
   await gp.locator('#openAddProduct').click();
@@ -104,13 +104,13 @@ try {
   const lemons=gp.locator('.item').filter({hasText:'Cytryny'});
   assert.equal(await lemons.locator('.shopping-author').textContent(),'(Robert 1)');
   const ownerRow=name=>panel.locator('label').filter({hasText:name});
-  assert.equal(await ownerRow('Herbata').locator('.shopping-author').textContent(),'(Robert)');
-  assert.equal(await ownerRow('Herbata').locator('.shopping-buyer').textContent(),'(Robert 1)');
+  assert.equal(await ownerRow('Herbata').locator('.shopping-author').count(),0);
+  assert.equal(await ownerRow('Herbata').locator('.shopping-buyer').textContent(),'Robert 1');
   assert.equal(await ownerRow('Cytryny').locator('.shopping-author').textContent(),'(Robert 1)');
   // On guest additions the label opens product options; the left checkbox marks a purchase.
   await lemons.click({position:{x:16,y:20}});
   await lemons.locator('em').waitFor({state:'attached'});
-  assert.equal(await lemons.locator('em').textContent(),'(Robert 1)');
+  assert.equal(await lemons.locator('em').textContent(),'Robert 1');
   assert.equal(await lemons.locator('.shopping-author').textContent(),'(Robert 1)');
   await gp.reload();
   await gp.getByRole('heading',{name:'Wyjazd'}).waitFor();
