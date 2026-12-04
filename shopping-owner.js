@@ -55,11 +55,12 @@ function paintPeople(c,field){
   field('listKind').textContent=shared?'Lista':'Lista prywatna';
   field('pendingHeading').hidden=!shared;
   if(!showNote){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
-  const guests=activeGuests(c),count=1+guests.length;
+  const members=(c.members||[]).filter(member=>member.nick);
+  const count=1+members.filter(member=>!member.revoked).length;
   const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
-  const waiting=!guests.length && c.waiting && !c.archived;
+  const waiting=!members.length && c.waiting && !c.archived;
   const manageable=!c.archived && !c.loading;
-  const foldable=guests.length>0 || !!waiting || manageable;
+  const foldable=members.length>0 || !!waiting || manageable;
   const changed=note.dataset.listId!==c.id;
   const open=foldable && !changed && note.dataset.open==='true';
   note.dataset.listId=c.id;
@@ -68,9 +69,14 @@ function paintPeople(c,field){
   field('peopleCount').textContent=label;
   field('people').disabled=!foldable;
   const names=note.querySelector('ul');
-  names.replaceChildren(...guests.map(name=>node('li',name)));
+  names.replaceChildren(...members.map(member=>{
+    const row=node('li',member.nick);
+    row.classList.toggle('is-blocked',!!member.revoked);
+    if(member.revoked)row.setAttribute('aria-label',member.nick+', dostęp zablokowany');
+    return row;
+  }));
   const status=note.querySelector('.note-wait');
-  status.hidden=!!guests.length || (!waiting && !manageable);
+  status.hidden=!!members.length || (!waiting && !manageable);
   status.textContent=waiting?'Oczekujemy na dołączenie':'Tylko Robert ma dostęp';
   setNoteOpen(note,open,false,changed || !foldable);
 }

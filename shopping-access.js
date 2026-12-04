@@ -150,13 +150,16 @@ function accessElement(tag,text,cls){
   if(cls)n.className=cls;
   return n;
 }
+function shoppingAccessPeople(card=null){
+  return card?(card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
+    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))]
+      .sort((a,b)=>(a.position??Infinity)-(b.position??Infinity));
+}
 function renderShoppingMembers(opening=false){
   if(shoppingLockBusy&&!opening)return;
   const ul=$('shoppingInviteMembers').querySelector('ul');
   const current=shoppingCardAccess;
-  const people=current?(current.card.share?.members||[]).map(m=>({key:m.id,nick:m.nick,blocked:!!m.revoked})):
-    [...shoppingInviteState.invitations.filter(s=>s.nick),...(shoppingInviteState.removedParticipants||[]).map(p=>({...p,blocked:true}))]
-      .sort((a,b)=>(a.position??Infinity)-(b.position??Infinity));
+  const people=shoppingAccessPeople(current?.card);
   const pending=shoppingInviteState.invitations.filter(s=>!s.nick);
   const oldFocus=document.activeElement?.dataset?.memberRow;
   ul.replaceChildren();
