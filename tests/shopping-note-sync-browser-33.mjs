@@ -130,9 +130,9 @@ try{
    const tapeWidth=parseFloat(getComputedStyle(paperNote,'::after').width);
    const firstRow=document.querySelector('#rows .row').getBoundingClientRect();
    return {divider:getComputedStyle(header).borderBottomWidth,lineCount:lines.length,clear:lines.every(line=>line.right<note.left),
-    closeLeft:close.right<note.left,lowerByTape:mount.offsetTop-exit.offsetTop===12+tapeWidth,clearOfRows:note.bottom<firstRow.top};
+    closeLeft:close.right<note.left,atMidpoint:Math.abs(mount.offsetTop-exit.offsetTop-(12+tapeWidth/2))<=0.5,clearOfRows:note.bottom<firstRow.top};
   });
-  assert.deepEqual(headerLayout,{divider:'0px',lineCount:2,clear:true,closeLeft:true,lowerByTape:true,clearOfRows:true});
+  assert.deepEqual(headerLayout,{divider:'0px',lineCount:2,clear:true,closeLeft:true,atMidpoint:true,clearOfRows:true});
   await checkFooter(page,frame,'short shared list');
   await frame.getByRole('button',{name:'Zmień nazwę listy'}).tap();
   assert.equal(await frame.getByLabel('Nazwa listy',{exact:true}).inputValue(),'Lista wspólna świąteczna',
