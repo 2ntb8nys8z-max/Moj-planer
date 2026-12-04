@@ -3610,7 +3610,18 @@ function setupShoppingCards() {
     }catch{if(page===expectedPage)message.textContent='Brak połączenia. Spróbuję ponownie.';}
     finally{refreshing=false;}
   }
-  async function changeProduct(id,change) {
+  const productWrites=new Map();
+  function changeProduct(id,change) {
+    // Serialize the read/send/acknowledge sequence across tabs. Two independent
+    // successful adds must each get a new ID, even when their labels match.
+    const write=()=>writeProductChange(id,change);
+    if(navigator.locks)return navigator.locks.request('okti-shopping-write:'+shoppingPrivatePrefix+':'+id,write);
+    const previous=productWrites.get(id)||Promise.resolve();
+    const pending=previous.catch(()=>{}).then(write);
+    productWrites.set(id,pending);
+    return pending.finally(()=>{if(productWrites.get(id)===pending)productWrites.delete(id);});
+  }
+  async function writeProductChange(id,change) {
     const latest=await editCard(id,card=>{
       if(card.archived)throw Error('Ta lista została zamknięta.');
       if(card.share){

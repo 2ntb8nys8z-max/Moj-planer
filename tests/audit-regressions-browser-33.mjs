@@ -48,6 +48,11 @@ try{
   assert.ok(!afterRetry.pendingProductAdds,'confirmed operation is cleared');
   const afterNew=await page.evaluate(id=>ownerShoppingCards.changeProduct(id,{type:'add',id:crypto.randomUUID(),text:'Mleko'}),id);
   assert.equal(afterNew.items.length,2,'a fresh intentional add with identical text is preserved');
+  const concurrent=await page.evaluate(async id=>{
+    await Promise.all([0,1].map(()=>ownerShoppingCards.changeProduct(id,{type:'add',id:crypto.randomUUID(),text:'Jabłka'})));
+    return ownerShoppingCards.refresh(id);
+  },id);
+  assert.equal(concurrent.items.filter(item=>item.text==='Jabłka').length,2,'independent concurrent adds retain separate IDs');
   const privateCard=await page.evaluate(async()=>{const c=await ownerShoppingCards.create('Prywatny test',[]),change={type:'add',id:crypto.randomUUID(),text:'Chleb'};await ownerShoppingCards.changeProduct(c.id,change);return ownerShoppingCards.changeProduct(c.id,change)});
   assert.equal(privateCard.items.length,1,'local retry is idempotent too');
   for(let cycle=0;cycle<10;cycle++){
