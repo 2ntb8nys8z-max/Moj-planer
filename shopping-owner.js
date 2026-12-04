@@ -46,7 +46,9 @@ function scheduleNoteClose(){
 function paintPeople(c,field){
   const mount=field('noteMount'),note=mount.firstElementChild;
   const shared=!!c.shared;
-  const showNote=shared && (c.hadGuests || c.members?.length>0 || (c.waiting && !c.archived));
+  // A delivered invitation establishes this layout before participant data
+  // arrives, including on covered sheets. Prepared or cancelled shares do not.
+  const showNote=shared && (c.hadGuests || c.members?.length>0 || (!c.archived && (c.waiting || c.invitationShared || c.legacy)));
   if(field===$ && (!showNote || note.dataset.listId!==c.id))clearTimeout(noteCloseTimer);
   mount.hidden=!showNote;
   mount.closest('header').classList.toggle('is-shared',!!showNote);
