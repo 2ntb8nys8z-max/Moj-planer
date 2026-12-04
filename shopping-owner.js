@@ -13,13 +13,6 @@ function action(label,fn,{sub='',tail='',danger=false}={}){
   const b=node('button',undefined,'choice'+(danger?' danger':'')),t=node('span',label);
   if(sub)t.append(node('small',sub));b.append(t);if(tail)b.append(node('span',tail));b.onclick=fn;$('body').append(b);return b;
 }
-function activeGuests(c){
-  return (c.members||[]).filter(member=>!member.revoked && member.nick).map(member=>member.nick);
-}
-function peopleLabel(c){
-  if(!c.shared)return 'Prywatna';
-  return 'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...activeGuests(c)]);
-}
 function setNoteOpen(...args){return ShoppingPeopleNote.setOpen(...args);}
 function closeNotePreview(animate=false){
   clearTimeout(noteCloseTimer);
@@ -39,7 +32,6 @@ function paintPeople(c,field){
   if(field===$ && (!showNote || note.dataset.listId!==c.id))clearTimeout(noteCloseTimer);
   mount.hidden=!showNote;
   mount.closest('header').classList.toggle('is-shared',!!showNote);
-  field('listKind').textContent=shared?'Lista':'Lista prywatna';
   field('pendingHeading').hidden=!shared;
   if(!showNote){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
   ShoppingPeopleNote.render(note,c);
@@ -140,7 +132,11 @@ function paintList(c,field,interactive){
   const visibleRows=Math.ceil(innerHeight/44)+1;
   const hadPurchases=bought.childElementCount>0;
   const hadPending=!!rows.querySelector('.row');
-  field('editTitle').disabled=!!(c.archived||c.loading);field('title').textContent=c.title;
+  field('editTitle').disabled=!!(c.archived||c.loading);
+  // Drop the generic prefix of shared-list names on the paper only.
+  const title=c.private ? c.title : c.title.replace(/^lista\s+(wspólna)\b/iu,(_,word)=>
+    word[0].toLocaleUpperCase('pl')+word.slice(1));
+  field('title').textContent=title;
   paintPeople(c,field);
   field('add').disabled=field('share').disabled=!!c.loading;
   rows.replaceChildren();bought.replaceChildren();let count=0;
@@ -255,7 +251,6 @@ function layers() {
     layer.style.setProperty('--paper-shade', Math.max(.81, .97-.037*distance));
     $('underlays').append(layer);
   }
-  $('choose').setAttribute('aria-label','Wybierz listę. Otwarte listy: '+lists.filter(c => !c.archived).length);
 }
 
 function move(element, frames, duration, delay=0) {
@@ -628,21 +623,33 @@ sheet.addEventListener('contextmenu',event=>{
   if(swipe || event.target.closest('.paper-product'))event.preventDefault();
 });
 
-function choose(archived=false){
-  panel(archived?'Archiwum':'Wybierz listę');
-  if(archived&&!lists.some(c=>c.archived))$('body').append(node('p','Archiwum jest puste.','note'));
-  lists.forEach((c,i)=>{
-    if(!!c.archived!==archived)return;
-    action(c.title,()=>select(i),{sub:c.private?'Prywatna':c.archived?'Zamknięta':c.legacy&&c.title!=='Dotychczasowa lista wspólna'?'Dotychczasowa lista wspólna':peopleLabel(c),tail:i===active?'✓':''});
-  });
-  if(archived){action('Wybierz listę',()=>choose());return;}
-  action('＋ Nowa lista wspólna',create);
-  action('Archiwum',()=>choose(true));
+let archiveOriginId;
+function listSettings(){
   const current=card();
-  if(!current.private&&!current.archived){
-    if($('noteMount').hidden)action('Uczestnicy tej listy',members);
-    if(!current.legacy)action('Zamknij listę',()=>confirmArchive(current),{sub:current.title,danger:true});
-  }
+  if(!current||current.archived||busy||deck.inert)return;
+  closeNotePreview();
+  data.listSettings({
+    title:current.title,
+    anchor:$('settings'),
+    canArchive:!current.private && !current.legacy && !current.loading,
+    onArchive:openArchive,
+    onCloseList:()=>{if(card()?.id===current.id)confirmArchive(current);}
+  });
+}
+function openArchive(){
+  archiveOriginId=card().id;
+  panel('Archiwum');
+  const archived=lists.filter(entry=>entry.archived);
+  if(!archived.length)$('body').append(node('p','Archiwum jest puste.','note'));
+  for(const entry of archived)action(entry.title,()=>{
+    const index=lists.findIndex(c=>c.id===entry.id);
+    if(index>=0)select(index);
+  });
+}
+function backToActive(){
+  const original=lists.findIndex(entry=>entry.id===archiveOriginId&&!entry.archived);
+  const next=original>=0?original:lists.findIndex(entry=>!entry.archived);
+  if(next>=0)select(next);
 }
 function form(title,label,initial,accept,max,onSubmit){
   panel(title);
@@ -676,10 +683,6 @@ function share(){
   panel('Udostępnij zakupy');
   $('body').append(node('p','Utwórz wspólną kartkę i wybierz, które produkty chcesz skopiować.','note'));
   action('Utwórz listę wspólną',create);
-}
-function members(){
-  const c=card();
-  if(!c.private){close();run(()=>data.controls(c.id,'members'));}
 }
 function confirmArchive(c){
   panel('Zamknąć listę „'+c.title+'”?');
@@ -717,7 +720,15 @@ $('editTitle').onchange=e=>{
     await reload();
   },reportError),close);
 };
-$('choose').onclick=()=>choose();
+$('settings').onclick=listSettings;
+$('backToActive').onclick=backToActive;
+sheet.addEventListener('keydown',event=>{
+  if(busy || deck.inert || $('panel').open || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest('input,textarea,select,button,summary,[contenteditable="true"]'))return;
+  if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+  event.preventDefault();
+  turnBySwipe(event.key==='ArrowRight' ? 1 : -1,null);
+});
 const noteMount=$('noteMount');
 noteMount.addEventListener('pointerdown',()=>{
   if(noteMount.firstElementChild.dataset.open==='true')scheduleNoteClose();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.446</title>
+<title>Mój Planer — test integracji 33.447</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -248,7 +248,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.446</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.446</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.446-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.447</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.447</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.04.33.447-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -361,7 +361,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.446-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.04.33.447-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -3967,7 +3967,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=446';
+  frame.src='shopping-owner.html?v=447';
   dialog.replaceChildren(frame);
   dialog.showModal();
   const dock=document.querySelector('.phone-bottom-bar');
@@ -3975,7 +3975,15 @@ function openOwnerPaper(initialId='private'){
     dialog.dataset.previousNav=dock.querySelector('button.active')?.id||'phoneCalendar';
     dock.querySelectorAll('button.active').forEach(button=>button.classList.remove('active'));
     $('phoneShopping').classList.add('active');dialog.append(dock);
+    fitOwnerPaperAboveBar();
   }
+}
+function fitOwnerPaperAboveBar(){
+  const dialog=$('ownerPaperDialog');
+  if(!dialog.open)return;
+  const dock=document.querySelector('.phone-bottom-bar');
+  const space=dock?Math.max(0,Math.ceil(dialog.getBoundingClientRect().bottom-dock.getBoundingClientRect().top)):0;
+  dialog.style.setProperty('--owner-nav-space',space+'px');
 }
 function exitOwnerPaper(){
   if(shoppingPaperMotion?.source)cancelShoppingPaper();
@@ -4014,6 +4022,7 @@ function openStoredSharedPaper(){
 }
 window.ownerPaperData={
   close:exitOwnerPaper,
+  listSettings:options=>phoneSettingsPanel.openList(options),
   async list(){
     const privateCard={id:'private',title:shoppingStore('private-title')||'Moja lista',private:true,items:recordPaperItems(ideas)};
     const oldId=legacyPaperId();
@@ -5267,7 +5276,9 @@ function initializePhoneSkin(){
  settingsModal.setAttribute('aria-labelledby','phoneSettingsTitle');
  settingsModal.innerHTML='<section class="phone-settings-sheet"><header><h2 id="phoneSettingsTitle" tabindex="-1">Ustawienia</h2><button type="button" aria-label="Zamknij ustawienia">×</button></header><nav class="settings-sections" aria-label="Części ustawień" hidden><button type="button" data-settings-view="general">Ogólne</button><button type="button" data-settings-view="shopping">Uczestnicy listy</button></nav></section>';
  const settingsSheet=settingsModal.firstChild,accessView=$('shoppingAccessDialog'),settingsSections=settingsModal.querySelector('.settings-sections');
- settingsSheet.append(settings,accessView);settingsModal.append(accessView.querySelector('#shoppingAccessStatus'));document.body.append(settingsModal);
+ const listOptions=document.createElement('div');
+ listOptions.className='phone-settings shopping-list-options';listOptions.hidden=true;
+ settingsSheet.append(settings,accessView,listOptions);settingsModal.append(accessView.querySelector('#shoppingAccessStatus'));document.body.append(settingsModal);
  let previousAppInert=false,previousEntryOpen=false;
  let settingsFocus=null,settingsSource=null,settingsClosing=false,settingsDockHome=null,settingsHasShopping=false,settingsShare=null;
  function restoreShareView(){
@@ -5294,11 +5305,12 @@ function initializePhoneSkin(){
      app.inert=true;document.body.classList.add('entry-open');
    }
    settingsModal.dataset.settingsView=view;
-   settings.hidden=view!=='general';accessView.hidden=view!=='shopping';
+   settings.hidden=view!=='general';accessView.hidden=view!=='shopping';listOptions.hidden=view!=='list';
+   $('phoneSettingsTitle').textContent=view==='list'?'Ustawienia listy':'Ustawienia';
    if(settingsShare)settingsShare.element.hidden=view!=='share';
    const membersOnly=view==='shopping'||view==='share';
    settingsSheet.querySelector('header').hidden=membersOnly;
-   settingsSections.hidden=membersOnly||!settingsHasShopping;
+   settingsSections.hidden=membersOnly||view==='list'||!settingsHasShopping;
    settingsModal.setAttribute('aria-labelledby',view==='share'?settingsShare.element.getAttribute('aria-labelledby'):view==='shopping'?'shoppingAccessTitle':'phoneSettingsTitle');
    settingsSections.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.settingsView===view)));
    document.getElementById('phoneSettingsButton')?.setAttribute('aria-expanded','true');
@@ -5311,6 +5323,13 @@ function initializePhoneSkin(){
    }else openSettingsView('general');
  }
  phoneSettingsPanel={
+   openList:({canArchive,onArchive,onCloseList,anchor})=>{
+     if(settingsModal.open)closeSettings(true);
+     const show=callback=>{closeSettings(true);if(anchor.isConnected)callback();};
+     listOptions.replaceChildren(entryButton('Archiwum',()=>show(onArchive),'secondary'));
+     if(canArchive)listOptions.append(entryButton('Zamknij listę',()=>show(onCloseList),'secondary'));
+     openSettingsView('list');settingsFocus=anchor;
+   },
    openShare:(element,closed)=>{
      if(settingsModal.open)closeSettings(true);
      settingsShare={element,closed,home:element.parentNode,next:element.nextSibling};
@@ -5337,6 +5356,7 @@ function initializePhoneSkin(){
    if(settingsSource){delete settingsSource.dataset.settingsSource;if(settingsSource.isConnected)settingsSource.dispatchEvent(new Event('shopping-access-return',{bubbles:true}));}
    settingsSource=null;settingsHasShopping=false;shoppingCardAccess=null;accessView.hidden=true;
    if(settingsFocus?.isConnected)settingsFocus.focus({preventScroll:true});settingsFocus=null;
+   listOptions.replaceChildren();
  }
  settingsModal.addEventListener('close',settingsClosed);
  document.addEventListener('keydown',event=>{if(settingsModal.open&&event.key==='Escape'){event.preventDefault();closeSettings();}});
@@ -5396,12 +5416,17 @@ function initializePhoneSkin(){
    boardView.style.setProperty('--board-nav-space',space+'px');
  }
  boardView.addEventListener('taskboardchange',()=>{syncPhoneBottomBar();fitBoardAboveBar()});
+ function fitAboveDock(){
+   fitBoardAboveBar();
+   fitOwnerPaperAboveBar();
+ }
  if(typeof ResizeObserver==='function'){
-   const observer=new ResizeObserver(fitBoardAboveBar);
+   const observer=new ResizeObserver(fitAboveDock);
    observer.observe(notebook);
    observer.observe(boardView);
+   observer.observe($('ownerPaperDialog'));
  }
- window.addEventListener('resize',fitBoardAboveBar);
+ window.addEventListener('resize',fitAboveDock);
  let calendarView='day',phoneSection='plan';const originalShowView=showView;function syncPhoneBottomBar(){app.dataset.phoneView=calendarView;const activeSection=boardView.open?'tasks':phoneSection;app.dataset.phoneSection=activeSection;const labels={day:'Dzień',week:'Tydzień',month:'Miesiąc'},plan=$('phoneCalendar');plan.querySelector('.phone-calendar-label').textContent=labels[calendarView];plan.setAttribute('aria-label','Widok '+labels[calendarView].toLowerCase());for(const [id,section] of [['phoneCalendar','plan'],['phoneTasks','tasks'],['phoneEntries','entries']]){
    const button=$(id),active=activeSection===section;
    button.classList.toggle('active',active);
@@ -7997,8 +8022,12 @@ button.shopping-item-trash[hidden]{display:none}
 #phoneSettingsModal .settings-sections button{flex:1;min-height:44px;padding:7px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:650 .875rem/1.2 var(--okti-font),system-ui}
 #phoneSettingsModal .settings-sections button[aria-pressed=true]{background:#ffffff85;box-shadow:inset 0 1px 0 white}
 #phoneSettingsButton[aria-expanded=true]{background:#ffffff75;box-shadow:inset 0 1px 1px white}
-#ownerPaperDialog[open]>iframe{height:calc(100% - 98px - max(0px,env(safe-area-inset-bottom) - 14px))}
-@media(max-height:500px){#phoneSettingsModal[open]{padding-bottom:80px}#phoneSettingsModal .phone-settings-sheet{max-height:calc(100dvh - 92px)}#ownerPaperDialog[open]>iframe{height:calc(100% - 80px)}}
+/* Fill the fixed viewport and give the paper all the space above the live dock. */
+#ownerPaperDialog[open]{display:grid;height:auto;grid-template-rows:minmax(0,1fr) var(--owner-nav-space,0px);padding:max(4px,env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#ownerPaperDialog[open]>iframe{grid-row:1;height:100%;min-height:0}
+#phoneSettingsModal .shopping-list-options{display:grid;gap:6px}
+#phoneSettingsModal .shopping-list-options button{text-align:start;min-height:44px}
+@media(max-height:500px){#phoneSettingsModal[open]{padding-bottom:80px}#phoneSettingsModal .phone-settings-sheet{max-height:calc(100dvh - 92px)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#phoneSettingsModal .phone-settings-sheet,.phone-bottom-bar{background:#edf3f7}}
 
 </style>
