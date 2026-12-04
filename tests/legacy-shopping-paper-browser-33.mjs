@@ -54,8 +54,8 @@ try{
   await paper.locator('#rows').getByText('Tylko prywatne').waitFor();
   const privateSize=await size();
   assert.equal(await paper.locator('.underlay').count(),1);
-  await paper.locator('#choose').tap();
-  await paper.getByRole('button',{name:/Zakupy rodzinne.*Dotychczasowa/}).tap();
+  await sheet.press('ArrowRight');
+  await paper.getByRole('heading',{name:'Zakupy rodzinne',exact:true}).waitFor();
   const toggle=paper.locator('#people');
   await toggle.getByText('2 osoby').waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
@@ -67,7 +67,7 @@ try{
   await toggle.tap();
   await paper.locator('#noteMount').getByText('Zosia',{exact:true}).waitFor();
   const opened=await paper.locator('#noteMount aside').boundingBox();
-  assert.ok(opened.y+opened.height>line,'the note overlaps the header rule');
+  assert.ok(opened.y+opened.height>line,'the open note extends below the heading');
   assert.equal((await firstProduct.boundingBox()).y,firstY,'opening leaves the products in place');
   assert.ok(await settings.isVisible());
   await settings.tap();
@@ -271,9 +271,11 @@ try{
   await page.reload();await permissions.dismissInitialPermissions(page);
   await page.locator('#phoneShopping').tap();await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
   assert.equal(await paper.locator('#more').count(),0);
-  await paper.locator('#choose').tap();
-  assert.equal(await paper.getByRole('button',{name:'Zestawienie list źródłowych'}).count(),0);
-  await button('Zamknij okno').tap();await button('Zamknij zakupy').tap();
+  await button('Ustawienia listy').tap();
+  const listSettings=page.locator('#phoneSettingsModal[open]');
+  await listSettings.getByRole('button',{name:'Archiwum',exact:true}).waitFor();
+  assert.equal(await listSettings.getByRole('button',{name:'Zestawienie list źródłowych'}).count(),0);
+  await page.locator('#phoneSettingsButton').tap();await button('Zamknij zakupy').tap();
   await page.evaluate(()=>applyVoiceUiAction(null,{type:'shopping_summary'}));
   await page.locator('#shoppingResumeLegacy').tap();await paper.getByRole('heading',{name:'Dom i ogród'}).waitFor();
   assert.ok(await page.locator('#shoppingModal').isHidden());

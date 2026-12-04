@@ -24,7 +24,7 @@ try{
   await page.goto('https://planner.test/');await permissions.dismissInitialPermissions(page);
   await page.evaluate(()=>{
    const cards=[{id:'private',private:true,title:'Prywatna',items:[]},
-    {id:'shared-test',shared:true,invitationShared:true,hadGuests:false,members:[],title:'Wspólne zakupy na cały weekend',items:[]},
+    {id:'shared-test',shared:true,invitationShared:true,hadGuests:false,members:[],title:'Lista wspólna świąteczna',items:[]},
     {id:'legacy-test',shared:true,legacy:true,hadGuests:false,members:[],title:'Dotychczasowa wspólna',items:[]},
     {id:'prepared-test',shared:true,hadGuests:false,members:[],title:'Przygotowany link',items:[]}];
    window.ownerPaperData={...ownerPaperData,list:async()=>structuredClone(cards),activate(){},refresh:async()=>{
@@ -59,6 +59,22 @@ try{
   assert.deepEqual({width:initial.width,height:initial.height},before,'landing does not reflow the header');
   assert.deepEqual(after,before,'delayed participant data does not reflow the title');
   assert.equal(await frame.locator('#peopleCount').textContent(),'3 osoby');
+  const holidayTitle=frame.getByRole('heading',{name:'Wspólna świąteczna',exact:true});
+  await holidayTitle.waitFor();
+  const headerLayout=await holidayTitle.evaluate(heading=>{
+   const range=document.createRange(),ink=heading.querySelector('#title'),header=heading.closest('header');
+   range.selectNodeContents(ink);
+   const lines=[...range.getClientRects()];
+   const note=document.querySelector('#noteMount').getBoundingClientRect();
+   const close=document.querySelector('#exit').getBoundingClientRect();
+   return {divider:getComputedStyle(header).borderBottomWidth,lineCount:lines.length,clear:lines.every(line=>line.right<note.left),
+    closeLeft:close.right<note.left,noteBelowClose:note.top>close.top};
+  });
+  assert.deepEqual(headerLayout,{divider:'0px',lineCount:2,clear:true,closeLeft:true,noteBelowClose:true});
+  await frame.getByRole('button',{name:'Zmień nazwę listy'}).tap();
+  assert.equal(await frame.getByLabel('Nazwa listy',{exact:true}).inputValue(),'Lista wspólna świąteczna',
+   'the compact heading does not rename the saved list');
+  await frame.getByRole('button',{name:'Zamknij okno'}).tap();
   const lockCycles=await frame.evaluate(()=>{
    const note=$('noteMount').firstElementChild;
    setNoteOpen(note,true,false);

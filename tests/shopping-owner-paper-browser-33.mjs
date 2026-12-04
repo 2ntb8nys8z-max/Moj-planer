@@ -25,7 +25,9 @@ try{
     addIdea({text:'Dom',list:{type:'shopping',items:['Herbata']}});
   });
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
-  const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
+  const sheet=paper.locator('#sheet'),menu=()=>button('Ustawienia listy').click();
+  const options=page.locator('#phoneSettingsModal[open]');
+  const option=name=>options.getByRole('button',{name,exact:true});
   async function checkArrival() {
     await paper.locator('#deck > .curved-paper-face, #deck > .arriving').waitFor({state:'attached'});
     if(!await paper.locator('#deck > .curved-paper-face').count()){
@@ -77,7 +79,7 @@ try{
     await scriptGate;await route.fallback();
   },{times:1});
   await page.locator('#phoneShopping').tap();
-  await paper.locator('#choose').waitFor({state:'attached'});
+  await paper.locator('#exit').waitFor({state:'attached'});
   const dialog=page.locator('#ownerPaperDialog');
   const cold=await dialog.evaluate(el=>({
     background:getComputedStyle(el).backgroundColor,
@@ -136,9 +138,14 @@ try{
   }
   assert.equal(await focused(),'sheet');
   assert.equal(await paper.getByRole('button',{name:'Więcej opcji listy'}).count(),0);
-  await checkKeyboardIndicator('choose');
+  assert.equal(await paper.getByRole('button',{name:/Wybierz listę/}).count(),0);
+  await page.keyboard.press('Tab');
+  assert.equal(await focused(),'paperContent');
   await checkKeyboardIndicator('exit');
-  await paper.locator('#choose').tap();
+  await menu();
+  assert.equal(await option('Zamknij listę').count(),0,'private lists cannot be archived');
+  await option('Archiwum').click();
+  await paper.getByText('Archiwum jest puste.').waitFor();
   assert.equal(await focused(),'dialogTitle');
   await checkKeyboardIndicator('dismiss');
   await paper.locator('#dismiss').tap();
@@ -207,7 +214,7 @@ try{
   }
   await checkPurchaseMotion(false);await checkPurchaseMotion(true);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await menu();await button('＋ Nowa lista wspólna').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
+  await button('Udostępnij').click();await button('Utwórz listę wspólną').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
   await button('Dalej').click();await paper.locator('#panel').getByLabel(/Herbata/).check();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await button('Utwórz z zaznaczonymi').click();
@@ -246,7 +253,10 @@ try{
   if(process.env.SHOPPING_PLANE_SCREENSHOT)await page.screenshot({path:process.env.SHOPPING_PLANE_SCREENSHOT});
   await page.waitForFunction(()=>!document.getElementById('ownerPaperDialog').open&&!shoppingPaperMotion);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('#phoneShopping').tap();await menu();await paper.getByRole('button',{name:/Na weekend/}).tap();
+  await page.locator('#phoneShopping').tap();
+  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await sheet.press('ArrowRight');
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await toggle.tap();
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
@@ -289,8 +299,8 @@ try{
   assert.equal(await page.locator('#ownerPaperDialog[open]').count(),1,'the selected shopping sheet stays underneath');
   await page.locator('#phoneSettingsButton').tap();
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
-  await page.emulateMedia({reducedMotion:'no-preference'});await menu();
-  await paper.getByRole('button',{name:/Moja lista.*Prywatna/}).click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await sheet.press('ArrowLeft');
   await paper.locator('.paper-turn').waitFor({state:'attached'});await paper.locator('.paper-turn').waitFor({state:'detached'});
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
   async function mouseSwipe(direction,distance){
@@ -335,14 +345,19 @@ try{
     return win.shoppingPulses;
   });
   assert.deepEqual(pulses,[8,10],'hold and confirmation request distinct feedback');
-  await menu();await paper.getByRole('button',{name:/Zamknij listę.*Na weekend/}).click();
+  await menu();await option('Zamknij listę').click();
+  await button('Wróć do kartki').click();
+  await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
+  await menu();await option('Zamknij listę').click();
   await paper.getByRole('heading',{name:'Zamknąć listę „Na weekend”?'}).waitFor();await button('Zamknij i przenieś do archiwum').click();
   await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   assert.equal(await paper.locator('.underlay').count(),0);
   await page.reload();await permissions.dismissInitialPermissions(page);await page.locator('#phoneShopping').click();
-  await menu();await button('Archiwum').click();await paper.getByRole('button',{name:/Na weekend.*Zamknięta/}).click();
+  await menu();await option('Archiwum').click();await button('Na weekend').click();
   await paper.locator('#closed').waitFor();
   assert.ok(await paper.locator('#add').isHidden());
+  await button('Wróć do zakupów').click();
+  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
   await button('Zamknij zakupy').click();assert.ok(await page.locator('#ownerPaperDialog').isHidden());
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>{
@@ -584,9 +599,9 @@ try{
   await flickBetweenProductAndAuthor(1,'Do warzywniaka');
   await flickBetweenProductAndAuthor(-1,'Do piekarni');
   assert.equal(await paper.locator('#rows .row').count(),1,'flicking the row did not purchase the product');
-  await swipeList(1,[26,halfWidth+4],{target:'#choose'});
+  await swipeList(1,[26,halfWidth+4],{target:'#exit'});
   await cover.waitFor({state:'detached'});
-  assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the list chooser');
+  assert.equal(await title.textContent(),'Do warzywniaka','touch can also start on the close button');
   assert.equal(await paper.locator('#panel').isVisible(),false,'a swipe on a button does not activate it');
   // The next touch starts while the first sheet is still flying over the deck.
   const quickSwipe=async()=>{
@@ -608,8 +623,8 @@ try{
   assert.deepEqual(faded,[[1,undefined],[0,undefined]],'reduced motion uses a stationary dissolve');
   await fade.waitFor({state:'detached'});
   assert.equal(await title.textContent(),'Do warzywniaka');
-  await paper.locator('#choose').tap();
-  await paper.locator('#panel').waitFor();
+  await menu();
+  await option('Archiwum').waitFor();
   // Exercise the alternate hit targets used by touch browsers with native switches.
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined});
