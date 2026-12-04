@@ -161,8 +161,7 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
   align-self:start;
   width:clamp(6.4rem,26vw,7.2rem);
   height:4.65rem;
-  /* Lower the note by one 43px strip of tape from its previous 12px inset. */
-  margin:55px 3px 0 0;
+  margin:33.5px 3px 0 0;
 }
 .paper .list-heading + .pending-heading { margin-top:6px; }
 .paper footer {
