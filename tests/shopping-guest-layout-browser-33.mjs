@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {chromium,webkit} from 'playwright';
+import {shoppingFixture} from './shopping-card-service-fixture.mjs';
+const service=await shoppingFixture(),engine=process.env.PLANNER_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
+const origin='https://okti-wspolne-zakupy.oakgait2.chatgpt.site',owner=crypto.randomUUID(),id=crypto.randomUUID(),invite=crypto.randomUUID(),actor=crypto.randomUUID();
+const longName='Aleksandra Katarzyna Bardzo Długie Nazwisko Kowalska';
+const other='Zofia Magdalena Również Bardzo Długie Nazwisko';
+async function api(action,body={},key=owner){
+ const response=await service.fetch(new Request(origin+'/shopping/'+action,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({id,...body})}));
+ const result=await response.json();assert.equal(response.status,200,JSON.stringify(result));return result;
+}
+try{
+ await api('create',{invite,seats:3,title:'Wspólne zakupy',items:[{id:crypto.randomUUID(),text:'Herbata',done:false}]});
+ await api('join',{invite,actor,nick:longName},null);
+ await api('join',{invite,actor:crypto.randomUUID(),nick:other},null);
+ const member=(await api('owner-read')).members[1].id;
+ await api('revoke',{member});
+ const data=await api('read',{actor},null);
+ assert.deepEqual(data.people,[{nick:longName,revoked:false},{nick:other,revoked:true}]);
+ assert.ok(data.people.every(person=>Object.keys(person).sort().join(',')==='nick,revoked'),'guest roster exposes no actor, invitation or access keys');
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin!==origin)return route.fulfill({json:{}});
+  const response=await service.fetch(new Request(url,{method:req.method(),headers:await req.allHeaders(),body:req.postDataBuffer()}));
+  return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
+ });
+ await page.addInitScript(({id,actor,nick})=>{localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));localStorage.setItem('okti.shopping.animationSounds','off');},{id,actor,nick:longName});
+ await page.goto(origin+'/#'+new URLSearchParams({lista:id,zaproszenie:invite}));
+ await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
+ const note=page.locator('.people-note'),names=note.locator('.note-names li');
+ await page.locator('#people').tap();await page.waitForFunction(()=>!document.querySelector('.people-note').classList.contains('unrolling'));
+ assert.deepEqual(await names.allTextContents(),[longName,other]);
+ assert.equal(await names.nth(1).getAttribute('class'),'is-blocked');
+ assert.equal(await note.locator('.note-settings').isVisible(),false,'guest cannot manage other participants');
+ const shape=()=>page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight,footer:el.querySelector('footer').offsetTop}));
+ const before=await shape();assert.ok(before.height>744,'a short list already occupies a large sheet');
+ const noteHeight=await note.evaluate(el=>el.offsetHeight);
+ for(let i=0;i<35;i++)await api('edit',{change:{type:'add',id:crypto.randomUUID(),text:'Kolejny produkt numer '+i}});
+ await page.evaluate(()=>refresh());
+ assert.equal(await page.locator('#pending .item').count(),36);
+ assert.deepEqual(await shape(),before,'products scroll inside a sheet whose dimensions and footer do not grow');
+ await api('restore-access',{member});await page.evaluate(()=>refresh());
+ assert.equal(await note.evaluate(el=>el.offsetHeight),noteHeight,'restoring an attendee preserves note height');
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const metrics=await names.evaluateAll(rows=>rows.map(el=>{const s=getComputedStyle(el);return {whiteSpace:s.whiteSpace,overflow:s.overflowX,ellipsis:s.textOverflow,clipped:el.scrollWidth>el.clientWidth,full:el.title===el.textContent,height:el.offsetHeight,line:parseFloat(s.lineHeight)+parseFloat(s.paddingTop)+parseFloat(s.paddingBottom)+parseFloat(s.borderBottomWidth)};}));
+  assert.ok(metrics.every(m=>m.whiteSpace==='nowrap'&&m.overflow==='hidden'&&m.ellipsis==='ellipsis'&&m.clipped&&m.full),JSON.stringify(metrics));
+  assert.ok(metrics.every(m=>Math.abs(m.height-m.line)<=1),'each name occupies exactly one text line, plus padding and border');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'/tmp/okti-guest-445.png'});
+ await page.locator('#openAddProduct').tap();await page.getByLabel('Nazwa produktu',{exact:true}).fill('Dopisane przez gościa');await page.locator('#openAddProduct').tap();
+ await page.locator('#pending .item').filter({hasText:'Dopisane przez gościa'}).waitFor({state:'attached'});
+ assert.deepEqual(await shape(),before,'guest additions keep the paper format');
+ assert.deepEqual(errors,[]);
+ console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, one-line long names at 320/390/430px and guest addition passed.');
+}finally{await browser.close();await service.close();}

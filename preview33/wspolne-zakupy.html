@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Wspólna lista zakupów · Okti</title>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Wspólna lista zakupów · Okti</title>
 <link rel="preload" as="image" href="shopping-plane-arrival.webp">
 <link rel="preload" as="image" href="shopping-wood-table.webp">
 <script>if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('arrival-wait')</script>
@@ -126,15 +126,72 @@ button.shopping-item-trash{right:0;width:44px;background:#f7f1e4;color:#a22932;d
 button.shopping-item-trash svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button.shopping-item-trash[hidden]{display:none}
 
-</style></head><body><div class="flyby" aria-hidden="true"><div class="plane-shadow"></div><div class="folded-plane"><img id="incomingPlane" src="shopping-plane-arrival.webp" alt=""></div></div><section id="guestGate" hidden>
+
+main{height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:960px;display:flex;flex-direction:column;min-height:0}
+.guest-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;margin:0 -12px}
+.shopping-foot{flex:none;padding-top:8px;border-top:1px solid #6f879c85}
+:root{--rule:#6f879c85}
+.list-identity{min-width:0}
+.list-heading{margin-bottom:10px}
+#guestPeople{isolation:isolate}
+</style><style id="guestPeopleStyles">/* BEGIN GUEST PEOPLE CSS */
+.list-heading.is-shared{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(6.4rem,30%,7.2rem);gap:10px;align-items:start;padding:17px 7px 7px 1px;border-bottom:1px solid var(--rule)}
+.list-identity{min-width:0}
+.list-kind{display:block;color:#4e626a;font:650 .83rem/1.3 Nunito,system-ui,sans-serif;margin:0 0 5px}
+.list-heading.is-shared h1::after{display:none}
+.note-mount{position:relative;align-self:end;min-width:0;height:calc(2.2rem + 44px)}
+.note-summary:disabled{opacity:1;cursor:default}
+.people-note{isolation:isolate;position:absolute;inset:0 -2px auto 0;color:#304d44;transform:perspective(520px) rotateY(-6deg) rotate(-2.6deg);transform-origin:54% 3px;filter:drop-shadow(1px 2px 1.8px #3a423b50)}
+.people-note::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(156deg,#d1ddc2ed,#e1e9d2df 37%,#ccdbb9e8 80%,#beceadef),url(shopping-paper-body.webp) center/cover;clip-path:polygon(0 1%,27% 0,58% 1%,99% 0,100% 52%,99% calc(100% - 5px),96% calc(100% - 2px),77% 100%,54% calc(100% - 1px),26% 100%,0 calc(100% - 2px))}
+.people-note::after{content:'';position:absolute;top:-9px;left:48%;width:43px;height:17px;transform:translateX(-50%) rotate(-7deg);background:url(shopping-top-tape-v2.webp) center / contain no-repeat;pointer-events:none}
+.note-summary{display:grid;justify-items:start;gap:4px;width:100%;min-height:44px;padding:12px 10px 6px;text-align:left;color:inherit}
+.note-count{display:inline-flex;align-items:center;gap:5px;font:740 .875rem/1.2 Nunito,system-ui,sans-serif;white-space:nowrap}
+.note-count svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.note-first{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 .98rem/1.17 Kalam,"Bradley Hand",cursive}
+/* The flat face and the projected curl meet at the same moving crease. */
+.people-note[data-foldable=true]{--crease-left:6.94px;--crease-right:13.14px;--curl-shadow:35px}
+.people-note[data-foldable=true]::before{background-image:linear-gradient(to top,#61785770,transparent),linear-gradient(156deg,#d1ddc2ed,#e1e9d2df 37%,#ccdbb9e8 80%,#beceadef),url(shopping-paper-body.webp);background-repeat:no-repeat,no-repeat,repeat-y;background-size:100% var(--curl-shadow),auto,100% auto;background-position:bottom,top,center top;clip-path:polygon(0 1px,30% 0,58% 1px,100% 0,100% calc(100% - var(--crease-right) + .4px),0 calc(100% - var(--crease-left) + .4px))}
+.note-unfold{height:0;overflow:hidden}
+.note-face{display:flow-root}
+.note-settings{display:grid;place-items:center;width:44px;height:44px;margin:-5px 1px 0 auto;padding:0;color:#365445;touch-action:manipulation}
+.note-settings svg{width:21px;height:21px}
+.note-settings:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:9px}
+.people-note:not([data-manageable=true]) .note-settings{display:none}
+.people-note[data-access-origin]{opacity:0}
+.note-flap{display:none;position:absolute;z-index:1;pointer-events:none;left:0;bottom:0;width:100%;height:48px;overflow:visible}
+[data-foldable=true][data-open=false] .note-unfold{height:22px}
+[data-foldable=true][data-open=false] .note-face{visibility:hidden}
+[data-foldable=true][data-open=false] .note-flap,.people-note.unrolling .note-flap{display:block}
+.people-note[data-open=true]{--crease-left:0px;--crease-right:0px;--curl-shadow:0px}
+[data-open=true] .note-unfold{height:auto}
+.people-note.unrolling .note-unfold{height:var(--revealed);clip-path:polygon(0 0,100% 0,100% min(var(--ink-end),calc(100% - var(--crease-right))),0 min(var(--ink-end),calc(100% - var(--crease-left))))}
+.people-note.unrolling .note-face{visibility:visible}
+.note-names{margin:0 10px 8px;padding:0 1px;list-style:none;border-top:1px solid #9cad94;max-height:min(37svh,15rem);overflow-y:auto;overscroll-behavior:contain}
+.note-names li{padding:5px 1px 3px;font:400 .98rem/1.17 Kalam,"Bradley Hand",cursive;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid #b4c3a9}
+.note-names li.is-blocked{text-decoration:line-through}
+.note-names li:last-child{border:0}
+
+.note-wait{margin:0 8px 8px;padding:5px 0 0;border-top:1px solid #9cad94;font:600 .8rem/1.25 Nunito,system-ui,sans-serif}
+.note-names:empty{display:none}
+/* END GUEST PEOPLE CSS */</style></head><body><div class="flyby" aria-hidden="true"><div class="plane-shadow"></div><div class="folded-plane"><img id="incomingPlane" src="shopping-plane-arrival.webp" alt=""></div></div><section id="guestGate" hidden>
 <form id="joinForm" hidden>
   <input id="joinNick" aria-label="Wpisz swoje imię (nick)" placeholder="Wpisz swoje imię (nick)" maxlength="60" autocomplete="nickname" enterkeyhint="done" required>
   <button type="submit">Zatwierdź</button>
   <button type="button" id="animationSounds" role="switch" aria-checked="true"><span class="switch-track" aria-hidden="true"></span>Dźwięki animacji</button>
-</form><p id="joinMessage" role="status"></p></section><main><header><h1 id="listTitle">Do kupienia</h1><p id="shoppingSharedLabel" aria-live="polite">Wspólna lista zakupów</p></header>
+</form><p id="joinMessage" role="status"></p></section><!-- BEGIN GUEST PEOPLE DEFS --><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="peopleCurlInterior"><stop offset=".76" stop-color="#465b3f" stop-opacity="0"/><stop offset="1" stop-color="#465b3f" stop-opacity=".40"/></linearGradient><g id="restingPeopleCurl"></g></defs></svg><!-- END GUEST PEOPLE DEFS --><main><div class="guest-content" role="region" aria-label="Treść listy zakupów" tabindex="0"><header class="list-heading is-shared"><div class="list-identity"><span class="list-kind">Lista wspólna</span><h1 id="listTitle">Do kupienia</h1></div><!-- BEGIN GUEST PEOPLE MARKUP --><div class="note-mount" id="noteMount"><aside class="people-note" aria-label="Uczestnicy listy" data-open="false">
+  <button type="button" class="note-summary" id="people" aria-expanded="false" aria-controls="peopleNames">
+    <span class="note-count"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5"/></svg><span id="peopleCount"></span></span>
+    <span class="note-first">Robert</span>
+  </button>
+  <div class="note-unfold" id="peopleNames" aria-hidden="true"><div class="note-face"><ul class="note-names"></ul><p class="note-wait" hidden>Oczekujemy na dołączenie</p>
+    <button class="note-settings" type="button" aria-label="Ustawienia uczestników" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.94 9.74L19.31 10.58L21.56 10.66L21.56 13.34L19.31 13.42L18.94 14.26L18.50 15.31L18.18 16.17L19.71 17.81L17.81 19.71L16.17 18.18L15.31 18.50L14.26 18.94L13.42 19.31L13.34 21.56L10.66 21.56L10.58 19.31L9.74 18.94L8.69 18.50L7.83 18.18L6.19 19.71L4.29 17.81L5.82 16.17L5.50 15.31L5.06 14.26L4.69 13.42L2.44 13.34L2.44 10.66L4.69 10.58L5.06 9.74L5.50 8.69L5.82 7.83L4.29 6.19L6.19 4.29L7.83 5.82L8.69 5.50L9.74 5.06L10.58 4.69L10.66 2.44L13.34 2.44L13.42 4.69L14.26 5.06L15.31 5.50L16.17 5.82L17.81 4.29L19.71 6.19L18.18 7.83L18.50 8.69Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+    </button></div></div>
+  <svg class="note-flap" viewBox="0 0 116 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#restingPeopleCurl"/></svg>
+</aside></div><!-- END GUEST PEOPLE MARKUP --></header>
 <div id="pending"></div>
 <details><summary><svg class="fold-marker" viewBox="0 0 12 12" aria-hidden="true"><path class="fold-closed" d="M2 1 10 6 2 11Z"/><path class="fold-open" d="M1 2 11 2 6 10Z"/></svg>Kupione <span id="count"></span></summary><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
-<footer class="shopping-foot"><form id="addProductForm" hidden>
+</div><footer class="shopping-foot"><form id="addProductForm" hidden>
   <input id="newProduct" aria-label="Nazwa produktu" placeholder="Nazwa produktu" maxlength="160" enterkeyhint="done" autocomplete="off" hidden>
   <button id="openAddProduct" type="submit" aria-label="Dodaj produkt" aria-controls="newProduct" aria-expanded="false"><img id="addProductIcon" src="shopping-add-blue-pen.webp" alt="" width="65" height="65"><span>Dodaj</span></button>
 </form></footer></main>
@@ -144,6 +201,206 @@ button.shopping-item-trash[hidden]{display:none}
 <template id="pen"><svg class="pen-box" viewBox="0 0 28 28" aria-hidden="true"><path class="outline" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="ink" pathLength="1" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg></template>
 <dialog id="identity"><form method="dialog"><label>Jak podpisać Twoje zakupy?<input id="nick" maxlength="60" autocomplete="nickname" required></label><button value="cancel" formnovalidate>Anuluj</button><button value="ok">Gotowe</button></form></dialog>
 <script>
+// BEGIN GUEST PEOPLE SCRIPT
+'use strict';
+
+// Project one cross-section of the paper along its lower edge. The bend travels
+// down the sheet while its free end unwinds. The paper at the tape stays put.
+const shoppingPaperRoll = (() => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const width = 116, bottom = 48, closedDepth = 22;
+  const fullTurn = 5.35, slices = 40, step = fullTurn / slices;
+  const tilt = .32;
+  const motions = new WeakMap();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth = t => t*t*(3-2*t);
+  const number = n => Number(n.toFixed(2));
+  function svg(tag, attributes = {}) {
+    const el = document.createElementNS(ns, tag);
+    for (const [name,value] of Object.entries(attributes)) el.setAttribute(name,value);
+    return el;
+  }
+
+  // Distances are in the curl's viewBox. A deeper bend at the right exposes
+  // its open profile. The last part of the free edge turns slightly inward.
+  function profile(angle) {
+    const inside = Math.max(0,(angle-Math.PI)/(fullTurn-Math.PI));
+    const radius = 1-.34*smooth(inside);
+    const depth = 1-radius*Math.cos(angle);
+    return {down:radius*Math.sin(angle)-tilt*depth, depth};
+  }
+  const bottomAngle = Math.atan2(1,tilt); // lowest point in the projected arc
+  const leftRadius = 9.5, rightRadius = 18;
+  function crossSection(angle, crest, radiusScale) {
+    const {down,depth} = profile(angle);
+    return {
+      left:number(-2.2*depth*radiusScale)+','+number(bottom+leftRadius*radiusScale*(down-crest)),
+      right:number(width-8.3*depth*radiusScale)+','+number(bottom+rightRadius*radiusScale*(down-crest))
+    };
+  }
+  const tones = [
+    [0,[195,211,179]], [.78,[164,185,149]], [1.32,[141,163,127]],
+    [2.05,[179,199,160]], [2.85,[230,237,211]], [3.36,[224,235,202]],
+    [4.1,[196,213,177]], [4.72,[162,183,146]], [fullTurn,[135,158,121]]
+  ];
+  function shade(angle) {
+    const stop = tones.findIndex(([end]) => end>=angle);
+    const [a,from] = tones[Math.max(0,stop-1)], [b,to] = tones[stop];
+    const mix = b>a ? (angle-a)/(b-a) : 0;
+    return 'rgb('+from.map((v,i)=>Math.round(v+(to[i]-v)*mix)).join(',')+')';
+  }
+  // Painter's order stays fixed while the exposed angular span shrinks.
+  const bands = Array.from({length:slices},(_,i)=>({
+    start:i*step, end:(i+1)*step, depth:profile((i+.5)*step).depth, color:shade((i+.5)*step)
+  })).sort((a,b)=>a.depth-b.depth);
+  function mesh() {
+    const group=svg('g');
+    const faces=bands.map(band=>{
+      const face=svg('path',{fill:band.color,stroke:band.color,'stroke-width':.55,'stroke-linejoin':'round'});
+      const rim=svg('path',{fill:'none',stroke:'#e1e9d1','stroke-width':.6});
+      group.append(face);
+      // The portion deep inside the curl receives less light from the open side.
+      const inner=band.start<1.45 || band.start>4.4 ? svg('path',{fill:'url(#peopleCurlInterior)'}) : null;
+      if(inner)group.append(inner);
+      group.append(rim);
+      return {band,face,rim,inner};
+    });
+    return {group,faces};
+  }
+  function draw(model, sweep, crest, radiusScale) {
+    for(const {band,face,rim,inner} of model.faces){
+      if(band.start>=sweep){
+        face.removeAttribute('d');rim.removeAttribute('d');inner?.removeAttribute('d');continue;
+      }
+      const a=crossSection(band.start,crest,radiusScale);
+      const b=crossSection(Math.min(sweep,band.end),crest,radiusScale);
+      const patch='M'+a.left+'L'+a.right+' '+b.right+' '+b.left+'Z';
+      face.setAttribute('d',patch);
+      if(inner){
+        inner.setAttribute('d',patch);
+        inner.setAttribute('opacity',Math.min(1,sweep/3));
+      }
+      const freeEdge=sweep<=band.end?'L'+b.left:'';
+      rim.setAttribute('d','M'+a.right+'L'+b.right+freeEdge);
+    }
+  }
+  const resting=mesh();
+  draw(resting,fullTurn,profile(bottomAngle).down,1);
+  document.getElementById('restingPeopleCurl').append(resting.group);
+
+  function settle(note,open){
+    motions.delete(note);
+    note.classList.remove('unrolling');
+    note.style.removeProperty('--revealed');note.style.removeProperty('--ink-end');note.style.removeProperty('--curl-shadow');
+    note.style.removeProperty('--crease-left');note.style.removeProperty('--crease-right');
+    note.querySelector('.note-flap').replaceChildren(svg('use',{href:'#restingPeopleCurl'}));
+    if(!open)note.querySelector('ul').scrollTop=0;
+  }
+  function set(note,open,animate,reset){
+    let motion=motions.get(note);
+    if(!animate && motion && motion.open===open && !reset && !reduced.matches)return;
+    if(!animate || reduced.matches){
+      if(motion){cancelAnimationFrame(motion.frame);settle(note,open);}
+      else if(!open)note.querySelector('ul').scrollTop=0;
+      return;
+    }
+    if(motion){motion.open=open;return;}
+    const model=mesh();
+    const face=note.querySelector('.note-face');
+    motion={open,phase:open?0:1,previous:performance.now(),frame:0};
+    motions.set(note,motion);
+    note.classList.add('unrolling');
+    note.querySelector('.note-flap').replaceChildren(model.group);
+    const duration=Math.min(860,455+face.offsetHeight*1.35);
+    function paint(){
+      const progress=smooth(motion.phase);
+      const length=face.offsetHeight;
+      const remaining=length*(1-progress);
+      const finalTurn=smooth(Math.min(1,remaining/Math.min(Math.max(1,length),80)));
+      const sweep=fullTurn*(.22*(1-progress)+.78*finalTurn);
+      const radiusScale=1-.28*progress;
+      const crest=profile(Math.min(bottomAngle,sweep)).down;
+      note.style.setProperty('--revealed',number(closedDepth+(length-closedDepth)*progress)+'px');
+      note.style.setProperty('--ink-end',number(length*progress)+'px');
+      note.style.setProperty('--crease-left',number(leftRadius*radiusScale*crest)+'px');
+      note.style.setProperty('--crease-right',number(rightRadius*radiusScale*crest)+'px');
+      note.style.setProperty('--curl-shadow',number(35*radiusScale*Math.min(1,sweep/2))+'px');
+      draw(model,sweep,crest,radiusScale);
+    }
+    function frame(time){
+      const dt=Math.max(0,time-motion.previous);
+      motion.previous=time;
+      motion.phase=Math.max(0,Math.min(1,motion.phase+(motion.open?1:-1)*dt/duration));
+      if(reduced.matches || motion.phase===(motion.open?1:0) || !note.isConnected){
+        settle(note,motion.open);return;
+      }
+      paint();motion.frame=requestAnimationFrame(frame);
+    }
+    paint();motion.frame=requestAnimationFrame(frame);
+  }
+  return {set};
+})();
+
+'use strict';
+// The owner and invited guest share one note renderer and one fold animation.
+const ShoppingPeopleNote=(()=>{
+const peoplePlural=new Intl.PluralRules('pl');
+function setOpen(note,open,animate=false,reset=false){
+  note.dataset.open=String(open);
+  const toggle=note.querySelector('.note-summary');
+  const manage=open && note.dataset.manageable==='true';
+  const label=note.querySelector('.note-count').textContent.trim();
+  toggle.setAttribute('aria-label',manage?'Zarządzaj dostępem do listy, '+label:'Uczestnicy listy, '+label+', '+note.querySelector('.note-first').textContent);
+  if(manage)toggle.setAttribute('aria-haspopup','dialog');else toggle.removeAttribute('aria-haspopup');
+  if(toggle.disabled)toggle.removeAttribute('aria-expanded');
+  else toggle.setAttribute('aria-expanded',String(open));
+  const unfold=note.querySelector('.note-unfold');
+  unfold.inert=!open;unfold.setAttribute('aria-hidden',String(!open));
+  shoppingPaperRoll.set(note,open,animate,reset);
+}
+function render(note,c){
+  const members=(c.members||[]).filter(member=>member.nick);
+  const count=1+members.filter(member=>!member.revoked).length;
+  const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
+  const waiting=!members.length && c.waiting && !c.archived;
+  const manageable=c.manageable!==false && !c.archived && !c.loading;
+  const foldable=members.length>0 || !!waiting || manageable;
+  const changed=note.dataset.listId!==c.id;
+  const open=foldable && !changed && note.dataset.open==='true';
+  note.dataset.listId=c.id;
+  note.dataset.foldable=String(foldable);
+  note.dataset.manageable=String(manageable);
+  note.querySelector('.note-count > span').textContent=label;
+  note.querySelector('.note-summary').disabled=!foldable;
+  const names=note.querySelector('ul');
+  names.replaceChildren(...members.map(member=>{
+    const row=document.createElement('li');row.textContent=member.nick;row.title=member.nick;
+    row.classList.toggle('is-blocked',!!member.revoked);
+    if(member.revoked)row.setAttribute('aria-label',member.nick+', dostęp zablokowany');
+    return row;
+  }));
+  const status=note.querySelector('.note-wait');
+  status.hidden=!!members.length || (!waiting && !manageable);
+  status.textContent=waiting?'Oczekujemy na dołączenie':'Tylko Robert ma dostęp';
+  setOpen(note,open,false,changed || !foldable);
+}
+function fitText(ctx,text,width){
+  if(ctx.measureText(text).width<=width)return text;
+  const letters=[...new Intl.Segmenter('pl',{granularity:'grapheme'}).segment(text)].map(part=>part.segment);
+  while(letters.length&&ctx.measureText(letters.join('')+'…').width>width)letters.pop();
+  return letters.join('')+'…';
+}
+function paintBackground(ctx,note,bounds){
+  const r=note.getBoundingClientRect(),x=r.left-bounds.left,y=r.top-bounds.top;
+  const green=ctx.createLinearGradient(x,y,x+r.width,y+r.height);
+  green.addColorStop(0,'#d1ddc2');green.addColorStop(.4,'#e1e9d2');green.addColorStop(1,'#becead');
+  ctx.fillStyle=green;ctx.fillRect(x,y,r.width,r.height);
+}
+return {setOpen,render,fitText,paintBackground};
+})();
+
+// END GUEST PEOPLE SCRIPT
+</script><script>
 const api='https://moj-planer-api.yd7ynvj864.workers.dev/shopping/';
 const fragment=location.hash.slice(1),params=new URLSearchParams(fragment);
 // A second invitation can open in the same tab and change only its fragment.
@@ -438,6 +695,7 @@ async function tossGuestPaper(sheet,art){
 }
 // END GUEST TOSS
 let arriving=false;
+$('people').onclick=()=>{const note=$('noteMount').firstElementChild;ShoppingPeopleNote.setOpen(note,note.dataset.open!=='true',true);};
 const purchased=document.querySelector('details');
 let manualPurchased=false;
 purchased.querySelector('summary').addEventListener('click',()=>{manualPurchased=true});
@@ -447,8 +705,8 @@ function fitPurchased(){
   if(!purchased.open)return;
   const height=window.visualViewport?.height||innerHeight;
   const body=getComputedStyle(document.body);
-  const sheetHeight=document.querySelector('main').offsetHeight;
-  purchased.open=sheetHeight>0&&sheetHeight+parseFloat(body.paddingTop)+parseFloat(body.paddingBottom)<=height;
+  const scroll=document.querySelector('.guest-content');
+  purchased.open=scroll.scrollHeight<=scroll.clientHeight;
 }
 window.addEventListener('resize',fitPurchased);
 window.visualViewport?.addEventListener('resize',fitPurchased);
@@ -605,9 +863,10 @@ function show(data,landingKey){
   if(data.revision<revision)return;
   productForm.hidden=!data.canAdd;
   if(productForm.hidden)resetProductEntry();
-  const label=$('shoppingSharedLabel');
-  if(data.shoppersLabel && label.textContent!==data.shoppersLabel)label.textContent=data.shoppersLabel;
   if(data.revision===revision)return;
+  ShoppingPeopleNote.render($('noteMount').firstElementChild,{
+    id,members:data.people||[],manageable:false,waiting:false
+  });
   revision=data.revision;
   $('listTitle').textContent=data.title||'Do kupienia';
   document.title=$('listTitle').textContent+' · Okti';

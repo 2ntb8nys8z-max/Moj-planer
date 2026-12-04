@@ -77,6 +77,14 @@ try{
    return failures;
   });
   assert.deepEqual(lockCycles,[],'blocking all participants preserves rows, order and note size, with a reversible strike');
+  const longName=await frame.evaluate(()=>{
+   const long='Aleksandra Katarzyna Bardzo Długie Nazwisko Kowalska';
+   card().members[0].nick=long;render();
+   const row=$('noteMount').querySelector('.note-names li'),style=getComputedStyle(row);
+   const result={nowrap:style.whiteSpace==='nowrap',ellipsis:style.textOverflow==='ellipsis',clipped:row.scrollWidth>row.clientWidth,full:row.title===long&&row.textContent===long};
+   card().members[0].nick='Zosia';render();return result;
+  });
+  assert.deepEqual(longName,{nowrap:true,ellipsis:true,clipped:true,full:true},'owner note truncates long names without changing stored names');
   const baseline=await frame.evaluate(()=>({nodes:document.querySelectorAll('#deck *').length,intervals:noteTestIntervals.size}));
   // Increase the playback rate only after checking the first real transition.
   for(let cycle=0;cycle<10;cycle++){

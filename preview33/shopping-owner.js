@@ -13,7 +13,6 @@ function action(label,fn,{sub='',tail='',danger=false}={}){
   const b=node('button',undefined,'choice'+(danger?' danger':'')),t=node('span',label);
   if(sub)t.append(node('small',sub));b.append(t);if(tail)b.append(node('span',tail));b.onclick=fn;$('body').append(b);return b;
 }
-const peoplePlural=new Intl.PluralRules('pl');
 function activeGuests(c){
   return (c.members||[]).filter(member=>!member.revoked && member.nick).map(member=>member.nick);
 }
@@ -21,19 +20,7 @@ function peopleLabel(c){
   if(!c.shared)return 'Prywatna';
   return 'Razem kupują: '+new Intl.ListFormat('pl').format(['Robert',...activeGuests(c)]);
 }
-function setNoteOpen(note,open,animate=false,reset=false){
-  note.dataset.open=String(open);
-  const toggle=note.querySelector('.note-summary');
-  const manage=open && note.dataset.manageable==='true';
-  const label=note.querySelector('.note-count').textContent.trim();
-  toggle.setAttribute('aria-label',manage?'Zarządzaj dostępem do listy, '+label:'Uczestnicy listy, '+label+', Robert');
-  if(manage)toggle.setAttribute('aria-haspopup','dialog');else toggle.removeAttribute('aria-haspopup');
-  if(toggle.disabled)toggle.removeAttribute('aria-expanded');
-  else toggle.setAttribute('aria-expanded',String(open));
-  const unfold=note.querySelector('.note-unfold');
-  unfold.inert=!open;unfold.setAttribute('aria-hidden',String(!open));
-  shoppingPaperRoll.set(note,open,animate,reset);
-}
+function setNoteOpen(...args){return ShoppingPeopleNote.setOpen(...args);}
 function closeNotePreview(animate=false){
   clearTimeout(noteCloseTimer);
   const note=$('noteMount').firstElementChild;
@@ -55,30 +42,7 @@ function paintPeople(c,field){
   field('listKind').textContent=shared?'Lista':'Lista prywatna';
   field('pendingHeading').hidden=!shared;
   if(!showNote){delete note.dataset.listId;setNoteOpen(note,false,false,true);return;}
-  const members=(c.members||[]).filter(member=>member.nick);
-  const count=1+members.filter(member=>!member.revoked).length;
-  const label=count+' '+({one:'osoba',few:'osoby'}[peoplePlural.select(count)]||'osób');
-  const waiting=!members.length && c.waiting && !c.archived;
-  const manageable=!c.archived && !c.loading;
-  const foldable=members.length>0 || !!waiting || manageable;
-  const changed=note.dataset.listId!==c.id;
-  const open=foldable && !changed && note.dataset.open==='true';
-  note.dataset.listId=c.id;
-  note.dataset.foldable=String(foldable);
-  note.dataset.manageable=String(manageable);
-  field('peopleCount').textContent=label;
-  field('people').disabled=!foldable;
-  const names=note.querySelector('ul');
-  names.replaceChildren(...members.map(member=>{
-    const row=node('li',member.nick);
-    row.classList.toggle('is-blocked',!!member.revoked);
-    if(member.revoked)row.setAttribute('aria-label',member.nick+', dostęp zablokowany');
-    return row;
-  }));
-  const status=note.querySelector('.note-wait');
-  status.hidden=!!members.length || (!waiting && !manageable);
-  status.textContent=waiting?'Oczekujemy na dołączenie':'Tylko Robert ma dostęp';
-  setNoteOpen(note,open,false,changed || !foldable);
+  ShoppingPeopleNote.render(note,c);
 }
 async function run(fn,reportError=notice){
   if(busy)return false;
