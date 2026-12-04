@@ -127,28 +127,43 @@ const taskClocks = (() => {
     if (Number.isFinite(delay) && !document.hidden) tick = setTimeout(refresh, delay + 8);
   }
   const dial = ring.parentElement;
-  let rebound;
+  let rebound, pressedAt = 0, activePointer = null;
   function clearPress() {
     clearTimeout(rebound);
+    activePointer = null;
     dial.classList.remove('pressing','tap-depth');
   }
+  function press() {
+    clearTimeout(rebound);
+    pressedAt = performance.now();
+    dial.classList.add('pressing');
+  }
+  function lift() {
+    if (!dial.classList.contains('pressing')) return;
+    clearTimeout(rebound);
+    rebound = setTimeout(() => dial.classList.remove('pressing','tap-depth'),
+      Math.max(0, 110 - (performance.now() - pressedAt)));
+  }
   button.addEventListener('pointerdown', e => {
-    if (!button.disabled && e.isPrimary && e.button === 0) dial.classList.add('pressing');
+    if (!button.disabled && e.isPrimary && e.button === 0) {
+      activePointer = e.pointerId;
+      press();
+    }
   });
-  const lift = () => dial.classList.remove('pressing');
-  window.addEventListener('pointerup',lift);
+  window.addEventListener('pointerup', e => {
+    if (e.pointerId === activePointer) { activePointer = null; lift(); }
+  });
   window.addEventListener('pointercancel',clearPress);
   window.addEventListener('blur',clearPress);
-  button.addEventListener('keydown', e => { if (e.key === ' ') dial.classList.add('pressing'); });
-  button.addEventListener('keyup',lift);
+  button.addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && !button.disabled) press(); });
+  button.addEventListener('keyup', e => { if (e.key === ' ') lift(); });
   button.addEventListener('blur',clearPress);
   button.addEventListener('change', e => {
     if (!current || current.task.done || turn) { refresh(); return; }
     // A real switch toggle supplies the native iPhone tap. Other touch browsers may expose vibration.
     if (e.isTrusted && !('switch' in button) && navigator.vibrate) navigator.vibrate(12);
-    clearPress();
-    dial.classList.add('tap-depth');
-    rebound = setTimeout(() => dial.classList.remove('tap-depth'),110);
+    if (!dial.classList.contains('pressing')) press();
+    lift();
     const s = current.state, now = Date.now();
     const {ms, mode} = snapshot(s, now);
     if (mode === 'running') save(current, {...s, deadline: null, left: ms});
