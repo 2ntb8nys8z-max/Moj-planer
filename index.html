@@ -248,7 +248,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.05.33.449-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.05.33.450-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -359,7 +359,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.05.33.449-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.05.33.450-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -2294,6 +2294,61 @@ function closeShoppingSummary(force=false){
   if(force){finishShoppingSummaryClose();return true}
   modal.classList.add('shopping-modal-closing');startShoppingPaper(true);return true;
 }
+// BEGIN OWNER ATTRIBUTION SCRIPT
+'use strict';
+const ShoppingAttribution=(()=>{
+  // The shopping service currently reserves this nickname for the list owner.
+  const ownerName='Robert';
+  const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('pl',{granularity:'grapheme'}) : null;
+  const clean=value=>typeof value==='string' ? value.trim().normalize('NFC') : '';
+  const key=name=>name.normalize('NFKC').toUpperCase().toLowerCase();
+
+  function buyerName(row,fallbackName=''){
+    return row.done ? clean(row.by) || clean(row.buyer) || clean(fallbackName) : '';
+  }
+
+  function authorMarks(members=[],rows=[]){
+    const names=new Map();
+    function include(value){
+      const name=clean(value);
+      if(name && !names.has(key(name)))names.set(key(name),name);
+    }
+    include(ownerName);
+    for(const member of members)include(typeof member==='string' ? member : member?.nick);
+    for(const row of rows){
+      include(row.authorName);
+      include(row.by || row.buyer);
+    }
+
+    // Only the two neighbouring names in sorted order can share the longest prefix.
+    const sorted=[...names.keys()].sort(),marks=new Map();
+    for(const [index,nameKey] of sorted.entries()){
+      const name=names.get(nameKey);
+      const letters=segmenter ? Array.from(segmenter.segment(name),part=>part.segment) : Array.from(name);
+      let mark='';
+      for(const letter of letters){
+        mark+=letter;
+        const prefix=key(mark);
+        if(mark.trimEnd()===mark && !sorted[index-1]?.startsWith(prefix) && !sorted[index+1]?.startsWith(prefix))break;
+      }
+      marks.set(nameKey,mark);
+    }
+
+    return row=>{
+      const name=clean(row.authorName),savedMark=clean(row.authorMark);
+      const guest=row.authorRole==='guest' || !!row.guestKey || !!row.addedId || typeof row.canDelete==='boolean';
+      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))return '';
+      if(!name)return savedMark;
+      // Older invitations allowed identical nicknames. Only the server knows their join order.
+      const numbered=savedMark.match(/^(.*) ([1-9]\d*)$/u);
+      if(numbered && key(numbered[1])===key(name))return savedMark;
+      return marks.get(key(name)) || savedMark;
+    };
+  }
+  return {authorMarks,buyerName};
+})();
+
+// END OWNER ATTRIBUTION SCRIPT
 // BEGIN SHOPPING INK
 // Shared by the installed planner and the recipient page. Inlined at build time.
 const shoppingInk=(()=>{
@@ -2363,9 +2418,9 @@ const shoppingRowOptions=(()=>{
   }
   return {attach,close};
 })();
-function shoppingAuthorNote(name){
+function shoppingAuthorNote(mark,name=mark){
   const note=document.createElement('sup');
-  note.className='shopping-author';note.textContent='('+name+')';
+  note.className='shopping-author';note.textContent='('+mark+')';
   note.title='Produkt dopisuje '+name;note.setAttribute('aria-label',note.title);
   return note;
 }
@@ -2433,9 +2488,15 @@ function deletePlannerShoppingProduct(group){
   shoppingSummary=collectShoppingSummary(shoppingRecords(),shoppingSummary.filter);
   renderShoppingSummary();renderAll();
 }
-function decorateShoppingRow(row,name,group){
+function shoppingBuyerNote(buyer){
+  const note=document.createElement('em');
+  note.className='shopping-buyer';note.textContent=buyer;
+  note.title='Osoba kupująca: '+buyer;note.setAttribute('aria-label',note.title);
+  return note;
+}
+function decorateShoppingRow(row,name,group,mark){
   row.dataset.guestKey=group.guestKey||'';
-  if(group.authorName)name.insertBefore(shoppingAuthorNote(group.authorName),name.querySelector('.shopping-buyer'));
+  if(mark)name.append(shoppingAuthorNote(mark,group.authorName||mark));
   if(!shoppingOwner || !shoppingCreated || !instantShopping())return;
   shoppingRowOptions.attach(row,group.text,async()=>{
     try{
@@ -2448,6 +2509,8 @@ function decorateShoppingRow(row,name,group){
 function renderShoppingSummary(){
   shoppingOwnerButtons();
   const state=shoppingSummary,box=$('shoppingSummaryRows'),purchasedBox=$('shoppingSummaryPurchased');box.replaceChildren();purchasedBox.replaceChildren();$('shoppingSummaryMeta').textContent=(state.range.from||state.range.to?state.range.label+' · ':'')+state.groups.length+' pozycji z '+state.sources.length+' list';
+  const purchased=collectShoppingSummary(shoppingRecords(),state.filter,today(),true).groups;
+  const authorMark=ShoppingAttribution.authorMarks(legacyShoppingActive?shoppingAccessPeople():[],[...state.groups,...purchased]);
   if(!state.groups.length)box.append(entryParagraph('Nie ma niekupionych produktów w tym zakresie.','entry-empty'));
   for(const group of state.groups){
     const row=document.createElement('div'),label=document.createElement('label');
@@ -2455,16 +2518,22 @@ function renderShoppingSummary(){
     row.style.setProperty('--shopping-row',box.children.length);
     const [name,qty]=shoppingProductLabel(group.text);
     label.append(shoppingCheck(group,row,false),name,qty);row.append(label);
-    decorateShoppingRow(row,name,group);box.append(row);
+    decorateShoppingRow(row,name,group,authorMark(group));box.append(row);
   }
-  const purchased=collectShoppingSummary(shoppingRecords(),state.filter,today(),true).groups;
   for(const group of purchased){
     const row=document.createElement('div'),label=document.createElement('label'),[name,qty]=shoppingProductLabel(group.text);
-    row.className='shopping-purchased-row';row.dataset.product=group.text;row.dataset.buyer=group.buyer;
-    if(group.buyer){const sig=document.createElement('em');sig.className='shopping-buyer';sig.textContent=' ('+group.buyer+')';name.append(sig)}
-    if(instantShopping()){label.append(shoppingCheck(group,row,true),name,qty);row.append(label)}
-    else row.append(name,qty);
-    decorateShoppingRow(row,name,group);purchasedBox.append(row);
+    const buyer=ShoppingAttribution.buyerName({...group,done:true},legacyShoppingActive?'':'Robert');
+    row.className='shopping-purchased-row';row.dataset.product=group.text;row.dataset.buyer=buyer;
+    let container=row;
+    if(instantShopping()){label.append(shoppingCheck(group,row,true));row.append(label);container=label}
+    container.append(name);
+    decorateShoppingRow(row,name,group,authorMark(group));
+    if(buyer){
+      row.classList.add('has-buyer');
+      if(qty.textContent)name.append(' ',qty);
+      container.append(shoppingBuyerNote(buyer));
+    }else container.append(qty);
+    purchasedBox.append(row);
   }
   $('shoppingPurchasedLabel').replaceChildren(document.createTextNode('Kupione'),Object.assign(document.createElement('span'),{className:'shopping-variable',textContent:' · '+purchased.length}));$('shoppingPurchasedToggle').disabled=!purchased.length;setShoppingPurchasedOpen(shoppingPurchasedOpen&&purchased.length);updateShoppingSummaryButton();
 }
@@ -2692,9 +2761,13 @@ function importLegacyShopping(id,rows,previous){
   let authorChanged=false;
   for(const row of rows){
     const existing=refs.get(row.key);
-    if(existing && row.authorName && existing.shoppingAuthorName!==row.authorName){
+    if(existing && row.authorName && (existing.shoppingAuthorName!==row.authorName || existing.shoppingAuthorMark!==row.authorMark)){
       existing.shoppingAuthorName=row.authorName;
       existing.shoppingAuthorMark=row.authorMark;
+      authorChanged=true;
+    }
+    if(existing && row.addedId && existing.shoppingGuestKey!==row.key){
+      existing.shoppingGuestKey=row.key;
       authorChanged=true;
     }
     if(existing||previous.has(row.key))continue;
@@ -3859,6 +3932,7 @@ function setupShoppingCards() {
       if(card.items.some(item=>!item.authorName))refreshCard(card,here);
     }else message.textContent=card.share?'Zaproszenie wymaga dokończenia.':'Kartka zapisana na tym urządzeniu.';
     const update = change => commit(() => changeProduct(card.id,change));
+    const authorMark=ShoppingAttribution.authorMarks(card.share?.members||[],card.items);
     for (const bought of [false,true]) {
       const items = card.items.filter(item => item.done === bought);
       if (bought && items.length) content.append(element('h3','Kupione'));
@@ -3870,16 +3944,13 @@ function setupShoppingCards() {
           check.checked = bought;
           update({type:'mark',id:item.id,done});
         };
-        label.append(check,element(bought ? 's' : 'span',item.text));
-        // Before sharing, every product on this device's card was added by its owner.
-        const authorName=item.authorName || (!card.share?.ready ? 'Robert' : '');
-        if(authorName)label.append(shoppingAuthorNote(authorName));
-        const buyerName=bought && (item.by || (!card.share?.ready ? 'Robert' : ''));
-        if(buyerName){
-          const signature=element('em','('+buyerName+')','shopping-buyer');
-          signature.title='Kupuje '+buyerName;
-          label.append(signature);
-        }
+        const name=element('span');
+        name.append(element(bought ? 's' : 'span',item.text));
+        const mark=authorMark(item);
+        if(mark)name.append(shoppingAuthorNote(mark,item.authorName||mark));
+        label.append(check,name);
+        const buyer=ShoppingAttribution.buyerName(item,card.share?.ready?'':'Robert');
+        if(buyer)label.append(shoppingBuyerNote(buyer));
         content.append(label);
       }
     }
@@ -3965,7 +4036,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=449';
+  frame.src='shopping-owner.html?v=450';
   dialog.replaceChildren(frame);
   dialog.showModal();
   const dock=document.querySelector('.phone-bottom-bar');
@@ -4016,7 +4087,8 @@ function paperGroups(records){
 }
 function recordPaperItems(records){
   return paperGroups(records).map(({group,done,id,fingerprint})=>({id,fingerprint,text:group.text,done,by:group.buyer,
-    authorName:group.authorName||group.authorMark||(group.guestKey?'':'Robert'),canUndo:!done||!group.buyer||group.buyer==='Robert'}));
+    guestKey:group.guestKey,authorMark:group.authorMark,authorName:group.authorName||(group.guestKey?'':'Robert'),
+    canUndo:!done||!group.buyer||group.buyer==='Robert'}));
 }
 function openStoredSharedPaper(){
   const id=legacyPaperId();
@@ -7917,7 +7989,7 @@ button.shopping-item-trash[hidden]{display:none}
 #shoppingCardPanel .shopping-card-counter,#shoppingCardPanel .shopping-card-member{display:flex;align-items:center;gap:14px}
 #shoppingCardPanel .shopping-card-counter button{min-width:44px;font-size:26px;text-decoration:none}
 #shoppingCardContent input[readonly]{width:100%;min-width:0}
-#shoppingCardPanel .shopping-buyer{color:#9d343b}
+#shoppingCardPanel .shopping-buyer{max-width:40%;margin-left:auto;text-align:right;overflow-wrap:anywhere;color:#9d343b}
 #shoppingCardPrivate{align-self:flex-start}
 #shoppingCardMessage{font:14px/1.3 system-ui;margin:4px 0}
 #shoppingCardMessage:empty{display:none}
@@ -7957,6 +8029,10 @@ button.shopping-item-trash[hidden]{display:none}
 .shopping-buyer{display:inline-block;color:#a2252c;font-style:italic;text-decoration:none}
 .shopping-purchased-row{display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:center;gap:8px;min-height:31px;padding:2px 0;font-family:'Okti Kalam',cursive;font-size:17px;line-height:22px;color:#315879;text-decoration:line-through;text-decoration-thickness:1.3px}
 .shopping-purchased-row .shopping-product-name{max-width:none}.shopping-purchased-row .shopping-product-quantity{font-size:14px;line-height:18px}
+#shoppingModal .shopping-purchased-row.has-buyer{grid-template-columns:minmax(0,1fr) fit-content(40%);text-decoration:none}
+#shoppingModal .shopping-purchased-row.has-buyer label{grid-template-columns:32px minmax(0,1fr) fit-content(40%)}
+#shoppingModal .shopping-purchased-row.has-buyer .shopping-product-name{text-decoration:line-through}
+#shoppingModal .shopping-purchased-row .shopping-buyer{justify-self:end;text-align:right;font-size:.88em;overflow-wrap:anywhere}
 #shoppingModal .shopping-sheet footer{position:relative;flex:none;padding:5px 14px 22px 20px;border-top:1px solid #97aeb833;background:transparent}
 .shopping-help-wrap{position:absolute;z-index:4;left:4px;top:7px;width:52px;height:49px}
 #shoppingModal .shopping-info-button{display:grid;place-items:center;width:52px;height:49px;min-height:49px;padding:0;border:0;background:transparent;color:transparent;font-size:0;box-shadow:none;cursor:pointer;border-radius:50%}

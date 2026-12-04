@@ -15,6 +15,9 @@ function page(file,hash,stored){
  for(const s of w.document.querySelectorAll('script'))if(!s.src)run(s.textContent);
  return run;
 }
+function guestBuyer(session,product){
+ return session("[...document.querySelectorAll('#bought .item')].find(row=>row.shoppingGroup.text==="+JSON.stringify(product)+")?.querySelector('em')?.textContent");
+}
 async function wait(f){for(let i=0;i<100;i++){if(f())return;await new Promise(r=>setTimeout(r,30))}throw Error('condition failed: '+f)}
 async function seedLegacyList(owner,products,{inviteOnly=false}={}){
  const id=require('node:crypto').randomUUID();
@@ -56,15 +59,15 @@ try{
  await o('syncSharedShopping()');
  assert.equal(subtitle(o),'Listę udostępnia Robert');assert.equal(subtitle(g),subtitle(o));
  g("identity.showModal=()=>{};document.querySelector('#pending button').click();nick.value='Jaga';identity.returnValue='ok';identity.dispatchEvent(new Event('close'))");
- await wait(()=>g("document.querySelector('#bought').textContent.includes('(Jaga)')"));
+ await wait(()=>guestBuyer(g,'mleko')==='Jaga');
  await wait(()=>!o('shoppingSyncBusy'));
- await o('syncSharedShopping()');await wait(()=>o("$('shoppingSummaryPurchased').textContent").includes('mleko (Jaga)'));
+ await o('syncSharedShopping()');await wait(()=>o("document.querySelector('#shoppingSummaryPurchased [data-product=mleko] .shopping-buyer')?.textContent")==='Jaga');
  assert.equal(subtitle(o),'Razem kupują: Robert i Jaga');assert.equal(subtitle(g),subtitle(o));
  assert.equal((await g("request('read',{})")).participantNames,undefined);
  assert.deepEqual(JSON.parse(g("JSON.stringify([...document.querySelectorAll('.note-names li')].map(el=>el.textContent))")),['Jaga']);
  await assert.rejects(o("shoppingRequest('read',{id:shoppingStore('id')},'incorrect')"),e=>e.status===403);
  o("shoppingSummary.groups.find(g=>g.text==='chleb').checked=true;updateShoppingSources()");
- await wait(()=>JSON.parse(db.prepare('SELECT content FROM shared_shopping').get().content).rows.some(r=>r.by==='Robert'));await g('refresh()');assert.match(g("$('bought').textContent"),/chleb\(Robert\)/);
+ await wait(()=>JSON.parse(db.prepare('SELECT content FROM shared_shopping').get().content).rows.some(r=>r.by==='Robert'));await g('refresh()');assert.equal(guestBuyer(g,'chleb'),'Robert');
  assert.equal(g("document.querySelector('#shoppingOwnerActions')"),null);
  const rejected=await worker.fetch(new Request('https://example.test/shopping/publish',{method:'POST',body:'{}'}),env);assert.equal(rejected.status,403);
  const g2=page('wspolne-zakupy.html','#'+id);await wait(()=>g2('revision')>0);assert.match(g2("$('bought').textContent"),/Jaga/);
@@ -81,7 +84,7 @@ try{
  assert.equal(owned(g2,'mleko'),true);assert.equal(owned(g2,'chleb'),true);
  await g2('refresh()');
  g2("identity.showModal=()=>{};document.querySelector('#pending button').click();nick.value='Jaga';identity.returnValue='ok';identity.dispatchEvent(new Event('close'))");
- await wait(()=>g2("$('bought').textContent.includes('ser(Jaga)')"));
+ await wait(()=>guestBuyer(g2,'ser')==='Jaga');
  await g('refresh()');
  assert.equal(owned(g2,'ser'),false);assert.equal(owned(g,'ser'),true);
  const state=await g("request('read',{})"),milk=state.rows.find(r=>r.text==='mleko').key, bread=state.rows.find(r=>r.text==='chleb').key;
@@ -209,8 +212,8 @@ try{
  // Authorship, purchases and deletion belong to independent identities.
  const carrot=(await zosia("request('read',{})")).rows.find(row=>row.text==='Marchew 2 kg');
  assert.equal(carrot.authorMark,'Z');assert.equal(carrot.canDelete,true);
- assert.equal(host("document.querySelector('.shopping-author').textContent"),'(Zosia)');
- assert.ok(zosia("document.querySelector('.item-name .shopping-author').textContent==='(Zosia)'"));
+ assert.equal(host("document.querySelector('.shopping-author').textContent"),'(Z)');
+ assert.ok(zosia("document.querySelector('.item-name .shopping-author').textContent==='(Z)'"));
  assert.equal((await zosia("request('read',{})")).rows.find(r=>r.text==='woda').authorMark,undefined);
  zosia("document.querySelector('.paper-product').onkeydown({key:'Delete',preventDefault(){}})");
  const ownBin=zosia("document.querySelector('.paper-bin')");
@@ -244,7 +247,7 @@ try{
  host("shoppingRequest=window.normalShoppingRequest");
  await ania('refresh()');
  assert.equal(subtitle(ania),subtitle(host));
- assert.match(ania("$('bought').textContent"),/woda\(Zosia\)/);
+ assert.equal(guestBuyer(ania,'woda'),'Zosia');
  await host(`document.querySelector('[aria-label="Zablokuj dostęp: Ania"]').onclick()`);
  assert.equal(subtitle(host),'Listę udostępnia Robert');
  await host(`document.querySelector('[aria-label="Przywróć dostęp: Ania"]').onclick()`);
@@ -527,7 +530,7 @@ try{
  await wait(()=>phone('!shoppingInkBusy && !shoppingSyncBusy'));
  await recipient('refresh()');
  assert.equal(recipient("document.querySelector('#bought button').disabled"),true);
- assert.match(recipient("$('bought').textContent"),/Gruszki 2 kg\(Robert\)/);
+ assert.equal(guestBuyer(recipient,'Gruszki 2 kg'),'Robert');
  phone("document.querySelector('#shoppingSummaryPurchased input').click()");
  await wait(()=>phone("!!document.querySelector('#shoppingSummaryRows .landing')"));
  assert.equal(phone("document.querySelector('.item-flight').style.top"),'400px');

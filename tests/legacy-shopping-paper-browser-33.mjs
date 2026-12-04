@@ -52,6 +52,7 @@ try{
   const button=name=>paper.getByRole('button',{name,exact:true});
   await page.locator('#phoneShopping').tap();
   await paper.locator('#rows').getByText('Tylko prywatne').waitFor();
+  assert.equal(await paper.locator('#rows .shopping-author').count(),0,'private products have no author initials');
   const privateSize=await size();
   assert.equal(await paper.locator('.underlay').count(),1);
   await sheet.press('ArrowRight');
@@ -76,13 +77,13 @@ try{
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.deepEqual(await size(),privateSize);
-  assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Zosia)').isVisible());
+  assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Z)',{exact:true}).isVisible());
   assert.ok(await paper.locator('#bought').getByRole('checkbox',{name:'Herbata'}).isDisabled());
   assert.equal((await api('read',{},true)).revision,initial.revision,'merely opening the sheet must not republish it');
   await button('Dodaj').tap();await paper.getByLabel('Nazwa produktu').fill('Oliwa');await paper.locator('form button').tap();
   await paper.locator('#rows').getByText('Oliwa').waitFor();
   const bread=paper.locator('#rows .row').filter({hasText:'Chleb'});
-  await bread.locator('.sig').tap();
+  assert.equal(await bread.locator('.shopping-author').count(),0,'owner entries have no author initials');
   await bread.locator('.name').tap();
   assert.equal(await bread.getByRole('checkbox').isChecked(),false);
   await bread.getByRole('checkbox').tap();
@@ -94,14 +95,15 @@ try{
   assert.ok(!guestView.rows.some(row=>row.text==='Tylko prywatne'));
   const oil=guestView.rows.find(row=>row.text==='Oliwa');
   await api('mark',{actor,keys:[oil.key],done:true,revision:guestView.revision});
-  await paper.locator('#bought .row').filter({hasText:'Oliwa'}).getByText('(Zosia)').waitFor();
+  await paper.locator('#bought .row').filter({hasText:'Oliwa'}).getByText('Zosia',{exact:true}).waitFor();
   const boughtOil=paper.locator('#bought .paper-product').filter({hasText:'Oliwa'});
-  assert.equal(await boughtOil.locator('.sig:visible').count(),2);
+  assert.equal(await boughtOil.locator('.shopping-author').count(),0);
+  assert.deepEqual(await boughtOil.locator('.sig:visible').allTextContents(),['Zosia']);
   await boughtOil.locator('.name').click({delay:620});
   await boughtOil.locator('.paper-bin').waitFor();
-  assert.equal(await boughtOil.locator('.sig:visible').count(),0,'both author and buyer disappear in delete mode');
+  assert.equal(await boughtOil.locator('.sig:visible').count(),0,'the buyer gives way to the bin');
   await paper.locator('#pendingHeading').tap();
-  assert.equal(await boughtOil.locator('.sig:visible').count(),2,'dismissing restores both signatures');
+  assert.deepEqual(await boughtOil.locator('.sig:visible').allTextContents(),['Zosia'],'dismissing restores the buyer');
   await page.emulateMedia({reducedMotion:'no-preference'});
   const butter=paper.locator('#rows .row').filter({hasText:'Masło'});
   const markerStart=await butter.evaluate(el=>{
@@ -127,7 +129,7 @@ try{
   assert.equal(await butter.getByRole('checkbox').isChecked(),false);
   const butterBin=paper.locator('.paper-product.has-bin .paper-bin');
   await butterBin.waitFor();
-  assert.equal(await butter.locator('.sig:visible').count(),0,'Zosia gives way to the bin');
+  assert.equal(await butter.locator('.shopping-author:visible').count(),0,'Zosia gives way to the bin');
   assert.ok(await butter.locator('.name').isVisible());
   const artwork=await butterBin.evaluate(async el=>{
     const lid=el.querySelector('.bin-lid'),arrow=el.querySelector('.bin-arrow');

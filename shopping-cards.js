@@ -603,6 +603,7 @@ function setupShoppingCards() {
       if(card.items.some(item=>!item.authorName))refreshCard(card,here);
     }else message.textContent=card.share?'Zaproszenie wymaga dokończenia.':'Kartka zapisana na tym urządzeniu.';
     const update = change => commit(() => changeProduct(card.id,change));
+    const authorMark=ShoppingAttribution.authorMarks(card.share?.members||[],card.items);
     for (const bought of [false,true]) {
       const items = card.items.filter(item => item.done === bought);
       if (bought && items.length) content.append(element('h3','Kupione'));
@@ -614,16 +615,13 @@ function setupShoppingCards() {
           check.checked = bought;
           update({type:'mark',id:item.id,done});
         };
-        label.append(check,element(bought ? 's' : 'span',item.text));
-        // Before sharing, every product on this device's card was added by its owner.
-        const authorName=item.authorName || (!card.share?.ready ? 'Robert' : '');
-        if(authorName)label.append(shoppingAuthorNote(authorName));
-        const buyerName=bought && (item.by || (!card.share?.ready ? 'Robert' : ''));
-        if(buyerName){
-          const signature=element('em','('+buyerName+')','shopping-buyer');
-          signature.title='Kupuje '+buyerName;
-          label.append(signature);
-        }
+        const name=element('span');
+        name.append(element(bought ? 's' : 'span',item.text));
+        const mark=authorMark(item);
+        if(mark)name.append(shoppingAuthorNote(mark,item.authorName||mark));
+        label.append(check,name);
+        const buyer=ShoppingAttribution.buyerName(item,card.share?.ready?'':'Robert');
+        if(buyer)label.append(shoppingBuyerNote(buyer));
         content.append(label);
       }
     }
