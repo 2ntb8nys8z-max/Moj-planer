@@ -9,10 +9,10 @@ html{min-height:100%;background:#906b4c;overflow-x:clip}
 body{margin:0;min-height:100vh;min-height:100dvh;isolation:isolate;overflow-x:clip;color:#193e66;font:20px/1.45 Kalam,cursive;padding:max(6px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
 /* Wood Table, Poly Haven (CC0), toned for the paper: https://polyhaven.com/a/wood_table */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(118deg,#ffe8c929,transparent 48%,#29180e28),url(shopping-wood-table.webp) center / max(960px,100vw) auto repeat}
-main{margin:0 auto;max-width:480px;padding:clamp(26px,7vw,36px) clamp(22px,7vw,34px) 22px;position:relative;isolation:isolate;transform-origin:67% min(180px,28vh)}
+main{margin:0 auto;max-width:480px;padding:clamp(26px,7vw,36px) clamp(22px,7vw,34px) 22px;position:relative;isolation:isolate;transform-origin:67% min(180px,28vh);height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:960px;display:flex;flex-direction:column;min-height:0}
 /* Keep the paper shadow off the interactive rows when WebKit repaints a tap. */
 main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(shopping-paper-top.webp) top/100% 68px no-repeat,url(shopping-paper-bottom.webp) bottom/100% 66px no-repeat,url(shopping-paper-body.webp) center/100% calc(100% - 104px) no-repeat;filter:drop-shadow(1px 2px 1px #341c1040) drop-shadow(3px 8px 6px #341c104a)}
-h1{font-style:italic;overflow-wrap:anywhere;font-size:34px;line-height:1.2;margin:0}p{margin:.4em 0}header p,summary{font-size:17px}#shoppingSharedLabel{overflow-wrap:anywhere}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+h1{font-style:italic;overflow-wrap:anywhere;font-size:34px;line-height:1.2;margin:0}p{margin:.4em 0}summary{font-size:17px}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
 .item{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;padding:7px 0;border-bottom:1px solid #6f879c85;overflow-wrap:anywhere}
 .item[aria-pressed=true] span{text-decoration:line-through}
 .item:disabled{cursor:default;opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
@@ -42,7 +42,7 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 #newProduct{flex:1;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #869cb1;border-radius:0;background:transparent}
 #openAddProduct{display:grid;place-items:center;flex:none;margin-left:auto;padding:0;color:#28479f;font-size:17px;line-height:1.1}
 #addProductIcon{display:block;width:clamp(58px,16vw,68px);height:auto;transition:transform .14s ease}
-.shopping-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.shopping-foot{display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
 .fold-marker{width:12px;height:12px;flex:none;fill:currentColor;stroke:none}
@@ -127,13 +127,10 @@ button.shopping-item-trash svg{width:23px;height:23px;fill:none;stroke:currentCo
 button.shopping-item-trash[hidden]{display:none}
 
 
-main{height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:960px;display:flex;flex-direction:column;min-height:0}
 .guest-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;margin:0 -12px}
-.shopping-foot{flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 :root{--rule:#6f879c85}
 .list-identity{min-width:0}
 .list-heading{margin-bottom:10px}
-#guestPeople{isolation:isolate}
 </style><style id="guestPeopleStyles">/* BEGIN GUEST PEOPLE CSS */
 .list-heading.is-shared{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(6.4rem,30%,7.2rem);gap:10px;align-items:start;padding:17px 7px 7px 1px;border-bottom:1px solid var(--rule)}
 .list-identity{min-width:0}
@@ -703,8 +700,6 @@ function fitPurchased(){
   if(manualPurchased||revision<0)return;
   purchased.open=!!$('bought').childElementCount;
   if(!purchased.open)return;
-  const height=window.visualViewport?.height||innerHeight;
-  const body=getComputedStyle(document.body);
   const scroll=document.querySelector('.guest-content');
   purchased.open=scroll.scrollHeight<=scroll.clientHeight;
 }
