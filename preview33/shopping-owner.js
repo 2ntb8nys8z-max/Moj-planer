@@ -873,6 +873,11 @@ $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target==
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').open){e.preventDefault();data.close();}});
 // Decode the paper and warm the handwriting while local lists are read. A
 // slow or missing asset must never keep the shopping sheet from opening.
+window.shoppingPlaneSnapshot=()=>{
+  const bounds=sheet.getBoundingClientRect(),face=shoppingCurvedEntry.snapshot(sheet,entryPaperImages);
+  return face&&{...face,pad:0,width:sheet.offsetWidth,height:sheet.offsetHeight,
+    center:{x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2},angle:0,includesData:true};
+};
 async function preparePaperFace(){
   const textures=Array.from(document.querySelectorAll('link[rel="preload"][as="image"]'),link=>{
     const image=new Image();

@@ -25,7 +25,7 @@ function announceShoppingJoins(data){
     shoppingHighlightKey=shoppingAlertKey;$('shoppingAccessStatus').textContent=alert.textContent.split('. Zobacz')[0]+'.';
   }else{
     alert.hidden=false;
-    if($('shoppingInviteDialog').open)$('shoppingInviteStatus').textContent=alert.textContent;
+    if(!$('shoppingInviteDialog').hidden)$('shoppingInviteStatus').textContent=alert.textContent;
   }
   if(document.hidden||shoppingTone?.state!=='running')return;
   try{
@@ -45,7 +45,7 @@ function updateShoppingInvitations(data){
   const changed=JSON.stringify(shoppingInviteState.invitations)!==JSON.stringify(data.invitations) ||
     JSON.stringify(shoppingInviteState.removedParticipants)!==JSON.stringify(removed);
   shoppingInviteState={revision:data.revision,generation:data.inviteGeneration||0,inviteOnly:data.inviteOnly,invitations:data.invitations,joiningOpen:data.joiningOpen,removedParticipants:removed};
-  if($('shoppingInviteDialog').open)setShoppingInviteCount(shoppingInviteCount);
+  if(!$('shoppingInviteDialog').hidden)setShoppingInviteCount(shoppingInviteCount);
   $('shoppingInviteMigration').hidden=data.inviteOnly;
   $('shoppingLegacyAccess').hidden=data.inviteOnly;
   $('shoppingCloseJoining').hidden=!data.joiningOpen;
@@ -250,7 +250,7 @@ function openShoppingAccess(key,origin,general=false){
     openStoredSharedPaper();
     if(!showingLegacyPaper())return;
   }
-  if($('shoppingInviteDialog').open)$('shoppingInviteDialog').close();
+  if(!$('shoppingInviteDialog').hidden)closeShoppingInvitations();
   shoppingCardAccess=null;
   shoppingHighlightKey=key||null;$('shoppingLegacyAccess').hidden=shoppingInviteState.inviteOnly;
   $('shoppingJoinAlert').hidden=true;showShoppingAccessSheet(origin,general);syncSharedShopping();
