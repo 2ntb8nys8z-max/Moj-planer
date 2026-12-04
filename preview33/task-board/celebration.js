@@ -2,9 +2,19 @@
 
 const taskCelebration = (() => {
   // "Cork pop", Andre_Desartistes, Freesound 335357 (CC0), trimmed to the attack.
-  const media = new Audio('cork-pop.wav');
+  const media = new Audio();
   media.preload = 'auto';
-  const soundBytes = fetch(media.src).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  // The board iframe is recreated on every visit. Keep bytes in the same-origin
+  // host and feed both playback paths from a single HTTP request.
+  const host = window.parent;
+  const soundBytes = host.oktiCorkPopBytes ||= fetch(new URL('cork-pop.wav', location.href), {cache:'force-cache'})
+    .then(r => { if (!r.ok) throw Error('Cork Pop HTTP '+r.status); return r.arrayBuffer(); })
+    .catch(() => { delete host.oktiCorkPopBytes; return null; });
+  let mediaUrl;
+  soundBytes.then(bytes => {
+    if (bytes) media.src = mediaUrl = URL.createObjectURL(new Blob([bytes], {type:'audio/wav'}));
+  });
+  window.addEventListener('pagehide', event => { if (!event.persisted && mediaUrl) URL.revokeObjectURL(mediaUrl); });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let audio, sample, decoding, stopBurst;
 
@@ -13,7 +23,7 @@ const taskCelebration = (() => {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
       audio ||= new Context({latencyHint:'interactive'});
-      if (!decoding) decoding = soundBytes.then(bytes => bytes && audio.decodeAudioData(bytes))
+      if (!decoding) decoding = soundBytes.then(bytes => bytes && audio.decodeAudioData(bytes.slice(0)))
         .then(buffer => { sample = buffer; }).catch(() => {});
       if (audio.state !== 'running') audio.resume().catch(() => {});
     } catch { /* The preloaded media element is the fallback. */ }

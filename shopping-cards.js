@@ -339,6 +339,10 @@ function setupShoppingCards() {
       if((latest.share.revision||0)>remote.revision)return;
       latest.title=remote.title;
       latest.items=remote.rows;
+      if(latest.pendingProductAdds){
+        latest.pendingProductAdds=latest.pendingProductAdds.filter(item=>!remote.rows.some(row=>row.id===item.id));
+        if(!latest.pendingProductAdds.length)delete latest.pendingProductAdds;
+      }
       latest.archived=!!remote.archived;
       Object.assign(latest.share,{ready:true,revision:remote.revision,generation:remote.generation,
         used:remote.used,active:remote.active,remaining:remote.remaining,open:remote.open,members:remote.members});
@@ -367,10 +371,20 @@ function setupShoppingCards() {
   async function changeProduct(id,change) {
     const latest=await editCard(id,card=>{
       if(card.archived)throw Error('Ta lista została zamknięta.');
-      if(card.share)return;
+      if(card.share){
+        if(change.type==='add'){
+          // Persist before sending. A missing response must retry the same operation,
+          // including after the paper iframe or the application has been reopened.
+          const pending=card.pendingProductAdds ||= [];
+          const previous=pending.find(item=>item.text===change.text);
+          if(previous)change={...change,id:previous.id};
+          else pending.push({id:change.id,text:change.text});
+        }
+        return;
+      }
       if(change.type==='remove')card.items=card.items.filter(item=>item.id!==change.id);
       if(change.type==='archive')card.archived=true;
-      if(change.type==='add')card.items.push({id:change.id,text:change.text,done:false});
+      if(change.type==='add'&&!card.items.some(item=>item.id===change.id))card.items.push({id:change.id,text:change.text,done:false});
       if(change.type==='rename')card.title=change.title;
       if(change.type==='mark'){const row=card.items.find(i=>i.id===change.id);if(row)row.done=change.done;}
     });

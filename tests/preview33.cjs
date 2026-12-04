@@ -8,13 +8,14 @@ const rootWorkerText=fs.readFileSync('worker.txt','utf8');
 const previewWorkerText=fs.readFileSync('preview33/worker.txt','utf8');
 const release=JSON.parse(fs.readFileSync('preview33/release.json','utf8'));
 for(const file of ['fonts/nunito-latin-variable.woff2','fonts/OFL-Nunito.txt','fonts/kalam-regular.ttf','fonts/OFL-Kalam.txt'])assert.ok(fs.readFileSync('preview33/'+file).equals(fs.readFileSync(file)),'Preview must include its locally served font and license');
-for(const file of ['header-sailboat.webp','octi-water-glass.webp','okti-glass-symbol.svg','octi-water-depth-332.png','octi-glass-33-184.png','octi-caustic-33-196.svg','shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp','shopping-update-button.webp','shopping-close-x-v2.webp','shopping-purchased-note-v3.webp']){
+for(const file of ['header-sailboat.webp','okti-glass-symbol.svg','octi-water-depth-332.png','octi-glass-33-184.png','octi-caustic-33-196.svg','shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp','shopping-update-button.webp','shopping-close-x-v2.webp','shopping-purchased-note-v3.webp']){
   const bytes=fs.readFileSync(file),hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,16);
   assert.ok(fs.readFileSync('preview33/'+file).equals(bytes),'Preview must contain the exact visual asset');
   assert.ok(preview.includes(file+'?v='+hash),'The rendered artwork must reference the current asset hash');
 }
 
 for(const page of [root,preview]){
+  assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page, /<section id="shoppingAccessDialog"[^>]+hidden>/);
   assert.match(page, /settingsSheet\.append\(settings,accessView\)/);
   assert.match(page, /\.phone-nav-glass\{/);
@@ -23,9 +24,10 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.03\.33\.437-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.03\.33\.437-test/);
+assert.match(root,/Aplikacja: 2026\.12\.04\.33\.440-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.04\.33\.440-test/);
 for(const page of [root,preview]){
+  assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
   assert.doesNotMatch(page,/\.phone-layout \.app\{padding-bottom:calc\(88px \+ max\(0px,var\(--phone-bottom-inset\)\)\)\}/,'the app must not insert an opaque bar-height layer above the navigation');
   assert.match(page,/\.phone-bottom-bar\{[^}]*background:#f4faff24[^}]*backdrop-filter:blur\(10px\)/,'the dock uses the approved translucent glass');
@@ -88,7 +90,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.70-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.12\.03\.33\.70-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.03.33.437-test');
+assert.equal(release.version,'2026.12.04.33.440-test');
 assert.equal(release.workerVersion,'2026.12.03.33.70-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -100,7 +102,7 @@ assert.ok(fs.readFileSync('preview33/octi-liquid-sphere-33-182.png').equals(fs.r
 assert.ok(fs.readFileSync('preview33/octi-glass-33-184.png').equals(fs.readFileSync('octi-glass-33-184.png')),'The approved pale-blue glass sphere must be published with the UI');
 assert.ok(fs.readFileSync('preview33/octi-glass-key-33-309.webp').equals(fs.readFileSync('octi-glass-key-33-309.webp')),'The transparent glass key must be published with the matching UI');
 assert.ok(fs.readFileSync('preview33/octi-caustic-33-196.svg').equals(fs.readFileSync('octi-caustic-33-196.svg')),'The bright lens caustic must be published with the UI');
-console.log('Preview 33.437: static glass voice button, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
+console.log('Preview 33.440: static glass voice button, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

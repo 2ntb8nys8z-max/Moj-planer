@@ -309,6 +309,8 @@ const sheet = $('sheet');
 const emptyPaper = sheet.cloneNode(true);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motion = [];
+let clearCurvedEntry=null;
+const entryPaperImages=new Map();
 let transitionNumber = 0;
 const queuedSwipes = [];
 let stackOrder = lists.map((_, index) => index);
@@ -325,11 +327,13 @@ function paperPose(index, depth = 0) {
 }
 
 function settle() {
+  clearCurvedEntry?.();clearCurvedEntry=null;
   ++transitionNumber;
   for (const animation of motion) animation.cancel();
   motion = [];
-  for(const surface of deck.querySelectorAll('.arriving,.departing'))surface.remove();
+  for(const surface of deck.querySelectorAll('.arriving,.departing,.stack-fold'))surface.remove();
   deck.inert = false;
+  deck.style.removeProperty('will-change');
   if(card()?.legacy)queueMicrotask(refresh);
 }
 
@@ -410,7 +414,6 @@ function arrivalPath(element,target='translate(0px,0px)') {
 function liftIncomingEdge(layer,lift,frames) {
   const onTop=layer===sheet;
   const target=layer.style.transform;
-  // On opening, the deck supplies all travel. Only a newly created list flies on its own.
   frames ??= [{transform:target},{transform:target}];
   const paper=takeSnapshot(layer);
   const scrollTop=onTop ? $('paperContent').scrollTop : 0;
@@ -428,14 +431,36 @@ function liftIncomingEdge(layer,lift,frames) {
   motion.push(layer.animate(frames.map(frame=>({...frame,opacity:0})),{duration:arrivalDuration,fill:'both'}));
 }
 
+function curlStackEdge(layer){
+  const fold=document.createElement('span');
+  fold.className='stack-fold';
+  fold.setAttribute('aria-hidden','true');
+  layer.append(fold);
+  const raised='translate3d(-2px,-3px,0) skewY(-19deg) scaleX(1)';
+  motion.push(fold.animate([
+    {transform:raised,opacity:1},
+    {transform:raised,opacity:1,offset:.4,easing:'ease-in-out'},
+    {transform:'translate3d(0,0,0) skewY(0deg) scaleX(.04)',opacity:0}
+  ],{duration:arrivalDuration,fill:'both'}));
+}
+
 function arrive() {
   layers();
   if (reducedMotion.matches || typeof sheet.animate !== 'function') return;
-  motion.push(deck.animate(arrivalPath(deck),{duration:arrivalDuration,fill:'both'}));
+  deck.style.willChange='transform';
+  clearCurvedEntry=shoppingCurvedEntry.begin(sheet,entryPaperImages,arrivalDuration,motion);
+  const travel=deck.animate(arrivalPath(deck,'translateZ(0)'),{duration:arrivalDuration,fill:'both'});
+  motion.push(travel);
   const lower=$('underlays').children;
-  if(lower.length>=2)liftIncomingEdge(lower[lower.length-2],1.76);
-  liftIncomingEdge(sheet,2.16);
+  if(lower.length>=2)curlStackEdge(lower[lower.length-2]);
+  if(!clearCurvedEntry)liftIncomingEdge(sheet,2.16);
   playPaperFlight(arrivalDuration);
+  const flight=motion;
+  for(const animation of flight){animation.pause();animation.currentTime=0;}
+  // Let the first pose paint before the compositor starts the timeline.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(motion===flight)for(const animation of flight)animation.play();
+  }));
   return whenSettled(transitionNumber);
 }
 
@@ -828,9 +853,28 @@ window.addEventListener('pagehide',()=>closeNotePreview());
 $('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
 $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target===$('panel'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').open){e.preventDefault();data.close();}});
+// Decode the paper and warm the handwriting while local lists are read. A
+// slow or missing asset must never keep the shopping sheet from opening.
+async function preparePaperFace(){
+  const textures=Array.from(document.querySelectorAll('link[rel="preload"][as="image"]'),link=>{
+    const image=new Image();
+    image.src=link.href;
+    entryPaperImages.set(new URL(link.href).pathname.split('/').pop(),image);
+    return image.decode?.();
+  });
+  const pen=$('add').querySelector('img');
+  let timer;
+  try{
+    await Promise.race([
+      Promise.allSettled([...textures,pen?.decode?.(),document.fonts?.load('18px Kalam')]),
+      new Promise(resolve=>{timer=setTimeout(resolve,120);})
+    ]);
+  }finally{clearTimeout(timer);}
+}
 async function start(){
   try{
-    update(await data.list());
+    const [available]=await Promise.all([data.list(),preparePaperFace()]);
+    update(available);
     active=Math.max(0,lists.findIndex(c=>c.id===window.frameElement.dataset.initialId));
     deck.hidden=false;
     render();

@@ -27,27 +27,45 @@ try{
   const paper=page.frameLocator('#ownerPaperDialog iframe'),button=name=>paper.getByRole('button',{name,exact:true});
   const sheet=paper.locator('#sheet'),menu=()=>paper.locator('#choose').click();
   async function checkArrival() {
-    const flight=paper.locator('#deck > .arriving');
-    const samples=await flight.evaluate(wrapper=>{
-      const animations=wrapper.ownerDocument.getAnimations();
-      const edge=wrapper.lastElementChild;
-      const timing=wrapper.getAnimations()[0].effect.getTiming();
+    await paper.locator('#deck > .curved-paper-face, #deck > .arriving').waitFor({state:'attached'});
+    if(!await paper.locator('#deck > .curved-paper-face').count()){
+      const samples=await paper.locator('#deck > .arriving').evaluate(wrapper=>{
+        const animations=wrapper.ownerDocument.getAnimations(),edge=wrapper.lastElementChild;
+        const timing=wrapper.getAnimations()[0].effect.getTiming();
+        for(const animation of animations)animation.pause();
+        function sample(fraction){
+          for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
+          return {slope:new DOMMatrix(getComputedStyle(edge).transform).b,reverse:Number(getComputedStyle(edge.children[1]).opacity)};
+        }
+        const values=[sample(.44),sample(.98)];for(const animation of animations)animation.play();return values;
+      });
+      assert.ok(samples[0].slope<-.15&&samples[0].reverse>.9,'participant note fallback preserves the printed curved edge');
+      assert.ok(Math.abs(samples[1].slope)<.03&&samples[1].reverse===0,'fallback settles flat');
+      await paper.locator('#deck > .arriving').waitFor({state:'detached'});
+      return;
+    }
+    const face=paper.locator('#deck > .curved-paper-face');
+    const samples=await face.evaluate(wrapper=>{
+      const doc=wrapper.ownerDocument,deck=doc.getElementById('deck');
+      const canvas=wrapper.querySelector('canvas'),animations=doc.getAnimations();
+      const timing=canvas.getAnimations()[0].effect.getTiming();
       for(const animation of animations)animation.pause();
       function sample(fraction){
         for(const animation of animations)animation.currentTime=timing.delay+fraction*timing.duration;
-        return {x:wrapper.getBoundingClientRect().x,
-          slope:new DOMMatrix(getComputedStyle(edge).transform).b,
-          reverse:Number(getComputedStyle(edge.children[1]).opacity)};
+        return {x:deck.getBoundingClientRect().x,texture:getComputedStyle(canvas).transform};
       }
       const values=[sample(0),sample(.44),sample(.98)];
+      if(canvas.width<100||canvas.height<100)throw Error('Missing printed texture');
       for(const animation of animations)animation.play();
       return values;
     });
-    assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x);
-    assert.ok(samples[1].slope < -.15 && samples[1].reverse > .9,'right edge lifts and shows the unprinted back');
-    assert.ok(Math.abs(samples[2].slope)<.03 && samples[2].reverse===0,'edge flattens at landing');
-    await flight.waitFor({state:'detached'});
+    assert.ok(samples[0].x < -200 && samples[1].x > samples[0].x && samples[2].x > samples[1].x,
+      'the printed sheet enters continuously from the left');
+    assert.notEqual(samples[0].texture,samples[1].texture,'curved paper advances through printed frames');
+    assert.notEqual(samples[1].texture,samples[2].texture,'the curled edge settles to the final printed frame');
+    await face.waitFor({state:'detached'});
     assert.equal(await sheet.evaluate(el=>getComputedStyle(el).opacity),'1');
+    assert.equal(await sheet.evaluate(el=>el.style.clipPath),'','live sheet is restored after the flight');
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
   // Delay the iframe script like a cold first visit. Only the dimmed previous
@@ -345,14 +363,14 @@ try{
   });
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#phoneShopping').tap();
-  const flight=paper.locator('#deck > .arriving');
+  const flight=paper.locator('#deck > .curved-paper-face');
   const stack=await flight.evaluate(wrapper=>{
     const deck=wrapper.parentElement;
     const travel=deck.getAnimations()[0];
     const animations=deck.getAnimations({subtree:true});
     for(const a of animations)a.pause();
     const layers=[...deck.querySelectorAll('#underlays > .underlay')];
-    const actualSheets=[...layers,wrapper];
+    const actualSheets=[...layers,deck.querySelector('#sheet')];
     function positions(time){
       for(const a of animations)a.currentTime=time;
       return actualSheets.map(s=>{
@@ -363,7 +381,7 @@ try{
     const duration=travel.effect.getTiming().duration;
     const start=positions(0),mid=positions(duration*.43),end=positions(duration);
     const labels=layers.map(s=>[s.querySelector('.snapshot-title').textContent,s.querySelector('.name')?.textContent]);
-    const curled=deck.querySelector('#underlays > .arriving .snapshot-title')?.textContent;
+    const curled=deck.querySelector('#underlays > .underlay:has(.stack-fold) .snapshot-title')?.textContent;
     for(const a of animations)a.play();
     return {start,mid,end,labels,curled};
   });
