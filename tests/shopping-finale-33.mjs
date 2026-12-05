@@ -32,6 +32,7 @@ async function opened(page){
 async function guest(actor,nick){
  const page=await routed();
  await page.addInitScript(({id,actor,nick})=>{
+   if(location.origin==='null')return;
    localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));
    localStorage.setItem('okti.shopping.animationSounds','off');
    window.finaleNumbers=[];
