@@ -72,6 +72,7 @@ function guestPaperSnapshot(sheet,art){
   const iconRect=visibleRect($('addProductIcon'));
   if(iconRect)ctx.drawImage(addIcon,iconRect.left-bounds.left,iconRect.top-bounds.top,iconRect.width,iconRect.height);
   for(const svg of sheet.querySelectorAll('svg')){
+    if(svg.closest('#shoppingInstall'))continue;
     const r=visibleRect(svg),vb=svg.viewBox.baseVal;
     if(!r||!vb.width)continue;
     ctx.save();ctx.translate(r.left-bounds.left,r.top-bounds.top);ctx.scale(r.width/vb.width,r.height/vb.height);
