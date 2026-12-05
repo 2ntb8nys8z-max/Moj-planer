@@ -64,6 +64,7 @@ try{
  await b.reload();await b.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains("arrival-wait"));
  await b.locator('.shopping-finale-stamp').waitFor({state:'visible'});
  assert.deepEqual(await b.evaluate(()=>window.finaleNumbers),[],'opening twice never replays');
+ await b.goto('about:blank');
  await api('edit',{change:{type:'rename',title:'Test finału po zmianie nazwy'}});
  assert.equal((await api('owner-read')).completion,done.completion,'rename is not another completed round');
  await a.evaluate(()=>refresh());await a.waitForFunction(()=>!busy&&!reading);
@@ -77,7 +78,7 @@ try{
  await a.locator('.shopping-finale-stamp').waitFor({state:'visible'});
  const twice=await api('owner-read');assert.ok(twice.completion>done.completion);
  // Ola was offline during reopen; exactly the same seven items can finish again.
- await b.evaluate(()=>refresh());await finale(b);
+ await b.bringToFront();await opened(b);await finale(b);
  const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=451'));
  assert.equal(firstPop.status,200);assert.equal(firstPop.headers.get('Content-Type'),'audio/wav');
  const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=451'));
