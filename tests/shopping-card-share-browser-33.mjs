@@ -94,7 +94,7 @@ try {
   assert.ok(density.long*6000<=4096,'Very long shopping lists stay within the texture budget');
   const tea=gp.locator('.item').filter({hasText:'Herbata'});
   assert.equal(await tea.locator('.shopping-author').count(),0);
-  await tea.click();
+  await tea.locator('.pen-box').click();
   await gp.locator('#bought .item em').filter({hasText:'Robert 1'}).waitFor({state:'attached'});
   await gp.locator('#openAddProduct').click();
   await gp.locator('#newProduct').fill('Cytryny');

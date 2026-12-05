@@ -101,7 +101,7 @@ try{
  await api('join',{invite,actor:other,nick:'Ola'},null);
  const a=await guest(actor,'Zosia'), b=await guest(other,'Ola');
  await opened(a);
- await a.locator('#pending .item').filter({hasText:'Kawa'}).tap();
+ await a.locator('#pending .item').filter({hasText:'Kawa'}).locator('.pen-box').tap();
  await finale(a);
  assert.deepEqual(await a.evaluate(()=>window.finalePulses.filter(([ms])=>ms===30)),[[30,'7']],'one finale pulse at the final count, even when sound is off');
  if(process.env.STAMP_PREVIEW)await a.screenshot({path:process.env.STAMP_PREVIEW,animations:'disabled'});
@@ -130,11 +130,11 @@ try{
  await a.evaluate(()=>refresh());await a.waitForFunction(()=>!busy&&!reading);
  await a.locator('#finished').evaluate(el=>{if(!el.open)el.querySelector('summary').click()});
  const undo=a.getByRole('button',{name:'Przywróć do kupienia: Kawa'});
- await undo.tap();
+ await undo.locator('.pen-box').tap();
  await a.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
  assert.equal((await api('owner-read')).completion,null);
  await a.waitForFunction(()=>!busy&&!reading);
- await a.locator('#pending .item').filter({hasText:'Kawa'}).tap();
+ await a.locator('#pending .item').filter({hasText:'Kawa'}).locator('.pen-box').tap();
  await a.locator('.shopping-finale-stamp').waitFor({state:'visible'});
  const twice=await api('owner-read');assert.ok(twice.completion>done.completion);
  // Ola was offline during reopen; exactly the same seven items can finish again.

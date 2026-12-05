@@ -102,8 +102,24 @@ try{
  }
  await page.setViewportSize({width:390,height:844});
  const guestSize=await page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
- for(let i=0;i<3;i++){await page.locator('#pending .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,2-i,i+1);}
- for(let i=0;i<3;i++){await page.locator('#bought .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,i+1,2-i);}
+ const firstProduct=page.locator('#pending .item').filter({hasText:names[0]});
+ const productBox=await firstProduct.boundingBox();
+ const labelBox=await firstProduct.locator('.item-name').boundingBox();
+ for(const x of [labelBox.x+8,productBox.x+productBox.width-5]){
+  await page.touchscreen.tap(x,productBox.y+productBox.height/2);
+  await page.waitForFunction(()=>!busy);
+  assert.equal(await firstProduct.getAttribute('aria-pressed'),'false','product text and empty row space do not mark a purchase');
+ }
+ for(let i=0;i<3;i++){
+  const item=page.locator('#pending .item').filter({hasText:names[i]});
+  if(i===2)await item.press('Enter');
+  else await item.locator('.pen-box').tap();
+  await page.waitForFunction(()=>!busy);await check(page,2-i,i+1);
+ }
+ for(let i=0;i<3;i++){
+  await page.locator('#bought .item').filter({hasText:names[i]}).locator('.pen-box').tap();
+  await page.waitForFunction(()=>!busy);await check(page,i+1,2-i);
+ }
  assert.deepEqual(await page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight})),guestSize);
  assert.equal(await page.locator('#pending .shopping-author').count(),0,'owner products have no initials in the invitation');
  const added=await api('add',{actor,itemId:crypto.randomUUID(),text:'Winogrona'},null);
