@@ -189,5 +189,32 @@ export default {async fetch(request,env){
   }
   const asset=Object.hasOwn(assets,url.pathname)?assets[url.pathname]:null;
   if(!asset)return new Response(null,{status:404,headers});
-  return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0)),{headers:{...headers,'Content-Type':asset.type,'Cache-Control':'public,max-age=86400'}});
+  const assetHeaders={...headers,'Content-Type':asset.type,'Cache-Control':'public,max-age=86400'};
+  if(asset.type==='video/mp4'){
+    const length=asset.data.length/4*3-(asset.data.endsWith('==')?2:asset.data.endsWith('=')?1:0);
+    assetHeaders['Accept-Ranges']='bytes';
+    assetHeaders['Cache-Control']='public,max-age=31536000,immutable';
+    const range=request.headers.get('Range');
+    if(range){
+      const parts=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+      const invalid=()=>new Response(null,{status:416,headers:{...assetHeaders,'Content-Range':'bytes */'+length}});
+      if(!parts||(!parts[1]&&!parts[2]))return invalid();
+      let start,end;
+      if(parts[1]){
+        start=Number(parts[1]);end=parts[2]?Math.min(Number(parts[2]),length-1):length-1;
+      }else{
+        const suffix=Number(parts[2]);if(!Number.isSafeInteger(suffix)||suffix<=0)return invalid();
+        start=Math.max(0,length-suffix);end=length-1;
+      }
+      if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=length||end<start)return invalid();
+      assetHeaders['Content-Length']=String(end-start+1);
+      assetHeaders['Content-Range']='bytes '+start+'-'+end+'/'+length;
+      if(request.method==='HEAD')return new Response(null,{status:206,headers:assetHeaders});
+      const block=Math.floor(start/3),tail=Math.ceil((end+1)/3);
+      const slice=atob(asset.data.slice(block*4,tail*4)).slice(start-block*3,end+1-block*3);
+      return new Response(Uint8Array.from(slice,c=>c.charCodeAt(0)),{status:206,headers:assetHeaders});
+    }
+    assetHeaders['Content-Length']=String(length);
+  }
+  return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0)),{headers:assetHeaders});
 }};
