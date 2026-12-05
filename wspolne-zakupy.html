@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Wspólna lista zakupów · Okti</title>
-<link rel="preload" as="image" href="shopping-plane-arrival.webp">
+<link rel="apple-touch-icon" href="shopping-install-icon.png">
 <link rel="preload" as="image" href="shopping-wood-table.webp">
 <script>if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('arrival-wait')</script>
 <style>
@@ -38,11 +38,24 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 @media(prefers-reduced-motion:reduce){.switch-track::after{transition:none}}
 #joinMessage:empty{display:none}
 #joinMessage:not(:empty){padding:10px 12px;border-radius:9px;background:#fff9ef;color:#253e55}
-#addProductForm{width:100%;display:flex;align-items:center;gap:12px}
+#addProductForm{min-width:0;flex:0 0 auto;display:flex;align-items:center;gap:12px}
 #newProduct{flex:1;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #869cb1;border-radius:0;background:transparent}
 #openAddProduct{display:grid;place-items:center;flex:none;margin-left:auto;padding:0;color:#28479f;font-size:1.06rem}
 #addProductIcon{display:block;width:clamp(58px,16vw,68px);height:auto;transition:transform .14s ease}
-.shopping-foot{position:relative;display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
+.shopping-foot{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
+
+#shoppingInstall{min-width:0;max-width:254px;min-height:54px;display:flex;align-items:center;gap:8px;text-align:left;padding:7px 10px 7px 7px;border:1px solid #bba67c;border-radius:8px;background:linear-gradient(180deg,#fff 0%,#fffdfa 16%,#f8f0df 38%,#eee2cb 94%,#f8ead2 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #bea47572,0 3px 6px #79552f30;color:#18324f;font:14px/1.14 system-ui,sans-serif}
+#shoppingInstall img{width:38px;height:38px;flex:none;border-radius:8px}
+#shoppingInstall strong,#shoppingInstall small{display:block;text-decoration:none}
+#shoppingInstall small{margin-top:3px;font-size:12px}
+#shoppingInstall:focus-visible,#shoppingInstallGuide button:focus-visible{outline:2px solid #244d77;outline-offset:3px}
+.shopping-foot:has(#newProduct:not([hidden])) #shoppingInstall{display:none}
+.shopping-foot:has(#newProduct:not([hidden])) #addProductForm{flex:1}
+#shoppingInstallGuide{width:min(360px,calc(100% - 24px));padding:20px;color:#18324f;font:16px/1.45 system-ui,sans-serif}
+#shoppingInstallGuide h2{margin:0 0 10px;font-size:19px;line-height:1.25}
+#shoppingInstallGuide ol{padding-left:23px;margin:6px 0 15px}
+#shoppingInstallGuide button{display:block;margin-left:auto;border:1px solid #a49170;border-radius:7px;background:#fffaf0;min-height:44px;font-weight:650}
+@media(max-width:350px){#shoppingInstall{padding-inline:6px;gap:6px;font-size:13px}#shoppingInstall img{width:32px;height:32px}}
 .shopping-foot>.shopping-finale-stamp-space{position:absolute;z-index:2;left:max(11px,2.4vw);bottom:calc(100% + 17px);padding:0;pointer-events:none}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
@@ -51,43 +64,11 @@ summary::-webkit-details-marker{display:none}
 #openAddProduct:focus-visible span{text-decoration:underline;text-underline-offset:.2em}
 @media(prefers-reduced-motion:reduce){#addProductIcon{transition:none}}
 #status{font-size:16px}#status:empty{display:none}
-/* The sheet stays outside the viewport until the plane has cleared the opposite corner. */
-:root{--fly-time:1580ms;--drop-time:830ms;--flight-height:100vh;--heading:180deg}
-@supports(height:100dvh){:root{--flight-height:100dvh}}
-@media(max-aspect-ratio:4/5){:root{--heading:163deg}}
-@media(min-aspect-ratio:3/2){:root{--heading:194deg}}
 .arrival-wait main{visibility:hidden;pointer-events:none}
-/* The shadow stays on the tabletop while the folded paper banks above it. */
-.flyby{position:fixed;z-index:5;inset:0 auto auto 0;width:clamp(136px,37vw,215px);aspect-ratio:346/336;visibility:hidden;pointer-events:none}
-.plane-shadow,.folded-plane{position:absolute;inset:0}
-.plane-shadow{background:url(shopping-plane-arrival.webp) center/contain no-repeat;filter:brightness(0) blur(4px);opacity:.4}
-#incomingPlane{display:block;width:100%;height:100%}
-.folded-plane::after{content:"";position:absolute;inset:0;background:linear-gradient(132deg,#fff7e033,#73563c66 90%);clip-path:polygon(99.4% .8%,35.3% 61.5%,52.4% 98.8%);opacity:.42}
-.arriving .flyby{animation:incoming var(--fly-time) cubic-bezier(.30,.27,.71,.73)}
-.arriving .folded-plane{animation:planeBank var(--fly-time) ease-in-out}
-.arriving .folded-plane::after{animation:wingLight var(--fly-time) ease-in-out}
-.arriving .plane-shadow{animation:castShadow var(--fly-time) ease-in-out}
 .arriving main{visibility:hidden;pointer-events:none}
 .fallback-drop main{animation:deskDrop .85s both}
 .fallback-drop main::before{animation:deskDropShadow .85s both}
 .guest-toss{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-@keyframes incoming{
-  from{visibility:visible;transform:translate3d(calc(100vw + 22%),-142%,0)}
-  to{visibility:visible;transform:translate3d(-158%,calc(var(--flight-height) + 28%),0)}
-}
-@keyframes planeBank{
-  0%{transform:translate3d(0,0,0) rotate(var(--heading)) perspective(650px) rotate3d(-.73,.68,0,-12deg) scale(.9)}
-  34%{transform:translate3d(5%,-4%,0) rotate(calc(var(--heading) - 6deg)) perspective(650px) rotate3d(-.73,.68,0,19deg) scale(1.05)}
-  64%{transform:translate3d(2%,-6%,0) rotate(calc(var(--heading) + 2deg)) perspective(650px) rotate3d(-.73,.68,0,-9deg) scale(1.08)}
-  100%{transform:translate3d(0,0,0) rotate(calc(var(--heading) + 4deg)) perspective(650px) rotate3d(-.73,.68,0,-3deg) scale(.92)}
-}
-@keyframes wingLight{0%,100%{opacity:.38}34%{opacity:.74}64%{opacity:.18}}
-@keyframes castShadow{
-  0%{transform:translate(10%,16%) rotate(var(--heading)) scale(.85);filter:brightness(0) blur(3px);opacity:.39}
-  43%{transform:translate(28%,40%) rotate(calc(var(--heading) - 4deg)) scale(.89);filter:brightness(0) blur(6px);opacity:.31}
-  72%{transform:translate(20%,28%) rotate(calc(var(--heading) + 3deg)) scale(.96);filter:brightness(0) blur(4.5px);opacity:.38}
-  100%{transform:translate(10%,16%) rotate(calc(var(--heading) + 4deg)) scale(.88);filter:brightness(0) blur(2.8px);opacity:.43}
-}
 @keyframes deskDrop{
   0%{visibility:hidden;transform:translate3d(calc(-50vw - 65% - 48px),-24vh,0) rotate(9deg) scale(1.04);animation-timing-function:cubic-bezier(.2,.66,.31,.9)}
   1%{visibility:visible}
@@ -115,7 +96,7 @@ summary::-webkit-details-marker{display:none}
 .landing .item-name,.landing em{visibility:hidden}
 .item-flight{position:fixed;z-index:6;pointer-events:none;transform-origin:left center;will-change:transform;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
-  .arrival-wait main,.arriving main{visibility:visible;animation:none;pointer-events:auto}.arriving .flyby,.arriving .plane-shadow,.arriving .folded-plane,.arriving .folded-plane::after{animation:none}
+  .arrival-wait main,.arriving main{visibility:visible;animation:none;pointer-events:auto}
   .item.is-marking .ink,.item.is-unmarking .ink{transition:none}
 }
 
@@ -236,7 +217,7 @@ summary::-webkit-details-marker{display:none}
 .bought-heading::-webkit-details-marker{display:none}
 .bought-heading::before{content:"";align-self:center;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
 details[open]>.bought-heading::before{transform:rotate(45deg)}
-/* END GUEST SECTIONS CSS */</style></head><body><div class="flyby" aria-hidden="true"><div class="plane-shadow"></div><div class="folded-plane"><img id="incomingPlane" src="shopping-plane-arrival.webp" alt=""></div></div><section id="guestGate" hidden>
+/* END GUEST SECTIONS CSS */</style></head><body><section id="guestGate" hidden>
 <form id="joinForm" hidden>
   <input id="joinNick" aria-label="Wpisz swoje imię (nick)" placeholder="Wpisz swoje imię (nick)" maxlength="60" autocomplete="nickname" enterkeyhint="done" required>
   <button type="submit">Zatwierdź</button>
@@ -254,10 +235,11 @@ details[open]>.bought-heading::before{transform:rotate(45deg)}
 </aside></div><!-- END GUEST PEOPLE MARKUP --></header>
 <!-- BEGIN GUEST PENDING HEADING --><h2 class="section-heading pending-heading" id="pendingHeading" hidden><span>Do kupienia</span> <small class="section-count" id="pendingCount"></small></h2><!-- END GUEST PENDING HEADING --><div id="pending"></div>
 <details id="finished"><!-- BEGIN GUEST BOUGHT HEADING --><summary class="section-heading bought-heading" id="boughtLabel"><span>Kupione</span> <span class="section-count" data-section-count id="count"></span></summary><!-- END GUEST BOUGHT HEADING --><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
-</div><footer class="shopping-foot"><form id="addProductForm" hidden>
+</div><footer class="shopping-foot"><button id="shoppingInstall" type="button" aria-haspopup="dialog"><img src="shopping-install-icon.webp" alt="" width="38" height="38"><span><strong>Dodaj listę do ekranu</strong><small>Zobacz, jak to zrobić</small></span></button><form id="addProductForm" hidden>
   <input id="newProduct" aria-label="Nazwa produktu" placeholder="Nazwa produktu" maxlength="160" enterkeyhint="done" autocomplete="off" hidden>
   <button id="openAddProduct" type="submit" aria-label="Dodaj produkt" aria-controls="newProduct" aria-expanded="false"><img id="addProductIcon" src="shopping-add-blue-pen.webp" alt="" width="65" height="65"><span>Dodaj</span></button>
 </form></footer></main>
+<dialog id="shoppingInstallGuide" aria-labelledby="shoppingInstallTitle"><h2 id="shoppingInstallTitle">Dodaj listę do ekranu telefonu</h2><p><strong>Na iPhonie, w Safari:</strong></p><ol><li>Stuknij <strong>Udostępnij</strong>. Jeśli nie widzisz tej opcji, stuknij najpierw <strong>⋯</strong>.</li><li>Wybierz <strong>Do ekranu początkowego</strong>.</li><li>Stuknij <strong>Dodaj</strong>.</li></ol><p><strong>Na Androidzie, w Chrome:</strong> otwórz menu <strong>⋮</strong> i wybierz opcję dodania do ekranu głównego.</p><form method="dialog"><button type="submit" autofocus>Gotowe</button></form></dialog>
 <p id="arrivalLoading" role="status" hidden>Wczytywanie kartki…</p>
 <!-- Landing foley adapted from “Page Turn (1)” by OwlStorm / Ashe Kirk (CC0): https://freesound.org/people/OwlStorm/sounds/151220/ -->
 <audio id="flightSound" preload="auto" src="shopping-paper-turn.m4a"></audio>
@@ -939,7 +921,7 @@ if(gated)document.querySelector('main').hidden=true;
 let person={},revision=-1,busy=false,reading=false;
 try{person=JSON.parse(localStorage.getItem(store)||'{}')}catch{}
 const reducedMotion=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const plane=$('incomingPlane'),sound=$('flightSound');
+const sound=$('flightSound');
 const soundsSwitch=$('animationSounds'),track=soundsSwitch.querySelector('.switch-track');
 const soundsKey='okti.shopping.animationSounds';
 const finale=typeof ShoppingFinale==='undefined'?null:ShoppingFinale.create({
@@ -1178,7 +1160,7 @@ function guestPaperSnapshot(sheet,art){
   let node;
   while((node=walker.nextNode())){
     const el=node.parentElement;
-    if(!node.textContent.trim()||el.closest('svg')||!visibleRect(el))continue;
+    if(!node.textContent.trim()||el.closest('svg, #shoppingInstall')||!visibleRect(el))continue;
     const st=getComputedStyle(el);
     ctx.font=[st.fontStyle,st.fontWeight,st.fontSize,st.fontFamily].join(' ');ctx.fillStyle=st.color;
     const metrics=ctx.measureText('Mg'),ascent=metrics.fontBoundingBoxAscent||parseFloat(st.fontSize)*.8,descent=metrics.fontBoundingBoxDescent||0;
@@ -1294,16 +1276,8 @@ async function arrive(){
   arriving=true;
   try{
     if(reducedMotion())return;
-    if(!plane.complete && plane.decode){
-      await Promise.race([plane.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,550))]);
-    }
-    if(!plane.naturalWidth||document.hidden)return;
     playArrivalSound();
     root.classList.remove('arrival-wait');root.classList.add('arriving');
-    const pass=plane.closest('.flyby').getAnimations?.().find(a=>a.animationName==='incoming');
-    if(pass)await pass.finished.catch(()=>{});
-    else await new Promise(resolve=>setTimeout(resolve,1580));
-    if(reducedMotion()||document.hidden)return;
     const art=await Promise.race([guestPaperArt,new Promise(resolve=>setTimeout(()=>resolve(null),100))]);
     if(art&&document.fonts?.status!=='loading'){
       try{await tossGuestPaper(sheet,art);return}catch{}
@@ -1553,6 +1527,9 @@ $('joinForm').onsubmit=async event=>{
   }finally{busy=false;button.disabled=false}
   if(!gated)await openSharedSheet();
 };
+const installButton=$('shoppingInstall'),installGuide=$('shoppingInstallGuide');
+installButton.onclick=()=>installGuide.showModal();
+installGuide.addEventListener('close',()=>installButton.focus({preventScroll:true}));
 const productForm=$('addProductForm'),productInput=$('newProduct'),addButton=$('openAddProduct');
 let pendingAddition=null;
 function setProductEntry(open){
