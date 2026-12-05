@@ -212,8 +212,8 @@ try{
  // Authorship, purchases and deletion belong to independent identities.
  const carrot=(await zosia("request('read',{})")).rows.find(row=>row.text==='Marchew 2 kg');
  assert.equal(carrot.authorMark,'Z');assert.equal(carrot.canDelete,true);
- assert.equal(host("document.querySelector('.shopping-author').textContent"),'(Z)');
- assert.ok(zosia("document.querySelector('.item-name .shopping-author').textContent==='(Z)'"));
+ assert.equal(host("document.querySelector('.shopping-author')"),null);
+ assert.equal(zosia("document.querySelector('.item-name .shopping-author')"),null);
  assert.equal((await zosia("request('read',{})")).rows.find(r=>r.text==='woda').authorMark,undefined);
  zosia("document.querySelector('.paper-product').onkeydown({key:'Delete',preventDefault(){}})");
  const ownBin=zosia("document.querySelector('.paper-bin')");
@@ -380,7 +380,7 @@ try{
  assert.ok(!host("$('shoppingSummaryInfo').closest('dialog')"));
  await observer("$('openAddProduct').click();$('newProduct').value='Daktyle';$('addProductForm').onsubmit({preventDefault(){}})");
  await supplier('refresh()');
- assert.match(supplier("[...document.querySelectorAll('.item-name')].find(n=>n.textContent.startsWith('Daktyle')).textContent"),/^Daktyle\(M/);
+ assert.equal(supplier("[...document.querySelectorAll('.item-name')].find(n=>n.textContent.startsWith('Daktyle')).textContent"),'Daktyle');
  assert.equal(supplier("document.querySelector('.item-name .shopping-author[title$=Robert]')"),null);
  await host("document.querySelector('[aria-label=\"Zablokuj dostęp: Marek\"]').onclick()");
  await observer('refresh()');assert.ok(observer("gated && document.querySelector('main').hidden"));

@@ -77,7 +77,13 @@ try{
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.ok(await page.locator('#shoppingModal').isHidden());
   assert.deepEqual(await size(),privateSize);
-  assert.ok(await paper.locator('#rows .row').filter({hasText:'Masło'}).getByText('(Z)',{exact:true}).isVisible());
+  assert.equal(await paper.locator('.shopping-author').count(),0,'legacy product rows do not show authors');
+  await paper.getByRole('button',{name:'Ustawienia listy',exact:true}).tap();
+  const addedProducts=page.locator('#phoneSettingsModal .shopping-added-products');
+  assert.ok(await addedProducts.getByText('Masło',{exact:true}).isVisible());
+  assert.ok((await addedProducts.textContent()).includes('Dodane przez: Zosia'));
+  assert.equal(await addedProducts.getByText('Chleb',{exact:true}).count(),0,'owner additions stay out of the list');
+  await page.getByRole('button',{name:'Zamknij ustawienia',exact:true}).tap();
   assert.ok(await paper.locator('#bought').getByRole('checkbox',{name:'Herbata'}).isDisabled());
   assert.equal((await api('read',{},true)).revision,initial.revision,'merely opening the sheet must not republish it');
   await button('Dodaj').tap();await paper.getByLabel('Nazwa produktu').fill('Oliwa');await paper.locator('form button').tap();
@@ -129,7 +135,7 @@ try{
   assert.equal(await butter.getByRole('checkbox').isChecked(),false);
   const butterBin=paper.locator('.paper-product.has-bin .paper-bin');
   await butterBin.waitFor();
-  assert.equal(await butter.locator('.shopping-author:visible').count(),0,'Zosia gives way to the bin');
+  assert.equal(await butter.locator('.shopping-author:visible').count(),0,'no author label is created when revealing the bin');
   assert.ok(await butter.locator('.name').isVisible());
   const artwork=await butterBin.evaluate(async el=>{
     const lid=el.querySelector('.bin-lid'),arrow=el.querySelector('.bin-arrow');

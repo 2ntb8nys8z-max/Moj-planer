@@ -603,7 +603,6 @@ function setupShoppingCards() {
       if(card.items.some(item=>!item.authorName))refreshCard(card,here);
     }else message.textContent=card.share?'Zaproszenie wymaga dokończenia.':'Kartka zapisana na tym urządzeniu.';
     const update = change => commit(() => changeProduct(card.id,change));
-    const authorMark=ShoppingAttribution.authorMarks(card.share?.members||[],card.items);
     for (const bought of [false,true]) {
       const items = card.items.filter(item => item.done === bought);
       if (bought && items.length) content.append(element('h3','Kupione'));
@@ -617,8 +616,6 @@ function setupShoppingCards() {
         };
         const name=element('span');
         name.append(element(bought ? 's' : 'span',item.text));
-        const mark=authorMark(item);
-        if(mark)name.append(shoppingAuthorNote(mark,item.authorName||mark));
         label.append(check,name);
         const buyer=ShoppingAttribution.buyerName(item,card.share?.ready?'':'Robert');
         if(buyer)label.append(shoppingBuyerNote(buyer));
