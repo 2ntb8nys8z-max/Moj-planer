@@ -4,7 +4,17 @@ import {guestPage, assets} from 'shopping-guest-assets';
 
 const ownerOrigins = new Set(['https://okti-wybierz-produkty.oakgait2.chatgpt.site','https://2ntb8nys8z-max.github.io']);
 const ownerActions = new Set(['create','owner-read','edit','rotate','close-joining','revoke','restore-access']);
-const guestActions = new Set(['invite-info','join','read','mark','add','remove','rename-self']);
+const installActions = new Set(['prepare-install','restore-install']);
+const guestActions = new Set(['invite-info','join','read','mark','add','remove','rename-self',...installActions]);
+const installationCookie = id => '__Host-okti-install-'+id.toLowerCase();
+function installCookieHeader(id,value,age){
+  return installationCookie(id)+'='+value+'; Max-Age='+age+'; Path=/; Secure; HttpOnly; SameSite=Strict';
+}
+function readInstallationCookie(request,id){
+  const prefix=installationCookie(id)+'=';
+  return (request.headers.get('Cookie')||'').split(';').map(part=>part.trim())
+    .find(part=>part.startsWith(prefix))?.slice(prefix.length)||'';
+}
 const deny = () => fail('Brak dostępu do tej listy.',403);
 function fail(message,status=400) { throw Object.assign(new Error(message),{status}); }
 function validText(value,max) { return typeof value==='string' && !!value.trim() && value.length<=max; }
@@ -77,7 +87,9 @@ async function handle(request,env,action,json) {
     if(!shoppingUuid(raw))deny();
     ownerHash=await shoppingOwnerKey(raw);
   }
-  const actor=shoppingUuid(body.actor)?await shoppingOwnerKey(body.actor):null;
+  const rawActor=action==='restore-install'?readInstallationCookie(request,body.id):body.actor;
+  const actor=shoppingUuid(rawActor)?await shoppingOwnerKey(rawActor):null;
+  if(action==='restore-install'&&!actor)return json({restored:false});
   const invitation=shoppingUuid(body.invite)?await shoppingOwnerKey(body.invite):null;
   const previous=shoppingUuid(body.previous)?await shoppingOwnerKey(body.previous):null;
   if(action==='create'){
@@ -110,6 +122,19 @@ async function handle(request,env,action,json) {
       if(action==='invite-info')return json({available:false,used:true});
       if(owner && action==='edit' && body.change?.type==='archive')return json(ownerView(state,revision));
       fail('Ta lista została zamknięta.',403);
+    }
+    if(installActions.has(action)){
+      // The short-lived cookie is copied by iOS at installation; it cannot create or rename a member.
+      const live=actor&&Object.hasOwn(state.participants,actor)&&Object.values(state.invites).some(seat=>seat.actor===actor&&!seat.revoked);
+      if(action==='prepare-install'){
+        if(!live)deny();
+        const response=json({prepared:true});
+        response.headers.append('Set-Cookie',installCookieHeader(body.id,rawActor,30*60));
+        return response;
+      }
+      const response=json(live?{restored:true,actor:rawActor,nick:state.participants[actor]}:{restored:false});
+      response.headers.append('Set-Cookie',installCookieHeader(body.id,'',0));
+      return response;
     }
     if(action==='invite-info')return json({available:!!invitation&&invitation===state.invite&&countSeats(state).remaining>0&&!(actor&&Object.values(state.invites).some(s=>s.actor===actor&&s.revoked)),used:!!invitation&&invitation===state.invite&&countSeats(state).remaining===0});
     if(action==='join'){
@@ -171,6 +196,7 @@ export default {async fetch(request,env){
     const production = url.origin === 'https://okti-wspolne-zakupy.oakgait2.chatgpt.site';
     const allowedOwner = production ? origin === 'https://2ntb8nys8z-max.github.io' : ownerOrigins.has(origin);
     if(origin && origin!==url.origin && !allowedOwner)return json({error:'Niedozwolone pochodzenie.'},403);
+    if(installActions.has(action)&&origin!==url.origin)return json({error:'Niedozwolone pochodzenie.'},403);
     if(origin)headers['Access-Control-Allow-Origin']=origin;
     headers['Access-Control-Allow-Methods']='POST, OPTIONS';
     headers['Access-Control-Allow-Headers']='Content-Type, Authorization';
