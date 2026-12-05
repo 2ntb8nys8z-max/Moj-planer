@@ -65,7 +65,7 @@ const shoppingCurvedEntry=(()=>{
         for(const m of str.matchAll(/\S+/gu))run(m.index,m.index+m[0].length);
       }
       function paint(el){
-        if(el.hidden||(!full&&el.id==='noteMount')||el.matches('input,template,svg,style,script'))return;
+        if(el.hidden||(!full&&el.id==='noteMount')||el.matches('input,template,svg:not(.shopping-buyer-cart),style,script'))return;
         const r=el.getBoundingClientRect();
         if(!r.width||!r.height||r.right<box.left+hinge-1||r.top>box.bottom||r.bottom<box.top)return;
         if(el.closest('.paper-content')&&(r.bottom<scroll.top||r.top>scroll.bottom))return;
@@ -74,6 +74,11 @@ const shoppingCurvedEntry=(()=>{
         if(full&&style.backgroundColor!=='rgba(0, 0, 0, 0)'){ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,r.width,r.height);}
         if(full&&el.classList.contains('people-note'))ShoppingPeopleNote.paintBackground(ctx,el,box);
         ctx.save();
+        if(el.classList.contains('shopping-buyer-cart')){
+          ctx.translate(x,y);ctx.scale(r.width/24,r.height/24);ctx.strokeStyle=style.color;ctx.lineWidth=1.4;ctx.lineCap=ctx.lineJoin='round';
+          for(const path of el.querySelectorAll('path'))ctx.stroke(new Path2D(path.getAttribute('d')));
+          ctx.restore();return;
+        }
         if(el.classList.contains('paper-content')){
           ctx.beginPath();ctx.rect(x,y,r.width,r.height);ctx.clip();
         }

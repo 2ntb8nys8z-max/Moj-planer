@@ -223,7 +223,7 @@ summary::-webkit-details-marker{display:none}
 /* END GUEST FINALE CSS */
 /* BEGIN GUEST SECTIONS CSS */
 .section-heading{display:flex;align-items:baseline;gap:7px;width:max-content;max-width:100%;margin:12px 0 7px;padding:0 0 3px;border-bottom:1px solid #355981;font:400 1.2rem/1.3 Kalam,"Bradley Hand",cursive;color:#21436a;min-height:0}
-.section-heading .section-count{font:600 1em/1.3 Nunito,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:inherit}
+.section-heading .section-count{font:inherit;color:inherit}
 .bought-heading{cursor:pointer;list-style:none}
 .bought-heading::-webkit-details-marker{display:none}
 .bought-heading::before{content:"";align-self:center;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
@@ -645,6 +645,17 @@ const ShoppingAttribution=(()=>{
     return row.done ? clean(row.by) || clean(row.buyer) || clean(fallbackName) : '';
   }
 
+  function buyerIcon(){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.classList.add('shopping-buyer-cart');
+    svg.style.cssText='display:inline-block;width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.25em';
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d','M2 3h3l3 13h11l3-10H6M8 16l-1 3h13M10 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2M11 7l1 6m5-6-1 6M8 10h12');
+    path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.4');
+    path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
+  }
+
   function guestProducts(rows=[]){
     const products=[];
     for(const row of rows){
@@ -655,7 +666,7 @@ const ShoppingAttribution=(()=>{
     }
     return products;
   }
-  return {guestProducts,buyerName};
+  return {guestProducts,buyerName,buyerIcon};
 })();
 
 // END GUEST ATTRIBUTION SCRIPT
@@ -1272,7 +1283,7 @@ function show(data,landingKey){
     const buyer=ShoppingAttribution.buyerName(group);
     const attribution=[];
     if(buyer){
-      const sig=document.createElement('em');sig.textContent=buyer;sig.title='Zakup: '+buyer;
+      const sig=document.createElement('em');sig.textContent=buyer;sig.prepend(ShoppingAttribution.buyerIcon());sig.title='Zakup: '+buyer;
       button.append(sig);attribution.push(sig.title);
     }
     if(attribution.length)button.setAttribute('aria-description',attribution.join('. '));

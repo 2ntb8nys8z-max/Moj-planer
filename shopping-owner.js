@@ -176,6 +176,7 @@ function paintList(c,field,interactive){
       const buyer=ShoppingAttribution.buyerName(item,c.shared?'':'Robert');
       if(buyer){
         const signature=node('span',buyer,'sig buyer');
+        signature.prepend(ShoppingAttribution.buyerIcon());
         signature.title='Zakup: '+buyer;row.append(signature);
       }
     }
@@ -439,7 +440,6 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
 
 let swipe = null;
 let suppressTap = false;
-let showedSwipeHint = false;
 
 function clearSwipe() {
   const previous = swipe;
@@ -529,7 +529,7 @@ function turnBySwipe(direction,speed) {
 }
 
 function finishSwipe(point,event) {
-  const {x,y,time,threshold,crossedHalf,held} = swipe;
+  const {x,y,time,held} = swipe;
   const dx = point.clientX - x;
   const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
@@ -544,9 +544,6 @@ function finishSwipe(point,event) {
   }
   if (ready) {
     turnBySwipe(Math.sign(dx),distance/Math.max(1,elapsed));
-  } else if (!crossedHalf && !showedSwipeHint && distance >= threshold/2) {
-    showedSwipeHint = true;
-    notice('Przesuń szybko w bok albo powoli o ponad pół szerokości ekranu.',2200);
   }
 }
 
