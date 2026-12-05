@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {chromium,webkit} from 'playwright';
+import {shoppingFixture} from './shopping-card-service-fixture.mjs';
+import permissions from './permission-fixture.cjs';
+const service=await shoppingFixture();
+const engine=process.env.PLANNER_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
+const origin='https://okti-wspolne-zakupy.oakgait2.chatgpt.site',planner='https://2ntb8nys8z-max.github.io';
+const [owner,id,invite,actor,other]=Array.from({length:5},()=>crypto.randomUUID());
+const errors=[];
+async function api(action,body={},key=owner){
+ const r=await service.fetch(new Request(origin+'/shopping/'+action,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({id,...body})}));
+ const j=await r.json();assert.equal(r.status,200,JSON.stringify(j));return j;
+}
+async function routed(opts={}){
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',...opts});
+ page.on('pageerror',err=>errors.push(err.message));
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin===planner)return route.fulfill({path:path.resolve(url.pathname.slice('/Moj-planer/'.length)||'index.html')});
+  if(url.origin!==origin)return route.fulfill({json:{}});
+  const response=await service.fetch(new Request(url,{method:req.method(),headers:await req.allHeaders(),body:req.postDataBuffer()}));
+  return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
+ });
+ return page;
+}
+const invitation=origin+'/#'+new URLSearchParams({lista:id,zaproszenie:invite});
+async function opened(page){
+ await page.goto(invitation);await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
+}
+async function guest(actor,nick){
+ const page=await routed();
+ await page.addInitScript(({id,actor,nick})=>{
+   localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));
+   localStorage.setItem('okti.shopping.animationSounds','off');
+   window.finaleNumbers=[];
+   new MutationObserver(()=>{
+    const n=document.querySelector('.shopping-finale-number')?.textContent;
+    if(n&&n!==window.finaleNumbers.at(-1))window.finaleNumbers.push(n);
+   }).observe(document,{subtree:true,childList:true});
+ },{id,actor,nick});
+ return page;
+}
+async function finale(page){
+ await page.locator('.shopping-finale canvas').waitFor({state:'visible'});
+ await page.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ assert.deepEqual(await page.evaluate(()=>window.finaleNumbers),['1','2','3','4','5','6','7']);
+}
+try{
+ const items=Array.from({length:7},(_,i)=>({id:crypto.randomUUID(),text:i===6?'Kawa':'Produkt '+(i+1),done:i<6}));
+ await api('create',{invite,seats:3,title:'Test finału',items});
+ await api('join',{invite,actor,nick:'Zosia'},null);
+ await api('join',{invite,actor:other,nick:'Ola'},null);
+ const a=await guest(actor,'Zosia'), b=await guest(other,'Ola');
+ await opened(a);
+ await a.locator('#pending .item').filter({hasText:'Kawa'}).tap();
+ await finale(a);
+ const done=await api('owner-read');assert.ok(done.completion>0);
+ assert.equal((await api('read',{actor:other},null)).completion,done.completion);
+ assert.equal(done.archived,false,'a finale never closes access');
+ await opened(b);
+ await finale(b);
+ await b.reload();await b.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains("arrival-wait"));
+ await b.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ assert.deepEqual(await b.evaluate(()=>window.finaleNumbers),[],'opening twice never replays');
+ await api('edit',{change:{type:'rename',title:'Test finału po zmianie nazwy'}});
+ assert.equal((await api('owner-read')).completion,done.completion,'rename is not another completed round');
+ await a.evaluate(()=>refresh());await a.waitForFunction(()=>!busy&&!reading);
+ await a.locator('#finished').evaluate(el=>{if(!el.open)el.querySelector('summary').click()});
+ const undo=a.getByRole('button',{name:'Przywróć do kupienia: Kawa'});
+ await undo.tap();
+ await a.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
+ assert.equal((await api('owner-read')).completion,null);
+ await a.waitForFunction(()=>!busy&&!reading);
+ await a.locator('#pending .item').filter({hasText:'Kawa'}).tap();
+ await a.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ const twice=await api('owner-read');assert.ok(twice.completion>done.completion);
+ // Ola was offline during reopen; exactly the same seven items can finish again.
+ await b.evaluate(()=>refresh());await finale(b);
+ const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=451'));
+ assert.equal(firstPop.status,200);assert.equal(firstPop.headers.get('Content-Type'),'audio/wav');
+ const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=451'));
+ assert.equal(firstStamp.status,200);assert.equal(firstStamp.headers.get('Content-Type'),'image/png');
+ const ownerPage=await routed({reducedMotion:'reduce'});
+ await ownerPage.goto(planner+'/Moj-planer/');await permissions.dismissInitialPermissions(ownerPage);
+ await ownerPage.evaluate(()=>{addIdea({text:'Dom',list:{type:'shopping',items:['Chleb']}});openOwnerPaper('private');});
+ const paper=ownerPage.frameLocator('#ownerPaperDialog iframe');
+ await paper.getByRole('checkbox',{name:'Chleb'}).check();
+ await paper.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ assert.equal(await paper.locator('.shopping-finale').count(),0,'reduced motion presents the stamp only');
+ await paper.getByRole('checkbox',{name:'Chleb'}).uncheck();
+ await paper.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
+ assert.deepEqual(errors,[]);
+ console.log('Shopping finale: real Worker + isolated guest browsers, 1–7 once, later link opening, no duplicate, rename, undo, offline recompletion, assets, and owner paper/reduced motion passed.');
+}finally{await browser.close();await service.close();}

@@ -697,7 +697,7 @@ ZASADY PLANERA: Wydarzenie godzinowe wymaga początku i końca; koniec można po
 Przykład: pendingQuestion duration, startTime 17:00, użytkownik „A musi być określony czas?” => conversation wyjaśnia potrzebę końca i możliwość podania długości, nie zmienia godziny. „Dlaczego pytasz rano czy wieczorem?” => conversation wyjaśnia dwuznaczność, nie wybiera pory. Późniejsza odpowiedź użytkownika jest nadal odpowiedzią na aktywne pendingQuestion.`;
 
 // END PROMPTS
-const BUILD_ID="3652cbcb6f2f217b";
+const BUILD_ID="8edf9d8fdbb1edcf";
 function safeHeaderDecode(value){try{return decodeURIComponent(value)}catch(_){throw new PlannerApiError("Nieprawidłowy kontekst żądania.");}}
 // BEGIN DIALOGUE CORE
 // Pure dialogue state helpers, embedded into the deployable Worker by build.mjs.
@@ -1903,6 +1903,14 @@ async function sharedShoppingRequest(request, env, json, execution) {
   await db.prepare('CREATE TABLE IF NOT EXISTS shared_shopping (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL)').run();
   return applySharedShoppingAction({action,body,owner,db,json,execution});
 }
+function shoppingCompletion(state) {
+  return !state.archived && state.rows.length>0 && state.rows.every(row=>row.done)
+    ? (state.completionRevision??0) : null;
+}
+function updateShoppingCompletion(state,previous,revision) {
+  if(shoppingCompletion(state)!==null)state.completionRevision=previous??revision;
+  else delete state.completionRevision;
+}
 async function applySharedShoppingAction(context,attempt=0){
   const {action,body,owner,db,json}=context;
   const record = await db.prepare('SELECT revision, content FROM shared_shopping WHERE id=?').bind(body.id).first();
@@ -1910,6 +1918,7 @@ async function applySharedShoppingAction(context,attempt=0){
   if(action.startsWith('push-'))return manageShoppingPush(action,body,db,json);
   let joined=null;
   const state = record ? JSON.parse(record.content) : {rows:[],participants:{}};
+  const previousCompletion=shoppingCompletion(state);
   // Older rows kept the signature only. Resolve it against participants already
   // known to this list, before registering anyone under a possibly identical nick.
   if (!record && action==='publish' && body.inviteOnly===true) state.invites={};
@@ -1957,7 +1966,7 @@ async function applySharedShoppingAction(context,attempt=0){
       ? 'Razem kupują: '+shoppingNamesFormat.format([SHOP_OWNER_NAME,...guests])
       : 'Listę udostępnia '+SHOP_OWNER_NAME;
     return {
-      revision, title: state.title || 'Do kupienia', shoppersLabel,
+      revision, completion:shoppingCompletion(state), title: state.title || 'Do kupienia', shoppersLabel,
       people:Object.entries(state.participants).map(([key,nick])=>({nick,revoked:!!state.invites&&!activeActors.has(key)})),
       ...(['invite','counted-invite'].includes(action)?{inviteSeats:members.filter(([key,seat])=>(seat.group || key)===inviteKey).length}:{}),
       ...(owner ? {inviteGeneration:state.inviteGeneration||0,participantNames:[...new Set(guests)],inviteOnly:!!state.invites,
@@ -2134,6 +2143,7 @@ async function applySharedShoppingAction(context,attempt=0){
     }
   }
   if(joined)state.joinEvents=[...(state.joinEvents || []).slice(-99),joined];
+  updateShoppingCompletion(state,previousCompletion,revision+1);
   const content=JSON.stringify(state);
   const write = record
     ? db.prepare('UPDATE shared_shopping SET content=?, revision=revision+1 WHERE id=? AND revision=?').bind(content,body.id,revision)

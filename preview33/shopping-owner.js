@@ -87,6 +87,7 @@ function moveNeighbors(previous, destination, duration) {
 
 async function markItem(c,item,row){
   const restoring=item.done;
+  if(!restoring&&c.items.filter(item=>!item.done).length===1)finale?.prime();
   const ink=shoppingInk.draw(row,restoring);
   try{
     const targetId=await data.change(c.id,{type:'mark',id:item.id,done:!restoring,fingerprint:item.fingerprint});
@@ -94,6 +95,7 @@ async function markItem(c,item,row){
     if(card().id!==c.id||!row.isConnected)return;
     const start=shoppingInk.capture(row.querySelector('.name'));
     const previous=reducedMotion.matches ? null : paperPositions();
+    finale?.hold(830);
     await reload();
     if(card().id!==c.id)return;
     const rows=$(restoring?'rows':'bought');
@@ -121,10 +123,17 @@ function revealProductBin(row){return productRemoval.reveal(row);}
 function removeProduct(c,item,row,event){
  return productRemoval.remove(row,event,()=>data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint}),reload,()=>card()?.id===c.id);
 }
+const finale=typeof ShoppingFinale==='undefined'?null:ShoppingFinale.create({
+  scope:'owner',anchor:()=>$('paperContent'),
+  ready:()=>!deck.inert&&!motion.length&&!swipe&&!$('panel').open,
+  sounds:()=>{try{return localStorage.getItem('okti.shopping.animationSounds')!=='off'}catch{return true}}
+});
 function render(){
   hideProductBin();
   data.activate(card().id);
-  paintList(card(),$,true);
+  const c=card();
+  paintList(c,$,true);
+  finale?.sync({id:c.id,rows:c.items,completion:c.completion,enabled:!c.loading&&!c.archived&&!c.error&&(!c.shared||c.legacy||c.completion!==undefined)});
 }
 function paintList(c,field,interactive){
   const rows=field('rows'),bought=field('bought');
@@ -370,6 +379,7 @@ async function arrive() {
 
 function takeSnapshot(source=sheet) {
   const copy = source.cloneNode(true);
+  copy.querySelector('.shopping-finale-stamp')?.remove();
   copy.classList.remove('underlay');
   copy.removeAttribute('id');
   copy.classList.add('departing');
@@ -796,6 +806,7 @@ async function start(){
     update(available);
     active=Math.max(0,lists.findIndex(c=>c.id===window.frameElement.dataset.initialId));
     deck.hidden=false;
+    finale?.hold(200);
     render();
     const landed=arrive();
     sheet.focus({preventScroll:true});

@@ -354,7 +354,7 @@ function setupShoppingCards() {
         if(!latest.pendingProductAdds.length)delete latest.pendingProductAdds;
       }
       latest.archived=!!remote.archived;
-      Object.assign(latest.share,{ready:true,revision:remote.revision,generation:remote.generation,
+      Object.assign(latest.share,{ready:true,revision:remote.revision,completion:remote.completion,generation:remote.generation,
         used:remote.used,active:remote.active,remaining:remote.remaining,open:remote.open,members:remote.members});
     });
   }
