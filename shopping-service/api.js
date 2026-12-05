@@ -1,5 +1,5 @@
 import {shoppingUuid, shoppingOwnerKey, SHOP_OWNER_NAME, boundedRequestBody, parseApiJson,
-  applySharedShoppingAction} from 'planner-shopping-core';
+  applySharedShoppingAction, shoppingCompletion, updateShoppingCompletion} from 'planner-shopping-core';
 import {guestPage, assets} from 'shopping-guest-assets';
 
 const ownerOrigins = new Set(['https://okti-wybierz-produkty.oakgait2.chatgpt.site','https://2ntb8nys8z-max.github.io']);
@@ -17,7 +17,7 @@ function countSeats(state) {
   return {used,active:Object.values(state.invites).filter(s=>!s.revoked).length,remaining:state.limit-used,limit:state.limit,open:!!state.invite};
 }
 function ownerView(state,revision) {
-  return {revision,archived:!!state.archived,generation:state.generation||0,title:state.title, ...countSeats(state),
+  return {revision,completion:shoppingCompletion(state),archived:!!state.archived,generation:state.generation||0,title:state.title, ...countSeats(state),
     members:Object.entries(state.invites).map(([id,s])=>({id,nick:state.participants[s.actor],revoked:state.archived ? !!s.revokedBeforeArchive : !!s.revoked})),
     rows:state.rows.map(({key,text,done,by,buyer})=>({
       id:key,text,done,by,authorName:state.participants[state.authors?.[key]] ?? SHOP_OWNER_NAME,
@@ -102,6 +102,7 @@ async function handle(request,env,action,json) {
     if(!record||owner&&record.owner_hash!==ownerHash)deny();
     const state=JSON.parse(record.content);
     const revision=record.revision;
+    const previousCompletion=shoppingCompletion(state);
     const readGuest=()=>applySharedShoppingAction({action:'read',body,owner:false,db,json:guestJson});
     if(action==='owner-read'||action==='create')return json(ownerView(state,revision));
     if(state.archived){
@@ -138,6 +139,7 @@ async function handle(request,env,action,json) {
       state.invites[body.member].revoked=action==='revoke';
     } else if(action==='edit')edit(state,body);
     else return applySharedShoppingAction({action,body,db,json:guestJson,owner:false});
+    updateShoppingCompletion(state,previousCompletion,revision+1);
     const saved=await db.prepare('UPDATE shared_shopping SET revision=revision+1, content=? WHERE id=? AND revision=?').bind(JSON.stringify(state),body.id,revision).run();
     if(saved.meta.changes)return action==='join'?readGuest():json(ownerView(state,revision+1));
   }

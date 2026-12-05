@@ -1,0 +1,8 @@
+.shopping-finale{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.shopping-finale canvas{position:absolute;inset:0;width:100%;height:100%}
+.shopping-finale-number{position:relative;font:1000 clamp(5.5rem,24vw,10rem)/1 Nunito,system-ui,sans-serif;letter-spacing:-.045em;padding:0 .12em .12em 0;color:var(--finale-ink,#ffe05a);-webkit-text-stroke:2px #fff8df;text-shadow:4px 5px #34305b,6px 8px #34305b}
+.shopping-finale-stamp{display:block;width:clamp(128px,38vw,180px);height:auto;max-width:60%;margin:10px auto 5px;pointer-events:none;}
+.shopping-finale-stamp[hidden]{display:none}
+.shopping-finale-stamp.is-landing{animation:shopping-finale-stamp .24s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes shopping-finale-stamp{0%{transform:scale(1.34);opacity:0}55%{transform:scale(.97);opacity:1}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.shopping-finale-stamp.is-landing{animation:none}}
