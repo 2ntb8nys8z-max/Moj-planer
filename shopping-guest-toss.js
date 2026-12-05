@@ -1,6 +1,6 @@
 // The recipient uses the same tessellation, draw functions and timing as the planner.
 // Only the texture comes from the recipient's live layout.
-const guestPaperArt=Promise.all(['shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp',$('addProductIcon').src].map(async src=>{
+const guestPaperArt=Promise.all(['shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp',$('addProductIcon').src,'shopping-top-tape-v2.webp'].map(async src=>{
   const image=new Image();
   image.src=src;
   await image.decode();
@@ -16,7 +16,7 @@ function guestPaperSnapshot(sheet,art){
   const ctx=texture.getContext('2d');if(!ctx)return null;
   ctx.scale(ratio,ratio);ctx.translate(pad,pad);
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
-  const [top,body,bottom,addIcon]=art;
+  const [top,body,bottom,addIcon,tape]=art;
   ctx.drawImage(body,0,52,w,Math.max(1,bounds.height-104));
   ctx.drawImage(bottom,0,bounds.height-66,w,66);ctx.drawImage(top,0,0,w,68);
   const backTexture=document.createElement('canvas');
@@ -25,9 +25,24 @@ function guestPaperSnapshot(sheet,art){
   // Closed details can retain layout rectangles in Safari. Use the same visibility
   // decision for every layer of the handwritten page, including checkboxes.
   function visibleRect(el){
-    if(el.closest('[hidden], details:not([open]) #bought'))return null;
+    if(el.closest('[hidden], details:not([open]) #bought, .note-unfold[aria-hidden=true]'))return null;
     const rect=el.getBoundingClientRect();
     return rect.width&&rect.height&&rect.bottom>bounds.top&&rect.top<bounds.top+h?rect:null;
+  }
+  // Capture the note face before drawing its ink. CSS backgrounds and the
+  // curl referenced by <use> would otherwise first appear on the live sheet.
+  const note=sheet.querySelector('.people-note'),noteRect=visibleRect(note);
+  if(noteRect){
+    ShoppingPeopleNote.paintBackground(ctx,note,bounds);
+    const tapeStyle=getComputedStyle(note,'::after');
+    const tapeWidth=parseFloat(tapeStyle.width),tapeHeight=parseFloat(tapeStyle.height);
+    ctx.save();
+    ctx.translate(noteRect.left-bounds.left+noteRect.width*.48,noteRect.top-bounds.top+parseFloat(tapeStyle.top)+tapeHeight/2);
+    ctx.rotate(-7*Math.PI/180);
+    const scale=Math.min(tapeWidth/tape.naturalWidth,tapeHeight/tape.naturalHeight);
+    const width=tape.naturalWidth*scale,height=tape.naturalHeight*scale;
+    ctx.drawImage(tape,-width/2,-height/2,width,height);
+    ctx.restore();
   }
   for(const row of sheet.querySelectorAll('.item')){
     const rect=visibleRect(row);
@@ -60,14 +75,17 @@ function guestPaperSnapshot(sheet,art){
     const r=visibleRect(svg),vb=svg.viewBox.baseVal;
     if(!r||!vb.width)continue;
     ctx.save();ctx.translate(r.left-bounds.left,r.top-bounds.top);ctx.scale(r.width/vb.width,r.height/vb.height);
-    for(const path of svg.querySelectorAll('path')){
-      if(path.classList.contains('ink')&&!svg.closest('[aria-pressed=true]'))continue;
-      const st=getComputedStyle(path);if(st.display==='none')continue;
+    const restingCurl=svg.classList.contains('note-flap')&&svg.querySelector('use');
+    const shapes=(restingCurl?$('restingPeopleCurl'):svg).querySelectorAll('path[d],circle');
+    for(const shape of shapes){
+      if(shape.classList.contains('ink')&&!svg.closest('[aria-pressed=true]'))continue;
+      const st=getComputedStyle(shape);if(st.display==='none')continue;
       ctx.lineWidth=parseFloat(st.strokeWidth);
       ctx.globalAlpha=Number(st.opacity);ctx.lineCap='round';ctx.lineJoin='round';
-      const shape=new Path2D(path.getAttribute('d'));
-      if(st.fill!=='none'){ctx.fillStyle=st.fill;ctx.fill(shape)}
-      if(st.stroke!=='none'){ctx.strokeStyle=st.stroke;ctx.stroke(shape)}
+      const path=new Path2D(shape.getAttribute('d')||'');
+      if(shape.localName==='circle')path.arc(shape.cx.baseVal.value,shape.cy.baseVal.value,shape.r.baseVal.value,0,Math.PI*2);
+      if(st.fill!=='none'&&!st.fill.startsWith('url(')){ctx.fillStyle=st.fill;ctx.fill(path)}
+      if(st.stroke!=='none'){ctx.strokeStyle=st.stroke;ctx.stroke(path)}
     }
     ctx.restore();
   }

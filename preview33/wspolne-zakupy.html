@@ -6,17 +6,17 @@
 <style>
 @font-face{font-family:Kalam;src:url(fonts/kalam-regular.ttf)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{min-height:100%;background:#906b4c;overflow-x:clip}
-body{margin:0;min-height:100vh;min-height:100dvh;isolation:isolate;overflow-x:clip;color:#193e66;font:20px/1.45 Kalam,cursive;padding:max(6px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+body{margin:0;min-height:100vh;min-height:100dvh;isolation:isolate;overflow-x:clip;color:#193e66;font:1.125rem/1.35 Kalam,"Bradley Hand",cursive;padding:max(6px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
 /* Wood Table, Poly Haven (CC0), toned for the paper: https://polyhaven.com/a/wood_table */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(118deg,#ffe8c929,transparent 48%,#29180e28),url(shopping-wood-table.webp) center / max(960px,100vw) auto repeat}
 main{margin:0 auto;max-width:480px;padding:clamp(26px,7vw,36px) clamp(22px,7vw,34px) 22px;position:relative;isolation:isolate;transform-origin:67% min(180px,28vh);height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));max-height:960px;display:flex;flex-direction:column;min-height:0}
 /* Keep the paper shadow off the interactive rows when WebKit repaints a tap. */
 main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(shopping-paper-top.webp) top/100% 68px no-repeat,url(shopping-paper-bottom.webp) bottom/100% 66px no-repeat,url(shopping-paper-body.webp) center/100% calc(100% - 104px) no-repeat;filter:drop-shadow(1px 2px 1px #341c1040) drop-shadow(3px 8px 6px #341c104a)}
-h1{font-style:italic;overflow-wrap:anywhere;font-size:34px;line-height:1.2;margin:0}p{margin:.4em 0}summary{font-size:17px}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+h1{font-weight:400;font-style:italic;overflow-wrap:anywhere;font-size:clamp(1.25rem,7vw,1.8rem);line-height:1.22;margin:0}p{margin:.4em 0}summary{font-size:17px}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
 .item{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;padding:7px 0;border-bottom:1px solid #6f879c85;overflow-wrap:anywhere}
 .item[aria-pressed=true] span{text-decoration:line-through}
 .item:disabled{cursor:default;opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
-em{color:#a2252c;font-size:.9em}details{margin-top:15px}summary{cursor:pointer}
+em{color:#a2252c;font-size:.85rem;line-height:1.15}details{margin-top:15px}summary{cursor:pointer}
 dialog{border:1px solid #496781;border-radius:12px;background:#fff9e9;color:inherit;max-width:92vw}dialog::backdrop{background:#24364266}dialog input{display:block;max-width:100%;margin:12px 0;padding:4px 8px}dialog button{padding:6px 10px}
 #arrivalLoading{position:fixed;inset:40% 0 auto;text-align:center;color:#fff8eb;text-shadow:0 1px 3px #362518}
 [hidden]{display:none!important}
@@ -40,7 +40,7 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 #joinMessage:not(:empty){padding:10px 12px;border-radius:9px;background:#fff9ef;color:#253e55}
 #addProductForm{width:100%;display:flex;align-items:center;gap:12px}
 #newProduct{flex:1;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #869cb1;border-radius:0;background:transparent}
-#openAddProduct{display:grid;place-items:center;flex:none;margin-left:auto;padding:0;color:#28479f;font-size:17px;line-height:1.1}
+#openAddProduct{display:grid;place-items:center;flex:none;margin-left:auto;padding:0;color:#28479f;font-size:1.06rem}
 #addProductIcon{display:block;width:clamp(58px,16vw,68px);height:auto;transition:transform .14s ease}
 .shopping-foot{position:relative;display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 .shopping-foot>.shopping-finale-stamp-space{position:absolute;z-index:2;left:max(11px,2.4vw);bottom:calc(100% + 17px);padding:0;pointer-events:none}
@@ -99,7 +99,7 @@ summary::-webkit-details-marker{display:none}
   0%{filter:drop-shadow(14px 29px 13px #301a1047);animation-timing-function:cubic-bezier(.2,.66,.31,.9)}
   69%{filter:drop-shadow(6px 14px 7px #301a1052);animation-timing-function:ease-out}
 }
-.item{align-items:center;position:relative;min-height:44px}
+.item{align-items:center;position:relative;min-height:44px;font-size:1.125rem;line-height:1.24}
 .item-name{flex:1;min-width:0}.item em{min-width:0;max-width:38%;text-align:right;overflow-wrap:anywhere}
 .pen-box{width:25px;height:27px;flex:none;overflow:visible;color:#264d73}
 .pen-box path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -1119,7 +1119,7 @@ function drawShoppingPaper(motion,progress){
 }
 // The recipient uses the same tessellation, draw functions and timing as the planner.
 // Only the texture comes from the recipient's live layout.
-const guestPaperArt=Promise.all(['shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp',$('addProductIcon').src].map(async src=>{
+const guestPaperArt=Promise.all(['shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp',$('addProductIcon').src,'shopping-top-tape-v2.webp'].map(async src=>{
   const image=new Image();
   image.src=src;
   await image.decode();
@@ -1135,7 +1135,7 @@ function guestPaperSnapshot(sheet,art){
   const ctx=texture.getContext('2d');if(!ctx)return null;
   ctx.scale(ratio,ratio);ctx.translate(pad,pad);
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
-  const [top,body,bottom,addIcon]=art;
+  const [top,body,bottom,addIcon,tape]=art;
   ctx.drawImage(body,0,52,w,Math.max(1,bounds.height-104));
   ctx.drawImage(bottom,0,bounds.height-66,w,66);ctx.drawImage(top,0,0,w,68);
   const backTexture=document.createElement('canvas');
@@ -1144,9 +1144,24 @@ function guestPaperSnapshot(sheet,art){
   // Closed details can retain layout rectangles in Safari. Use the same visibility
   // decision for every layer of the handwritten page, including checkboxes.
   function visibleRect(el){
-    if(el.closest('[hidden], details:not([open]) #bought'))return null;
+    if(el.closest('[hidden], details:not([open]) #bought, .note-unfold[aria-hidden=true]'))return null;
     const rect=el.getBoundingClientRect();
     return rect.width&&rect.height&&rect.bottom>bounds.top&&rect.top<bounds.top+h?rect:null;
+  }
+  // Capture the note face before drawing its ink. CSS backgrounds and the
+  // curl referenced by <use> would otherwise first appear on the live sheet.
+  const note=sheet.querySelector('.people-note'),noteRect=visibleRect(note);
+  if(noteRect){
+    ShoppingPeopleNote.paintBackground(ctx,note,bounds);
+    const tapeStyle=getComputedStyle(note,'::after');
+    const tapeWidth=parseFloat(tapeStyle.width),tapeHeight=parseFloat(tapeStyle.height);
+    ctx.save();
+    ctx.translate(noteRect.left-bounds.left+noteRect.width*.48,noteRect.top-bounds.top+parseFloat(tapeStyle.top)+tapeHeight/2);
+    ctx.rotate(-7*Math.PI/180);
+    const scale=Math.min(tapeWidth/tape.naturalWidth,tapeHeight/tape.naturalHeight);
+    const width=tape.naturalWidth*scale,height=tape.naturalHeight*scale;
+    ctx.drawImage(tape,-width/2,-height/2,width,height);
+    ctx.restore();
   }
   for(const row of sheet.querySelectorAll('.item')){
     const rect=visibleRect(row);
@@ -1179,14 +1194,17 @@ function guestPaperSnapshot(sheet,art){
     const r=visibleRect(svg),vb=svg.viewBox.baseVal;
     if(!r||!vb.width)continue;
     ctx.save();ctx.translate(r.left-bounds.left,r.top-bounds.top);ctx.scale(r.width/vb.width,r.height/vb.height);
-    for(const path of svg.querySelectorAll('path')){
-      if(path.classList.contains('ink')&&!svg.closest('[aria-pressed=true]'))continue;
-      const st=getComputedStyle(path);if(st.display==='none')continue;
+    const restingCurl=svg.classList.contains('note-flap')&&svg.querySelector('use');
+    const shapes=(restingCurl?$('restingPeopleCurl'):svg).querySelectorAll('path[d],circle');
+    for(const shape of shapes){
+      if(shape.classList.contains('ink')&&!svg.closest('[aria-pressed=true]'))continue;
+      const st=getComputedStyle(shape);if(st.display==='none')continue;
       ctx.lineWidth=parseFloat(st.strokeWidth);
       ctx.globalAlpha=Number(st.opacity);ctx.lineCap='round';ctx.lineJoin='round';
-      const shape=new Path2D(path.getAttribute('d'));
-      if(st.fill!=='none'){ctx.fillStyle=st.fill;ctx.fill(shape)}
-      if(st.stroke!=='none'){ctx.strokeStyle=st.stroke;ctx.stroke(shape)}
+      const path=new Path2D(shape.getAttribute('d')||'');
+      if(shape.localName==='circle')path.arc(shape.cx.baseVal.value,shape.cy.baseVal.value,shape.r.baseVal.value,0,Math.PI*2);
+      if(st.fill!=='none'&&!st.fill.startsWith('url(')){ctx.fillStyle=st.fill;ctx.fill(path)}
+      if(st.stroke!=='none'){ctx.strokeStyle=st.stroke;ctx.stroke(path)}
     }
     ctx.restore();
   }

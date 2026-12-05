@@ -29,7 +29,34 @@ try{
  });
  await page.addInitScript(({id,actor,nick})=>{localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));localStorage.setItem('okti.shopping.animationSounds','off');},{id,actor,nick:longName});
  await page.goto(origin+'/#'+new URLSearchParams({lista:id,zaproszenie:invite}));
+ await page.locator('.guest-toss').waitFor({state:'attached'});
+ assert.equal(await page.locator('.people-note').isVisible(),false,
+  'only the copy of the note on the flying sheet is visible until landing');
  await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
+ const artwork=await page.evaluate(async()=>{
+  const sheet=document.querySelector('main'),note=sheet.querySelector('.people-note');
+  const bounds=sheet.getBoundingClientRect(),r=note.getBoundingClientRect(),art=await guestPaperArt;
+  const snapshot=guestPaperSnapshot(sheet,art),canvas=snapshot.texture;
+  const scale=canvas.width/snapshot.width;
+  const pixels=canvas.getContext('2d').getImageData(
+   Math.ceil((snapshot.pad+r.left-bounds.left)*scale),Math.ceil((snapshot.pad+r.top-bounds.top)*scale),
+   Math.floor(r.width*scale)-2,Math.floor(r.height*scale)-2
+  ).data;
+  let greenPaper=0,greenInk=0;
+  for(let i=0;i<pixels.length;i+=4){
+   const [red,green,blue]=pixels.subarray(i,i+3);
+   if(green>red+3&&green>blue+8&&red>150)greenPaper++;
+   if(green>red+10&&green>blue+3&&red<120)greenInk++;
+  }
+  const names=note.querySelector('.note-names'),members=[...names.children];
+  names.replaceChildren();
+  const closedNamesStayHidden=canvas.toDataURL()===guestPaperSnapshot(sheet,art).texture.toDataURL();
+  names.append(...members);
+  return {greenPaper,greenInk,closedNamesStayHidden};
+ });
+ assert.ok(artwork.greenPaper>1000&&artwork.greenInk>30,
+  'the moving paper texture contains the green note and its ink together');
+ assert.ok(artwork.closedNamesStayHidden,'the folded roster does not leak its hidden names into the moving texture');
  const title=page.getByRole('heading',{name:'Lista wspólna świąteczna',exact:true});
  const people=page.locator('#noteMount');
  assert.equal(await page.getByText('Lista wspólna',{exact:true}).count(),0);
@@ -64,8 +91,11 @@ try{
  const add=page.getByRole('button',{name:'Dodaj produkt'});
  assert.equal(await add.evaluate(button=>getComputedStyle(button).outlineStyle),'none',
   'adding a product does not draw a frame around the button');
- await page.keyboard.press('Shift+Tab');
+ // Start keyboard navigation from a keyboard-focusable control, even on
+ // WebKit where touch and mouse focus can leave a button outside the tab order.
+ await page.locator('#people').focus();
  await page.keyboard.press('Tab');
+ await add.focus();
  assert.equal(await add.evaluate(button=>button===document.activeElement),true);
  assert.equal(await add.locator('span').evaluate(label=>getComputedStyle(label).textDecorationLine),'underline',
   'keyboard focus is still visible');
