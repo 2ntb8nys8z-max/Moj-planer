@@ -62,7 +62,7 @@ async function finale(page){
  assert.equal(await page.locator('.shopping-finale-slash').textContent(),'/');
  assert.equal(await page.locator('.shopping-finale-denominator').textContent(),'7');
  await page.locator('.shopping-finale-stamp').waitFor({state:'visible'});
- assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.nextElementSibling.tagName),'FOOTER');
+ assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.closest('footer')?.tagName),'FOOTER');
  assert.deepEqual(await page.locator('.shopping-finale-stamp').evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight];}),[206,206]);
  await page.waitForFunction(()=>window.finaleMotion.includes('impact'));
  await page.waitForFunction(()=>!document.querySelector(".shopping-finale-stamp").dataset.motion);
@@ -74,6 +74,25 @@ async function finale(page){
  assert.ok(b.x>=12&&b.x<105&&b.width>=166&&b.y>f.y-210&&b.y+b.height<f.y&&Math.abs(b.width-b.height)<1,JSON.stringify({b,f}));
  assert.ok(await page.locator('.shopping-finale-stamp').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).b<-.16),'stamp tilts left');
  assert.deepEqual(await page.evaluate(()=>window.finaleNumbers),['1','2','3','4','5','6','7']);
+ const layout=await page.evaluate(()=>{
+   const stamp=document.querySelector('.shopping-finale-stamp-space');
+   const scroll=document.querySelector('.guest-content');
+   const toolbar=document.querySelector('.shopping-foot');
+   const dimensions=()=>[scroll.clientHeight,scroll.scrollHeight,toolbar.getBoundingClientRect().top];
+   const withStamp=dimensions();
+   stamp.hidden=true;
+   const withoutStamp=dimensions();
+   stamp.hidden=false;
+   const rows=[...document.querySelectorAll('#bought .item')];
+   return {withStamp,withoutStamp,open:document.querySelector('#finished').open,
+     visibleRows:rows.filter(row=>row.getBoundingClientRect().bottom<=scroll.getBoundingClientRect().bottom).length,
+     pointerEvents:getComputedStyle(stamp).pointerEvents};
+ });
+ assert.deepEqual(layout.withStamp,layout.withoutStamp,'guest imprint never reserves list space');
+ assert.equal(layout.open,true);
+ assert.equal(layout.visibleRows,7,'all seven bought products fit the test phone');
+ assert.equal(layout.pointerEvents,'none','the imprint cannot intercept taps or scrolling');
+
 }
 try{
  const items=Array.from({length:7},(_,i)=>({id:crypto.randomUUID(),text:i===6?'Kawa':'Produkt '+(i+1),done:i<6}));
@@ -86,6 +105,16 @@ try{
  await finale(a);
  assert.deepEqual(await a.evaluate(()=>window.finalePulses.filter(([ms])=>ms===30)),[[30,'7']],'one finale pulse at the final count, even when sound is off');
  if(process.env.STAMP_PREVIEW)await a.screenshot({path:process.env.STAMP_PREVIEW,animations:'disabled'});
+ await a.setViewportSize({width:320,height:435});
+ assert.equal(await a.locator('#finished').evaluate(el=>el.open),true,'bought stays expanded on a short screen');
+ const last=await a.locator('#bought .item').last().evaluate(el=>{
+   el.scrollIntoView({block:'end'});
+   const y=el.getBoundingClientRect().bottom;
+   return y<=document.querySelector('.guest-content').getBoundingClientRect().bottom+1;
+ });
+ assert.equal(last,true,'the last item is reachable by scrolling');
+ await a.setViewportSize({width:390,height:844});
+
  const done=await api('owner-read');assert.ok(done.completion>0);
  assert.equal((await api('read',{actor:other},null)).completion,done.completion);
  assert.equal(done.archived,false,'a finale never closes access');

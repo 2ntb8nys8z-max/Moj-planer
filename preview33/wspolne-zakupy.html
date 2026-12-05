@@ -42,7 +42,8 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 #newProduct{flex:1;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #869cb1;border-radius:0;background:transparent}
 #openAddProduct{display:grid;place-items:center;flex:none;margin-left:auto;padding:0;color:#28479f;font-size:17px;line-height:1.1}
 #addProductIcon{display:block;width:clamp(58px,16vw,68px);height:auto;transition:transform .14s ease}
-.shopping-foot{display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
+.shopping-foot{position:relative;display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
+.shopping-foot>.shopping-finale-stamp-space{position:absolute;z-index:2;left:max(11px,2.4vw);bottom:calc(100% + 17px);padding:0;pointer-events:none}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
 #openAddProduct:active img{transform:scale(.96)}
@@ -767,7 +768,9 @@ const ShoppingFinale=(()=>{
     function showStamp(animate=false){
       const footer=anchor();
       if(!footer?.parentElement)return;
-      if(stampSpace.nextElementSibling!==footer)footer.before(stampSpace);
+      if(scope==='guest'){
+        if(stampSpace.parentElement!==footer)footer.append(stampSpace);
+      }else if(stampSpace.nextElementSibling!==footer)footer.before(stampSpace);
       if(stamp.parentElement!==stampSpace)stampSpace.append(stamp);
       stampSpace.hidden=false;stamp.hidden=false;
       if(!animate||reduced.matches||!stamp.animate)return;
@@ -1227,7 +1230,7 @@ purchased.querySelector('summary').addEventListener('click',()=>{manualPurchased
 function fitPurchased(){
   if(manualPurchased||revision<0)return;
   purchased.open=!!$('bought').childElementCount;
-  if(!purchased.open)return;
+  if(!purchased.open||!$('pending').childElementCount)return;
   const scroll=document.querySelector('.guest-content');
   purchased.open=scroll.scrollHeight<=scroll.clientHeight;
 }

@@ -90,7 +90,9 @@ const ShoppingFinale=(()=>{
     function showStamp(animate=false){
       const footer=anchor();
       if(!footer?.parentElement)return;
-      if(stampSpace.nextElementSibling!==footer)footer.before(stampSpace);
+      if(scope==='guest'){
+        if(stampSpace.parentElement!==footer)footer.append(stampSpace);
+      }else if(stampSpace.nextElementSibling!==footer)footer.before(stampSpace);
       if(stamp.parentElement!==stampSpace)stampSpace.append(stamp);
       stampSpace.hidden=false;stamp.hidden=false;
       if(!animate||reduced.matches||!stamp.animate)return;
