@@ -102,16 +102,16 @@ try {
   await gp.locator('#pending').getByRole('button',{name:'Oznacz jako kupione: Cytryny'}).waitFor();
   await panel.getByText('Cytryny',{exact:true}).waitFor();
   const lemons=gp.locator('.item').filter({hasText:'Cytryny'});
-  assert.equal(await lemons.locator('.shopping-author').textContent(),'(Robert 1)');
+  assert.equal(await lemons.locator('.shopping-author').count(),0);
   const ownerRow=name=>panel.locator('label').filter({hasText:name});
   assert.equal(await ownerRow('Herbata').locator('.shopping-author').count(),0);
   assert.equal(await ownerRow('Herbata').locator('.shopping-buyer').textContent(),'Robert 1');
-  assert.equal(await ownerRow('Cytryny').locator('.shopping-author').textContent(),'(Robert 1)');
+  assert.equal(await ownerRow('Cytryny').locator('.shopping-author').count(),0);
   // On guest additions the label opens product options; the left checkbox marks a purchase.
   await lemons.click({position:{x:16,y:20}});
   await lemons.locator('em').waitFor({state:'attached'});
   assert.equal(await lemons.locator('em').textContent(),'Robert 1');
-  assert.equal(await lemons.locator('.shopping-author').textContent(),'(Robert 1)');
+  assert.equal(await lemons.locator('.shopping-author').count(),0);
   await gp.reload();
   await gp.getByRole('heading',{name:'Wyjazd'}).waitFor();
   assert.equal(await gp.locator('#joinNick').isVisible(),false);

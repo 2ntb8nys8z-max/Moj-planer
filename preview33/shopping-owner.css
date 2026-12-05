@@ -22,7 +22,6 @@ nav,footer,.dialog-head{display:flex;align-items:center;justify-content:space-be
 .row.is-unmarking .tick{stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-in-out}
 @media(prefers-reduced-motion:reduce){.row .tick{transition:none}}
 .row .product-label{margin-top:3px;min-width:0}
-.row .shopping-author{display:inline-block;max-width:100%;margin-left:.22em;vertical-align:super;font-size:.67em;line-height:1;color:var(--red)}
 .paper-product.has-bin .name{display:inline-block}
 .done .name{text-decoration:line-through;text-decoration-color:#38546db0}.sig{font-size:.85rem;font-style:italic;color:var(--red);margin:4px 0 0 auto;text-align:right;max-width:36%;line-height:1.15}
 details{margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:1.05rem;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}details[open] summary::before{transform:rotate(45deg)}footer{border-top:1px solid var(--rule);padding-top:9px}footer button{font-size:1rem;display:inline-flex;align-items:center;gap:7px}:is(#add,.snapshot-add){color:#294798;font-size:1.06rem}:is(#add,.snapshot-add) img{object-fit:contain}:is(#share,.snapshot-share) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round}:is(#closed,.snapshot-closed){font-size:.98rem;padding:10px 0}

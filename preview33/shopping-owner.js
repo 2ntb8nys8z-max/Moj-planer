@@ -149,7 +149,6 @@ function paintList(c,field,interactive){
   paintPeople(c,field);
   field('add').disabled=field('share').disabled=!!c.loading;
   rows.replaceChildren();bought.replaceChildren();let count=0;
-  const authorMark=ShoppingAttribution.authorMarks(c.members,c.items);
   for(const item of c.items){
     const destination=item.done?bought:rows;
     if(item.done)count++;
@@ -174,8 +173,6 @@ function paintList(c,field,interactive){
     const label=node('span',undefined,'product-label');
     label.append(node('span',item.text,'name'));row.append(square,label);
     if(!c.private){
-      const mark=authorMark(item);
-      if(mark)label.append(shoppingAuthorNote(mark,item.authorName||mark));
       const buyer=ShoppingAttribution.buyerName(item,c.shared?'':'Robert');
       if(buyer){
         const signature=node('span',buyer,'sig buyer');
@@ -641,6 +638,7 @@ function listSettings(){
   closeNotePreview();
   data.listSettings({
     title:current.title,
+    products:current.private?null:ShoppingAttribution.guestProducts(current.items),
     anchor:$('settings'),
     canArchive:!current.private && !current.legacy && !current.loading,
     onArchive:openArchive,

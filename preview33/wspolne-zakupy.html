@@ -45,7 +45,6 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 .shopping-foot{display:flex;justify-content:flex-end;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
-.shopping-author{display:inline-block;vertical-align:baseline;margin-left:.32em;text-decoration:none;font-size:.75em;line-height:1.15;font-style:italic;color:#842c34;align-self:center;max-width:32%;overflow-wrap:anywhere}
 #openAddProduct:active img{transform:scale(.96)}
 #openAddProduct:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){#addProductIcon{transition:none}}
@@ -208,7 +207,6 @@ summary::-webkit-details-marker{display:none}
  @keyframes bin-lid-open{0%{transform:rotate(0)}76%{transform:rotate(50deg)}100%{transform:rotate(47deg)}}
  @keyframes bin-arrow-stroke{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 }
-.paper-product.has-bin .shopping-author{display:none}
 
 .paper-product>.row-touch{position:absolute;top:0;bottom:0;opacity:0;cursor:default}
 .paper-product.has-bin em{display:none}
@@ -640,7 +638,6 @@ const ShoppingSections=(()=>{
 const ShoppingAttribution=(()=>{
   // The shopping service currently reserves this nickname for the list owner.
   const ownerName='Robert';
-  const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('pl',{granularity:'grapheme'}) : null;
   const clean=value=>typeof value==='string' ? value.trim().normalize('NFC') : '';
   const key=name=>name.normalize('NFKC').toUpperCase().toLowerCase();
 
@@ -648,45 +645,17 @@ const ShoppingAttribution=(()=>{
     return row.done ? clean(row.by) || clean(row.buyer) || clean(fallbackName) : '';
   }
 
-  function authorMarks(members=[],rows=[]){
-    const names=new Map();
-    function include(value){
-      const name=clean(value);
-      if(name && !names.has(key(name)))names.set(key(name),name);
-    }
-    include(ownerName);
-    for(const member of members)include(typeof member==='string' ? member : member?.nick);
+  function guestProducts(rows=[]){
+    const products=[];
     for(const row of rows){
-      include(row.authorName);
-      include(row.by || row.buyer);
-    }
-
-    // Only the two neighbouring names in sorted order can share the longest prefix.
-    const sorted=[...names.keys()].sort(),marks=new Map();
-    for(const [index,nameKey] of sorted.entries()){
-      const name=names.get(nameKey);
-      const letters=segmenter ? Array.from(segmenter.segment(name),part=>part.segment) : Array.from(name);
-      let mark='';
-      for(const letter of letters){
-        mark+=letter;
-        const prefix=key(mark);
-        if(mark.trimEnd()===mark && !sorted[index-1]?.startsWith(prefix) && !sorted[index+1]?.startsWith(prefix))break;
-      }
-      marks.set(nameKey,mark);
-    }
-
-    return row=>{
-      const name=clean(row.authorName),savedMark=clean(row.authorMark);
+      const name=clean(row.authorName);
       const guest=row.authorRole==='guest' || !!row.guestKey || !!row.addedId || typeof row.canDelete==='boolean';
-      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))return '';
-      if(!name)return savedMark;
-      // Older invitations allowed identical nicknames. Only the server knows their join order.
-      const numbered=savedMark.match(/^(.*) ([1-9]\d*)$/u);
-      if(numbered && key(numbered[1])===key(name))return savedMark;
-      return marks.get(key(name)) || savedMark;
-    };
+      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))continue;
+      products.push({text:row.text,authorName:name || clean(row.authorMark) || 'Nieznany uczestnik'});
+    }
+    return products;
   }
-  return {authorMarks,buyerName};
+  return {guestProducts,buyerName};
 })();
 
 // END GUEST ATTRIBUTION SCRIPT
@@ -1262,12 +1231,6 @@ const shoppingInk=(()=>{
   return {draw,capture,fly};
 })();
 
-function shoppingAuthorNote(mark,name=mark){
-  const note=document.createElement('sup');
-  note.className='shopping-author';note.textContent='('+mark+')';
-  note.title='Produkt dopisuje '+name;note.setAttribute('aria-label',note.title);
-  return note;
-}
 // END SHOPPING INK
 async function moveProductName(source,group,data){
   const start=shoppingInk.capture(source.querySelector('.item-name'),group.text);
@@ -1297,11 +1260,9 @@ function show(data,landingKey){
   $('listTitle').textContent=data.title||'Do kupienia';
   document.title=$('listTitle').textContent+' · Okti';
   const groups=new Map();
-  const authorMark=ShoppingAttribution.authorMarks(data.people,data.rows);
   for(const row of data.rows){
-    const markText=authorMark(row);
-    const key=JSON.stringify([row.text,row.done,row.by,markText&&(row.authorName||markText),markText,!!row.canRestore,typeof row.canDelete==='boolean'?row.key:null]);
-    if(!groups.has(key))groups.set(key,{...row,markText,keys:[]});
+    const key=JSON.stringify([row.text,row.done,row.by,row.authorName||row.authorMark||'',!!row.canRestore,typeof row.canDelete==='boolean'?row.key:null]);
+    if(!groups.has(key))groups.set(key,{...row,keys:[]});
     groups.get(key).keys.push(row.key);
   }
   $('pending').replaceChildren();$('bought').replaceChildren();
@@ -1310,10 +1271,6 @@ function show(data,landingKey){
     button.shoppingGroup=group;button.className='item';button.setAttribute('aria-pressed',String(group.done));label.className='item-name name';label.textContent=group.text;button.append($('pen').content.cloneNode(true),label);
     const buyer=ShoppingAttribution.buyerName(group);
     const attribution=[];
-    if(group.markText){
-      const author=shoppingAuthorNote(group.markText,group.authorName||group.markText);
-      label.append(author);attribution.push(author.title);
-    }
     if(buyer){
       const sig=document.createElement('em');sig.textContent=buyer;sig.title='Zakup: '+buyer;
       button.append(sig);attribution.push(sig.title);

@@ -42,9 +42,21 @@ try{
  await check(frame,3,0);
  const ownerRow=(section,text)=>frame.locator('#'+section+' .row').filter({hasText:text});
  async function checkOwnerMarks(section){
-  assert.equal(await ownerRow(section,'Chleb').locator('.shopping-author').count(),0);
-  assert.deepEqual(await ownerRow(section,'Mleko').locator('.name + .shopping-author').allTextContents(),['(Zo)']);
-  assert.deepEqual(await ownerRow(section,'Pomidory').locator('.name + .shopping-author').allTextContents(),['(Zu)']);
+  assert.equal(await frame.locator('#'+section+' .shopping-author').count(),0,'authors are absent from product rows');
+ }
+ for(let cycle=0;cycle<3;cycle++){
+  await frame.getByRole('button',{name:'Ustawienia listy',exact:true}).click();
+  const settings=page.locator('#phoneSettingsModal');
+  await settings.waitFor({state:'visible'});
+  assert.deepEqual(await settings.locator('.shopping-added-products strong').allTextContents(),['Mleko','Pomidory']);
+  assert.deepEqual(await settings.locator('.shopping-added-products li span').allTextContents(),['Dodane przez: Zosia','Dodane przez: Zuzia']);
+  assert.equal(await settings.locator('.shopping-added-products').count(),1);
+  assert.equal(await settings.locator('.shopping-added-products').evaluate(el=>!!(el.compareDocumentPosition(el.parentElement.querySelector('button'))&Node.DOCUMENT_POSITION_FOLLOWING)),true,'authors precede archive and close-list buttons');
+  assert.equal(await settings.getByRole('button',{name:'Archiwum',exact:true}).count(),1);
+  assert.equal(await settings.getByRole('button',{name:'Zamknij listę',exact:true}).count(),1);
+  await page.waitForFunction(()=>document.querySelector('#phoneSettingsModal').dataset.settingsMotion==='open');
+  await settings.getByRole('button',{name:'Zamknij ustawienia',exact:true}).click();
+  await settings.waitFor({state:'hidden'});
  }
  await checkOwnerMarks('rows');
  assert.equal(await frame.locator('#rows .buyer').count(),0);
@@ -67,19 +79,22 @@ try{
  const added=await api('add',{actor,itemId:crypto.randomUUID(),text:'Winogrona'},null);
  await page.evaluate(()=>refresh());
  const grapes=page.locator('.item').filter({hasText:'Winogrona'});
- assert.deepEqual(await grapes.locator('.item-name .shopping-author').allTextContents(),['(Z)']);
+ assert.equal(await grapes.locator('.shopping-author').count(),0);
  await api('join',{invite,actor:crypto.randomUUID(),nick:'Zuzia'},null);
  await page.evaluate(()=>refresh());
- assert.deepEqual(await grapes.locator('.item-name .shopping-author').allTextContents(),['(Zo)'],'a new participant can extend an existing initial');
+ assert.equal(await grapes.locator('.shopping-author').count(),0,'joining a participant does not add author marks');
  const key=added.rows.find(row=>row.text==='Winogrona').key;
  await api('edit',{change:{type:'mark',id:key,done:true}});
  await page.evaluate(()=>refresh());
- assert.deepEqual(await page.locator('#bought .item .shopping-author').allTextContents(),['(Zo)']);
+ assert.equal(await page.locator('#bought .shopping-author').count(),0);
  assert.deepEqual(await page.locator('#bought .item em').allTextContents(),['Robert']);
  await api('edit',{change:{type:'mark',id:key,done:false}});
  await page.evaluate(()=>refresh());
- assert.deepEqual(await page.locator('#pending .item .shopping-author').allTextContents(),['(Zo)']);
+ assert.equal(await page.locator('#pending .shopping-author').count(),0);
  assert.equal(await grapes.locator('em').count(),0,'undo removes the buyer and preserves the author');
+ assert.deepEqual(await page.locator('.shopping-foot button').evaluateAll(buttons=>buttons.map(b=>b.id)),['openAddProduct'],'guest footer only offers Add');
+ assert.equal(await page.getByRole('button',{name:/Ustawienia listy|Udostępnij|Archiwum|Zamknij listę/}).count(),0);
+ assert.equal((await api('owner-read')).rows.find(row=>row.text==='Winogrona').authorName,'Zosia','author data remains available after buying and restoring');
  assert.deepEqual(errors,[]);
  console.log('Owner and guest sections: 3/0 → 2/1 → 1/2 → 0/3 and reverse, hidden empty headings, no zeros, equal typography and stable paper size passed. Owner data simulated; guest uses real local service/SQLite.');
 }finally{await browser.close();await service.close();}

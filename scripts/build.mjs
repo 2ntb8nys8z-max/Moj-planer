@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.05.33.452-integration';
-const PREVIEW_VERSION='2026.12.05.33.452-test';
+const APP_VERSION='2026.12.05.33.453-integration';
+const PREVIEW_VERSION='2026.12.05.33.453-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -52,7 +52,7 @@ function inlineShoppingInk(html,guest=false){
   const block=/(\/\/ BEGIN SHOPPING INK\n)[\s\S]*?(\/\/ END SHOPPING INK)/;
   if(!block.test(html))throw Error('Missing shopping ink block');
   let ink=fs.readFileSync('shopping-ink.js','utf8');
-  if(guest){const a=ink.indexOf('// Put product options'),b=ink.indexOf('function shoppingAuthorNote',a);if(a<0||b<a)throw Error('Missing legacy shopping menu');ink=ink.slice(0,a)+ink.slice(b);}
+  if(guest){const a=ink.indexOf('// Put product options');if(a<0)throw Error('Missing legacy shopping menu');ink=ink.slice(0,a);}
   return html.replace(block,(_,start,end)=>start+ink+end);
 }
 let canonical=inlineShoppingInk(inlineAttribution(fs.readFileSync('index.html','utf8'),'OWNER')).replace(/(\/\/ BEGIN SHOPPING ACCESS PANEL\n)[\s\S]*?(\/\/ END SHOPPING ACCESS PANEL)/,(_,a,b)=>a+fs.readFileSync('shopping-access.js','utf8')+b);

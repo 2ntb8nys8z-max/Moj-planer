@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.452</title>
+<title>Mój Planer — test integracji 33.453</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -248,7 +248,7 @@ body.okti-weather-open{overflow:hidden}
 </style></head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.452</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.452</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.05.33.452-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.453</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.453</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.05.33.453-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -361,7 +361,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.05.33.452-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.05.33.453-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -2301,7 +2301,6 @@ function closeShoppingSummary(force=false){
 const ShoppingAttribution=(()=>{
   // The shopping service currently reserves this nickname for the list owner.
   const ownerName='Robert';
-  const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('pl',{granularity:'grapheme'}) : null;
   const clean=value=>typeof value==='string' ? value.trim().normalize('NFC') : '';
   const key=name=>name.normalize('NFKC').toUpperCase().toLowerCase();
 
@@ -2309,45 +2308,17 @@ const ShoppingAttribution=(()=>{
     return row.done ? clean(row.by) || clean(row.buyer) || clean(fallbackName) : '';
   }
 
-  function authorMarks(members=[],rows=[]){
-    const names=new Map();
-    function include(value){
-      const name=clean(value);
-      if(name && !names.has(key(name)))names.set(key(name),name);
-    }
-    include(ownerName);
-    for(const member of members)include(typeof member==='string' ? member : member?.nick);
+  function guestProducts(rows=[]){
+    const products=[];
     for(const row of rows){
-      include(row.authorName);
-      include(row.by || row.buyer);
-    }
-
-    // Only the two neighbouring names in sorted order can share the longest prefix.
-    const sorted=[...names.keys()].sort(),marks=new Map();
-    for(const [index,nameKey] of sorted.entries()){
-      const name=names.get(nameKey);
-      const letters=segmenter ? Array.from(segmenter.segment(name),part=>part.segment) : Array.from(name);
-      let mark='';
-      for(const letter of letters){
-        mark+=letter;
-        const prefix=key(mark);
-        if(mark.trimEnd()===mark && !sorted[index-1]?.startsWith(prefix) && !sorted[index+1]?.startsWith(prefix))break;
-      }
-      marks.set(nameKey,mark);
-    }
-
-    return row=>{
-      const name=clean(row.authorName),savedMark=clean(row.authorMark);
+      const name=clean(row.authorName);
       const guest=row.authorRole==='guest' || !!row.guestKey || !!row.addedId || typeof row.canDelete==='boolean';
-      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))return '';
-      if(!name)return savedMark;
-      // Older invitations allowed identical nicknames. Only the server knows their join order.
-      const numbered=savedMark.match(/^(.*) ([1-9]\d*)$/u);
-      if(numbered && key(numbered[1])===key(name))return savedMark;
-      return marks.get(key(name)) || savedMark;
-    };
+      if(row.authorRole==='owner' || (!guest && (!name || key(name)===key(ownerName))))continue;
+      products.push({text:row.text,authorName:name || clean(row.authorMark) || 'Nieznany uczestnik'});
+    }
+    return products;
   }
-  return {authorMarks,buyerName};
+  return {guestProducts,buyerName};
 })();
 
 // END OWNER ATTRIBUTION SCRIPT
@@ -2420,12 +2391,6 @@ const shoppingRowOptions=(()=>{
   }
   return {attach,close};
 })();
-function shoppingAuthorNote(mark,name=mark){
-  const note=document.createElement('sup');
-  note.className='shopping-author';note.textContent='('+mark+')';
-  note.title='Produkt dopisuje '+name;note.setAttribute('aria-label',note.title);
-  return note;
-}
 // END SHOPPING INK
 function instantShopping(state=shoppingSummary){
   return !!(shoppingOwner&&state&&!state.keepStaged&&!state.range.from&&!state.range.to);
@@ -2496,9 +2461,8 @@ function shoppingBuyerNote(buyer){
   note.title='Osoba kupująca: '+buyer;note.setAttribute('aria-label',note.title);
   return note;
 }
-function decorateShoppingRow(row,name,group,mark){
+function decorateShoppingRow(row,name,group){
   row.dataset.guestKey=group.guestKey||'';
-  if(mark)name.append(shoppingAuthorNote(mark,group.authorName||mark));
   if(!shoppingOwner || !shoppingCreated || !instantShopping())return;
   shoppingRowOptions.attach(row,group.text,async()=>{
     try{
@@ -2512,7 +2476,6 @@ function renderShoppingSummary(){
   shoppingOwnerButtons();
   const state=shoppingSummary,box=$('shoppingSummaryRows'),purchasedBox=$('shoppingSummaryPurchased');box.replaceChildren();purchasedBox.replaceChildren();$('shoppingSummaryMeta').textContent=(state.range.from||state.range.to?state.range.label+' · ':'')+state.groups.length+' pozycji z '+state.sources.length+' list';
   const purchased=collectShoppingSummary(shoppingRecords(),state.filter,today(),true).groups;
-  const authorMark=ShoppingAttribution.authorMarks(legacyShoppingActive?shoppingAccessPeople():[],[...state.groups,...purchased]);
   if(!state.groups.length)box.append(entryParagraph('Nie ma niekupionych produktów w tym zakresie.','entry-empty'));
   for(const group of state.groups){
     const row=document.createElement('div'),label=document.createElement('label');
@@ -2520,7 +2483,7 @@ function renderShoppingSummary(){
     row.style.setProperty('--shopping-row',box.children.length);
     const [name,qty]=shoppingProductLabel(group.text);
     label.append(shoppingCheck(group,row,false),name,qty);row.append(label);
-    decorateShoppingRow(row,name,group,authorMark(group));box.append(row);
+    decorateShoppingRow(row,name,group);box.append(row);
   }
   for(const group of purchased){
     const row=document.createElement('div'),label=document.createElement('label'),[name,qty]=shoppingProductLabel(group.text);
@@ -2529,7 +2492,7 @@ function renderShoppingSummary(){
     let container=row;
     if(instantShopping()){label.append(shoppingCheck(group,row,true));row.append(label);container=label}
     container.append(name);
-    decorateShoppingRow(row,name,group,authorMark(group));
+    decorateShoppingRow(row,name,group);
     if(buyer){
       row.classList.add('has-buyer');
       if(qty.textContent)name.append(' ',qty);
@@ -3934,7 +3897,6 @@ function setupShoppingCards() {
       if(card.items.some(item=>!item.authorName))refreshCard(card,here);
     }else message.textContent=card.share?'Zaproszenie wymaga dokończenia.':'Kartka zapisana na tym urządzeniu.';
     const update = change => commit(() => changeProduct(card.id,change));
-    const authorMark=ShoppingAttribution.authorMarks(card.share?.members||[],card.items);
     for (const bought of [false,true]) {
       const items = card.items.filter(item => item.done === bought);
       if (bought && items.length) content.append(element('h3','Kupione'));
@@ -3948,8 +3910,6 @@ function setupShoppingCards() {
         };
         const name=element('span');
         name.append(element(bought ? 's' : 'span',item.text));
-        const mark=authorMark(item);
-        if(mark)name.append(shoppingAuthorNote(mark,item.authorName||mark));
         label.append(check,name);
         const buyer=ShoppingAttribution.buyerName(item,card.share?.ready?'':'Robert');
         if(buyer)label.append(shoppingBuyerNote(buyer));
@@ -4038,7 +3998,7 @@ function openOwnerPaper(initialId='private'){
   frame.title='Kartki zakupów';
   frame.dataset.initialId=initialId;
   dialog.dataset.listId=initialId;
-  frame.src='shopping-owner.html?v=452';
+  frame.src='shopping-owner.html?v=453';
   dialog.replaceChildren(frame);
   dialog.showModal();
   const dock=document.querySelector('.phone-bottom-bar');
@@ -5405,10 +5365,25 @@ function initializePhoneSkin(){
    }else openSettingsView('general');
  }
  phoneSettingsPanel={
-   openList:({canArchive,onArchive,onCloseList,anchor})=>{
+   openList:({canArchive,onArchive,onCloseList,anchor,products})=>{
      if(settingsModal.open)closeSettings(true);
      const show=callback=>{closeSettings(true);if(anchor.isConnected)callback();};
-     listOptions.replaceChildren(entryButton('Archiwum',()=>show(onArchive),'secondary'));
+     listOptions.replaceChildren();
+     if(products){
+       const section=document.createElement('section');section.className='shopping-added-products';
+       const heading=document.createElement('h3');heading.textContent='Produkty dodane przez uczestników';section.append(heading);
+       if(!products.length){const empty=document.createElement('p');empty.textContent='Uczestnicy nie dodali produktów.';section.append(empty);}
+       else{
+         const entries=document.createElement('ul');
+         for(const product of products){
+           const row=document.createElement('li'),name=document.createElement('strong'),author=document.createElement('span');
+           name.textContent=product.text;author.textContent='Dodane przez: '+product.authorName;row.append(name,author);entries.append(row);
+         }
+         section.append(entries);
+       }
+       listOptions.append(section);
+     }
+     listOptions.append(entryButton('Archiwum',()=>show(onArchive),'secondary'));
      if(canArchive)listOptions.append(entryButton('Zamknij listę',()=>show(onCloseList),'secondary'));
      openSettingsView('list');settingsFocus=anchor;
    },
@@ -7955,7 +7930,6 @@ button.shopping-item-trash[hidden]{display:none}
 
 #shoppingModal .shopping-has-options .shopping-item-options{left:48px}
 #shoppingModal .shopping-has-options .shopping-item-trash{background:#f3eddf}
-#shoppingModal .shopping-author{display:inline-block;margin-left:.35em;vertical-align:super;color:#9d343b;font:.67em/1 'Okti Kalam',cursive;text-decoration:none}
 .shopping-product-name{min-width:0;width:100%;max-width:180px;overflow-wrap:anywhere}
 .shopping-product-quantity{min-width:0;margin:0;text-align:right;color:#244f79;font-size:18px;line-height:22px;overflow-wrap:anywhere}
 #shoppingModal .shopping-purchased-section{position:relative;display:block;flex:none;min-width:0;padding-top:7px}
@@ -8126,6 +8100,12 @@ button.shopping-item-trash[hidden]{display:none}
 #ownerPaperDialog[open]>.phone-bottom-bar{grid-row:2;position:relative;inset:auto;align-self:end}
 #phoneSettingsModal .shopping-list-options{display:grid;gap:6px}
 #phoneSettingsModal .shopping-list-options button{text-align:start;min-height:44px}
+#phoneSettingsModal .shopping-added-products{padding:0 0 10px;margin-bottom:4px;border-bottom:1px solid #56748b38;overflow-wrap:anywhere}
+#phoneSettingsModal .shopping-added-products h3{margin:0 0 9px;font:650 .9375rem/1.35 var(--okti-font),system-ui}
+#phoneSettingsModal .shopping-added-products ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+#phoneSettingsModal .shopping-added-products li{display:grid;gap:2px}
+#phoneSettingsModal .shopping-added-products strong{font-weight:600}
+#phoneSettingsModal .shopping-added-products span,#phoneSettingsModal .shopping-added-products p{margin:0;font-size:.875rem;line-height:1.4;color:#405666}
 @media(max-height:500px){#phoneSettingsModal[open]{padding-bottom:80px}#phoneSettingsModal .phone-settings-sheet{max-height:calc(100dvh - 92px)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#phoneSettingsModal .phone-settings-sheet,.phone-bottom-bar{background:#edf3f7}}
 
