@@ -103,5 +103,22 @@ try{
  assert.equal(composer.classList.contains('hidden'),false);assert.equal(input.value,'Zrób listę zakupów:\nMleko\nChleb');assert.match(get('oktiTextStatus').textContent,/Test offline/);
  get('oktiTextComposer').querySelector('.close-x').click();await openComposer();assert.match(input.value,/Mleko/);
  get('oktiTextComposer').querySelector('.close-x').click();run('plannerApiRequest=originalRequest');
+ // The same composer retains real user and assistant turns and sends context on the next typed request.
+ begin();await openComposer();
+ const chat=(reply)=>({kind:'command',intent:'continue',action:'continue',reply,operations:[],focus:'',ambiguity:null,uiAction:null});
+ model=chat('Mogę pomóc przygotować listę. Co masz kupić?');
+ input.value='Pomożesz mi zrobić listę?';await form.onsubmit(new w.Event('submit'));
+ const log=get('oktiTextLog');
+ assert.equal(composer.classList.contains('hidden'),false);
+ assert.match(log.textContent,/TyPomożesz.*OktiMogę pomóc/s);
+ assert.equal(get('oktiDecision').hidden,true,'Plain answers stay in the message window');
+ model=chat('Rozumiem, chodzi o mleko i chleb.');
+ input.value='Mleko i chleb.';await form.onsubmit(new w.Event('submit'));
+ assert.ok(lastPayload.dialogue.some(m=>m.role==='user'&&m.content==='Pomożesz mi zrobić listę?'));
+ assert.ok(lastPayload.dialogue.some(m=>m.role==='assistant'&&m.content.includes('Co masz kupić?')));
+ assert.match(log.textContent,/Mleko i chleb.*Rozumiem/s);
+ get('oktiTextComposer').querySelector('.close-x').click();await openComposer();
+ assert.match(log.textContent,/Pomożesz mi zrobić listę/,'Reopening the same page retains the visible chat');
+ get('oktiTextComposer').querySelector('.close-x').click();
  console.log('Communication UI: real normalized audio → Worker → two exact hour buttons → next request → durable save; PL/EN, AM/PM including midnight/noon, minutes, arbitrary manual wheels, date and 3-option answers, hidden transcript/internal history, voice handoff, stale/closed decisions, offline retry and source freshness passed (external providers mocked).');
 }finally{dom.window.close();globalThis.fetch=savedFetch}
