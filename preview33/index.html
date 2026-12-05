@@ -245,7 +245,23 @@ body.okti-weather-open{overflow:hidden}
 .phone-layout .app > #taskBoardDialog[open]{z-index:1;background:#faf6e9}
 .phone-layout .app > #taskBoardDialog iframe{height:calc(100% - var(--board-nav-space,0px))}
 
-</style></head>
+</style>
+<style id="oktiTextComposerStyles">
+#oktiTextComposer:not(.hidden){position:fixed;inset:auto 0 auto;top:var(--okti-text-top,0px);height:var(--okti-text-height,100dvh);z-index:980;display:grid;place-items:center;padding:12px;background:#1f303959}
+#oktiTextComposer .action-card{width:min(100%,480px);max-height:100%;margin:0;overflow:auto;overscroll-behavior:contain;border:1px solid #aaced6;border-radius:20px;background:#f8feff;color:#203a46;padding:16px;box-shadow:0 12px 40px #17354335}
+#oktiTextForm header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 5px}
+#oktiTextForm h2{margin:0;font-size:clamp(20px,5vw,25px)}
+#oktiTextForm .close-x{position:static;min-width:44px;min-height:44px;font-size:23px}
+#oktiTextForm .okti-text-label{display:block;color:#3c5962;margin:0 0 7px;font-size:14px}
+#oktiTextInput{display:block;box-sizing:border-box;width:100%;min-height:66px;max-height:34vh;font-size:16px;padding:11px;resize:vertical;border:1px solid #91b9c3;border-radius:11px;background:white;color:#203a46}
+#oktiTextStatus{margin:8px 0;color:#3c5962}
+#oktiTextStatus:empty{display:none}
+#oktiTextForm footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+#oktiTextForm footer button{min-height:44px}
+#oktiTextForm .okti-text-manual{padding:7px 0;background:none;color:#285d6a;text-decoration:underline;border:0;text-underline-offset:3px}
+#oktiTextForm button:focus-visible,#oktiTextInput:focus-visible{outline:2px solid #176a7d;outline-offset:2px}
+</style>
+</head>
 <body>
 <div class="app">
 <h1>Mój Planer — test 33.458</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.458</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.05.33.458-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
@@ -7002,10 +7018,52 @@ function octiManualAction(){
  const context=octiCurrentContext();
  if(context==='event'){const panel=$('eventConversationPanel'),keyboard=$('eventConversationKeyboard'),form=$('eventTextForm');panel.classList.remove('hidden');$('eventConversationToggle').classList.add('hidden');if(!form.classList.contains('is-typing'))keyboard.click();else $('eventTextInput').focus();return;}
  if(context==='idea'){$('entryManual').click();return;}
- if(!$('ideasView').classList.contains('hidden')){
-  octiNewManualNote();return;
- }
+ if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+ openOktiTextComposer();
+}
+function openOktiManualEvent(){
  $('manualCard').classList.remove('hidden');$('date').value=iso(selected);$('manualCard').scrollIntoView({block:'nearest'});$('title').focus();
+}
+function openOktiTextComposer(){
+ let modal=$('oktiTextComposer');
+ if(!modal){
+  modal=document.createElement('div');modal.id='oktiTextComposer';modal.className='modal-backdrop hidden';
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','oktiTextTitle');
+  modal.innerHTML='<section class="action-card"><form id="oktiTextForm"><header><h2 id="oktiTextTitle">Napisz do Okti</h2><button type="button" class="close-x" aria-label="Zamknij pisanie do Okti">×</button></header><label class="okti-text-label" for="oktiTextInput">Wpisz polecenie albo wklej tekst</label><textarea id="oktiTextInput" rows="4" maxlength="4000" placeholder="Np. Zrób listę zakupów: mleko, chleb, jajka"></textarea><p id="oktiTextStatus" role="status"></p><footer><button type="button" class="okti-text-manual">Dodaj wydarzenie ręcznie</button><button type="submit" class="primary">Wyślij</button></footer></form></section>';
+  document.body.append(modal);
+  const input=$('oktiTextInput'),form=$('oktiTextForm'),status=$('oktiTextStatus'),send=form.querySelector('[type=submit]'),dismiss=form.querySelector('.close-x'),manual=form.querySelector('.okti-text-manual');
+  let sending=false;
+  const refresh=()=>{send.disabled=sending||!input.value.trim();};
+  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(restoreFocus)document.querySelector('.octi-dock[data-channel=main] .menu-toggle')?.focus({preventScroll:true});};
+  const close=()=>{if(!sending)hide();};
+  const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
+  window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
+  dismiss.onclick=close;
+  manual.onclick=()=>{if(!sending){hide(false);if(!$('ideasView').classList.contains('hidden'))octiNewManualNote();else openOktiManualEvent();}};
+  input.addEventListener('input',refresh);
+  modal.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}
+   if(event.key==='Tab'){const controls=[dismiss,input,manual,send].filter(el=>!el.disabled),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+  });
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   const text=input.value.trim();if(sending||!text||text.length>4000||voiceDialogues.main?.busy)return;
+   sending=true;input.readOnly=true;dismiss.disabled=manual.disabled=true;refresh();status.textContent='Okti przetwarza tekst…';
+   try{
+    const session=beginVoiceDialogue('main',null,pendingVoiceItem||null);
+    const result=await requestVoiceDialogue(session,text);
+    if(result){hide(false);await applyVoiceDialogueResult(session,result);}
+    else if(!$('mainClarification')&&!window.OktiCommunication?.getState()){
+     status.textContent='Nie udało się przetworzyć tekstu. Spróbuj ponownie.';return;
+    }else hide(false);
+    input.value='';status.textContent='';
+   }catch(error){modal.classList.remove('hidden');status.textContent=error.message||'Nie udało się wysłać tekstu. Spróbuj ponownie.';input.focus();}
+   finally{sending=false;input.readOnly=false;dismiss.disabled=manual.disabled=false;refresh();}
+  };
+  refresh();
+ }
+ modal.querySelector('.okti-text-manual').textContent=$('ideasView').classList.contains('hidden')?'Dodaj wydarzenie ręcznie':'Zapisz notatkę ręcznie';
+ modal.classList.remove('hidden');$('oktiTextInput').focus({preventScroll:true});
 }
 function octiNewManualNote(){
  let modal=$('octiManualNote');
@@ -7343,7 +7401,7 @@ function initializeOctiDocks(){
   const toggle=root.querySelector('.menu-toggle'),extras=root.querySelector('.extras'),menu=root.querySelector('.menu-actions');menu.id='octi-menu-'+channel;toggle.setAttribute('aria-controls',menu.id);
   let updateMenuBuds=()=>{};function setMenu(open){if(extras.classList.contains('expanded')===open)return;extras.classList.toggle('expanded',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Zwiń dodatkowe działania':'Dodatkowe działania');for(const button of menu.querySelectorAll('button'))button.disabled=!open;updateMenuBuds(open);}
   toggle.onclick=()=>setMenu(!extras.classList.contains('expanded'));
-  const extraActions=[['keyboard','Edytuj ręcznie'],['recorder','Nagraj notatkę głosową'],['camera','Zrób zdjęcie']];if(channel==='event')extraActions.push(['people','Dodaj osoby']);
+  const extraActions=[['keyboard',channel==='main'?'Napisz do Okti':'Edytuj ręcznie'],['recorder','Nagraj notatkę głosową'],['camera','Zrób zdjęcie']];if(channel==='event')extraActions.push(['people','Dodaj osoby']);
   for(const [kind,label] of extraActions){const button=document.createElement('button');button.type='button';button.className='extra '+kind;button.disabled=true;button.setAttribute('aria-label',label);button.innerHTML=icons[kind];button.onclick=()=>{setMenu(false);if(kind==='keyboard')octiManualAction();else if(kind==='people')openEventPeoplePicker();else octiMediaAction(kind==='camera'?'photo':'audio')};menu.append(button);}
   updateMenuBuds=octiMenuBuds(root,toggle,stage,menu,motion,channel);
   root.querySelector('.dismiss').remove();
