@@ -45,7 +45,11 @@ async function guest(actor,nick){
 }
 async function finale(page){
  await page.locator('.shopping-finale canvas').waitFor({state:'visible'});
+ assert.equal(await page.locator('.shopping-finale-slash').textContent(),'/');
+ assert.equal(await page.locator('.shopping-finale-denominator').textContent(),'7');
  await page.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.tagName),'HEADER');
+ const b=await page.locator('.shopping-finale-stamp').boundingBox();assert.ok(b.y<360 && b.y+b.height<500,JSON.stringify(b));
  assert.deepEqual(await page.evaluate(()=>window.finaleNumbers),['1','2','3','4','5','6','7']);
 }
 try{
@@ -82,7 +86,7 @@ try{
  await b.bringToFront();await opened(b);await finale(b);
  const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=451'));
  assert.equal(firstPop.status,200);assert.equal(firstPop.headers.get('Content-Type'),'audio/wav');
- const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=451'));
+ const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=455'));
  assert.equal(firstStamp.status,200);assert.equal(firstStamp.headers.get('Content-Type'),'image/png');
  const ownerPage=await routed({reducedMotion:'reduce'});
  await ownerPage.goto(planner+'/Moj-planer/');await permissions.dismissInitialPermissions(ownerPage);
@@ -90,6 +94,7 @@ try{
  const paper=ownerPage.frameLocator('#ownerPaperDialog iframe');
  await paper.getByRole('checkbox',{name:'Chleb'}).check();
  await paper.locator('.shopping-finale-stamp').waitFor({state:'visible'});
+ assert.equal(await paper.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.tagName),'HEADER');
  assert.equal(await paper.locator('.shopping-finale').count(),0,'reduced motion presents the stamp only');
  await paper.getByRole('checkbox',{name:'Chleb'}).uncheck();
  await paper.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
