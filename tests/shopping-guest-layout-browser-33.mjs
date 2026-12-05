@@ -70,7 +70,7 @@ try{
  assert.equal(await page.getByText('Do ekranu początkowego',{exact:true}).isVisible(),true);
  await page.getByRole('button',{name:'Gotowe'}).tap();
  assert.equal(await page.locator('#shoppingInstallGuide').isVisible(),false);
- const videoAsset='/shopping-install-guide-iphone-v1.mp4';
+ const videoAsset='/shopping-install-guide-iphone-v2.mp4';
  const getMedia=async (range,method='GET')=>service.fetch(new Request(origin+videoAsset,{method,headers:range?{Range:range}:{}}));
  const first=await getMedia('bytes=0-31');
  assert.equal(first.status,206);

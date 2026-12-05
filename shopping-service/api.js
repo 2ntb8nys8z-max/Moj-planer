@@ -187,7 +187,9 @@ export default {async fetch(request,env){
     headers['Content-Security-Policy']="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     return new Response(request.method==='HEAD'?null:guestPage,{headers});
   }
-  const asset=Object.hasOwn(assets,url.pathname)?assets[url.pathname]:null;
+  // A guest with the prior page already open can still use the guide.
+  const key=url.pathname==='/shopping-install-guide-iphone-v1.mp4'?'/shopping-install-guide-iphone-v2.mp4':url.pathname;
+  const asset=Object.hasOwn(assets,key)?assets[key]:null;
   if(!asset)return new Response(null,{status:404,headers});
   const assetHeaders={...headers,'Content-Type':asset.type,'Cache-Control':'public,max-age=86400'};
   if(asset.type==='video/mp4'){

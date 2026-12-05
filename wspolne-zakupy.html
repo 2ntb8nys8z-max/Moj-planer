@@ -1713,7 +1713,7 @@ installButton.onclick=()=>{
  filmGuide.showModal();document.documentElement.style.overflow='hidden';
  requestAnimationFrame(()=>filmGuide.classList.add('is-open'));
  if(!movieReduced.matches&&filmCard.animate){filmMotion=filmCard.animate([fromButton(filmOrigin),expanded],{duration:380,easing:'cubic-bezier(.19,.8,.24,1)'});}
- if(!installMovie.getAttribute('src'))installMovie.src='shopping-install-guide-iphone-v1.mp4';
+ if(!installMovie.getAttribute('src'))installMovie.src='shopping-install-guide-iphone-v2.mp4';
  if(installMovie.ended)installMovie.currentTime=0;
  if(!movieReduced.matches)runMovie();
 };
