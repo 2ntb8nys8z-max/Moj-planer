@@ -89,6 +89,8 @@ try{
  assert.equal(await film.evaluate(el=>el.playsInline&&el.muted),true);
  await page.waitForFunction(()=>document.querySelector('#installMovie').videoWidth>0);
  const movieCard=await page.locator('#movieCard').boundingBox();
+ const frame=await page.locator('#movieCard').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderWidth,shadow:getComputedStyle(el).boxShadow}));
+ assert.deepEqual(frame,{bg:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'},'film and controls do not sit inside a solid frame');
  assert.ok(movieCard.y>=0&&movieCard.y+movieCard.height<844&&movieCard.height>520,'video card is large and fits the phone viewport');
  await page.getByRole('button',{name:'Instrukcja tekstowa'}).tap();
  await page.locator('#shoppingInstallGuide').waitFor({state:'visible'});
