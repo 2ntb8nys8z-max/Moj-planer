@@ -19,6 +19,15 @@ async function check(scope,pending,bought){
   assert.equal(await scope.locator('#pendingCount').evaluate(el=>getComputedStyle(el).font===getComputedStyle(el.parentElement).font),true,'counts use the handwritten heading font');
  }
 }
+async function typography(scope,selectors){
+ return scope.locator(selectors.join(',')).evaluateAll((nodes,order)=>order.map(selector=>{
+  const style=getComputedStyle(nodes.find(node=>node.matches(selector)));
+  return [style.fontFamily,style.fontSize,style.fontWeight,style.fontStyle,style.lineHeight];
+ }),selectors);
+}
+const commonType=['#pendingHeading > span','#pendingCount','.note-count > span','.note-first'];
+const ownerType=['#title','#rows .name','#sheet #add',...commonType];
+const guestType=['#listTitle','#pending .item-name','#openAddProduct > span',...commonType];
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -39,6 +48,14 @@ try{
  },names);
  const frame=await(await page.locator('#ownerPaperDialog iframe').elementHandle()).contentFrame();
  await frame.waitForFunction(()=>window.frameElement.dataset.paperReady!==undefined&&!motion.length);
+ const ownerTypography=[];
+ await frame.evaluate(()=>document.fonts.ready);
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const guestWidth=await frame.evaluate(()=>innerWidth);
+  ownerTypography.push([guestWidth,await typography(frame,ownerType)]);
+ }
+ await page.setViewportSize({width:390,height:844});
  const before=await frame.locator('#sheet').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
  await check(frame,3,0);
  const ownerRow=(section,text)=>frame.locator('#'+section+' .row').filter({hasText:text});
@@ -61,7 +78,13 @@ try{
  }
  await checkOwnerMarks('rows');
  assert.equal(await frame.locator('#rows .buyer').count(),0);
- for(let i=0;i<3;i++){await frame.getByRole('checkbox',{name:names[i],exact:true}).check();await frame.waitForFunction(()=>!busy);await check(frame,2-i,i+1);}
+ let ownerPurchasedType;
+ for(let i=0;i<3;i++){
+  await frame.getByRole('checkbox',{name:names[i],exact:true}).check();
+  await frame.waitForFunction(()=>!busy);await check(frame,2-i,i+1);
+  if(i===0)ownerPurchasedType=await typography(frame,['#boughtLabel > span','#count','#bought .buyer']);
+ }
+
  await checkOwnerMarks('bought');
  assert.deepEqual(await frame.locator('#bought .buyer').allTextContents(),['Robert','Robert','Robert']);
  assert.equal(await frame.locator('#bought .buyer .shopping-buyer-cart[aria-hidden=true]').count(),3);
@@ -73,6 +96,11 @@ try{
  await page.goto(guest+'/#'+new URLSearchParams({lista:id,zaproszenie:invite}));
  await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
  await check(page,3,0);
+ for(const [width,styles] of ownerTypography){
+  await page.setViewportSize({width,height:844});
+  assert.deepEqual(await typography(page,guestType),styles,'owner and guest typography at '+width+'px');
+ }
+ await page.setViewportSize({width:390,height:844});
  const guestSize=await page.locator('main').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
  for(let i=0;i<3;i++){await page.locator('#pending .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,2-i,i+1);}
  for(let i=0;i<3;i++){await page.locator('#bought .item').filter({hasText:names[i]}).click({position:{x:12,y:18}});await page.waitForFunction(()=>!busy);await check(page,i+1,2-i);}
@@ -90,6 +118,9 @@ try{
  await page.evaluate(()=>refresh());
  assert.equal(await page.locator('#bought .shopping-author').count(),0);
  assert.deepEqual(await page.locator('#bought .item em').allTextContents(),['Robert']);
+ assert.deepEqual(await typography(page,['summary > span:not(.fold-marker)','#count','#bought .item em']),ownerPurchasedType,
+  'owner and guest purchased heading, count and buyer typography agree');
+
  assert.equal(await page.locator('#bought em .shopping-buyer-cart[aria-hidden=true]').count(),1);
  await api('edit',{change:{type:'mark',id:key,done:false}});
  await page.evaluate(()=>refresh());
