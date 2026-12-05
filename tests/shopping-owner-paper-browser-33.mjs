@@ -396,6 +396,10 @@ try{
   await page.setViewportSize({width:390,height:650});
   assert.ok(await visibleBought()<mixedVisible,'shorter viewport shows fewer bought rows');
   await page.setViewportSize({width:390,height:844});
+  await paper.waitForFunction(expected=>{
+    const view=document.getElementById('paperContent').getBoundingClientRect();
+    return [...document.querySelectorAll('#bought .row')].filter(row=>{const r=row.getBoundingClientRect();return r.height>0&&r.top>=view.top&&r.bottom<=view.bottom;}).length===expected;
+  },mixedVisible);
   assert.equal(await visibleBought(),mixedVisible);
   await paper.locator('#boughtLabel').click();
   await paper.locator('#rows').getByRole('checkbox',{name:'Produkt 1',exact:true}).click();
@@ -501,7 +505,7 @@ try{
   assert.equal(await paper.locator('#bought .row').count(),boughtBefore);
   const halfWidth=page.viewportSize().width/2;
   await swipeList(1,[halfWidth-15],{interval:500});
-  assert.match(await paper.locator('#notice.on').textContent(),/ponad pół szerokości ekranu/);
+  assert.equal(await paper.locator('#notice.on').count(),0,'a short swipe does not show the removed instruction');
   assert.equal(await title.textContent(),privateTitle);
   for(const direction of [-1,1]){
     for(const moves of [[35],[halfWidth-1],[halfWidth],[halfWidth+18,halfWidth-1]]){
