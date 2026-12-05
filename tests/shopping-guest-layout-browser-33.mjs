@@ -92,7 +92,7 @@ try{
  assert.equal(await note.evaluate(el=>el.offsetHeight),noteHeight,'restoring an attendee preserves note height');
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
-  const metrics=await names.evaluateAll(rows=>rows.map(el=>{const s=getComputedStyle(el);return {whiteSpace:s.whiteSpace,overflow:s.overflowX,ellipsis:s.textOverflow,clipped:el.scrollWidth>el.clientWidth,full:el.title===el.textContent,height:el.offsetHeight,line:parseFloat(s.lineHeight)+parseFloat(s.paddingTop)+parseFloat(s.paddingBottom)+parseFloat(s.borderBottomWidth)};}));
+  const metrics=await names.evaluateAll(rows=>rows.map(el=>{const inner=el.querySelector('.guest-self-nick span')||el,s=getComputedStyle(el),t=getComputedStyle(inner);return {whiteSpace:t.whiteSpace,overflow:t.overflowX,ellipsis:t.textOverflow,clipped:inner.scrollWidth>inner.clientWidth,full:el.title===el.textContent,height:el.offsetHeight,line:parseFloat(s.lineHeight)+parseFloat(s.paddingTop)+parseFloat(s.paddingBottom)+parseFloat(s.borderBottomWidth)};}));
   assert.ok(metrics.every(m=>m.whiteSpace==='nowrap'&&m.overflow==='hidden'&&m.ellipsis==='ellipsis'&&m.clipped&&m.full),JSON.stringify(metrics));
   assert.ok(metrics.every(m=>Math.abs(m.height-m.line)<=1),'each name occupies exactly one text line, plus padding and border');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -113,6 +113,49 @@ try{
  assert.equal(await add.evaluate(button=>button===document.activeElement),true);
  assert.equal(await add.locator('span').evaluate(label=>getComputedStyle(label).textDecorationLine),'underline',
   'keyboard focus is still visible');
+
+ // The guest can only edit their own nick, with the same automatic folding as the owner.
+ await page.waitForFunction(()=>document.querySelector('.people-note').dataset.open==='false');
+ await page.locator('#people').tap();
+ await page.locator('.guest-self-nick').waitFor({state:'visible'});
+ assert.equal(await page.locator('.guest-self-nick').count(),1);
+ assert.ok(await page.locator('.guest-note-owner').isVisible());
+ await page.waitForFunction(()=>document.querySelector('.people-note').dataset.open==='false',{},{timeout:4200});
+ await page.locator('#people').tap();
+ await page.getByRole('button',{name:'Zmień mój nick: '+longName}).tap();
+ const nickInput=page.getByRole('textbox',{name:'Twój nick'});
+ assert.equal(await nickInput.evaluate(el=>el.value),longName);
+ await page.waitForFunction(()=>document.querySelector('.people-note').dataset.open==='true'&&!!document.querySelector('.guest-nick-edit'));
+ // Let the idle delay pass; an active editor must remain open.
+ await new Promise(resolve=>setTimeout(resolve,2700));
+ assert.ok(await nickInput.isVisible());
+ await nickInput.fill(other);
+ await page.getByRole('button',{name:'Zapisz nick'}).tap();
+ await page.getByText('Ten nick jest już zajęty.',{exact:false}).waitFor();
+ assert.ok(await nickInput.isVisible());
+ await nickInput.fill('Ala');
+ await page.getByRole('button',{name:'Zapisz nick'}).tap();
+ await page.getByRole('button',{name:'Zmień mój nick: Ala'}).waitFor();
+ assert.equal(await page.locator('.note-first').textContent(),'Ala (Ty)');
+ const later=await api('read',{actor},null);
+ assert.equal(later.selfNick,'Ala');
+ assert.equal(later.people[0].nick,'Ala');
+ assert.equal(later.rows.find(row=>row.text==='Dopisane przez gościa').authorName,'Ala');
+ const boughtKey=later.rows.find(row=>row.text==='Herbata').key;
+ const bought=await api('mark',{actor,keys:[boughtKey],done:true,revision:later.revision},null);
+ assert.ok(bought.rows.find(row=>row.key===boughtKey).canRestore);
+ const renamed=await api('rename-self',{actor,nick:'Aleksandra'},null);
+ const purchase=renamed.rows.find(row=>row.key===boughtKey);
+ assert.deepEqual([purchase.done,purchase.by,purchase.canRestore],[true,'Aleksandra',true]);
+ const ownerState=await api('owner-read');
+ assert.equal(ownerState.rows.find(row=>row.id===boughtKey).by,'Aleksandra');
+ const restored=await api('mark',{actor,keys:[boughtKey],done:false,revision:renamed.revision},null);
+ assert.equal(restored.rows.find(row=>row.key===boughtKey).done,false);
+ await api('revoke',{member:ownerState.members.find(person=>person.nick==='Aleksandra').id});
+ const revoked=await service.fetch(new Request(origin+'/shopping/rename-self',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,actor,nick:'Bez dostępu'})}));
+ assert.equal(revoked.status,403);
+ const denied=await service.fetch(new Request(origin+'/shopping/rename-self',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,actor:crypto.randomUUID(),nick:'Obcy'})}));
+ assert.equal(denied.status,403);
  assert.deepEqual(errors,[]);
- console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, one-line long names at 320/390/430px and guest addition passed.');
+ console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, narrow layout, automatic collapse, inline nickname, duplicates, ownership and guest addition passed.');
 }finally{await browser.close();await service.close();}

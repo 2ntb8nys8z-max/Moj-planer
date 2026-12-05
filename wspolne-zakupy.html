@@ -65,6 +65,16 @@ summary::-webkit-details-marker{display:none}
 #openAddProduct:focus{outline:none}
 #openAddProduct:focus-visible span{text-decoration:underline;text-underline-offset:.2em}
 @media(prefers-reduced-motion:reduce){#addProductIcon{transition:none}}
+
+.people-note .guest-self-nick{display:flex;width:100%;gap:3px;align-items:center;padding:0;text-align:left;color:inherit}
+.guest-self-nick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.guest-self-nick svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+.guest-nick-edit{display:flex;align-items:center;gap:3px;margin:0}
+.guest-nick-edit input{width:100%;flex:1;min-width:0;padding:3px 1px;border:0;border-bottom:1px solid #718a72;background:#ffffff6b;font:16px/1.2 Kalam,system-ui,sans-serif}
+.guest-nick-edit button{flex:none;padding:0 3px;min-width:24px;min-height:29px;font:700 16px/1 system-ui,sans-serif;color:#254d3d}
+.guest-note-owner{font:400 .9rem/1.17 Kalam,"Bradley Hand",cursive;margin:0 10px 4px;color:#304d44}
+.guest-nick-error{display:block;color:#852522;white-space:normal;overflow-wrap:anywhere;font:600 12px/1.28 system-ui,sans-serif;margin:3px 0}
+.guest-self-nick:focus-visible,.guest-nick-edit :focus-visible{outline:2px solid #355c4c;outline-offset:-1px}
 #status{font-size:16px}#status:empty{display:none}
 .arrival-wait main{visibility:hidden;pointer-events:none}
 .arriving main{visibility:hidden;pointer-events:none}
@@ -1241,8 +1251,89 @@ const guestRemoval=ShoppingProductRemoval.create({artwork:$('trashArtwork'),isBu
  try{await operation();}catch(error){$('status').textContent=error.message;}finally{busy=false;}
 }});
 guestRemoval.bindHold(document.querySelector('main'));
-let arriving=false;
-$('people').onclick=()=>{const note=$('noteMount').firstElementChild;ShoppingPeopleNote.setOpen(note,note.dataset.open!=='true',true);};
+let arriving=false,guestNoteTimer,guestNickEditing=false,lastGuestPeople;
+const guestNote=()=>$('noteMount').firstElementChild;
+function closeGuestNote(animate=true){
+  clearTimeout(guestNoteTimer);
+  const note=guestNote();
+  if(note.dataset.open!=='true')return;
+  if(note.querySelector('.note-unfold').contains(document.activeElement))$('people').focus({preventScroll:true});
+  ShoppingPeopleNote.setOpen(note,false,animate);
+}
+function scheduleGuestNoteClose(){
+  clearTimeout(guestNoteTimer);
+  if(!guestNickEditing)guestNoteTimer=setTimeout(()=>closeGuestNote(),2500);
+}
+$('people').onclick=()=>{
+  const note=guestNote();
+  if(guestNickEditing)return;
+  if(note.dataset.open==='true'){closeGuestNote();return;}
+  ShoppingPeopleNote.setOpen(note,true,true);
+  scheduleGuestNoteClose();
+};
+function renderGuestPeople(data){
+  lastGuestPeople=data;
+  if(guestNickEditing)return;
+  const note=guestNote(),self=typeof data.selfNick==='string'?data.selfNick:null;
+  const ownFirst=note.querySelector('.note-first');
+  ownFirst.textContent=self?self+' (Ty)': 'Robert';
+  ownFirst.title=ownFirst.textContent;
+  ShoppingPeopleNote.render(note,{id,members:data.people||[],manageable:false,waiting:false});
+  let ownerLine=note.querySelector('.guest-note-owner');
+  if(!self){ownerLine?.remove();return;}
+  if(!ownerLine){
+    ownerLine=document.createElement('p');ownerLine.className='guest-note-owner';
+    ownerLine.textContent='Robert · właściciel';
+    note.querySelector('.note-names').before(ownerLine);
+  }
+  if(person.nick!==self){
+    person.nick=self;
+    try{localStorage.setItem(store,JSON.stringify(person))}catch{}
+  }
+  const guestIndex=(data.people||[]).filter(member=>member.nick).findIndex(member=>!member.revoked&&member.nick===self);
+  const names=note.querySelector('.note-names'),row=names.children[guestIndex];
+  if(!row)return;
+  const edit=document.createElement('button'),label=document.createElement('span');
+  edit.className='guest-self-nick';edit.type='button';edit.setAttribute('aria-label','Zmień mój nick: '+self);
+  label.textContent=self;
+  edit.append(label);
+  const pencil=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const line=document.createElementNS(pencil.namespaceURI,'path');
+  pencil.setAttribute('viewBox','0 0 20 20');pencil.setAttribute('aria-hidden','true');pencil.setAttribute('focusable','false');
+  line.setAttribute('d','M3 16.8l1-4.1 9.5-9.5a1.5 1.5 0 0 1 2.1 0l1.2 1.2a1.5 1.5 0 0 1 0 2.1L7.3 16z M12 4.7l3.3 3.3 M4.3 12.6l3 3');
+  pencil.append(line);edit.append(pencil);row.replaceChildren(edit);
+  edit.onclick=()=>beginGuestNickEdit(row,self);
+}
+function beginGuestNickEdit(row,self){
+  if(gated||guestNickEditing)return;
+  clearTimeout(guestNoteTimer);
+  guestNickEditing=true;
+  const form=document.createElement('form'),input=document.createElement('input'),save=document.createElement('button'),err=document.createElement('span');
+  form.className='guest-nick-edit';form.autocomplete='off';
+  input.type='text';input.value=self;input.maxLength=60;input.required=true;input.autocomplete='off';input.spellcheck=false;input.enterKeyHint='done';
+  input.setAttribute('aria-label','Twój nick');
+  save.type='submit';save.textContent='✓';save.setAttribute('aria-label','Zapisz nick');
+  err.className='guest-nick-error';err.hidden=true;err.setAttribute('role','status');
+  form.append(input,save);row.replaceChildren(form,err);input.focus();input.select();
+  function finish(data){
+    guestNickEditing=false;
+    if(data){if(data.revision===revision)renderGuestPeople(data);else show(data);}
+    else if(lastGuestPeople)renderGuestPeople(lastGuestPeople);
+    row.ownerDocument.querySelector('.guest-self-nick')?.focus({preventScroll:true});scheduleGuestNoteClose();
+  }
+  form.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!save.disabled){event.preventDefault();finish();}
+  });
+  form.onsubmit=async event=>{
+    event.preventDefault();if(busy||gated)return;
+    const nick=input.value.trim();if(!nick)return;
+    if(nick===self){finish();return;}
+    busy=true;save.disabled=input.readOnly=true;err.hidden=true;
+    try{finish(await request('rename-self',{nick}));}
+    catch(e){err.textContent=e.message;err.hidden=false;input.focus();}
+    finally{busy=false;save.disabled=input.readOnly=false;}
+  };
+}
 const purchased=document.querySelector('details');
 let manualPurchased=false;
 purchased.querySelector('summary').addEventListener('click',()=>{manualPurchased=true});
@@ -1370,9 +1461,7 @@ function show(data,landingKey){
   productForm.hidden=!data.canAdd;
   if(productForm.hidden)resetProductEntry();
   if(data.revision===revision)return;
-  ShoppingPeopleNote.render($('noteMount').firstElementChild,{
-    id,members:data.people||[],manageable:false,waiting:false
-  });
+  renderGuestPeople(data);
   revision=data.revision;guestRemoval.hide();
   $('listTitle').textContent=data.title||'Do kupienia';
   document.title=$('listTitle').textContent+' · Okti';
@@ -1503,6 +1592,7 @@ async function openSharedSheet(){
   }finally{clearTimeout(notice);loading.hidden=true;root.classList.remove('arrival-wait')}
 }
 async function displayInvite(){
+  closeGuestNote(false);guestNickEditing=false;lastGuestPeople=null;
   gated=true;revision=-1;guestRemoval.hide();finale?.reset();
   document.documentElement.classList.remove('arrival-wait');
   document.querySelector('main').hidden=true;$('guestGate').hidden=false;

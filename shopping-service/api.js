@@ -4,7 +4,7 @@ import {guestPage, assets} from 'shopping-guest-assets';
 
 const ownerOrigins = new Set(['https://okti-wybierz-produkty.oakgait2.chatgpt.site','https://2ntb8nys8z-max.github.io']);
 const ownerActions = new Set(['create','owner-read','edit','rotate','close-joining','revoke','restore-access']);
-const guestActions = new Set(['invite-info','join','read','mark','add','remove']);
+const guestActions = new Set(['invite-info','join','read','mark','add','remove','rename-self']);
 const deny = () => fail('Brak dostępu do tej listy.',403);
 function fail(message,status=400) { throw Object.assign(new Error(message),{status}); }
 function validText(value,max) { return typeof value==='string' && !!value.trim() && value.length<=max; }
@@ -90,7 +90,8 @@ async function handle(request,env,action,json) {
     await db.prepare('INSERT INTO shared_shopping(id,owner_hash,revision,content) VALUES(?,?,1,?) ON CONFLICT(id) DO NOTHING').bind(body.id,ownerHash,JSON.stringify(state)).run();
   }
   // In this database guest additions always have an author. Other rows came from the owner.
-  function guestJson(data,status){
+  function guestJson(data,status,state){
+    if(Array.isArray(data.rows)&&actor&&Object.hasOwn(state.participants,actor))data.selfNick=state.participants[actor];
     for(const row of data.rows || []){
       row.authorName ??= SHOP_OWNER_NAME;
       row.authorMark = row.authorName;
@@ -103,7 +104,7 @@ async function handle(request,env,action,json) {
     const state=JSON.parse(record.content);
     const revision=record.revision;
     const previousCompletion=shoppingCompletion(state);
-    const readGuest=()=>applySharedShoppingAction({action:'read',body,owner:false,db,json:guestJson});
+    const readGuest=()=>applySharedShoppingAction({action:'read',body,owner:false,db,json:(data,status)=>guestJson(data,status,state)});
     if(action==='owner-read'||action==='create')return json(ownerView(state,revision));
     if(state.archived){
       if(action==='invite-info')return json({available:false,used:true});
@@ -123,6 +124,20 @@ async function handle(request,env,action,json) {
       const memberId=crypto.randomUUID();
       state.invites[memberId]={actor,canAdd:true};
       state.participants[actor]=nick;
+    } else if(action==='rename-self'){
+      if(!actor||!Object.hasOwn(state.participants,actor)||!Object.values(state.invites).some(seat=>seat.actor===actor&&!seat.revoked))deny();
+      if(typeof body.nick!=='string')fail('Podaj nick od 1 do 60 znaków.');
+      const nick=displayNick(body.nick),oldNick=state.participants[actor];
+      if(!validText(nick,60))fail('Podaj nick od 1 do 60 znaków.');
+      if(nick===oldNick)return readGuest();
+      const names=[SHOP_OWNER_NAME,...Object.entries(state.participants).filter(([key])=>key!==actor).map(([,name])=>name)];
+      if(names.some(name=>nickKey(name)===nickKey(nick)))fail('Ten nick jest już zajęty. Wpisz inne imię lub dodaj pierwszą literę nazwiska.',409);
+      const legacyUnique=state.buyerVersion!==1&&oldNick!==SHOP_OWNER_NAME&&Object.values(state.participants).filter(name=>name===oldNick).length===1;
+      for(const row of state.rows)if(row.done&&(row.buyer===actor||(legacyUnique&&row.by===oldNick))){
+        row.buyer=actor;
+        row.by=nick;
+      }
+      state.participants[actor]=nick;
     } else if(action==='rotate'){
       validateSeats(body.seats);
       if(!invitation)fail('Niepoprawne zaproszenie.');
@@ -138,10 +153,10 @@ async function handle(request,env,action,json) {
       if(!shoppingUuid(body.member)||!Object.hasOwn(state.invites,body.member))fail('Nie znaleziono uczestnika.',404);
       state.invites[body.member].revoked=action==='revoke';
     } else if(action==='edit')edit(state,body);
-    else return applySharedShoppingAction({action,body,db,json:guestJson,owner:false});
+    else return applySharedShoppingAction({action,body,db,json:(data,status)=>guestJson(data,status,state),owner:false});
     updateShoppingCompletion(state,previousCompletion,revision+1);
     const saved=await db.prepare('UPDATE shared_shopping SET revision=revision+1, content=? WHERE id=? AND revision=?').bind(JSON.stringify(state),body.id,revision).run();
-    if(saved.meta.changes)return action==='join'?readGuest():json(ownerView(state,revision+1));
+    if(saved.meta.changes)return action==='join'||action==='rename-self'?readGuest():json(ownerView(state,revision+1));
   }
   fail('Kilka osób zmieniło listę naraz. Spróbuj ponownie.',409);
 }
