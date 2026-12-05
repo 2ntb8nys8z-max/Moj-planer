@@ -5,7 +5,7 @@
 .shopping-finale-number{color:var(--finale-ink,#ffe05a)}
 .shopping-finale-slash{color:#13d8bd;font-size:.82em;transform:translateY(.055em)}
 .shopping-finale-anchor{position:relative;isolation:isolate;}
-.shopping-finale-stamp{position:absolute;z-index:3;inset-inline-end:-.08rem;top:max(1.55rem,calc(100% - 3.35rem));width:clamp(108px,40vw,174px);height:auto;max-width:50%;margin:0;pointer-events:none;mix-blend-mode:multiply;}
+.shopping-finale-stamp{position:absolute;z-index:3;inset-inline-end:clamp(88px,calc(26vw + 10px),116px);top:max(1.05rem,calc(100% - 4.05rem));width:clamp(84px,26vw,106px);height:auto;max-width:42%;margin:0;pointer-events:none;mix-blend-mode:multiply;}
 .shopping-finale-stamp[hidden]{display:none}
 .shopping-finale-stamp.is-landing{animation:shopping-finale-stamp .24s cubic-bezier(.2,.8,.2,1) both;}
 @keyframes shopping-finale-stamp{0%{transform:scale(1.34);opacity:0}55%{transform:scale(.97);opacity:1}100%{transform:none;opacity:1}}

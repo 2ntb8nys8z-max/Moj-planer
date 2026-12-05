@@ -5,8 +5,8 @@ const ShoppingFinale=(()=>{
   function create({scope,anchor,ready=()=>true,sounds=()=>true}){
     const stamp=document.createElement('img');
     stamp.className='shopping-finale-stamp';
-    stamp.src='shopping-finale-stamp.png?v=455';stamp.alt='CLOSED. Wszystkie produkty kupione.';
-    stamp.width=368;stamp.height=198;stamp.hidden=true;
+    stamp.src='shopping-finale-stamp.png?v=456';stamp.alt='CLOSED. Wszystkie produkty kupione.';
+    stamp.width=206;stamp.height=206;stamp.hidden=true;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const memory=new Map();
     const seen=k=>{try{return localStorage.getItem(k)??memory.get(k)}catch{return memory.get(k)}};
@@ -14,7 +14,16 @@ const ShoppingFinale=(()=>{
       if(value===null)memory.delete(k);else memory.set(k,value);
       try{if(value===null)localStorage.removeItem(k);else localStorage.setItem(k,value)}catch{}
     }
-    let current=null,run=null,held=0,timer=0,ctx,buffer;
+    let current=null,run=null,held=0,timer=0,ctx,buffer,interacted=false;
+    if(typeof navigator.vibrate==='function'){
+      const gestures=['pointerdown','pointerup','keydown'];
+      const noteGesture=event=>{
+        if(!event.isTrusted)return;
+        interacted=true;
+        for(const type of gestures)window.removeEventListener(type,noteGesture,true);
+      };
+      for(const type of gestures)window.addEventListener(type,noteGesture,{capture:true,passive:true});
+    }
     const soundUrl='shopping-finale-pop.wav?v=451';
     function prime(){
       if(!sounds()||reduced.matches)return;
@@ -39,6 +48,12 @@ const ShoppingFinale=(()=>{
         // A direct link may not have interacted yet; Safari may block autoplay.
         try{new Audio(soundUrl).play()?.catch(()=>{})}catch{}
       }
+    }
+    function pulse(){
+      // Browsers require a previous user gesture; Safari does not expose vibrate.
+      const activation=navigator.userActivation;
+      if(!interacted||reduced.matches||(activation&&!activation.hasBeenActive))return;
+      try{navigator.vibrate?.(30);}catch{}
     }
     function stop(){
       if(!run)return;
@@ -125,7 +140,7 @@ const ShoppingFinale=(()=>{
           digit.animate?.([{transform:'translateY(25px) scale(.75)',opacity:.35},{transform:'translateY(0) scale(1)',opacity:1}],
             {duration:part===frames-1?175:interval,easing:'cubic-bezier(.15,.80,.30,1)'});
         }
-        if(t>=burst&&!fired){fired=true;remember(value.key,value.token);pop(active);}
+        if(t>=burst&&!fired){fired=true;remember(value.key,value.token);pulse();pop(active);}
         if(paint&&fired){
           paint.clearRect(0,0,width,height);
           for(const p of pieces){

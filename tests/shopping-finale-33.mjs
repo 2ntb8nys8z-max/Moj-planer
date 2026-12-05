@@ -36,6 +36,11 @@ async function guest(actor,nick){
    localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));
    localStorage.setItem('okti.shopping.animationSounds','off');
    window.finaleNumbers=[];
+   window.finalePulses=[];
+   Object.defineProperty(navigator,'vibrate',{configurable:true,value:ms=>{
+     window.finalePulses.push([ms,document.querySelector('.shopping-finale-number')?.textContent]);
+     return true;
+   }});
    new MutationObserver(()=>{
     const n=document.querySelector('.shopping-finale-number')?.textContent;
     if(n&&n!==window.finaleNumbers.at(-1))window.finaleNumbers.push(n);
@@ -49,7 +54,8 @@ async function finale(page){
  assert.equal(await page.locator('.shopping-finale-denominator').textContent(),'7');
  await page.locator('.shopping-finale-stamp').waitFor({state:'visible'});
  assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.tagName),'HEADER');
- const b=await page.locator('.shopping-finale-stamp').boundingBox();assert.ok(b.y<360 && b.y+b.height<500,JSON.stringify(b));
+ assert.deepEqual(await page.locator('.shopping-finale-stamp').evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight];}),[206,206]);
+ const b=await page.locator('.shopping-finale-stamp').boundingBox();assert.ok(b.y<360 && b.y+b.height<500 && Math.abs(b.width-b.height)<1,JSON.stringify(b));
  assert.deepEqual(await page.evaluate(()=>window.finaleNumbers),['1','2','3','4','5','6','7']);
 }
 try{
@@ -61,11 +67,14 @@ try{
  await opened(a);
  await a.locator('#pending .item').filter({hasText:'Kawa'}).tap();
  await finale(a);
+ assert.deepEqual(await a.evaluate(()=>window.finalePulses.filter(([ms])=>ms===30)),[[30,'7']],'one finale pulse at the final count, even when sound is off');
+ if(process.env.STAMP_PREVIEW)await a.screenshot({path:process.env.STAMP_PREVIEW,animations:'disabled'});
  const done=await api('owner-read');assert.ok(done.completion>0);
  assert.equal((await api('read',{actor:other},null)).completion,done.completion);
  assert.equal(done.archived,false,'a finale never closes access');
  await opened(b);
  await finale(b);
+ assert.deepEqual(await b.evaluate(()=>window.finalePulses),[],'no vibration when just opening a completed invitation without a gesture');
  await b.reload();await b.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains("arrival-wait"));
  await b.locator('.shopping-finale-stamp').waitFor({state:'visible'});
  assert.deepEqual(await b.evaluate(()=>window.finaleNumbers),[],'opening twice never replays');
@@ -86,7 +95,7 @@ try{
  await b.bringToFront();await opened(b);await finale(b);
  const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=451'));
  assert.equal(firstPop.status,200);assert.equal(firstPop.headers.get('Content-Type'),'audio/wav');
- const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=455'));
+ const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=456'));
  assert.equal(firstStamp.status,200);assert.equal(firstStamp.headers.get('Content-Type'),'image/png');
  const ownerPage=await routed({reducedMotion:'reduce'});
  await ownerPage.goto(planner+'/Moj-planer/');await permissions.dismissInitialPermissions(ownerPage);

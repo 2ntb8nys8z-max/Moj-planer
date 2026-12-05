@@ -219,7 +219,7 @@ summary::-webkit-details-marker{display:none}
 .shopping-finale-number{color:var(--finale-ink,#ffe05a)}
 .shopping-finale-slash{color:#13d8bd;font-size:.82em;transform:translateY(.055em)}
 .shopping-finale-anchor{position:relative;isolation:isolate;}
-.shopping-finale-stamp{position:absolute;z-index:3;inset-inline-end:-.08rem;top:max(1.55rem,calc(100% - 3.35rem));width:clamp(108px,40vw,174px);height:auto;max-width:50%;margin:0;pointer-events:none;mix-blend-mode:multiply;}
+.shopping-finale-stamp{position:absolute;z-index:3;inset-inline-end:clamp(88px,calc(26vw + 10px),116px);top:max(1.05rem,calc(100% - 4.05rem));width:clamp(84px,26vw,106px);height:auto;max-width:42%;margin:0;pointer-events:none;mix-blend-mode:multiply;}
 .shopping-finale-stamp[hidden]{display:none}
 .shopping-finale-stamp.is-landing{animation:shopping-finale-stamp .24s cubic-bezier(.2,.8,.2,1) both;}
 @keyframes shopping-finale-stamp{0%{transform:scale(1.34);opacity:0}55%{transform:scale(.97);opacity:1}100%{transform:none;opacity:1}}
@@ -683,8 +683,8 @@ const ShoppingFinale=(()=>{
   function create({scope,anchor,ready=()=>true,sounds=()=>true}){
     const stamp=document.createElement('img');
     stamp.className='shopping-finale-stamp';
-    stamp.src='shopping-finale-stamp.png?v=455';stamp.alt='CLOSED. Wszystkie produkty kupione.';
-    stamp.width=368;stamp.height=198;stamp.hidden=true;
+    stamp.src='shopping-finale-stamp.png?v=456';stamp.alt='CLOSED. Wszystkie produkty kupione.';
+    stamp.width=206;stamp.height=206;stamp.hidden=true;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const memory=new Map();
     const seen=k=>{try{return localStorage.getItem(k)??memory.get(k)}catch{return memory.get(k)}};
@@ -692,7 +692,16 @@ const ShoppingFinale=(()=>{
       if(value===null)memory.delete(k);else memory.set(k,value);
       try{if(value===null)localStorage.removeItem(k);else localStorage.setItem(k,value)}catch{}
     }
-    let current=null,run=null,held=0,timer=0,ctx,buffer;
+    let current=null,run=null,held=0,timer=0,ctx,buffer,interacted=false;
+    if(typeof navigator.vibrate==='function'){
+      const gestures=['pointerdown','pointerup','keydown'];
+      const noteGesture=event=>{
+        if(!event.isTrusted)return;
+        interacted=true;
+        for(const type of gestures)window.removeEventListener(type,noteGesture,true);
+      };
+      for(const type of gestures)window.addEventListener(type,noteGesture,{capture:true,passive:true});
+    }
     const soundUrl='shopping-finale-pop.wav?v=451';
     function prime(){
       if(!sounds()||reduced.matches)return;
@@ -717,6 +726,12 @@ const ShoppingFinale=(()=>{
         // A direct link may not have interacted yet; Safari may block autoplay.
         try{new Audio(soundUrl).play()?.catch(()=>{})}catch{}
       }
+    }
+    function pulse(){
+      // Browsers require a previous user gesture; Safari does not expose vibrate.
+      const activation=navigator.userActivation;
+      if(!interacted||reduced.matches||(activation&&!activation.hasBeenActive))return;
+      try{navigator.vibrate?.(30);}catch{}
     }
     function stop(){
       if(!run)return;
@@ -803,7 +818,7 @@ const ShoppingFinale=(()=>{
           digit.animate?.([{transform:'translateY(25px) scale(.75)',opacity:.35},{transform:'translateY(0) scale(1)',opacity:1}],
             {duration:part===frames-1?175:interval,easing:'cubic-bezier(.15,.80,.30,1)'});
         }
-        if(t>=burst&&!fired){fired=true;remember(value.key,value.token);pop(active);}
+        if(t>=burst&&!fired){fired=true;remember(value.key,value.token);pulse();pop(active);}
         if(paint&&fired){
           paint.clearRect(0,0,width,height);
           for(const p of pieces){
