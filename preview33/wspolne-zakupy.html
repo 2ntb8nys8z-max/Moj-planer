@@ -263,7 +263,7 @@ details[open]>.bought-heading::before{transform:rotate(45deg)}
   <input id="joinNick" aria-label="Wpisz swoje imię (nick)" placeholder="Wpisz swoje imię (nick)" maxlength="60" autocomplete="nickname" enterkeyhint="done" required>
   <button type="submit">Zatwierdź</button>
   <button type="button" id="animationSounds" role="switch" aria-checked="true"><span class="switch-track" aria-hidden="true"></span>Dźwięk przylotu kartki</button>
-</form><p id="joinMessage" role="status"></p></section><!-- BEGIN GUEST PEOPLE DEFS --><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="peopleCurlInterior"><stop offset=".76" stop-color="#465b3f" stop-opacity="0"/><stop offset="1" stop-color="#465b3f" stop-opacity=".40"/></linearGradient><g id="restingPeopleCurl"></g></defs></svg><!-- END GUEST PEOPLE DEFS --><main><div class="guest-content" role="region" aria-label="Treść listy zakupów" tabindex="0"><header class="list-heading is-shared"><div class="list-identity"><h1 id="listTitle">Do kupienia</h1></div><!-- BEGIN GUEST PEOPLE MARKUP --><div class="note-mount" id="noteMount"><aside class="people-note" aria-label="Uczestnicy listy" data-open="false">
+</form><p id="joinMessage" role="status"></p><p id="installRestoreHint" hidden>Masz już nick w Safari? Wróć do tego samego linku i jeszcze raz dodaj listę do ekranu. Nie musisz wpisywać nowego imienia.</p></section><!-- BEGIN GUEST PEOPLE DEFS --><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="peopleCurlInterior"><stop offset=".76" stop-color="#465b3f" stop-opacity="0"/><stop offset="1" stop-color="#465b3f" stop-opacity=".40"/></linearGradient><g id="restingPeopleCurl"></g></defs></svg><!-- END GUEST PEOPLE DEFS --><main><div class="guest-content" role="region" aria-label="Treść listy zakupów" tabindex="0"><header class="list-heading is-shared"><div class="list-identity"><h1 id="listTitle">Do kupienia</h1></div><!-- BEGIN GUEST PEOPLE MARKUP --><div class="note-mount" id="noteMount"><aside class="people-note" aria-label="Uczestnicy listy" data-open="false">
   <button type="button" class="note-summary" id="people" aria-expanded="false" aria-controls="peopleNames">
     <span class="note-count"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5"/></svg><span id="peopleCount"></span></span>
     <span class="note-first">Robert</span>
@@ -1664,6 +1664,8 @@ async function displayInvite(){
   productForm.hidden=true;resetProductEntry();
   form.hidden=!invite;submit.disabled=true;
   $('joinMessage').textContent=invite?'':'Poproś osobę, która udostępnia listę, o link do zakupów.';
+  const restoreHint=$('installRestoreHint');
+  if(restoreHint)restoreHint.hidden=!invite||!standaloneShopping()||!canTransferGuest();
   if(!invite)return;
   try{
     const info=await request('invite-info',{invite});
@@ -1687,7 +1689,7 @@ $('joinForm').onsubmit=async event=>{
     // Retain the browser credential before claiming a seat.
     localStorage.setItem(store,JSON.stringify(next));person=next;
     const data=await request('join',{invite,nick});
-    revealInvitation();$('status').textContent='';show(data);
+    revealInvitation();$('status').textContent='';show(data);void prepareGuestInstall();
   }catch(e){
     if(e.status===403||e.status===409)await displayInvite();
     if(!$('joinForm').hidden)$('joinMessage').textContent=e.message||'Nie udało się dołączyć. Spróbuj ponownie.';
@@ -1706,9 +1708,34 @@ function fromButton(rect){
 const expanded={transform:'translate(0px,0px) scale(1,1)',borderRadius:'23px',opacity:1};
 function runMovie(){installMovie.play().catch(()=>{if(installMovie.error)filmError.hidden=false;})}
 const installOnAppleMobile=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/MacIntel/i.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const standaloneShopping=()=>navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches;
+const canTransferGuest=()=>installOnAppleMobile()&&new URL(api,location.href).origin===location.origin;
+let installPreparedActor,installPreparedAt=0,installPreparing;
+function prepareGuestInstall(){
+ if(!invite||!person.actor||gated||standaloneShopping()||!canTransferGuest())return Promise.resolve();
+ if(installPreparedActor===person.actor&&Date.now()-installPreparedAt<5*60*1000)return Promise.resolve();
+ if(installPreparing)return installPreparing;
+ const actor=person.actor;
+ installPreparing=request('prepare-install',{}).then(result=>{
+  if(result.prepared&&person.actor===actor){installPreparedActor=actor;installPreparedAt=Date.now();}
+ }).catch(()=>{}).finally(()=>{installPreparing=null;});
+ return installPreparing;
+}
+async function recoverGuestInstall(){
+ if(!canTransferGuest()||!standaloneShopping())return false;
+ try{
+  const result=await request('restore-install',{});
+  if(!result.restored||typeof result.actor!=='string'||typeof result.nick!=='string')return false;
+  person={actor:result.actor,nick:result.nick};
+  try{localStorage.setItem(store,JSON.stringify(person))}catch{}
+  return true;
+ }catch{return false;}
+}
+
 installButton.onclick=()=>{
  if(!installOnAppleMobile()){installGuide.showModal();return;}
  if(filmGuide.open)return;
+ void prepareGuestInstall();
  filmOrigin=installButton.getBoundingClientRect();filmClosing=false;filmError.hidden=true;
  filmGuide.showModal();document.documentElement.style.overflow='hidden';
  requestAnimationFrame(()=>filmGuide.classList.add('is-open'));
@@ -1783,11 +1810,11 @@ productForm.onsubmit=async event=>{
   if(!productForm.hidden)addButton.focus({preventScroll:true});
 };async function startGuest(){
   if(invite){
-    if(!person.actor){await displayInvite();return}
+    if(!person.actor&&!(await recoverGuestInstall())){await displayInvite();return}
     try{
       const data=await request('read',{});
       if(typeof data.canAdd!=='boolean'){await displayInvite();return}
-      revealInvitation();$('status').textContent='';show(data);
+      revealInvitation();$('status').textContent='';show(data);void prepareGuestInstall();
     }catch{await displayInvite();return}
   }
   await openSharedSheet();
