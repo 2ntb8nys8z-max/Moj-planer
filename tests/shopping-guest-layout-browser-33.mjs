@@ -57,6 +57,20 @@ try{
  assert.ok(artwork.greenPaper>1000&&artwork.greenInk>30,
   'the moving paper texture contains the green note and its ink together');
  assert.ok(artwork.closedNamesStayHidden,'the folded roster does not leak its hidden names into the moving texture');
+ assert.equal(await page.locator('#incomingPlane,.flyby').count(),0,'no airplane on guest entry');
+ const install=page.getByRole('button',{name:/Dodaj listę do ekranu/});
+ const plus=page.getByRole('button',{name:'Dodaj produkt'});
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const l=await install.boundingBox(),r=await plus.boundingBox();
+  assert.ok(l.x+l.width<=r.x&&l.y<r.y+r.height&&l.y+l.height>r.y,'install and add sit side-by-side');
+ }
+ await install.tap();
+ assert.equal(await page.getByRole('dialog',{name:'Dodaj listę do ekranu telefonu'}).isVisible(),true);
+ assert.equal(await page.getByText('Do ekranu początkowego',{exact:true}).isVisible(),true);
+ await page.getByRole('button',{name:'Gotowe'}).tap();
+ assert.equal(await page.locator('#shoppingInstallGuide').isVisible(),false);
+ await page.setViewportSize({width:390,height:844});
  const title=page.getByRole('heading',{name:'Lista wspólna świąteczna',exact:true});
  const people=page.locator('#noteMount');
  assert.equal(await page.getByText('Lista wspólna',{exact:true}).count(),0);

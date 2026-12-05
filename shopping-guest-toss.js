@@ -57,7 +57,7 @@ function guestPaperSnapshot(sheet,art){
   let node;
   while((node=walker.nextNode())){
     const el=node.parentElement;
-    if(!node.textContent.trim()||el.closest('svg')||!visibleRect(el))continue;
+    if(!node.textContent.trim()||el.closest('svg, #shoppingInstall')||!visibleRect(el))continue;
     const st=getComputedStyle(el);
     ctx.font=[st.fontStyle,st.fontWeight,st.fontSize,st.fontFamily].join(' ');ctx.fillStyle=st.color;
     const metrics=ctx.measureText('Mg'),ascent=metrics.fontBoundingBoxAscent||parseFloat(st.fontSize)*.8,descent=metrics.fontBoundingBoxDescent||0;
