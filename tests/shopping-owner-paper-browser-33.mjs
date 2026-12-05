@@ -396,9 +396,10 @@ try{
   await page.setViewportSize({width:390,height:650});
   assert.ok(await visibleBought()<mixedVisible,'shorter viewport shows fewer bought rows');
   await page.setViewportSize({width:390,height:844});
-  await paper.waitForFunction(expected=>{
-    const view=document.getElementById('paperContent').getBoundingClientRect();
-    return [...document.querySelectorAll('#bought .row')].filter(row=>{const r=row.getBoundingClientRect();return r.height>0&&r.top>=view.top&&r.bottom<=view.bottom;}).length===expected;
+  await page.waitForFunction(expected=>{
+    const doc=document.querySelector('#ownerPaperDialog iframe').contentDocument;
+    const view=doc.getElementById('paperContent').getBoundingClientRect();
+    return [...doc.querySelectorAll('#bought .row')].filter(row=>{const r=row.getBoundingClientRect();return r.height>0&&r.top>=view.top&&r.bottom<=view.bottom;}).length===expected;
   },mixedVisible);
   assert.equal(await visibleBought(),mixedVisible);
   await paper.locator('#boughtLabel').click();
