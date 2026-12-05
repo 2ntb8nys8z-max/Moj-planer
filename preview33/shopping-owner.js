@@ -4,7 +4,33 @@ const data = window.parent.ownerPaperData;
 const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="1.4" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="tick" pathLength="1" stroke-width="2.7" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg>';
 let lists=[], active=0, busy=false, refreshing=false, changeVersion=0, toastTimer;
 const card=()=>lists[active];
-let noteCloseTimer;
+let noteCloseTimer, boughtCloseTimer, renderedListId, purchaseMode='empty';
+const purchasedSection=$('finished'), purchasedHeading=$('boughtLabel');
+function syncPurchaseMode(c){
+  const count=c.items.filter(item=>item.done).length;
+  const mode=!count?'empty':count===c.items.length?'complete':'mixed';
+  if(renderedListId===c.id&&purchaseMode===mode)return;
+  renderedListId=c.id;
+  purchaseMode=mode;
+  purchasedHeading.toggleAttribute('data-always-open',mode==='complete');
+  if(mode==='complete')purchasedHeading.setAttribute('aria-disabled','true');
+  else purchasedHeading.removeAttribute('aria-disabled');
+  purchasedSection.open=mode!=='empty';
+  scheduleBoughtClose();
+}
+function scheduleBoughtClose(){
+  clearTimeout(boughtCloseTimer);
+  if(purchaseMode!=='mixed'||!purchasedSection.open)return;
+  boughtCloseTimer=setTimeout(()=>{
+    // Don't leave keyboard focus inside content that's about to disappear.
+    if($('bought').contains(document.activeElement))purchasedHeading.focus({preventScroll:true});
+    purchasedSection.open=false;
+  },5000);
+}
+purchasedSection.addEventListener('toggle',scheduleBoughtClose);
+purchasedHeading.addEventListener('click',event=>{
+  if(purchaseMode==='complete')event.preventDefault();
+});
 const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
 function notice(txt,duration=4800){$('notice').textContent=txt;$('notice').className='on';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').className='',duration);}
 function close(){if($('panel').open)$('panel').close();}
@@ -132,14 +158,13 @@ function render(){
   data.activate(card().id);
   const c=card();
   paintList(c,$,true);
+  syncPurchaseMode(c);
   finale?.sync({id:c.id,rows:c.items,completion:c.completion,enabled:!c.loading&&!c.archived&&!c.error&&(!c.shared||c.legacy||c.completion!==undefined)});
 }
 function paintList(c,field,interactive){
   const rows=field('rows'),bought=field('bought');
   // Covered sheets only need ink for the visible portion of each section.
   const visibleRows=Math.ceil(innerHeight/44)+1;
-  const hadPurchases=bought.childElementCount>0;
-  const hadPending=!!rows.querySelector('.row');
   field('editTitle').disabled=!!(c.archived||c.loading);
   // Drop the generic prefix of shared-list names on the paper only.
   const title=c.private ? c.title : c.title.replace(/^lista\s+(wspólna)\b/iu,(_,word)=>
@@ -201,8 +226,7 @@ function paintList(c,field,interactive){
   // Rows to buy come first in the same scroll area. Purchases use the space
   // below them, including when the title or an individual row wraps.
   const finished=field('finished');
-  if(!count)finished.open=false;
-  else if(!hadPurchases || (hadPending && count===c.items.length))finished.open=true;
+  if(!interactive)finished.open=count>0&&count===c.items.length;
   ShoppingSections.update({pendingHeading:field('pendingHeading'),pendingCount:field('pendingCount'),pendingRows:rows,finished,boughtLabel:field('boughtLabel')},c.items.length-count,count,interactive);field('foot').hidden=!!c.archived;field('closed').hidden=!c.archived;
 }
 const deck = $('deck');
@@ -412,7 +436,6 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
     previous.querySelector('.paper-content').scrollTop = content.scrollTop;
   }
   active = index;
-  $('finished').open = true;
   render();
   layers();
   content.scrollTop = 0;

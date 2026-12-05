@@ -139,9 +139,11 @@ try{
   assert.equal(await focused(),'sheet');
   assert.equal(await paper.getByRole('button',{name:'Więcej opcji listy'}).count(),0);
   assert.equal(await paper.getByRole('button',{name:/Wybierz listę/}).count(),0);
+  await checkKeyboardIndicator('exit');
+  await page.keyboard.press('Tab');
+  assert.equal(await focused(),'editTitle');
   await page.keyboard.press('Tab');
   assert.equal(await focused(),'paperContent');
-  await checkKeyboardIndicator('exit');
   await menu();
   assert.equal(await option('Zamknij listę').count(),0,'private lists cannot be archived');
   await option('Archiwum').click();

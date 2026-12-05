@@ -142,7 +142,7 @@ try{
  await page.evaluate(()=>refresh());
  assert.equal(await page.locator('#pending .shopping-author').count(),0);
  assert.equal(await grapes.locator('em').count(),0,'undo removes the buyer and preserves the author');
- assert.deepEqual(await page.locator('.shopping-foot button').evaluateAll(buttons=>buttons.map(b=>b.id)),['openAddProduct'],'guest footer only offers Add');
+ assert.deepEqual(await page.locator('.shopping-foot button').evaluateAll(buttons=>buttons.map(b=>b.id)),['shoppingInstall','openAddProduct'],'guest footer only offers Install and Add');
  assert.equal(await page.getByRole('button',{name:/Ustawienia listy|Udostępnij|Archiwum|Zamknij listę/}).count(),0);
  assert.equal((await api('owner-read')).rows.find(row=>row.text==='Winogrona').authorName,'Zosia','author data remains available after buying and restoring');
  assert.deepEqual(errors,[]);

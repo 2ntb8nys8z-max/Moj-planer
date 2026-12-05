@@ -34,7 +34,8 @@ dialog{padding:0;border:0;background:transparent;color:inherit;width:min(368px,c
 }
 .deck .paper{width:100%;height:100%;margin:0;display:flex;flex-direction:column;transform-origin:center}
 .paper::before,.underlay::before{inset-inline:-3%}
-.paper > footer,.paper > .closed-foot{flex:none}
+.paper > footer,.paper > .closed-foot,.paper > .list-heading,.paper > .pending-heading{flex:none}
+.paper > .list-heading{position:relative;z-index:1}
 .paper-content{flex:1 1 0;isolation:isolate;padding-inline:13px;margin-inline:-13px;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#5e728566 transparent}
 .paper-content:focus-visible{outline:2px solid #436e9c;outline-offset:2px}
 #sheet{z-index:2}
@@ -194,3 +195,5 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
   .paper footer button { gap:3px;font-size:.94rem; }
   .paper footer img { width:31px;height:31px; }
 }
+
+.bought-heading[data-always-open]{cursor:default}
