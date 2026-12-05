@@ -16,6 +16,7 @@ async function check(scope,pending,bought){
  if(pending&&bought){
   const styles=await scope.locator('.section-heading').evaluateAll(heads=>heads.map(el=>{const s=getComputedStyle(el);return [s.color,s.fontFamily,s.fontSize,s.fontWeight,s.borderBottomColor,s.borderBottomWidth];}));
   assert.deepEqual(styles[0],styles[1],'the headings share blue ink, font and underline');
+  assert.equal(await scope.locator('#pendingCount').evaluate(el=>getComputedStyle(el).font===getComputedStyle(el.parentElement).font),true,'counts use the handwritten heading font');
  }
 }
 try{
@@ -63,6 +64,7 @@ try{
  for(let i=0;i<3;i++){await frame.getByRole('checkbox',{name:names[i],exact:true}).check();await frame.waitForFunction(()=>!busy);await check(frame,2-i,i+1);}
  await checkOwnerMarks('bought');
  assert.deepEqual(await frame.locator('#bought .buyer').allTextContents(),['Robert','Robert','Robert']);
+ assert.equal(await frame.locator('#bought .buyer .shopping-buyer-cart[aria-hidden=true]').count(),3);
  for(let i=0;i<3;i++){await frame.getByRole('checkbox',{name:names[i],exact:true}).uncheck();await frame.waitForFunction(()=>!busy);await check(frame,i+1,2-i);}
  assert.deepEqual(await frame.locator('#sheet').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight})),before);
  await api('create',{invite,seats:2,title:'Dom i ogród',items:names.map(text=>({id:crypto.randomUUID(),text,done:false}))});
@@ -88,6 +90,7 @@ try{
  await page.evaluate(()=>refresh());
  assert.equal(await page.locator('#bought .shopping-author').count(),0);
  assert.deepEqual(await page.locator('#bought .item em').allTextContents(),['Robert']);
+ assert.equal(await page.locator('#bought em .shopping-buyer-cart[aria-hidden=true]').count(),1);
  await api('edit',{change:{type:'mark',id:key,done:false}});
  await page.evaluate(()=>refresh());
  assert.equal(await page.locator('#pending .shopping-author').count(),0);
