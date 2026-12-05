@@ -44,10 +44,12 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 #addProductIcon{display:block;width:clamp(58px,16vw,68px);height:auto;transition:transform .14s ease}
 .shopping-foot{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex:none;padding-top:8px;border-top:1px solid #6f879c85}
 
-#shoppingInstall{min-width:0;max-width:254px;min-height:54px;display:flex;align-items:center;gap:8px;text-align:left;padding:7px 10px 7px 7px;border:1px solid #bba67c;border-radius:8px;background:linear-gradient(180deg,#fff 0%,#fffdfa 16%,#f8f0df 38%,#eee2cb 94%,#f8ead2 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #bea47572,0 3px 6px #79552f30;color:#18324f;font:14px/1.14 system-ui,sans-serif}
-#shoppingInstall img{width:38px;height:38px;flex:none;border-radius:8px}
+#shoppingInstall{position:relative;isolation:isolate;min-width:0;max-width:254px;min-height:54px;display:flex;align-items:center;gap:8px;text-align:left;padding:7px 12px 7px 9px;border:0;border-radius:6px;background:none;color:#28479f;font:17px/1.12 Kalam,"Bradley Hand",cursive}
+#shoppingInstall .install-ink-frame{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#shoppingInstall .install-ink-icon{width:36px;height:36px;flex:none;pointer-events:none}
 #shoppingInstall strong,#shoppingInstall small{display:block;text-decoration:none}
-#shoppingInstall small{margin-top:3px;font-size:12px}
+#shoppingInstall strong{font-weight:400}
+#shoppingInstall small{margin-top:3px;font-size:14px;color:#365374}
 #shoppingInstall:focus-visible,#shoppingInstallGuide button:focus-visible{outline:2px solid #244d77;outline-offset:3px}
 .shopping-foot:has(#newProduct:not([hidden])) #shoppingInstall{display:none}
 .shopping-foot:has(#newProduct:not([hidden])) #addProductForm{flex:1}
@@ -55,7 +57,7 @@ button,summary{-webkit-appearance:none;appearance:none;-webkit-user-select:none;
 #shoppingInstallGuide h2{margin:0 0 10px;font-size:19px;line-height:1.25}
 #shoppingInstallGuide ol{padding-left:23px;margin:6px 0 15px}
 #shoppingInstallGuide button{display:block;margin-left:auto;border:1px solid #a49170;border-radius:7px;background:#fffaf0;min-height:44px;font-weight:650}
-@media(max-width:350px){#shoppingInstall{padding-inline:6px;gap:6px;font-size:13px}#shoppingInstall img{width:32px;height:32px}}
+@media(max-width:350px){#shoppingInstall{padding-inline:8px;gap:5px;font-size:15px}#shoppingInstall .install-ink-icon{width:31px;height:31px}#shoppingInstall small{font-size:13px}}
 .shopping-foot>.shopping-finale-stamp-space{position:absolute;z-index:2;left:max(11px,2.4vw);bottom:calc(100% + 17px);padding:0;pointer-events:none}
 summary{list-style:none;display:flex;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
@@ -235,7 +237,19 @@ details[open]>.bought-heading::before{transform:rotate(45deg)}
 </aside></div><!-- END GUEST PEOPLE MARKUP --></header>
 <!-- BEGIN GUEST PENDING HEADING --><h2 class="section-heading pending-heading" id="pendingHeading" hidden><span>Do kupienia</span> <small class="section-count" id="pendingCount"></small></h2><!-- END GUEST PENDING HEADING --><div id="pending"></div>
 <details id="finished"><!-- BEGIN GUEST BOUGHT HEADING --><summary class="section-heading bought-heading" id="boughtLabel"><span>Kupione</span> <span class="section-count" data-section-count id="count"></span></summary><!-- END GUEST BOUGHT HEADING --><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
-</div><footer class="shopping-foot"><button id="shoppingInstall" type="button" aria-haspopup="dialog"><img src="shopping-install-icon.webp" alt="" width="38" height="38"><span><strong>Dodaj listę do ekranu</strong><small>Zobacz, jak to zrobić</small></span></button><form id="addProductForm" hidden>
+</div><footer class="shopping-foot"><button id="shoppingInstall" type="button" aria-haspopup="dialog"><svg class="install-ink-frame" aria-hidden="true" focusable="false" viewBox="67 44 456 100" preserveAspectRatio="none"><g transform="translate(9 -2)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path d="M75 132 C64 126 67 103 66 86 L66 66 Q65 53 78 52 C160 51 228 49 308 50 S435 52 484 51 Q501 50 502 65 C503 82 500 106 502 123 Q503 136 488 137 C386 141 337 137 251 139 S118 138 77 136" stroke-width="1.7" opacity=".8"/>
+<path d="M70 120 Q62 86 69 62 Q71 48 90 49 C167 47 240 52 327 48 Q437 47 493 52 Q507 55 507 70 L505 115 Q506 137 492 141 Q426 143 338 140 C257 140 166 142 88 139 Q70 140 68 125" stroke-width="1.2" opacity=".64"/>
+<path d="M78 53 Q163 55 252 52 C326 53 419 51 483 55 M499 62 Q499 90 498 110 L498 124 Q499 134 483 134 Q370 135 306 138 M278 137 Q167 135 94 137 Q70 139 71 123 L69 83" stroke-width=".92" opacity=".52"/>
+</g></svg><svg class="install-ink-icon" aria-hidden="true" focusable="false" viewBox="0 0 74 72"><g stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" fill="none">
+
+<path d="M39 8 C28 1 11 8 11 21 C11 32 19 39 25 43 C24 48 20 48 16 45 Q8 38 5 44 Q3 49 8 50 M27 47 Q19 53 13 52 C6 52 0 54 3 60 Q5 63 10 60 M30 48 Q24 55 22 58 Q17 65 21 68 Q25 71 30 65 M35 47 Q32 57 33 63 Q34 69 39 68" />
+<path d="M39 10 C25 3 12 9 13 22 M11 22 Q12 34 25 43 M6 45 Q8 43 12 46 M4 58 Q4 61 9 59 M22 66 Q25 68 29 63" stroke-width=".85" opacity=".54"/>
+<path d="m18 19 2 7m5-11 4 14m3-12 2 8" stroke-width="2.8"/>
+<path d="M43 7 Q39 7 39 12 L39 58 Q39 63 46 63 L65 63 Q71 62 71 57 L70 12 Q70 7 65 7 Z"/>
+<path d="M44 9 L64 9 Q68 9 68 13 L69 56 Q69 60 65 60 L46 61" stroke-width=".85" opacity=".55"/>
+<path d="m44 19 3 3 5-6 M56 19h8 m-20 15 3 3 5-6 M56 34h8 m-20 15 3 3 5-6 M56 49h8"/>
+</g></svg><span><strong>Dodaj listę do ekranu</strong><small>Zobacz, jak to zrobić</small></span></button><form id="addProductForm" hidden>
   <input id="newProduct" aria-label="Nazwa produktu" placeholder="Nazwa produktu" maxlength="160" enterkeyhint="done" autocomplete="off" hidden>
   <button id="openAddProduct" type="submit" aria-label="Dodaj produkt" aria-controls="newProduct" aria-expanded="false"><img id="addProductIcon" src="shopping-add-blue-pen.webp" alt="" width="65" height="65"><span>Dodaj</span></button>
 </form></footer></main>
@@ -1175,6 +1189,7 @@ function guestPaperSnapshot(sheet,art){
   const iconRect=visibleRect($('addProductIcon'));
   if(iconRect)ctx.drawImage(addIcon,iconRect.left-bounds.left,iconRect.top-bounds.top,iconRect.width,iconRect.height);
   for(const svg of sheet.querySelectorAll('svg')){
+    if(svg.closest('#shoppingInstall'))continue;
     const r=visibleRect(svg),vb=svg.viewBox.baseVal;
     if(!r||!vb.width)continue;
     ctx.save();ctx.translate(r.left-bounds.left,r.top-bounds.top);ctx.scale(r.width/vb.width,r.height/vb.height);
