@@ -11,7 +11,7 @@ async function api(action,body={},key=owner){
  const result=await response.json();assert.equal(response.status,200,JSON.stringify(result));return result;
 }
 try{
- await api('create',{invite,seats:3,title:'Wspólne zakupy',items:[{id:crypto.randomUUID(),text:'Herbata',done:false}]});
+ await api('create',{invite,seats:3,title:'Lista wspólna świąteczna',items:[{id:crypto.randomUUID(),text:'Herbata',done:false}]});
  await api('join',{invite,actor,nick:longName},null);
  await api('join',{invite,actor:crypto.randomUUID(),nick:other},null);
  const member=(await api('owner-read')).members[1].id;
@@ -30,6 +30,11 @@ try{
  await page.addInitScript(({id,actor,nick})=>{localStorage.setItem('okti:uczestnik:'+id,JSON.stringify({actor,nick}));localStorage.setItem('okti.shopping.animationSounds','off');},{id,actor,nick:longName});
  await page.goto(origin+'/#'+new URLSearchParams({lista:id,zaproszenie:invite}));
  await page.waitForFunction(()=>revision>0&&!arriving&&!document.documentElement.classList.contains('arrival-wait'));
+ const title=page.getByRole('heading',{name:'Lista wspólna świąteczna',exact:true});
+ const people=page.locator('#noteMount');
+ assert.equal(await page.getByText('Lista wspólna',{exact:true}).count(),0);
+ assert.ok(Math.abs((await title.boundingBox()).y-(await people.boundingBox()).y)<=6,
+  'the roster starts beside the title even when it wraps');
  const note=page.locator('.people-note'),names=note.locator('.note-names li');
  await page.locator('#people').tap();await page.waitForFunction(()=>!document.querySelector('.people-note').classList.contains('unrolling'));
  assert.deepEqual(await names.allTextContents(),[longName,other]);
@@ -56,6 +61,14 @@ try{
  await page.locator('#openAddProduct').tap();await page.getByLabel('Nazwa produktu',{exact:true}).fill('Dopisane przez gościa');await page.locator('#openAddProduct').tap();
  await page.locator('#pending .item').filter({hasText:'Dopisane przez gościa'}).waitFor({state:'attached'});
  assert.deepEqual(await shape(),before,'guest additions keep the paper format');
+ const add=page.getByRole('button',{name:'Dodaj produkt'});
+ assert.equal(await add.evaluate(button=>getComputedStyle(button).outlineStyle),'none',
+  'adding a product does not draw a frame around the button');
+ await page.keyboard.press('Shift+Tab');
+ await page.keyboard.press('Tab');
+ assert.equal(await add.evaluate(button=>button===document.activeElement),true);
+ assert.equal(await add.locator('span').evaluate(label=>getComputedStyle(label).textDecorationLine),'underline',
+  'keyboard focus is still visible');
  assert.deepEqual(errors,[]);
  console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, one-line long names at 320/390/430px and guest addition passed.');
 }finally{await browser.close();await service.close();}
