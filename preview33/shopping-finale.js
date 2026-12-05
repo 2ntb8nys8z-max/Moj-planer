@@ -5,8 +5,8 @@ const ShoppingFinale=(()=>{
   function create({scope,anchor,ready=()=>true,sounds=()=>true}){
     const stamp=document.createElement('img');
     stamp.className='shopping-finale-stamp';
-    stamp.src='shopping-finale-stamp.png?v=451';stamp.alt='CLOSED. Wszystkie produkty kupione.';
-    stamp.width=174;stamp.height=174;stamp.hidden=true;
+    stamp.src='shopping-finale-stamp.png?v=455';stamp.alt='CLOSED. Wszystkie produkty kupione.';
+    stamp.width=368;stamp.height=198;stamp.hidden=true;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const memory=new Map();
     const seen=k=>{try{return localStorage.getItem(k)??memory.get(k)}catch{return memory.get(k)}};
@@ -46,7 +46,9 @@ const ShoppingFinale=(()=>{
     }
     function hide(){stamp.hidden=true;stamp.classList.remove('is-landing');}
     function showStamp(landing=false){
-      if(!stamp.isConnected)anchor().append(stamp);
+      const header=anchor();
+      header.classList.add('shopping-finale-anchor');
+      if(stamp.parentElement!==header)header.append(stamp);
       stamp.hidden=false;stamp.classList.toggle('is-landing',landing);
     }
     function sync({id,rows,completion,enabled=true}){
@@ -84,18 +86,26 @@ const ShoppingFinale=(()=>{
       const layer=document.createElement('div'),digit=document.createElement('div'),canvas=document.createElement('canvas');
       layer.className='shopping-finale';layer.setAttribute('aria-hidden','true');
       digit.className='shopping-finale-number';
-      layer.append(canvas,digit);document.body.append(layer);
+      const count=Math.max(1,value.count);
+      const counter=document.createElement('div'),slash=document.createElement('span'),denominator=document.createElement('span');
+      counter.className='shopping-finale-counter';
+      counter.style.setProperty('--finale-columns',String(count).length);
+      counter.style.setProperty('--finale-size',Math.min(24,93/(1.32*String(count).length+.46))+'vw');
+      slash.className='shopping-finale-slash';slash.textContent='/';
+      denominator.className='shopping-finale-denominator';denominator.textContent=String(count);
+      counter.append(digit,slash,denominator);layer.append(canvas,counter);document.body.append(layer);
       const paint=canvas.getContext('2d');
       const width=layer.clientWidth||innerWidth,height=layer.clientHeight||innerHeight;
       const dpr=Math.min(devicePixelRatio||1,2);
       if(paint){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);paint.scale(dpr,dpr);}
-      const count=Math.max(1,value.count),frames=Math.min(count,9),interval=count<=9?175:120;
+      const frames=Math.min(count,9),interval=count<=9?175:120;
       const burst=(frames-1)*interval+170,total=burst+2065;
-      const pieces=Array.from({length:width<600?220:280},(_,i)=>{
+      const colours=['#f82d99','#e9a100','#10c7a2','#fa6545','#417cfc','#9c56e7','#f5bd12'];
+      const pieces=Array.from({length:width<600?255:315},(_,i)=>{
         const positions=[[.04,.59],[.96,.6],[.5,.51],[.25,.78],[.75,.78],[.08,.31],[.92,.31],[.14,.98],[.86,.98]];
         const [x,y]=positions[i%positions.length];
         return {x:x*width,y:y*height,a:-.14-Math.random()*2.85,v:(.27+Math.random()*.55)*Math.max(width,height),
-          l:5+Math.random()*11,w:3+Math.random()*6,color:palette[i%palette.length],
+          l:10+Math.random()*17,w:5+Math.random()*7,color:colours[i%colours.length],
           spin:Math.random()*15-7,delay:Math.random()*.22,dot:i%8===0};
       });
       const active=run={layer,frame:0};let start,shown=-1,fired=false;
@@ -133,7 +143,7 @@ const ShoppingFinale=(()=>{
             paint.restore();
           }
         }
-        digit.style.opacity=String(Math.max(0,Math.min(1,(total-t)/340)));
+        counter.style.opacity=String(Math.max(0,Math.min(1,(total-t)/340)));
         if(t<total){active.frame=requestAnimationFrame(step);return;}
         stop();showStamp(true);
       }
