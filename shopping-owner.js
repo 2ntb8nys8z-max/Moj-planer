@@ -124,9 +124,8 @@ function removeProduct(c,item,row,event){
  return productRemoval.remove(row,event,()=>data.change(c.id,{type:'remove',id:item.id,fingerprint:item.fingerprint}),reload,()=>card()?.id===c.id);
 }
 const finale=typeof ShoppingFinale==='undefined'?null:ShoppingFinale.create({
-  scope:'owner',anchor:()=>$('title').closest('header'),
-  ready:()=>!deck.inert&&!motion.length&&!swipe&&!$('panel').open,
-  sounds:()=>{try{return localStorage.getItem('okti.shopping.animationSounds')!=='off'}catch{return true}}
+  scope:'owner',anchor:()=>$('foot'),
+  ready:()=>!deck.inert&&!motion.length&&!swipe&&!$('panel').open
 });
 function render(){
   hideProductBin();

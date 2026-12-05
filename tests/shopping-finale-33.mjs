@@ -37,14 +37,23 @@ async function guest(actor,nick){
    localStorage.setItem('okti.shopping.animationSounds','off');
    window.finaleNumbers=[];
    window.finalePulses=[];
+   window.finaleMotion=[];window.finaleFlightWidths=[];
+   window.finaleAudio=[];
+   delete window.AudioContext;delete window.webkitAudioContext;
+   window.Audio=function(url){window.finaleAudio.push(url);return {play:()=>Promise.resolve()};};
    Object.defineProperty(navigator,'vibrate',{configurable:true,value:ms=>{
      window.finalePulses.push([ms,document.querySelector('.shopping-finale-number')?.textContent]);
      return true;
    }});
    new MutationObserver(()=>{
+    const flight=document.querySelector('.shopping-finale-flight');
+    if(flight)window.finaleFlightWidths.push(flight.getBoundingClientRect().width);
     const n=document.querySelector('.shopping-finale-number')?.textContent;
     if(n&&n!==window.finaleNumbers.at(-1))window.finaleNumbers.push(n);
    }).observe(document,{subtree:true,childList:true});
+   new MutationObserver(records=>{
+     for(const {target} of records)if(target.dataset.motion&&target.dataset.motion!==window.finaleMotion.at(-1))window.finaleMotion.push(target.dataset.motion);
+   }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-motion']});
  },{id,actor,nick});
  return page;
 }
@@ -53,9 +62,17 @@ async function finale(page){
  assert.equal(await page.locator('.shopping-finale-slash').textContent(),'/');
  assert.equal(await page.locator('.shopping-finale-denominator').textContent(),'7');
  await page.locator('.shopping-finale-stamp').waitFor({state:'visible'});
- assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.tagName),'HEADER');
+ assert.equal(await page.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.nextElementSibling.tagName),'FOOTER');
  assert.deepEqual(await page.locator('.shopping-finale-stamp').evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight];}),[206,206]);
- const b=await page.locator('.shopping-finale-stamp').boundingBox();assert.ok(b.y<360 && b.y+b.height<500 && Math.abs(b.width-b.height)<1,JSON.stringify(b));
+ await page.waitForFunction(()=>window.finaleMotion.includes('impact'));
+ await page.waitForFunction(()=>!document.querySelector(".shopping-finale-stamp").dataset.motion);
+ assert.deepEqual(await page.evaluate(()=>window.finaleMotion),['falling','impact']);
+ assert.ok(await page.evaluate(()=>window.finaleFlightWidths.some(width=>width>=300)));
+ assert.deepEqual(await page.evaluate(()=>window.finaleAudio),['shopping-finale-pop.wav?v=457'],'the previous arrival-sound preference cannot mute confetti');
+ const b=await page.locator('.shopping-finale-stamp').boundingBox();
+ const f=await page.locator('.shopping-foot').boundingBox();
+ assert.ok(b.x>=12&&b.x<105&&b.width>=166&&b.y>f.y-210&&b.y+b.height<f.y&&Math.abs(b.width-b.height)<1,JSON.stringify({b,f}));
+ assert.ok(await page.locator('.shopping-finale-stamp').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).b<-.16),'stamp tilts left');
  assert.deepEqual(await page.evaluate(()=>window.finaleNumbers),['1','2','3','4','5','6','7']);
 }
 try{
@@ -93,9 +110,11 @@ try{
  const twice=await api('owner-read');assert.ok(twice.completion>done.completion);
  // Ola was offline during reopen; exactly the same seven items can finish again.
  await b.bringToFront();await opened(b);await finale(b);
- const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=451'));
+ const firstPop=await service.fetch(new Request(origin+'/shopping-finale-pop.wav?v=457'));
  assert.equal(firstPop.status,200);assert.equal(firstPop.headers.get('Content-Type'),'audio/wav');
- const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=456'));
+ const hdStamp=await service.fetch(new Request(origin+"/shopping-finale-stamp-hd.png?v=457"));
+ assert.equal(hdStamp.status,200);assert.equal(hdStamp.headers.get("Content-Type"),"image/png");
+ const firstStamp=await service.fetch(new Request(origin+'/shopping-finale-stamp.png?v=457'));
  assert.equal(firstStamp.status,200);assert.equal(firstStamp.headers.get('Content-Type'),'image/png');
  const ownerPage=await routed({reducedMotion:'reduce'});
  await ownerPage.goto(planner+'/Moj-planer/');await permissions.dismissInitialPermissions(ownerPage);
@@ -103,7 +122,8 @@ try{
  const paper=ownerPage.frameLocator('#ownerPaperDialog iframe');
  await paper.getByRole('checkbox',{name:'Chleb'}).check();
  await paper.locator('.shopping-finale-stamp').waitFor({state:'visible'});
- assert.equal(await paper.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.tagName),'HEADER');
+ assert.equal(await paper.locator('.shopping-finale-stamp').evaluate(el=>el.parentElement.nextElementSibling.tagName),'FOOTER');
+ assert.equal(await paper.locator('[data-motion]').count(),0,'no moving stamp in reduced motion');
  assert.equal(await paper.locator('.shopping-finale').count(),0,'reduced motion presents the stamp only');
  await paper.getByRole('checkbox',{name:'Chleb'}).uncheck();
  await paper.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
