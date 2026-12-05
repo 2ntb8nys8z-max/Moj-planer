@@ -130,7 +130,7 @@ try{
  await a.evaluate(()=>refresh());await a.waitForFunction(()=>!busy&&!reading);
  await a.locator('#finished').evaluate(el=>{if(!el.open)el.querySelector('summary').click()});
  const undo=a.getByRole('button',{name:'Przywróć do kupienia: Kawa'});
- await undo.tap();
+ await undo.locator('.pen-box').tap();
  await a.locator('.shopping-finale-stamp').waitFor({state:'hidden'});
  assert.equal((await api('owner-read')).completion,null);
  await a.waitForFunction(()=>!busy&&!reading);
