@@ -69,11 +69,17 @@ summary::-webkit-details-marker{display:none}
 .people-note .guest-self-nick{display:flex;width:100%;gap:3px;align-items:center;padding:0;text-align:left;color:inherit}
 .guest-self-nick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .guest-self-nick svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
-.guest-nick-edit{display:flex;align-items:center;gap:3px;margin:0}
-.guest-nick-edit input{width:100%;flex:1;min-width:0;padding:3px 1px;border:0;border-bottom:1px solid #718a72;background:#ffffff6b;font:16px/1.2 Kalam,system-ui,sans-serif}
-.guest-nick-edit button{flex:none;padding:0 3px;min-width:24px;min-height:29px;font:700 16px/1 system-ui,sans-serif;color:#254d3d}
 .guest-note-owner{font:400 .9rem/1.17 Kalam,"Bradley Hand",cursive;margin:0 10px 4px;color:#304d44}
-.guest-nick-error{display:block;color:#852522;white-space:normal;overflow-wrap:anywhere;font:600 12px/1.28 system-ui,sans-serif;margin:3px 0}
+.guest-content:has(>.guest-nick-edit:not([hidden])) .note-mount{height:auto}
+.guest-content:has(>.guest-nick-edit:not([hidden])) .people-note{position:relative;inset:auto;margin-right:-2px}
+.guest-nick-edit{display:grid;gap:8px;margin:12px 0;padding:2px 0 12px;border-bottom:1px solid var(--rule)}
+.guest-nick-edit label{font-size:1.35rem}
+.guest-nick-edit input{width:100%;min-width:0;min-height:44px;padding:5px 10px;border:1px solid #547195;border-radius:7px;background:#ffffff54;font-size:1.35rem}
+.guest-nick-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.guest-nick-actions button{min-height:44px;padding:4px 12px;border-radius:8px;font-size:1.2rem}
+#guestNickSave{color:#254d3d;background:#d6e4c4;box-shadow:0 2px 3px #344c3040}
+#guestNickSave:disabled{opacity:.55}
+.guest-nick-error{color:#852522;overflow-wrap:anywhere;font:600 .85rem/1.35 system-ui,sans-serif;margin:0}
 .guest-self-nick:focus-visible,.guest-nick-edit :focus-visible{outline:2px solid #355c4c;outline-offset:-1px}
 #status{font-size:16px}#status:empty{display:none}
 .arrival-wait main{visibility:hidden;pointer-events:none}
@@ -245,6 +251,15 @@ details[open]>.bought-heading::before{transform:rotate(45deg)}
     </button></div></div>
   <svg class="note-flap" viewBox="0 0 116 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#restingPeopleCurl"/></svg>
 </aside></div><!-- END GUEST PEOPLE MARKUP --></header>
+<form class="guest-nick-edit" id="guestNickForm" autocomplete="off" novalidate hidden>
+  <label for="guestNickInput">Zmień nick</label>
+  <input id="guestNickInput" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="guestNickError" required>
+  <p id="guestNickError" class="guest-nick-error" role="status" hidden></p>
+  <div class="guest-nick-actions">
+    <button id="guestNickCancel" type="button">Anuluj</button>
+    <button id="guestNickSave" type="submit"><span aria-hidden="true">✓</span> Zapisz</button>
+  </div>
+</form>
 <!-- BEGIN GUEST PENDING HEADING --><h2 class="section-heading pending-heading" id="pendingHeading" hidden><span>Do kupienia</span> <small class="section-count" id="pendingCount"></small></h2><!-- END GUEST PENDING HEADING --><div id="pending"></div>
 <details id="finished"><!-- BEGIN GUEST BOUGHT HEADING --><summary class="section-heading bought-heading" id="boughtLabel"><span>Kupione</span> <span class="section-count" data-section-count id="count"></span></summary><!-- END GUEST BOUGHT HEADING --><div id="bought"></div></details><p id="status" role="status">Wczytywanie…</p>
 </div><footer class="shopping-foot"><button id="shoppingInstall" type="button" aria-haspopup="dialog"><svg class="install-ink-frame" aria-hidden="true" focusable="false" viewBox="67 44 456 100" preserveAspectRatio="none"><g transform="translate(9 -2)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -1251,7 +1266,9 @@ const guestRemoval=ShoppingProductRemoval.create({artwork:$('trashArtwork'),isBu
  try{await operation();}catch(error){$('status').textContent=error.message;}finally{busy=false;}
 }});
 guestRemoval.bindHold(document.querySelector('main'));
-let arriving=false,guestNoteTimer,guestNickEditing=false,lastGuestPeople;
+let arriving=false,guestNoteTimer,lastGuestPeople;
+const guestNickForm=$('guestNickForm'),guestNickInput=$('guestNickInput'),guestNickError=$('guestNickError');
+const guestNickSave=$('guestNickSave'),guestNickCancel=$('guestNickCancel');
 const guestNote=()=>$('noteMount').firstElementChild;
 function closeGuestNote(animate=true){
   clearTimeout(guestNoteTimer);
@@ -1262,18 +1279,18 @@ function closeGuestNote(animate=true){
 }
 function scheduleGuestNoteClose(){
   clearTimeout(guestNoteTimer);
-  if(!guestNickEditing)guestNoteTimer=setTimeout(()=>closeGuestNote(),2500);
+  if(guestNickForm.hidden)guestNoteTimer=setTimeout(()=>closeGuestNote(),2500);
 }
 $('people').onclick=()=>{
   const note=guestNote();
-  if(guestNickEditing)return;
+  if(!guestNickForm.hidden)return;
   if(note.dataset.open==='true'){closeGuestNote();return;}
   ShoppingPeopleNote.setOpen(note,true,true);
   scheduleGuestNoteClose();
 };
 function renderGuestPeople(data){
   lastGuestPeople=data;
-  if(guestNickEditing)return;
+  if(!guestNickForm.hidden)return;
   const note=guestNote(),self=typeof data.selfNick==='string'?data.selfNick:null;
   const ownFirst=note.querySelector('.note-first');
   ownFirst.textContent=self?self+' (Ty)': 'Robert';
@@ -1295,6 +1312,7 @@ function renderGuestPeople(data){
   if(!row)return;
   const edit=document.createElement('button'),label=document.createElement('span');
   edit.className='guest-self-nick';edit.type='button';edit.setAttribute('aria-label','Zmień mój nick: '+self);
+  edit.setAttribute('aria-controls','guestNickForm');
   label.textContent=self;
   edit.append(label);
   const pencil=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1302,43 +1320,57 @@ function renderGuestPeople(data){
   pencil.setAttribute('viewBox','0 0 20 20');pencil.setAttribute('aria-hidden','true');pencil.setAttribute('focusable','false');
   line.setAttribute('d','M3 16.8l1-4.1 9.5-9.5a1.5 1.5 0 0 1 2.1 0l1.2 1.2a1.5 1.5 0 0 1 0 2.1L7.3 16z M12 4.7l3.3 3.3 M4.3 12.6l3 3');
   pencil.append(line);edit.append(pencil);row.replaceChildren(edit);
-  edit.onclick=()=>beginGuestNickEdit(row,self);
+  edit.onclick=()=>beginGuestNickEdit(self);
 }
-function beginGuestNickEdit(row,self){
-  if(gated||guestNickEditing)return;
+function setGuestNickError(message=''){
+  guestNickError.textContent=message;
+  guestNickError.hidden=!message;
+  if(message)guestNickInput.setAttribute('aria-invalid','true');
+  else guestNickInput.removeAttribute('aria-invalid');
+}
+function beginGuestNickEdit(self){
+  if(gated||busy||!guestNickForm.hidden)return;
   clearTimeout(guestNoteTimer);
-  guestNickEditing=true;
-  const form=document.createElement('form'),input=document.createElement('input'),save=document.createElement('button'),err=document.createElement('span');
-  form.className='guest-nick-edit';form.autocomplete='off';
-  input.type='text';input.value=self;input.maxLength=60;input.required=true;input.autocomplete='off';input.spellcheck=false;input.enterKeyHint='done';
-  input.setAttribute('aria-label','Twój nick');
-  save.type='submit';save.textContent='✓';save.setAttribute('aria-label','Zapisz nick');
-  err.className='guest-nick-error';err.hidden=true;err.setAttribute('role','status');
-  form.append(input,save);row.replaceChildren(form,err);input.focus();input.select();
-  function finish(data){
-    guestNickEditing=false;
-    if(data){if(data.revision===revision)renderGuestPeople(data);else show(data);}
-    else if(lastGuestPeople)renderGuestPeople(lastGuestPeople);
-    row.ownerDocument.querySelector('.guest-self-nick')?.focus({preventScroll:true});scheduleGuestNoteClose();
-  }
-  form.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!save.disabled){event.preventDefault();finish();}
-  });
-  form.onsubmit=async event=>{
-    event.preventDefault();if(busy||gated)return;
-    const nick=input.value.trim();if(!nick)return;
-    if(nick===self){finish();return;}
-    busy=true;save.disabled=input.readOnly=true;err.hidden=true;
-    try{finish(await request('rename-self',{nick}));}
-    catch(e){err.textContent=e.message;err.hidden=false;input.focus();}
-    finally{busy=false;save.disabled=input.readOnly=false;}
-  };
+  guestNickInput.value=self;
+  setGuestNickError();
+  guestNickForm.hidden=false;
+  guestNickInput.focus();
+  guestNickInput.select();
 }
+function finishGuestNickEdit(data){
+  guestNickForm.hidden=true;
+  const latest=data??lastGuestPeople;
+  if(latest){
+    if(latest.revision===revision)renderGuestPeople(latest);
+    else show(latest);
+  }
+  $('people').focus({preventScroll:true});
+  closeGuestNote();
+  fitPurchased();
+}
+guestNickInput.addEventListener('input',()=>setGuestNickError());
+guestNickCancel.onclick=()=>finishGuestNickEdit();
+guestNickForm.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!guestNickSave.disabled){event.preventDefault();finishGuestNickEdit();}
+});
+guestNickForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(busy||gated||guestNickForm.hidden)return;
+  const nick=guestNickInput.value.trim();
+  if(!nick){setGuestNickError('Wpisz nick.');guestNickInput.focus();return;}
+  if(nick===person.nick){finishGuestNickEdit();return;}
+  busy=true;
+  guestNickSave.disabled=guestNickCancel.disabled=guestNickInput.readOnly=true;
+  setGuestNickError();
+  try{finishGuestNickEdit(await request('rename-self',{nick}));}
+  catch(error){setGuestNickError(error.message);guestNickInput.focus();}
+  finally{busy=false;guestNickSave.disabled=guestNickCancel.disabled=guestNickInput.readOnly=false;}
+};
 const purchased=document.querySelector('details');
 let manualPurchased=false;
 purchased.querySelector('summary').addEventListener('click',()=>{manualPurchased=true});
 function fitPurchased(){
-  if(manualPurchased||revision<0)return;
+  if(manualPurchased||revision<0||!guestNickForm.hidden)return;
   purchased.open=!!$('bought').childElementCount;
   if(!purchased.open||!$('pending').childElementCount)return;
   const scroll=document.querySelector('.guest-content');
@@ -1592,7 +1624,7 @@ async function openSharedSheet(){
   }finally{clearTimeout(notice);loading.hidden=true;root.classList.remove('arrival-wait')}
 }
 async function displayInvite(){
-  closeGuestNote(false);guestNickEditing=false;lastGuestPeople=null;
+  guestNickForm.hidden=true;closeGuestNote(false);lastGuestPeople=null;
   gated=true;revision=-1;guestRemoval.hide();finale?.reset();
   document.documentElement.classList.remove('arrival-wait');
   document.querySelector('main').hidden=true;$('guestGate').hidden=false;

@@ -122,21 +122,47 @@ try{
  assert.ok(await page.locator('.guest-note-owner').isVisible());
  await page.waitForFunction(()=>document.querySelector('.people-note').dataset.open==='false',{},{timeout:4200});
  await page.locator('#people').tap();
- await page.getByRole('button',{name:'Zmień mój nick: '+longName}).tap();
- const nickInput=page.getByRole('textbox',{name:'Twój nick'});
+ const pencil=page.getByRole('button',{name:'Zmień mój nick: '+longName});
+ const nickInput=page.getByRole('textbox',{name:'Zmień nick'});
+ const saveNick=page.getByRole('button',{name:'Zapisz',exact:true});
+ await pencil.tap();
  assert.equal(await nickInput.evaluate(el=>el.value),longName);
- await page.waitForFunction(()=>document.querySelector('.people-note').dataset.open==='true'&&!!document.querySelector('.guest-nick-edit'));
+ await page.waitForFunction(()=>!document.querySelector('.people-note').classList.contains('unrolling'));
+ assert.equal(await note.locator('input').count(),0,'the roster keeps its usual handwritten names during editing');
+ assert.equal(await pencil.textContent(),longName);
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const field=await nickInput.boundingBox(),noteBox=await note.boundingBox(),save=await saveNick.boundingBox();
+  assert.ok(field.width>width*.7&&field.height>=44,'the editor uses a wide touch-friendly input');
+  assert.ok(field.y>=noteBox.y+noteBox.height&&save.y>=field.y+field.height&&save.height>=44,
+   'the editor clears the open note and puts the save action underneath');
+ }
+ await page.setViewportSize({width:390,height:844});
+ await nickInput.fill('Anulowana zmiana');
+ await page.getByRole('button',{name:'Anuluj',exact:true}).tap();
+ assert.equal(await nickInput.isHidden(),true);
+ assert.equal(await note.getAttribute('data-open'),'false');
+ assert.equal((await api('read',{actor},null)).selfNick,longName);
+ await page.locator('#people').tap();
+ await pencil.tap();
  // Let the idle delay pass; an active editor must remain open.
  await new Promise(resolve=>setTimeout(resolve,2700));
  assert.ok(await nickInput.isVisible());
+ assert.equal(await note.getAttribute('data-open'),'true');
+ await nickInput.fill(' ');
+ await saveNick.tap();
+ await page.getByText('Wpisz nick.',{exact:true}).waitFor();
  await nickInput.fill(other);
- await page.getByRole('button',{name:'Zapisz nick'}).tap();
+ await saveNick.tap();
  await page.getByText('Ten nick jest już zajęty.',{exact:false}).waitFor();
  assert.ok(await nickInput.isVisible());
  await nickInput.fill('Ala');
- await page.getByRole('button',{name:'Zapisz nick'}).tap();
- await page.getByRole('button',{name:'Zmień mój nick: Ala'}).waitFor();
+ await saveNick.tap();
+ await nickInput.waitFor({state:'hidden'});
+ assert.equal(await note.getAttribute('data-open'),'false');
  assert.equal(await page.locator('.note-first').textContent(),'Ala (Ty)');
+ await page.locator('#people').tap();
+ await page.getByRole('button',{name:'Zmień mój nick: Ala'}).waitFor();
  const later=await api('read',{actor},null);
  assert.equal(later.selfNick,'Ala');
  assert.equal(later.people[0].nick,'Ala');
@@ -157,5 +183,5 @@ try{
  const denied=await service.fetch(new Request(origin+'/shopping/rename-self',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,actor:crypto.randomUUID(),nick:'Obcy'})}));
  assert.equal(denied.status,403);
  assert.deepEqual(errors,[]);
- console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, narrow layout, automatic collapse, inline nickname, duplicates, ownership and guest addition passed.');
+ console.log('Guest sheet: large fixed format, internal scrolling, typed safe roster, struck/restore, narrow layout, automatic collapse, full-width nickname editor, cancel, duplicates, ownership and guest addition passed.');
 }finally{await browser.close();await service.close();}
