@@ -197,3 +197,26 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 }
 
 .bought-heading[data-always-open]{cursor:default}
+
+/* One bin per shopping paper, beside the item count rather than the people note. */
+.paper>.owner-bin-bar,.paper>.owner-bulk-panel{flex:none}
+.owner-bin-bar{display:flex;align-items:center;gap:7px;min-height:44px;margin:6px 0 2px}
+.owner-bin-bar .pending-heading{margin-block:0}
+.owner-bulk-bin{position:relative;display:grid;place-items:center;flex:none;width:46px;height:46px;min-height:46px;margin:0;padding:0;border:0;border-radius:8px;touch-action:manipulation}
+.owner-bulk-bin svg{width:39px;height:39px;filter:drop-shadow(0 1px 1px #33475b2e)}
+.owner-bulk-bin[aria-expanded=true]{background:#a5513218}
+#ownerBinLid{transform-origin:49px 22px;transition:transform 240ms cubic-bezier(.22,.75,.3,1)}
+.owner-bulk-bin[aria-expanded=true] #ownerBinLid{transform:translate(-3px,-10px) rotate(23deg)}
+.owner-bin-badge{position:absolute;bottom:0;right:0;min-width:18px;height:18px;border-radius:20px;padding:2px 3px;background:#973d32;color:white;font:700 11px/14px system-ui}
+.owner-bulk-panel{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px;padding:2px 8px 2px 11px;background:#fff2e4;color:#65352a;border:1px solid #a5513245;border-radius:10px;font:14px/1.3 system-ui}
+.owner-bulk-panel button{min-height:44px;padding:0 6px;color:#65352a;font-weight:650}
+.owner-bulk-mode .row{background:#fce8a374;border-radius:5px}
+.owner-bulk-mode .row.bulk-picked{background:#e2a78985;color:#712e26}
+.owner-bulk-mode .row .name{text-decoration:none}
+.owner-bulk-mode .row .tick{stroke-dashoffset:1}
+.owner-bulk-mode .row.bulk-picked .tick{stroke-dashoffset:0}
+.owner-bulk-flight-source{visibility:hidden}
+.owner-bulk-flight{position:fixed;z-index:8;pointer-events:none;overflow-wrap:anywhere;transform-origin:center}
+@media(prefers-reduced-motion:reduce){#ownerBinLid{transition:none}}
+
+.owner-bin-bar:not(:has(> :not([hidden]))){display:none}
