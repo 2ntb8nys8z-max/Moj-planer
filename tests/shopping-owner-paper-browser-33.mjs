@@ -143,7 +143,14 @@ try{
   await page.keyboard.press('Tab');
   assert.equal(await focused(),'editTitle');
   await page.keyboard.press('Tab');
+  assert.equal(await focused(),'createList');
+  await page.keyboard.press('Tab');
   assert.equal(await focused(),'paperContent');
+  assert.ok(await paper.locator('#share').isHidden(),'main list is not shared directly');
+  assert.equal(await paper.locator('#dateHeading').textContent(),'Data dodania');
+  assert.match(await paper.locator('#rows time').getAttribute('datetime'),/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(await paper.locator('#foot #ownerBulkBin').count(),1,'main list trash stays in the footer');
+  assert.match(appearance.paper,/shopping-paper-main-top\.webp/);
   await menu();
   assert.equal(await option('Zamknij listę').count(),0,'private lists cannot be archived');
   await option('Archiwum').click();
@@ -216,7 +223,7 @@ try{
   }
   await checkPurchaseMotion(false);await checkPurchaseMotion(true);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await button('Udostępnij').click();await button('Utwórz listę wspólną').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
+  await button('Utwórz nową listę').click();await paper.getByLabel('Nazwa listy').fill('Na weekend');
   await button('Dalej').click();await paper.locator('#panel').getByLabel(/Herbata/).check();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await button('Utwórz z zaznaczonymi').click();
@@ -227,6 +234,9 @@ try{
   assert.equal(await paper.locator('.underlay').count(),1);
   assert.equal(await paper.locator('#rows .row').count(),1);
   assert.ok(await paper.locator('#noteMount').isHidden(),'an unshared card has no participants note');
+  assert.ok(await paper.locator('#createList').isHidden(),'secondary list does not use the main-list action');
+  assert.ok(await paper.locator('#dateHeading').isHidden(),'date column is only on the main card');
+  assert.equal(await paper.locator('.owner-bin-bar #ownerBulkBin').count(),1,'secondary lists retain the original trash location');
   await button('Udostępnij').click();
   const panel=page.locator('#shoppingCardPanel');
   await panel.getByRole('heading',{name:'Ile osób chcesz zaprosić?'}).waitFor();
@@ -256,7 +266,7 @@ try{
   await page.waitForFunction(()=>!document.getElementById('ownerPaperDialog').open&&!shoppingPaperMotion);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#phoneShopping').tap();
-  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await paper.getByRole('heading',{name:'Główna lista'}).waitFor();
   await sheet.press('ArrowRight');
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
@@ -304,7 +314,7 @@ try{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await sheet.press('ArrowLeft');
   await paper.locator('.paper-turn').waitFor({state:'attached'});await paper.locator('.paper-turn').waitFor({state:'detached'});
-  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await paper.getByRole('heading',{name:'Główna lista'}).waitFor();
   async function mouseSwipe(direction,distance){
     const row=await paper.locator('#sheet .row:visible').first().boundingBox();
     const x=row.x+row.width*(direction<0?.80:.20),y=row.y+row.height/2;
@@ -318,7 +328,7 @@ try{
   await mouseSwipe(-1,24);
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await mouseSwipe(-1,215);
-  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await paper.getByRole('heading',{name:'Główna lista'}).waitFor();
   await mouseSwipe(-1,215);
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   const tea=paper.locator('#rows .row').filter({hasText:'Herbata'});
@@ -352,14 +362,14 @@ try{
   await paper.getByRole('heading',{name:'Na weekend'}).waitFor();
   await menu();await option('Zamknij listę').click();
   await paper.getByRole('heading',{name:'Zamknąć listę „Na weekend”?'}).waitFor();await button('Zamknij i przenieś do archiwum').click();
-  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
+  await paper.getByRole('heading',{name:'Główna lista'}).waitFor();await paper.locator('.paper-turn').waitFor({state:'detached'});
   assert.equal(await paper.locator('.underlay').count(),0);
   await page.reload();await permissions.dismissInitialPermissions(page);await page.locator('#phoneShopping').click();
   await menu();await option('Archiwum').click();await button('Na weekend').click();
   await paper.locator('#closed').waitFor();
   assert.ok(await paper.locator('#add').isHidden());
   await button('Wróć do zakupów').click();
-  await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await paper.getByRole('heading',{name:'Główna lista'}).waitFor();
   await button('Zamknij zakupy').click();assert.ok(await page.locator('#ownerPaperDialog').isHidden());
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>{

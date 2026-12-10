@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {chromium} from 'playwright';
+import permissions from './permission-fixture.cjs';
+const browser=await chromium.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
+try {
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
+ const errors=[];const remoteWrites=[];page.on('pageerror',err=>errors.push(err.message));
+ await page.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   if(url.origin==='https://planner.test')return route.fulfill({path:path.resolve(url.pathname.slice(1)||'index.html')});
+   if(route.request().method()==='POST'&&url.pathname.startsWith('/shopping/'))remoteWrites.push(url.pathname);
+   return route.fulfill({json:{}});
+ });
+ await page.goto('https://planner.test/');await permissions.dismissInitialPermissions(page);
+ await page.evaluate(()=>{
+  addIdea({text:'Istniejąca lista',list:{type:'shopping',items:[
+    {text:'Makaron',id:'older',done:false,createdAt:'2026-12-10T12:00:00Z'},
+    {text:'Historia bez czasu',id:'undated',done:false},
+    {text:'Herbata',id:'done',done:true},
+    ...Array.from({length:18},(_,i)=>'Produkt nr '+i)
+  ]}});
+  openOwnerPaper();
+ });
+ const paper=page.frameLocator('#ownerPaperDialog iframe');
+ const button=name=>paper.getByRole('button',{name,exact:true});
+ await paper.getByRole('heading',{name:'Główna lista',exact:true}).waitFor();
+ const suit=paper.locator('#sheet');assert.match(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-main-top/);
+ const day=paper.locator('#rows .row').filter({hasText:'Makaron'}).locator('time');
+ assert.equal(await day.textContent(),'10.12');assert.equal(await day.getAttribute('datetime'),'2026-12-10');
+ assert.equal(await paper.locator('#rows .row').filter({hasText:'Historia bez czasu'}).locator('.added-date').textContent(),'–');
+ assert.equal(await paper.locator('#dateHeading').textContent(),'Data dodania');
+ assert.ok(await paper.locator('#share').isHidden());
+ assert.equal(await paper.locator('#foot #ownerBulkBin').count(),1);
+ const bin=paper.locator('#ownerBulkBin'),before=(await bin.boundingBox()).y;
+ await paper.locator('#paperContent').evaluate(el=>el.scrollTop=500);
+ assert.equal((await bin.boundingBox()).y,before,'trash stays in the footer while products scroll');
+ await paper.locator('#paperContent').evaluate(el=>el.scrollTop=0);
+ if(process.env.MAIN_SHOPPING_SCREENSHOT)await page.screenshot({path:process.env.MAIN_SHOPPING_SCREENSHOT});
+ await button('Dodaj').click();await paper.getByLabel('Nazwa produktu').fill('Pomidory');await paper.locator('form button').click();
+ await paper.locator('#rows .row').filter({hasText:'Pomidory'}).locator('time').waitFor();
+ await bin.click();
+ await paper.getByRole('checkbox',{name:'Zaznacz do usunięcia: Makaron',exact:true}).check();
+ await bin.click();
+ await paper.locator('#rows .row').filter({hasText:'Makaron'}).waitFor({state:'detached'});
+ assert.ok(await paper.locator('#rows .row').filter({hasText:'Pomidory'}).count());
+ await button('Utwórz nową listę').click();await paper.getByLabel('Nazwa listy').fill('Grill');
+ await button('Dalej').click();await paper.getByRole('dialog',{name:'Skopiować produkty?'}).getByLabel(/Pomidory/).check();await button('Utwórz z zaznaczonymi').click();
+ await paper.getByRole('heading',{name:'Grill',exact:true}).waitFor();
+ assert.equal(await paper.locator('#rows .row').count(),1);
+ assert.ok(await paper.locator('#rows').getByText('Pomidory').isVisible());
+ assert.ok(await paper.locator('#share').isVisible());
+ assert.ok(await paper.locator('#dateHeading').isHidden());
+ assert.equal(await paper.locator('.owner-bin-bar #ownerBulkBin').count(),1);
+ assert.doesNotMatch(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-main/);
+ assert.equal(await (await page.evaluate(()=>ownerPaperData.list()))[0].items.find(i=>i.text==='Pomidory').done,false);
+ assert.deepEqual(remoteWrites,[],'new list remains private until explicitly shared');
+ assert.deepEqual(errors,[]);
+ console.log('Private main paper, true dates, footer anchoring, add, bulk delete, independent private copy and original secondary styling passed.');
+} finally { await browser.close(); }

@@ -277,7 +277,7 @@ try{
   await button('Zamknij zakupy').tap();
   assert.deepEqual(await page.evaluate(()=>ideas.flatMap(i=>i.list?.items||[]).map(i=>i.text)),['Tylko prywatne']);
   await page.reload();await permissions.dismissInitialPermissions(page);
-  await page.locator('#phoneShopping').tap();await paper.getByRole('heading',{name:'Moja lista'}).waitFor();
+  await page.locator('#phoneShopping').tap();await paper.getByRole('heading',{name:'Główna lista'}).waitFor();
   assert.equal(await paper.locator('#more').count(),0);
   await button('Ustawienia listy').tap();
   const listSettings=page.locator('#phoneSettingsModal[open]');

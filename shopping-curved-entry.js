@@ -18,10 +18,11 @@ const shoppingCurvedEntry=(()=>{
       const ctx=texture.getContext('2d');
       ctx.scale(texture.width/bandWidth,texture.height/height);ctx.translate(-hinge,0);
       const paperWidth=width+2*bleed;
-      ctx.fillStyle='#f3ede4';
+      const isMain=sheet.classList.contains('private-main-paper');
+      ctx.fillStyle=isMain?'#a6c5e1':'#f3ede4';
       ctx.fillRect(-bleed+paperWidth*.05,10,paperWidth*.90,height-20);
       for(const [part,y,h] of [['body',52.5,height-105],['bottom',height-66,66],['top',0,68]]){
-        const art=images.get('shopping-paper-'+part+'.webp');
+        const art=images.get('shopping-paper-'+(isMain?'main-':'')+part+'.webp');
         if(!art?.naturalWidth)return null;
         ctx.drawImage(art,-bleed,y,paperWidth,h);
       }
@@ -71,7 +72,12 @@ const shoppingCurvedEntry=(()=>{
         if(el.closest('.paper-content')&&(r.bottom<scroll.top||r.top>scroll.bottom))return;
         const style=getComputedStyle(el),x=r.left-box.left,y=r.top-box.top;
         if(style.visibility==='hidden')return;
-        if(full&&style.backgroundColor!=='rgba(0, 0, 0, 0)'){ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,r.width,r.height);}
+        if((full||el.classList.contains('create-list'))&&style.backgroundColor!=='rgba(0, 0, 0, 0)'){
+          ctx.fillStyle=style.backgroundColor;
+          if(el.classList.contains('create-list')){
+            ctx.beginPath();ctx.roundRect(x,y,r.width,r.height,Math.min(25,r.height/2));ctx.fill();
+          }else ctx.fillRect(x,y,r.width,r.height);
+        }
         if(full&&el.classList.contains('people-note'))ShoppingPeopleNote.paintBackground(ctx,el,box);
         ctx.save();
         if(el.classList.contains('shopping-buyer-cart')){

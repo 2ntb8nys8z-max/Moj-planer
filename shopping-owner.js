@@ -175,6 +175,17 @@ function paintList(c,field,interactive){
   // Drop the generic prefix of shared-list names on the paper only.
   const title=c.private ? c.title : c.title.replace(/^lista\s+(wspólna)\b/iu,(_,word)=>
     word[0].toLocaleUpperCase('pl')+word.slice(1));
+  const paper=field('title').closest('.paper'),isMain=!!c.private,foot=field('foot'),bin=field('ownerBulkBin');
+  paper.classList.toggle('private-main-paper',isMain);
+  field('privateSubtitle').hidden=!isMain;
+  field('createList').hidden=!isMain;
+  field('createList').disabled=!!c.loading;
+  field('share').hidden=isMain;
+  const binMount=isMain?foot:field('pendingHeading').parentElement;
+  if(bin.parentElement!==binMount){
+    if(isMain)binMount.prepend(bin);else binMount.append(bin);
+  }
+  field('dateHeading').hidden=!(isMain&&c.items.some(item=>!item.done));
   field('title').textContent=title;
   paintPeople(c,field);
   field('add').disabled=field('share').disabled=!!c.loading;
@@ -212,6 +223,12 @@ function paintList(c,field,interactive){
     square.append(check);
     const label=node('span',undefined,'product-label');
     label.append(node('span',item.text,'name'));row.append(square,label);
+    if(isMain&&!item.done){
+      const date=node(item.addedDate?'time':'span',item.addedDate?item.addedDate.slice(8,10)+'.'+item.addedDate.slice(5,7):'–','added-date');
+      if(item.addedDate)date.dateTime=item.addedDate;
+      else date.setAttribute('aria-label','Brak daty dodania');
+      row.append(date);
+    }
     if(!c.private){
       const buyer=ShoppingAttribution.buyerName(item,c.shared?'':'Robert');
       if(buyer){
@@ -772,7 +789,7 @@ function form(title,label,initial,accept,max,onSubmit){
   f.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(value)run(()=>onSubmit(value));};input.focus();if(initial)input.select();
 }
 function create(){
-  form('Nowa lista wspólna','Nazwa listy','','Dalej',80,title=>{
+  form('Utwórz nową listę','Nazwa listy','','Dalej',80,title=>{
     const choices=data.choices(),selected=new Set();
     panel('Skopiować produkty?');
     for(const item of choices){
@@ -792,10 +809,7 @@ function create(){
   });
 }
 function share(){
-  if(!card().private){run(()=>data.controls(card().id,'share'));return;}
-  panel('Udostępnij zakupy');
-  $('body').append(node('p','Utwórz wspólną kartkę i wybierz, które produkty chcesz skopiować.','note'));
-  action('Utwórz listę wspólną',create);
+  if(!card().private)run(()=>data.controls(card().id,'share'));
 }
 function confirmArchive(c){
   panel('Zamknąć listę „'+c.title+'”?');
@@ -876,7 +890,7 @@ noteMount.addEventListener('keydown',event=>{
   }
 });
 window.addEventListener('pagehide',()=>closeNotePreview());
-$('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
+$('createList').onclick=create;$('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
 $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target===$('panel'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').open){e.preventDefault();data.close();}});
 // Decode the paper and warm the handwriting while local lists are read. A
