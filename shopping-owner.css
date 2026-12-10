@@ -252,4 +252,26 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .added-date{margin-inline-start:auto;flex:none;font-size:.86rem;color:#244a70;font-variant-numeric:tabular-nums}
 .private-main-paper footer>.owner-bulk-bin{justify-self:start}
 .private-main-paper footer>.settings-toggle{grid-column:2}
-.private-main-paper footer>:is(#add,.snapshot-add){grid-column:3}
+.private-main-paper footer>:is(#add,.snapshot-add){grid-column:3;justify-self:end}
+
+/* The main sheet has its own footer bin and a nearby, non-reflowing hint. */
+.private-main-paper footer{position:relative}
+.private-main-paper .owner-bulk-bin[aria-expanded=true]{background:transparent}
+.private-main-paper .owner-bin-badge{background:#244a70}
+.private-main-paper footer>.owner-bulk-panel{
+  position:absolute;z-index:3;inset:auto auto calc(100% + 6px) 0;
+  width:max-content;max-width:min(100%,242px);margin:0;
+  color:#173a5f;background:#f2f7fc;border-color:#587ea766;
+  box-shadow:0 3px 8px #173a5f2b;
+}
+.private-main-paper .owner-bulk-panel button{color:inherit}
+.private-main-paper .owner-bulk-panel::after{
+  position:absolute;content:"";bottom:-6px;left:17px;width:10px;height:10px;
+  background:inherit;border-right:1px solid #587ea766;border-bottom:1px solid #587ea766;
+  transform:rotate(45deg);pointer-events:none;
+}
+.private-main-paper.owner-bulk-mode .row{background:transparent}
+.private-main-paper.owner-bulk-mode .row.bulk-picked{
+  background:#173a5f16;color:var(--ink);
+  box-shadow:inset 2px 0 #244a70;
+}

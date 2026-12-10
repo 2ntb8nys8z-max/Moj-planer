@@ -175,7 +175,7 @@ function paintList(c,field,interactive){
   // Drop the generic prefix of shared-list names on the paper only.
   const title=c.private ? c.title : c.title.replace(/^lista\s+(wspólna)\b/iu,(_,word)=>
     word[0].toLocaleUpperCase('pl')+word.slice(1));
-  const paper=field('title').closest('.paper'),isMain=!!c.private,foot=field('foot'),bin=field('ownerBulkBin');
+  const paper=field('title').closest('.paper'),isMain=!!c.private,foot=field('foot'),bin=field('ownerBulkBin'),bulkPanel=field('ownerBulkPanel');
   paper.classList.toggle('private-main-paper',isMain);
   field('privateSubtitle').hidden=!isMain;
   field('createList').hidden=!isMain;
@@ -185,6 +185,8 @@ function paintList(c,field,interactive){
   if(bin.parentElement!==binMount){
     if(isMain)binMount.prepend(bin);else binMount.append(bin);
   }
+  if(isMain&&bulkPanel.parentElement!==foot)foot.append(bulkPanel);
+  else if(!isMain&&bulkPanel.parentElement===foot)binMount.after(bulkPanel);
   field('dateHeading').hidden=!(isMain&&c.items.some(item=>!item.done));
   field('title').textContent=title;
   paintPeople(c,field);
@@ -279,7 +281,10 @@ function closeBulkSelect(){
 }
 async function ownerNamesToBin(ids){
   if(reducedMotion.matches||typeof Element.prototype.animate!=='function')return;
-  const mouth=$('ownerBulkBinMouth').getBoundingClientRect(),scroll=$('paperContent').getBoundingClientRect();
+  const bin=$('ownerBulkBin');
+  const mouth=(bin.querySelector('[data-bin-mouth]')||bin).getBoundingClientRect();
+  const scroll=$('paperContent').getBoundingClientRect();
+  if(!mouth.width||!mouth.height)return;
   const flights=[];
   for(const row of document.querySelectorAll('#sheet .row[data-row-id]')){
     if(!ids.has(row.dataset.rowId))continue;
@@ -320,7 +325,10 @@ $('ownerBulkBin').onclick=event=>{
       }
     }catch(error){failure=error;}
     try{
-      if(removed.size&&card()?.id===c.id){await ownerNamesToBin(removed);pulse(10,event);}
+      if(removed.size&&card()?.id===c.id){
+        // A visual effect must not turn a saved deletion into a reported failure.
+        try{await ownerNamesToBin(removed);pulse(10,event);}catch{}
+      }
     }finally{
       bulkCardId=null;bulkChosen.clear();await reload();
       if(c.id===card()?.id){purchasedSection.open=bulkPurchasedWasOpen&&!!$('bought').childElementCount;$('ownerBulkBin').focus({preventScroll:true});}
@@ -584,7 +592,7 @@ function cancelSwipe(){
 
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
-  if (event.target.closest('.paper-bin,.people-note,.owner-bin-bar button,.owner-bulk-panel')) return;
+  if (event.target.closest('.paper-bin,.people-note,.owner-bulk-bin,.owner-bulk-panel')) return;
   if (event.target.closest('input:not(.paper-action-touch),textarea,select,[contenteditable="true"]')) return;
   if (swipe) clearSwipe();
   swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,

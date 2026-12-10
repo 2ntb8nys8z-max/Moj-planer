@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import permissions from './permission-fixture.cjs';
 const browser=await chromium.launch(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{});
 try {
- const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',reducedMotion:'no-preference'});
  const errors=[];const remoteWrites=[];page.on('pageerror',err=>errors.push(err.message));
  await page.route('**/*',route=>{
    const url=new URL(route.request().url());
@@ -34,15 +34,42 @@ try {
  assert.equal(await paper.locator('#foot #ownerBulkBin').count(),1);
  const bin=paper.locator('#ownerBulkBin'),before=(await bin.boundingBox()).y;
  await paper.locator('#paperContent').evaluate(el=>el.scrollTop=500);
- assert.equal((await bin.boundingBox()).y,before,'trash stays in the footer while products scroll');
+ assert.ok(Math.abs((await bin.boundingBox()).y-before)<1,'trash stays in the footer while products scroll');
  await paper.locator('#paperContent').evaluate(el=>el.scrollTop=0);
  if(process.env.MAIN_SHOPPING_SCREENSHOT)await page.screenshot({path:process.env.MAIN_SHOPPING_SCREENSHOT});
  await button('Dodaj').click();await paper.getByLabel('Nazwa produktu').fill('Pomidory');await paper.locator('form button').click();
  await paper.locator('#rows .row').filter({hasText:'Pomidory'}).locator('time').waitFor();
+ await paper.locator('#sheet').evaluate(el=>{
+   const w=el.ownerDocument.defaultView, animate=w.Element.prototype.animate;
+   w.mainTrashFlights=0;
+   w.Element.prototype.animate=function(...args){
+     if(this.matches('.owner-bulk-flight'))w.mainTrashFlights++;
+     return animate.apply(this,args);
+   };
+ });
+ const hint=paper.locator('#foot #ownerBulkPanel');
  await bin.click();
- await paper.getByRole('checkbox',{name:'Zaznacz do usunięcia: Makaron',exact:true}).check();
+ await hint.waitFor();
+ const anchor=await bin.boundingBox(),bubble=await hint.boundingBox();
+ assert.ok(Math.abs(anchor.x-bubble.x)<5&&bubble.y+bubble.height<=anchor.y,'hint stays above the footer bin');
+ assert.equal(await bin.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ const makaron=paper.locator('#rows .row').filter({hasText:'Makaron'});
+ const rowColor=()=>makaron.evaluate(el=>getComputedStyle(el).backgroundColor);
+ assert.equal(await rowColor(),'rgba(0, 0, 0, 0)','unselected rows do not change colour');
+ const check=paper.getByRole('checkbox',{name:'Zaznacz do usunięcia: Makaron',exact:true});
+ await check.check();
+ assert.match(await rowColor(),/^rgba\(23, 58, 95, 0\.08/);
+ await hint.getByRole('button',{name:'Anuluj'}).click();
+ assert.ok(await hint.isHidden());
+ assert.equal(await makaron.count(),1);
+ await bin.click();
+ await check.check();
+ assert.ok(await paper.locator('#ownerBulkBadge').isVisible());
  await bin.click();
  await paper.locator('#rows .row').filter({hasText:'Makaron'}).waitFor({state:'detached'});
+ await paper.locator('#notice.on').waitFor();
+ assert.equal(await paper.locator('#notice').textContent(),'Usunięto 1 produkt.');
+ assert.equal(await suit.evaluate(el=>el.ownerDocument.defaultView.mainTrashFlights),1);
  assert.ok(await paper.locator('#rows .row').filter({hasText:'Pomidory'}).count());
  await button('Utwórz nową listę').click();await paper.getByLabel('Nazwa listy').fill('Grill');
  await button('Dalej').click();await paper.getByRole('dialog',{name:'Skopiować produkty?'}).getByLabel(/Pomidory/).check();await button('Utwórz z zaznaczonymi').click();
