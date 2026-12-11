@@ -10,8 +10,8 @@ const tasks=[
  {id:'one',title:'Poranna kawa',date,time:'08:30',endTime:'09:30',location:'Rynek 1'},
  {id:'two',title:'Spotkanie',date,time:'10:30',endTime:'11:30',location:'Park 2',travelMinutes:30}
 ];
-const storageFor=tasks=>({cookies:[],origins:[{origin:base.origin,localStorage:[
- {name:'moj-planer-data-v1',value:JSON.stringify({version:1,data:{tasks,ideas:[],note:'',deleteQueue:[]},previous:null})},
+const storageFor=(tasks,ideas=[])=>({cookies:[],origins:[{origin:base.origin,localStorage:[
+ {name:'moj-planer-data-v1',value:JSON.stringify({version:1,data:{tasks,ideas,note:'',deleteQueue:[]},previous:null})},
  {name:'okti-device-permissions-v1',value:JSON.stringify({reviewed:true,location:'skipped',microphone:'skipped'})}
 ]}]});
 
@@ -103,10 +103,9 @@ async function run(browser,standalone,url,label){
   }
   await page.waitForLoadState('domcontentloaded');
   const day=page.locator('#dayView');
-  if(standalone){
-   assert.ok(frames.every(f=>f.filter==='none'),'No panel-wide SVG filter on iOS Home Screen');
-   assert.equal(await day.evaluate(el=>getComputedStyle(el).filter),'none');
-  }else await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dayView')).filter.includes('okti-lens-source'));
+  assert.ok(frames.every(f=>f.filter==='none'),'No panel-wide SVG filter in '+label);
+  assert.equal(await day.evaluate(el=>getComputedStyle(el).filter),'none');
+  assert.equal(await page.locator('.voice-area .okti-day-lens').count(),1);
   console.log(label,phase,'6 frames, filters:',[...new Set(frames.map(f=>f.filter))]);
   assert.equal(await page.locator('#phoneCalendar').getAttribute('aria-current'),'page');
   assert.match(await page.locator('.okti-glass-nav').evaluate(el=>getComputedStyle(el).backdropFilter),/blur/);
@@ -143,7 +142,7 @@ async function run(browser,standalone,url,label){
 }
 // Use an event edge under the glass and a high-contrast pattern to distinguish
 // displacement from plain blur. Compare the same page without moving any controls.
-async function checkLocalLens(browser,viewport){
+async function checkLocalLens(browser,viewport,standalone=true){
  const data=[...tasks,
  {id:'three',title:'Odbiór książek z biblioteki',date,time:'12:00',endTime:'13:30'},
  {id:'four',title:'Spotkanie zespołu projektowego',date,time:'14:00',endTime:'15:30'},
@@ -153,8 +152,8 @@ async function checkLocalLens(browser,viewport){
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await setDate(page);
  await page.route('**/*',serve);
- await page.addInitScript(observe,true);
- await page.goto(home.href);
+ await page.addInitScript(observe,standalone);
+ await page.goto(standalone?home.href:base.href);
  await page.evaluate(()=>document.fonts.ready);
  await page.locator('.okti-route-badge svg').waitFor();
  const cap=page.locator('.voice-area .okti-glass-optics'),lens=page.locator('.okti-day-lens');
@@ -311,11 +310,151 @@ async function checkLocalLens(browser,viewport){
  await page.close();
 }
 
+// Real journal rows, including dates with many entries. Only the two calibration
+// marks in measureZoom() are synthetic. The production button never moves here.
+async function checkViews(browser,viewport,standalone){
+ const ideas=Array.from({length:240},(_,i)=>({
+  id:'sample-'+i,title:'Notatka '+(i+1)+' • Spotkanie w ogrodzie',
+  text:'Notatka '+(i+1)+' • Spotkanie w ogrodzie',
+  content:i%2?'Lista piosenek na spotkanie z rodziną. Próba generalna o osiemnastej.':'Przygotować materiały na zajęcia, sprawdzić plan i trasę powrotu.',
+  createdAt:new Date(Date.parse(date+'T10:30:00Z')-(Math.floor(i/12)*1440+i%12*5)*60000).toISOString()
+ }));
+ const label=[kind,viewport.width,standalone?'icon':'web'].join('-');
+ const page=await browser.newPage({...device,viewport,storageState:storageFor(tasks,ideas),locale:'pl-PL',timezoneId:'Europe/Warsaw'});
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ page.setDefaultTimeout(12000);
+ const settle=()=>page.evaluate(async()=>{for(let i=0;i<4;i++)await new Promise(requestAnimationFrame)});
+ const shot=async name=>{
+  await settle();
+  const out=process.env.OKTI_DAY_SCREENSHOTS;
+  return (await page.screenshot({scale:'css',path:out&&name&&path.join(out,label+'-'+name+'.png')})).toString('base64');
+ };
+ const cap=page.locator('.voice-area .okti-glass-optics'),clip=page.locator('.voice-area .okti-day-lens');
+ const surface=clip.locator('span'),entry=page.locator('#ideasView');
+ const calendar=page.locator('#phoneCalendar');
+ async function verify(id){
+  await page.locator('#'+id).waitFor();await clip.waitFor();await settle();
+  assert.deepEqual(await cap.boundingBox(),await clip.boundingBox());
+  assert.equal(await page.locator('#'+id).evaluate(n=>getComputedStyle(n).filter),'none');
+  assert.match(await surface.evaluate(n=>getComputedStyle(n).filter),/okti-lens-source/);
+  assert.ok(await cap.evaluate(el=>{
+   const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+   return !!at.closest('.voice,.okti-haptic-switch');
+  }),'Oktopus remains the hit target');
+ }
+ async function checkPixels(view){
+  const box=await cap.boundingBox();
+  const on=await shot(view);
+  const mask=await page.addStyleTag({content:'.okti-day-lens>span{filter:none!important}'});
+  const raw=await shot();await mask.evaluate(el=>el.remove());
+  const result=await page.evaluate(async({on,raw,box})=>{
+   const pixels=async data=>{
+    const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(0,0,c.width,c.height).data;
+   };
+   const [a,b]=await Promise.all([pixels(on),pixels(raw)]);
+   let inside=0,outside=0;
+   const r=box.width/2;
+   for(let i=0;i<a.length;i+=4){
+    if(![0,1,2].some(k=>Math.abs(a[i+k]-b[i+k])>12))continue;
+    const x=i/4%innerWidth+.5,y=Math.floor(i/4/innerWidth)+.5;
+    const d=Math.hypot(x-box.x-r,y-box.y-r);
+    if(d<r)inside++;
+    if(d>r+1)outside++;
+   }
+   return {inside,outside};
+  },{on,raw,box});
+  console.log(label,view,result);
+  assert.ok(result.inside>25,view+' must refract actual content');assert.equal(result.outside,0);
+ }
+ async function measureZoom(){
+  // Position two lines on a real card. When the list scrolls the measured
+  // centre must travel with the lines. No change to the foreground symbol.
+  const box=await cap.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+  const card=page.locator('[data-entry-id="sample-121"]');
+  await card.evaluate((el,{x,y})=>{
+   const view=document.getElementById('ideasView');
+   view.scrollTop+=el.getBoundingClientRect().top+72-y;
+   const b=el.getBoundingClientRect(),target=document.createElement('div');
+   target.id='lens-gauge';
+   target.style.cssText='position:absolute;z-index:8;background:white;left:'+(x-b.left-61)+'px;top:10px;width:120px;height:120px';
+   for(const top of [38,82]){
+    const line=document.createElement('span');
+    line.style.cssText='position:absolute;top:'+top+'px;left:0;width:100%;height:3px;background:#142e46';
+    target.append(line);
+   }
+   el.append(target);
+  },{x,y});
+  const mask=await page.addStyleTag({content:'.voice-area .stage>:is(.okti-static-glass,.okti-symbol-cast,.okti-glass-rim){visibility:hidden!important}'});
+  async function spacing(){
+   return page.evaluate(async({png,x,y})=>{
+    const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.drawImage(image,Math.round(x)-2,Math.round(y)-42,4,84,0,0,4,84);
+    const data=ctx.getImageData(0,0,4,84).data;
+    const centers=[-1,1].map(sign=>{
+     let weight=0,moment=0;
+     for(let i=0;i<336;i++){
+      const pos=Math.floor(i/4)+.5-42;
+      if(pos*sign<6)continue;
+      const w=(255-data[i*4])**2;
+      weight+=w;moment+=w*pos;
+     }
+     return moment/weight;
+    });
+    return {span:centers[1]-centers[0],offset:(centers[1]+centers[0])/2};
+   },{png:await shot(),x,y});
+  }
+  const actual=await spacing();
+  const hidden=await page.addStyleTag({content:'.okti-day-lens{display:none!important}'});
+  const reference=await spacing();await hidden.evaluate(el=>el.remove());
+  const zoom=actual.span/reference.span;
+  await entry.evaluate(el=>el.scrollTop+=5);const moved=await spacing();
+  console.log(label,'Entries zoom',zoom,'scroll delta',moved.offset-actual.offset);
+  assert.ok(Math.abs(reference.span-44)<1&&Math.abs(zoom-1.5)<.07);
+  assert.ok(actual.offset-moved.offset>5&&actual.offset-moved.offset<10,'Lens samples the current row');
+  await mask.evaluate(el=>el.remove());
+  await page.locator('#lens-gauge').evaluate(el=>el.remove());
+ }
+ try{
+  await setDate(page);await page.route('**/*',serve);await page.addInitScript(observe,standalone);
+  await page.goto((standalone?home:base).href);await page.evaluate(()=>document.fonts.ready);
+  const before=await page.evaluate(()=>localStorage.getItem('moj-planer-data-v1'));
+  await calendar.tap();await verify('weekView');
+  await page.waitForTimeout(700);
+  await checkPixels('week');
+  await calendar.tap();await verify('monthView');
+  // On tall phones the grid normally ends above the glass. Exercise a tall month.
+  const tall=await page.addStyleTag({content:'#monthGrid .month-day{min-height:150px}'});
+  await page.waitForTimeout(700);await checkPixels('month');await tall.evaluate(el=>el.remove());
+  await page.locator('#phoneEntries').tap();await verify('ideasView');
+  assert.equal(await page.locator('#ideasList .journal-row').count(),ideas.length);
+  await page.waitForTimeout(650);
+  await entry.evaluate(el=>el.scrollTop=Math.round(el.scrollHeight/2));
+  await verify('ideasView');await checkPixels('middle');
+  await entry.evaluate(el=>el.scrollTop+=55);await checkPixels('scrolled');
+  if(viewport.width===390)await measureZoom();
+  await entry.evaluate(el=>el.scrollTop=el.scrollHeight);await verify('ideasView');
+  assert.ok(await page.locator('.journal-row').last().evaluate(el=>el.getBoundingClientRect().bottom<document.querySelector('.voice-area').getBoundingClientRect().top));
+  await page.locator('#phoneTasks').tap();await page.locator('#taskBoardDialog[open]').waitFor();assert.equal(await cap.isVisible(),false);
+  await page.locator('#phoneShopping').tap();await page.locator('#ownerPaperDialog[open]').waitFor();assert.equal(await cap.isVisible(),false);
+  await page.locator('#phoneEntries').tap();await verify('ideasView');
+  assert.equal(await page.locator('.voice-area .okti-day-lens').count(),1);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('moj-planer-data-v1')),before);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+}
+
+
 (async()=>{
  assert.equal(manifest.display,'standalone');
  const browser=await (kind==='webkit'?webkit:chromium).launch({executablePath:process.env['PLANNER_'+kind.toUpperCase()]});
  try{
   for(const viewport of [device.screen,{width:320,height:640},{width:430,height:932}])await checkLocalLens(browser,viewport);
+  await checkLocalLens(browser,device.screen,false);
+  for(const viewport of [device.screen,{width:320,height:640},{width:430,height:932}])await checkViews(browser,viewport,true);
+  await checkViews(browser,device.screen,false);
   await run(browser,true,home,'icon');
   await run(browser,false,base,'browser');
   // Directly opening the manifest URL in a browser must keep the refraction too.

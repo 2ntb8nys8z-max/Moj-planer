@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.469-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.470-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.469-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.470-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -5816,7 +5816,7 @@ function initializePhoneSkin(){
  // A sibling of the scrolling Entries pane stays fixed without sticky ancestors.
  const journalNav=document.createElement('section');journalNav.id='journalCalendarNavigation';journalNav.hidden=true;journalNav.setAttribute('aria-label','Nawigacja dat wpisów');skyHeader.after(journalNav);journalNav.append($('journalPeriod'));
  journal.fitBottom=()=>{const view=$('ideasView'),dock=document.querySelector('.voice-area');if(!dock||view.classList.contains('hidden'))return;const bounds=view.getBoundingClientRect(),top=dock.getBoundingClientRect().top;view.style.setProperty('--journal-bottom-space',Math.max(12,Math.ceil(bounds.bottom-top+12))+'px')};
- window.addEventListener('resize',journal.fitBottom);if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(journal.fitBottom);observer.observe(voiceArea);observer.observe($('ideasView'))}
+ window.addEventListener('resize',journal.fitBottom);if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(journal.fitBottom);observer.observe(voiceArea);observer.observe($('ideasView'),{box:'border-box'})}
  // Slide the outgoing and incoming day together, keeping real controls live.
  const renderDayBeforeSlide=renderDay;let lastSlideDate=iso(selected),daySlideCleanup=null,daySlideSerial=0;
  renderDay=function(...args){
@@ -7334,10 +7334,117 @@ function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
  requestAnimationFrame(()=>paint(0,0));return update;
 }
 
+// For Entries, Week and Month, paint only the small patch under the main button.
+// Read the browser's line breaks. Never clone a journal, its controls or attachments.
+function paintLensPatch(canvas,panel,lens){
+ const ctx=canvas.getContext('2d');
+ if(!ctx?.roundRect)return false;
+ const dpr=Math.min(3,window.devicePixelRatio||1);
+ const {width,height,left,top,right,bottom}=lens;
+ const w=Math.round(width*dpr),h=Math.round(height*dpr);
+ if(canvas.width!==w||canvas.height!==h){
+  canvas.width=w;canvas.height=h;
+  canvas.style.cssText='display:block;width:'+width+'px;height:'+height+'px';
+ }
+ ctx.setTransform(w/width,0,0,h/height,-left*w/width,-top*h/height);
+ ctx.clearRect(left,top,width,height);
+ ctx.fillStyle='#fff';ctx.fillRect(left,top,width,height);
+ const range=document.createRange();
+ function text(node,style){
+  if(!node.length)return;
+  // Long notes can be line-clamped. Bisect just the lines inside the glass.
+  function character(i){
+   range.setStart(node,i);range.setEnd(node,i+1);
+   return range.getBoundingClientRect();
+  }
+  function firstBelow(y,lo){
+   let hi=node.length;
+   while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(character(mid).bottom<=y)lo=mid+1;else hi=mid;
+   }
+   return lo;
+  }
+  let start=character(0).bottom>top?0:firstBelow(top,0);
+  if(start===node.length)return;
+  ctx.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+  ctx.fillStyle=style.color;
+  const metrics=ctx.measureText('Mg');
+  const offset=(metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
+  while(start<node.length){
+   const line=character(start);
+   if(line.top>=bottom||!line.height)break;
+   const end=character(node.length-1).bottom<=line.bottom+1?node.length:firstBelow(line.bottom+1,start+1);
+   const value=node.data.slice(start,end).trimEnd();
+   const middle=line.top+line.height/2;
+   ctx.fillText(value,line.left,middle+(Number.isFinite(offset)?offset:parseFloat(style.fontSize)*.34));
+   if(style.textDecorationLine.includes('line-through'))ctx.fillRect(line.left,middle,ctx.measureText(value).width,1);
+   start=end;
+  }
+ }
+ function icon(el,box,css){
+  ctx.translate(box.x,box.y);ctx.scale(box.width/24,box.height/24);
+  ctx.strokeStyle=css.color;ctx.lineWidth=parseFloat(css.strokeWidth);ctx.lineCap='round';ctx.lineJoin='round';
+  for(const shape of el.children){
+   if(shape.matches('path'))ctx.stroke(new Path2D(shape.getAttribute('d')));
+   if(shape.matches('rect')){
+    ctx.beginPath();ctx.roundRect(shape.x.baseVal.value,shape.y.baseVal.value,shape.width.baseVal.value,shape.height.baseVal.value,shape.rx.baseVal.value);ctx.stroke();
+   }
+   if(shape.matches('circle')){
+    ctx.beginPath();ctx.arc(shape.cx.baseVal.value,shape.cy.baseVal.value,shape.r.baseVal.value,0,2*Math.PI);ctx.stroke();
+   }
+  }
+ }
+ function draw(el){
+  const box=el.getBoundingClientRect();
+  if(!box.width||!box.height||box.bottom<top-16||box.top>bottom+16||box.right<left-16||box.left>right+16)return;
+  const css=getComputedStyle(el);
+  if(css.visibility!=='visible')return;
+  ctx.save();
+  ctx.globalAlpha*=Number(css.opacity);
+  const radius=parseFloat(css.borderTopLeftRadius)||0,line=parseFloat(css.borderTopWidth)||0;
+  ctx.beginPath();ctx.roundRect(box.x,box.y,box.width,box.height,radius);
+  if(el.matches('.idea,.journal-overview-card')){
+   ctx.save();ctx.shadowColor='#151b286b';ctx.shadowBlur=10*dpr;ctx.shadowOffsetY=6*dpr;
+   ctx.fillStyle=css.backgroundColor;ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle=css.backgroundColor;ctx.fill();
+  if(css.overflowX==='hidden'||css.overflowY==='hidden')ctx.clip();
+  if(line){
+   ctx.beginPath();ctx.roundRect(box.x+line/2,box.y+line/2,box.width-line,box.height-line,radius);
+   ctx.strokeStyle=css.borderTopColor;ctx.lineWidth=line;ctx.stroke();
+  }
+  if(el.matches('svg'))icon(el,box,css);
+  else if(el.matches('img')&&el.complete&&el.naturalWidth){
+   const scale=Math.max(box.width/el.naturalWidth,box.height/el.naturalHeight);
+   const w=el.naturalWidth*scale,h=el.naturalHeight*scale;
+   ctx.clip();ctx.drawImage(el,box.x+(box.width-w)/2,box.y+(box.height-h)/2,w,h);
+  }else if(el.matches('#ideasList,.journal-day-body,.week-day')){
+   // Only these containers have vertically ordered, unbounded children.
+   const rows=el.children;
+   let lo=0,hi=rows.length;
+   while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(rows[mid].getBoundingClientRect().bottom<top-16)lo=mid+1;else hi=mid;
+   }
+   for(let i=lo;i<rows.length&&rows[i].getBoundingClientRect().top<bottom+16;i++)draw(rows[i]);
+  }else{
+   for(const child of el.childNodes){
+    if(child.nodeType===Node.TEXT_NODE)text(child,css);
+    else if(child.nodeType===Node.ELEMENT_NODE)draw(child);
+   }
+  }
+  ctx.restore();
+ }
+ draw(panel);
+ return true;
+}
+
+
 // WebKit can displace an element's own pixels even when a backdrop URL has no effect.
 // Mirror only the intersecting timeline rows. The closed tree keeps the copies out of
 // calendar selectors, focus order and the accessibility tree.
-function installDayLens(cap,schedule){
+function installMainLens(cap,schedule){
  const list=$('taskList'),day=$('dayView');
  if(!cap||!list||!day||!Element.prototype.attachShadow)return ()=>null;
  const clip=document.createElement('span'),surface=document.createElement('span'),track=document.createElement('div');
@@ -7370,16 +7477,26 @@ function installDayLens(cap,schedule){
   });
   return replica;
  }
- let dirty=true,previous=[],bounds=[];
+ const panels=[$('ideasView'),$('weekView'),$('monthView')];
+ const canvas=document.createElement('canvas');
+ let dirty=true,previous=[],bounds=[],active=null,position='';
  function hide(){
   if(!clip.hidden){clip.hidden=true;track.replaceChildren()}
-  dirty=true;previous=[];bounds=[];
+  if(canvas.width)canvas.width=0;
+  dirty=true;previous=[];bounds=[];active=null;position='';
  }
  function refresh(){dirty=true;schedule()}
  const changes=new MutationObserver(refresh);
  changes.observe(list,{childList:true,subtree:true,attributes:true,characterData:true});
  changes.observe(day,{childList:true}); // Day slide completion removes the outgoing sibling.
- new ResizeObserver(refresh).observe(list);
+ const resize=new ResizeObserver(refresh);
+ resize.observe(list);
+ for(const id of ['ideasList','weekGrid','monthGrid'])resize.observe($(id));
+ for(const panel of panels){
+  changes.observe(panel,{childList:true,subtree:true,characterData:true,attributeFilter:['open','hidden','class','src']});
+  panel.addEventListener('load',refresh,true);
+  resize.observe(panel,{box:'border-box'});
+ }
  document.fonts?.ready.then(refresh);
  window.addEventListener('pageshow',refresh);
  document.addEventListener('visibilitychange',refresh);
@@ -7404,8 +7521,24 @@ function installDayLens(cap,schedule){
  return sample;
  function sample(lens){
   if(stage.getAnimations().some(a=>positions.includes(a.transitionProperty)))schedule();
+  if(!lens?.width||getComputedStyle(cap).visibility!=='visible'){hide();return}
+  const panel=panels.find(p=>!p.classList.contains('hidden'));
+  if(panel!==active){hide();active=panel}
+  if(panel){
+   const box=panel.getBoundingClientRect();
+   if(!box.width||lens.bottom<=box.top||lens.top>=box.bottom){hide();return}
+   const key=[lens.left-box.left+panel.scrollLeft,lens.top-box.top+panel.scrollTop,lens.width,lens.height].join(',');
+   if(dirty||key!==position){
+    // If the browser cannot rasterize this patch, retain the native glass.
+    try{if(!paintLensPatch(canvas,panel,lens)){hide();return}}
+    catch{hide();return}
+    if(!canvas.parentNode){track.style.cssText='position:absolute;inset:0';track.replaceChildren(canvas)}
+    dirty=false;position=key;
+   }
+   clip.hidden=false;return surface;
+  }
   const timeline=list.querySelector('.phone-timeline'),area=timeline?.getBoundingClientRect();
-  if(!lens?.width||!area?.width||lens.bottom<area.top||lens.top>area.bottom||day.querySelector('.okti-day-slide-ghost')){
+  if(!area?.width||lens.bottom<area.top||lens.top>area.bottom||day.querySelector('.okti-day-slide-ghost')){
    hide();return;
   }
   // Include shadows beyond the card edges. Reuse copies while scrolling.
@@ -7424,6 +7557,7 @@ function installDayLens(cap,schedule){
   }
   if(dirty||rows.length!==previous.length||rows.some((node,i)=>node!==previous[i])){
    const copies=rows.map(copy);
+   track.style.cssText='position:absolute';
    track.style.background=getComputedStyle(timeline).background;
    track.style.width=area.width+'px';track.style.height=area.height+'px';
    track.replaceChildren(...copies);dirty=false;previous=rows;
@@ -7443,18 +7577,22 @@ function installOktiGlassOptics(){
  const panels=[...document.querySelectorAll('#dayView,#weekView,#monthView,#ideasView,#eventMainRegion,#eventHeader,#entryScroll,.entry-header')];
  const caps=[...document.querySelectorAll('.okti-glass-optics')];
  const filters=new Map();
- const dayLens=navigator.standalone===true?installDayLens(document.querySelector('.voice-area .okti-glass-optics'),schedule):null;
+ const mainLens=installMainLens(document.querySelector('.voice-area .okti-glass-optics'),schedule);
  let frame=0;
  function update(){
   frame=0;
-  const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===octiCurrentContext());
+  const channel=octiCurrentContext();
+  const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===channel);
   const lens=cap?.getBoundingClientRect();
+  const surface=mainLens(channel==='main'?lens:null);
   for(const [index,panel] of panels.entries()){
-   const local=dayLens&&panel.id==='dayView';
-   const target=local?dayLens(cap?.closest('.voice-area')?lens:null):panel;
+   // The three main calendar modes and Entries share a single clipped source.
+   const local=panel.id==='dayView';
+   if(panel.matches('#weekView,#monthView,#ideasView'))continue;
+   const target=local?surface:panel;
    if(!target)continue;
    const box=target.getBoundingClientRect();
-   const overlap=lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
+   const overlap=(local||channel!=='main')&&lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
    if(!overlap){if(target.style.getPropertyValue('--okti-lens-source'))target.style.removeProperty('--okti-lens-source');continue}
    let filter=filters.get(panel);
    if(!filter){
@@ -7485,7 +7623,7 @@ function installOktiGlassOptics(){
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
  const resize=new ResizeObserver(schedule);
- for(const el of [...panels,...caps])resize.observe(el);
+ for(const el of [...panels,...caps])resize.observe(el,{box:'border-box'});
  const changes=new MutationObserver(schedule);
  for(const el of [document.body,$('ideaModal'),$('eventModal'),...panels])changes.observe(el,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});
@@ -8373,6 +8511,7 @@ button.shopping-item-trash[hidden]{display:none}
 #phoneSettingsModal .settings-sections button{flex:1;min-height:44px;padding:7px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:650 .875rem/1.2 var(--okti-font),system-ui}
 #phoneSettingsModal .settings-sections button[aria-pressed=true]{background:#ffffff85;box-shadow:inset 0 1px 0 white}
 #phoneSettingsButton[aria-expanded=true]{background:#ffffff75;box-shadow:inset 0 1px 1px white}
+.phone-layout{--phone-nav-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 /* Keep the card and the dock in separate rows of the visible shopping viewport. */
 #ownerPaperDialog[open]{
   top:var(--owner-view-top,0px);bottom:auto;
@@ -8380,7 +8519,7 @@ button.shopping-item-trash[hidden]{display:none}
   display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,1fr) var(--owner-dock-height,78px);
   row-gap:clamp(10px,2.4vh,20px);
-  padding:max(4px,env(safe-area-inset-top)) 0 max(4px,calc(env(safe-area-inset-bottom) - 14px));
+  padding:max(4px,env(safe-area-inset-top)) 0 var(--phone-nav-bottom);
 }
 #ownerPaperDialog[open]>iframe{
   grid-row:1;min-height:0;height:100%;
@@ -9722,8 +9861,8 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 }
 .phone-layout:has(#ownerPaperDialog[open]) .app>:is(.phone-top-settings,.voice-area){visibility:hidden}
 
-/* Use the remaining space without entering the iPhone home-indicator area. */
-.phone-layout .app>.okti-glass-nav{bottom:max(5px,env(safe-area-inset-bottom,0px))}
+/* Match the shopping dialog when the same dock returns to the app. */
+.phone-layout .app>.okti-glass-nav{bottom:var(--phone-nav-bottom)}
 </style><script>(()=>{
 const app=document.querySelector('.phone-layout .app'),dock=app?.querySelector(':scope>.phone-bottom-bar');
 if(!dock)return;

@@ -23,7 +23,7 @@ await page.evaluate(()=>{
 await page.evaluate(()=>document.fonts.ready);
 const add=page.getByRole('button',{name:'Dodaj',exact:true});await add.waitFor();
 const bar=page.getByRole('navigation',{name:'Główna nawigacja'}), initial=await bar.boundingBox();
-assert.ok(Math.abs((844-initial.y-initial.height)-5)<1,JSON.stringify(initial));
+assert.ok(Math.abs((844-initial.y-initial.height)-4)<1,JSON.stringify(initial));
 assert.deepEqual(await bar.locator('.dock-glyph-body').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).stroke)),
  ['rgb(52, 129, 179)','rgb(63, 145, 190)','rgb(63, 145, 190)','rgb(63, 145, 190)']);
 await page.evaluate(()=>window.scrollTo(0,350));
