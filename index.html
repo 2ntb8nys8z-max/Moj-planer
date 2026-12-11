@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.465-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.466-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.465-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.466-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -5269,7 +5269,14 @@ const OktiSettingsGlass=(() => {
     const tile=document.createElement('span');tile.className='phone-nav-glass';tile.setAttribute('aria-hidden','true');dock.append(tile);
     let motion=null,override=false,selected=null;
     function active(){return override?document.getElementById('phoneSettingsButton'):dock.querySelector('button.active')||document.getElementById('phoneCalendar');}
-    function box(button){const b=rect(button),d=rect(dock);return {left:b.left-d.left-dock.clientLeft,top:b.top-d.top-dock.clientTop,width:b.width,height:b.height};}
+    function box(button){
+      const b=rect(button),d=rect(dock),left=b.left-d.left-dock.clientLeft,top=b.top-d.top-dock.clientTop;
+      if(dock.parentElement?.matches('.app')&&dock.querySelector('.phone-add-slot')){
+        const size=Math.max(0,Math.min(b.width-2,b.height,51));
+        return {left:left+(b.width-size)/2,top:top+(b.height-size)/2,width:size,height:size};
+      }
+      return {left,top,width:b.width,height:b.height};
+    }
     async function move(button,ms=220){
       if(!button?.isConnected)return;
       const current=rect(tile),base=rect(dock),next=box(button);
@@ -5296,6 +5303,14 @@ const OktiSettingsGlass=(() => {
     function cancel(){epoch++;for(const a of animations)a.cancel();animations=[];dockController?.cancel();}
     function anchor(){const target=document.getElementById('phoneSettingsButton');return rect(target);}
     function position(){
+      const topOrigin=modal.dataset.settingsOrigin==='top'&&document.querySelector('.phone-top-settings');
+      if(topOrigin){
+        const from=rect(topOrigin),width=sheet.getBoundingClientRect().width,top=from.top+from.height+4;
+        sheet.style.setProperty('--settings-left',Math.max(12,Math.min(from.left+from.width-width,innerWidth-width-12))+'px');
+        sheet.style.setProperty('--settings-top',top+'px');
+        sheet.style.setProperty('--settings-max-height',Math.max(100,innerHeight-top-12)+'px');
+        return;
+      }
       const bar=modal.querySelector('.phone-bottom-bar')||document.querySelector('.phone-bottom-bar');
       if(!bar)return;
       const target=anchor(),b=rect(bar),width=sheet.getBoundingClientRect().width,left=Math.max(12,Math.min(target.left,innerWidth-width-12));
@@ -5321,7 +5336,9 @@ const OktiSettingsGlass=(() => {
     async function open(){
       cancel();const run=epoch;
       dockController=modal.querySelector('.phone-bottom-bar')?.oktiGlass;
-      position();sheet.style.opacity='0';modal.dataset.glassGrowing='';modal.setAttribute('aria-busy','true');setStage('sliding');
+      position();
+      if(modal.dataset.settingsOrigin==='top'){settleOpen();return;}
+      sheet.style.opacity='0';modal.dataset.glassGrowing='';modal.setAttribute('aria-busy','true');setStage('sliding');
       if(reduced()||!sheet.animate){dockController?.selectSettings(0);if(run===epoch)settleOpen();return;}
       await dockController?.selectSettings(240);if(run!==epoch)return;
       position();const from=anchor(),to=rect(sheet),bottom=from.top+from.height;
@@ -5337,7 +5354,8 @@ const OktiSettingsGlass=(() => {
     }
     async function close(){
       const previousStage=stage,current=shape?rect(shape):null;
-      cancel();const run=epoch;setStage('closing');modal.setAttribute('aria-busy','true');
+      cancel();const run=epoch;setStage('closing');
+      if(modal.dataset.settingsOrigin==='top'){finishClose();return;}modal.setAttribute('aria-busy','true');
       if(reduced()||!sheet.animate){dockController?.show();dockController?.restore(0);if(run===epoch)finishClose();return;}
       if(previousStage==='sliding'||previousStage==='closed'){
         sheet.style.opacity='0';shape?.remove();shape=null;dockController?.show();
@@ -5386,14 +5404,17 @@ function initializePhoneSkin(){
    if(immediate){settingsGlass.reset();finishSettingsClose();return;}
    if(settingsClosing)return;settingsClosing=true;settingsTravel(false);
  }
- function openSettingsView(view,origin){
+ function openSettingsView(view,origin,fromTop=false){
    const wasOpen=settingsModal.open;
    if(origin){settingsSource=origin;origin.dataset.settingsSource='';}
    if(!settingsModal.open){
-     settingsFocus=origin?.ownerDocument.activeElement||document.activeElement;
+     const headerGear=fromTop?document.querySelector('.phone-top-settings'):null;
+     settingsFocus=headerGear||origin?.ownerDocument.activeElement||document.activeElement;
+     if(headerGear){settingsModal.dataset.settingsOrigin='top';headerGear.setAttribute('aria-expanded','true');}
+     else delete settingsModal.dataset.settingsOrigin;
      settingsClosing=false;settingsModal.classList.remove('hidden');if(typeof settingsModal.showModal==='function')settingsModal.showModal();else settingsModal.setAttribute('open','');
      const dock=document.querySelector('.phone-bottom-bar');
-     if(dock){settingsDockHome=dock.parentElement;settingsModal.append(dock);}
+     if(dock&&!headerGear){settingsDockHome=dock.parentElement;settingsModal.append(dock);}
      previousAppInert=!!app.inert;previousEntryOpen=document.body.classList.contains('entry-open');
      app.inert=true;document.body.classList.add('entry-open');
    }
@@ -5409,6 +5430,7 @@ function initializePhoneSkin(){
    document.getElementById('phoneSettingsButton')?.setAttribute('aria-expanded','true');
    if(!wasOpen)settingsTravel(true);else settingsGlass.position();
  }
+ app.openHeaderSettings=()=>openSettingsView('general',null,true);
  function openSettings(){
    const paper=$('ownerPaperDialog'),id=paper.dataset.listId;
    if(!settingsModal.open&&paper.open&&id&&id!=='private'){
@@ -5461,6 +5483,8 @@ function initializePhoneSkin(){
    settingsModal.classList.add('hidden');delete settingsModal.dataset.settingsMotion;
    app.inert=previousAppInert;document.body.classList.toggle('entry-open',previousEntryOpen);
    document.getElementById('phoneSettingsButton')?.setAttribute('aria-expanded','false');
+   document.querySelector('.phone-top-settings')?.setAttribute('aria-expanded','false');
+   delete settingsModal.dataset.settingsOrigin;
    if(settingsSource){delete settingsSource.dataset.settingsSource;if(settingsSource.isConnected)settingsSource.dispatchEvent(new Event('shopping-access-return',{bubbles:true}));}
    settingsSource=null;settingsHasShopping=false;shoppingCardAccess=null;accessView.hidden=true;
    if(settingsFocus?.isConnected)settingsFocus.focus({preventScroll:true});settingsFocus=null;
@@ -7076,7 +7100,7 @@ function openOktiTextComposer(){
    return tail;
   }
   const refresh=()=>{send.disabled=sending||!input.value.trim();};
-  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(restoreFocus)document.querySelector('.octi-dock[data-channel=main] .menu-toggle')?.focus({preventScroll:true});};
+  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(restoreFocus)(document.querySelector('.app>.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
   const close=()=>{if(!sending)hide();};
   const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
@@ -7463,7 +7487,14 @@ function initializeOctiDocks(){
   let updateMenuBuds=()=>{};function setMenu(open){if(extras.classList.contains('expanded')===open)return;extras.classList.toggle('expanded',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Zwiń dodatkowe działania':'Dodatkowe działania');for(const button of menu.querySelectorAll('button'))button.disabled=!open;updateMenuBuds(open);}
   toggle.onclick=()=>setMenu(!extras.classList.contains('expanded'));
   const extraActions=[['keyboard',channel==='main'?'Napisz do Okti':'Edytuj ręcznie'],['recorder','Nagraj notatkę głosową'],['camera','Zrób zdjęcie']];if(channel==='event')extraActions.push(['people','Dodaj osoby']);
-  for(const [kind,label] of extraActions){const button=document.createElement('button');button.type='button';button.className='extra '+kind;button.disabled=true;button.setAttribute('aria-label',label);button.innerHTML=icons[kind];button.onclick=()=>{setMenu(false);if(kind==='keyboard')octiManualAction();else if(kind==='people')openEventPeoplePicker();else octiMediaAction(kind==='camera'?'photo':'audio')};menu.append(button);}
+  function runExtraAction(kind){
+   setMenu(false);
+   if(kind==='keyboard')octiManualAction();
+   else if(kind==='people')openEventPeoplePicker();
+   else if(kind==='camera'||kind==='recorder')octiMediaAction(kind==='camera'?'photo':'audio');
+  }
+  if(channel==='main')root.phoneDockAction=runExtraAction;
+  for(const [kind,label] of extraActions){const button=document.createElement('button');button.type='button';button.className='extra '+kind;button.disabled=true;button.setAttribute('aria-label',label);button.innerHTML=icons[kind];button.onclick=()=>runExtraAction(kind);menu.append(button);}
   updateMenuBuds=octiMenuBuds(root,toggle,stage,menu,motion,channel);
   root.querySelector('.dismiss').remove();
   const updateActionBubble=octiActionBubble(root,toggle,stage,oldButton,motion,setMenu,channel);
@@ -9406,4 +9437,178 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
   <feComposite in="inside" in2="outside" operator="arithmetic" k2="1" k3="1"/>
  </filter>
 </defs></svg>
-</body></html>
+<style>/* Dock concept; only the main Okti shell, not any shared shopping view. */
+.phone-layout .app>.phone-bottom-bar{
+ position:fixed;bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 2px);width:min(calc(100% - 24px),456px);
+ min-height:0;padding:4px 5px 5px;align-items:center;overflow:visible;border-radius:26px;
+ background:linear-gradient(170deg,rgba(252,254,255,.66),rgba(231,241,247,.51));
+ border:1px solid #fffdf9df;backdrop-filter:blur(19px) saturate(1.47);-webkit-backdrop-filter:blur(19px) saturate(1.47);
+ box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #55758b69,0 5px 14px #253d561f,0 1px 2px #1f446327;
+}
+.phone-layout .app>.phone-bottom-bar:after{border-radius:24px}
+.phone-layout .app>.phone-bottom-bar>button,.phone-layout .app>.phone-bottom-bar>#phoneShopping{min-height:51px;height:51px;justify-content:center;gap:3px;padding:3px 1px 2px;font-size:10px}
+.phone-layout .app>.phone-bottom-bar .phone-nav-icon,.phone-layout .app>.phone-bottom-bar .phone-nav-icon svg{width:24px;height:24px}
+.phone-layout .app>.phone-bottom-bar>#phoneSettingsButton{display:none}
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot{display:grid;place-items:center;justify-self:center;width:47px;height:47px;min-height:44px;background:transparent;padding:0}
+.phone-add-slot svg{display:block;width:34px;height:34px;stroke:#1564a1;stroke-width:1.75;stroke-linecap:round;border-radius:50%;background:radial-gradient(ellipse at 32% 20%,#fffffff2,#e3f1faad 64%,#8bc2e26e);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #4288b270,0 1px 3px #26496031;transition:transform .19s ease;}
+.phone-add-slot[aria-expanded=true] svg{transform:rotate(45deg)}
+.phone-add-sheet{position:fixed;z-index:132;right:max(12px,calc((100vw - 456px) / 2));bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 67px);width:181px;padding:4px;border:1px solid #fffffff0;border-radius:20px;background:linear-gradient(150deg,#fbfdfff0,#eaf4f8d9);backdrop-filter:blur(15px) saturate(1.38);-webkit-backdrop-filter:blur(15px) saturate(1.38);box-shadow:inset 0 1px 1px #fff,0 8px 26px #18355328,0 1px 3px #4064793d;color:#20386e;animation:phoneAddEnter .18s ease-out;transform-origin:bottom right}
+@keyframes phoneAddEnter{from{opacity:0;transform:translateY(4px) scale(.98)}}
+.phone-add-sheet[hidden]{display:none}
+.phone-add-sheet>button{width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:4px 11px;text-align:left;background:none;border:0;border-radius:12px;color:inherit;font:650 13px/1.1 var(--okti-font),system-ui;box-shadow:none}
+.phone-add-sheet>button+button{border-top:1px solid #42648118;border-top-left-radius:0;border-top-right-radius:0}
+.phone-add-sheet>button:active{background:#dcebf5}
+.phone-add-sheet svg,.phone-top-settings svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.phone-layout .app>.phone-top-settings{position:absolute;z-index:110;right:9px;top:max(37px,env(safe-area-inset-top,0px));width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;color:#183853;}
+.phone-top-settings>span{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#fbfdffbb;box-shadow:inset 0 0 0 1px #ffffffcc,0 2px 6px #183b5d26}
+.phone-layout .voice-area .octi-dock[data-channel=main][data-mode=idle] .menu-toggle{visibility:hidden!important;pointer-events:none!important}
+.phone-layout .app>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 69px + var(--reply-keyboard-inset,0px))}
+.phone-bottom-bar>.phone-add-slot{display:none}
+@media (max-height:500px){.phone-layout .app>.phone-top-settings{top:0}}
+@media(prefers-reduced-motion:reduce){.phone-add-sheet{animation:none}.phone-add-slot svg{transition:none}}
+.phone-layout .app>.phone-top-settings{top:max(0px,calc(env(safe-area-inset-top,0px) - 3px));right:10px}
+.phone-layout .app>.phone-top-settings>span{width:26px;height:26px}
+.phone-layout .app>.phone-bottom-bar :is(button,button svg),.phone-add-sheet button,.phone-top-settings{-webkit-tap-highlight-color:transparent}
+.phone-layout .app>.phone-bottom-bar>button:focus:not(:focus-visible){outline:none}
+.phone-layout .app>.phone-bottom-bar .phone-nav-glass{border-radius:24px}
+.phone-layout .app>.phone-bottom-bar .shopping-count:empty{display:none}
+.phone-layout .app>.phone-bottom-bar .shopping-count[hidden]{display:none}
+.phone-layout .app>.phone-bottom-bar{
+ border-radius:999px;border:1px solid #e8faff;
+ background: radial-gradient(ellipse at 42% -50%,#fff 2%,#fff0 80%),linear-gradient(180deg,#f9fdffd6 0%,#e0f6ff62 30%,#edfaff59 58%,#c2e9fa8c 100%);
+ box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #4ba8d782,inset 0 0 5px #93dffe,0 5px 12px #39678130,0 1px 2px #34688740;
+}
+.phone-layout .app>.phone-bottom-bar:before{border-radius:inherit;padding:2px;background:linear-gradient(163deg,#fdffff 0%,#b4e9ff 18%,#eefaff 43%,#8bcdec 77%,#d1f6ff 100%)}
+.phone-layout .app>.phone-bottom-bar:after{border-radius:inherit;inset:3px;box-shadow:inset 0 1px 1px #fff}
+.phone-add-slot svg{background:radial-gradient(ellipse at 30% 16%,#fff,#edfaffad 49%,#afdff489 75%,#9fddf6b3);border:1px solid #b5e5fcc9;box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #4ba7d17d,0 1px 3px #2c679d38}
+.phone-add-sheet:not([hidden]){display:flex;width:min(calc(100vw - 24px),330px);padding:4px;}
+.phone-add-sheet>button{flex:1;min-width:0;display:grid;place-items:center;gap:3px;font-size:11px;padding:4px 2px;text-align:center}
+.phone-add-sheet>button+button{border-top:0;border-left:1px solid #42648118;border-radius:4px}
+.phone-layout .app:has(.phone-add-sheet:not([hidden]))>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 117px + var(--reply-keyboard-inset,0px))}
+/* One blue lens stretched across all four tabs and the original-size plus. */
+.phone-layout .app>.phone-bottom-bar{
+ --dock-bubble-size:62px;
+ grid-template-columns:repeat(4,minmax(0,1fr)) calc(var(--dock-bubble-size) + 4px);
+ align-items:center;
+ padding:4px 5px 4px;
+ border:1px solid #d3effbe8;
+ background:
+   radial-gradient(ellipse at 29% -42%,#fffc 0%,#fff5 32%,transparent 68%),
+   radial-gradient(ellipse at 96% 103%,#8bd9f33b 0%,transparent 46%),
+   radial-gradient(ellipse at 3% 95%,#91d5f133,transparent 42%),
+   linear-gradient(180deg,#f8fdff25 1%,#e6f8ff0b 45%,#e0f5ff1f 76%,#91cfea66 100%);
+ box-shadow:inset 0 2px 3px #ffffffed,inset 0 -3px 4px #398eb544,inset 0 0 6px #c5eeffae,0 5px 12px #28567532,0 1px 2px #37719435;
+}
+.phone-layout .app>.phone-bottom-bar:before{
+ padding:2px;background:linear-gradient(169deg,#fcffff 0%,#daf8ff 17%,#82bedb 38%,#e0f9ff 54%,#5ea8d0 75%,#c2f0ff 93%,#e9faff 100%);
+}
+.phone-layout .app>.phone-bottom-bar:after{
+ inset:3px;
+ background:linear-gradient(170deg,#ffffff53 0%,#ffffff08 36%,#ffffff00 64%,#ffffff3b 100%);
+ box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #f6ffffc9;
+}
+.phone-layout .app>.phone-bottom-bar .phone-nav-glass{
+ background:linear-gradient(163deg,#fbffffa9,#f2fbff54 62%,#d7eff34a);
+ border-color:#effcffed;
+}
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot{
+ position:relative;width:var(--dock-bubble-size);height:var(--dock-bubble-size);
+ padding:0;border-radius:50%;border:1px solid #b5e7f6ce;
+ background:
+   radial-gradient(ellipse at 31% 17%,#fefffff7 0%,#f8fcff9c 33%,transparent 60%),
+   radial-gradient(circle at 75% 76%,#a2dbf251 4%,#b4e7f346 37%,transparent 62%),
+   linear-gradient(150deg,#f8fcff76,#f5fcff38 49%,#e9faff49 65%,#8bc9e1aa);
+ box-shadow:inset 1px 2px 3px #ffffffec,inset -1px -2px 4px #2c91bd6c,0 1px 3px #2d638633;
+}
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot::before{
+ content:"";position:absolute;inset:2px;border-radius:50%;pointer-events:none;
+ border:1px solid #ffffffaa;border-right-color:#76bfe097;border-bottom-color:#bdeafa;
+}
+.phone-add-glyph{
+ position:relative;width:32px;height:32px;display:block;
+ transition:transform .19s cubic-bezier(.2,.7,.25,1);
+}
+.phone-add-glyph::before,.phone-add-glyph::after{
+ content:"";position:absolute;left:50%;top:50%;width:32px;height:5px;border-radius:5px;
+ background:linear-gradient(180deg,#68c7ed,#2675ac);
+ box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #16496b38,0 1px 2px #35688330;
+ transform:translate(-50%,-50%);
+}
+.phone-add-glyph::after{transform:translate(-50%,-50%) rotate(90deg)}
+.phone-add-slot[aria-expanded=true] .phone-add-glyph{transform:rotate(45deg)}
+.phone-add-sheet{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 79px)}
+.phone-layout .app>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px))}
+.phone-layout .app:has(.phone-add-sheet:not([hidden]))>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 129px + var(--reply-keyboard-inset,0px))}
+@media(prefers-reduced-motion:reduce){.phone-add-glyph{transition:none}}
+
+/* Icon-only on the main glass, while preserving the navigation's text alternatives. */
+.phone-layout .app>.phone-bottom-bar>:is(#phoneCalendar,#phoneTasks,#phoneShopping,#phoneEntries)>.phone-dock-label{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+ overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+.phone-layout .app>.phone-bottom-bar>:is(#phoneCalendar,#phoneTasks,#phoneShopping,#phoneEntries){padding:0;gap:0}
+.phone-layout .app>.phone-bottom-bar>:is(#phoneCalendar,#phoneTasks,#phoneShopping,#phoneEntries) .phone-nav-icon{width:34px;height:34px;padding:0}
+.phone-layout .app>.phone-bottom-bar>:is(#phoneCalendar,#phoneTasks,#phoneShopping,#phoneEntries) .phone-nav-icon svg{width:29px;height:29px;stroke-width:1.75}
+.phone-layout .app>.phone-bottom-bar #phoneShopping .shopping-count{top:3px;left:calc(50% + 9px)}
+.phone-nav-icon .phone-dock-simple-icon{display:none}
+.phone-layout .app>.phone-bottom-bar .phone-nav-icon:has(.phone-dock-simple-icon)>svg:not(.phone-dock-simple-icon){display:none}
+.phone-layout .app>.phone-bottom-bar .phone-nav-icon .phone-dock-simple-icon{display:block}
+
+/* The selection glass is the only circular surface within this dock. */
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot{
+ border:0;background:transparent;box-shadow:none;
+}
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot::before{content:none}
+.phone-layout .app>.phone-bottom-bar>.phone-nav-glass{border-radius:50%}
+.phone-add-slot:active .phone-add-glyph{scale:.95}
+
+#phoneSettingsModal[data-settings-origin=top] .phone-settings-sheet{top:var(--settings-top,53px);bottom:auto}
+.phone-layout .app>.phone-bottom-bar .phone-nav-icon .phone-dock-simple-icon{
+ width:33px;height:33px;overflow:visible;
+}
+.dock-glyph-depth{stroke:#3a789d;stroke-width:2.55;opacity:.72;transform:translate(.15px,.24px);filter:drop-shadow(.15px .65px .6px #33799847)}
+.dock-glyph-body{stroke:#72b6d6;stroke-width:1.75}
+.dock-glyph-light{stroke:#dcf6ff;stroke-width:.7;opacity:.83;transform:translate(-.28px,-.32px)}
+.phone-layout .app>.phone-bottom-bar>button.active .dock-glyph-depth{stroke:#21658d;opacity:.96}
+.phone-layout .app>.phone-bottom-bar>button.active .dock-glyph-body{stroke:#509bc6}
+.phone-layout .app>.phone-bottom-bar>.phone-add-slot:focus-visible,
+.phone-layout .app>.phone-top-settings:focus-visible,.phone-add-sheet>button:focus-visible{outline:2px solid #126091;outline-offset:1px}
+</style><script>(()=>{
+const app=document.querySelector('.phone-layout .app'),dock=app?.querySelector(':scope>.phone-bottom-bar');
+if(!dock)return;
+for(const id of ['phoneCalendar','phoneTasks','phoneShopping','phoneEntries']){
+ const tab=document.getElementById(id);
+ tab.querySelector(':scope>span:not(.phone-nav-icon)')?.classList.add('phone-dock-label');
+}
+const navGlyphs={
+ phoneCalendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 9.5h18m-14 4h1m3.5 0h1m3.5 0h1m-10 4h1m3.5 0h1"/>',
+ phoneTasks:'<circle cx="12" cy="12" r="9.5"/><path d="m7.4 12.2 3.2 3.3 6.2-6.1"/>',
+ phoneShopping:'<path d="M1.7 3.2h2.5l4.3 12.1h10.2l3.2-8.6H5.4M8.8 15.3l.7 2.5h8.5"/><circle cx="10" cy="21" r="1"/><circle cx="17.4" cy="21" r="1"/>',
+ phoneEntries:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/>'
+};
+for(const [id,path] of Object.entries(navGlyphs)){
+ document.querySelector('#'+id+' .phone-nav-icon').insertAdjacentHTML('beforeend','<svg class="phone-dock-simple-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="dock-glyph-depth">'+path+'</g><g class="dock-glyph-body">'+path+'</g><g class="dock-glyph-light">'+path+'</g></svg>');
+}
+const gear=document.getElementById('phoneSettingsButton');
+const top=document.createElement('button');top.type='button';top.className='phone-top-settings';top.setAttribute('aria-label','Ustawienia');top.setAttribute('aria-haspopup','dialog');top.innerHTML='<span aria-hidden="true">'+gear.querySelector('svg').outerHTML+'</span>';
+top.setAttribute('aria-controls','phoneSettingsModal');top.setAttribute('aria-expanded','false');top.onclick=()=>app.openHeaderSettings();app.prepend(top);
+const add=document.createElement('button');add.type='button';add.className='phone-add-slot';add.setAttribute('aria-label','Dodaj');add.setAttribute('aria-expanded','false');
+add.innerHTML='<span class="phone-add-glyph" aria-hidden="true"></span>';dock.append(add);
+requestAnimationFrame(()=>requestAnimationFrame(()=>dock.oktiGlass?.sync()));
+const sheet=document.createElement('div');sheet.id='phoneAddActions';sheet.className='phone-add-sheet';sheet.hidden=true;app.append(sheet);add.setAttribute('aria-controls',sheet.id);
+const actions=[['keyboard','Klawiatura','<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1M8 16h8"/>'],['recorder','Dyktafon','<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10v1.5a6.5 6.5 0 0 0 13 0V10M12 18v4m-3 0h6"/>'],['camera','Aparat','<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>']];
+function open(value,focus=false){sheet.hidden=!value;add.setAttribute('aria-expanded',String(value));if(focus)(value?sheet.querySelector('button'):add).focus({preventScroll:true});}
+add.onclick=event=>{
+ if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){open(false);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+ open(sheet.hidden,event.detail===0);
+};
+for(const [kind,label,icon] of actions){
+ const button=document.createElement('button');button.type='button';button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>'+label;
+ button.onclick=()=>{open(false);const root=document.querySelector('.octi-dock[data-channel=main]');root?.phoneDockAction(kind);};
+ sheet.append(button);
+}
+document.addEventListener('pointerdown',e=>{if(!sheet.hidden&&!sheet.contains(e.target)&&!add.contains(e.target))open(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){e.preventDefault();open(false,true);}});
+app.addEventListener('focusin',e=>{if(!sheet.hidden&&e.target!==add&&!sheet.contains(e.target))open(false);});
+})();
+</script></body></html>
