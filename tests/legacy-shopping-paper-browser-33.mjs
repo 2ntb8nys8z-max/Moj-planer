@@ -206,7 +206,9 @@ try{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await paper.locator('#noteMount aside[data-open="true"]:not(.unrolling)').waitFor();
   const gear=page.locator('#phoneSettingsButton');
+  const dockBox=await page.locator('#ownerPaperDialog .phone-bottom-bar').boundingBox();
   const gearBox=await gear.boundingBox();
+  assert.ok(gearBox.y<dockBox.y,'shopping settings moved above the card');
   if(process.env.SHOPPING_NOTE_SCREENSHOT)await page.screenshot({path:process.env.SHOPPING_NOTE_SCREENSHOT});
   await settings.tap();
   const modal=page.locator('#phoneSettingsModal');
@@ -216,7 +218,7 @@ try{
   const access=modal.locator('#shoppingAccessDialog');
   assert.deepEqual((await access.innerText()).split(/\s+/),['Zosia','Zosia']);
   const panelBox=await modal.locator('.phone-settings-sheet').boundingBox();
-  assert.ok(Math.abs(panelBox.x-gearBox.x)<2 && panelBox.y+panelBox.height<gearBox.y);
+  assert.ok(Math.abs(panelBox.x-(dockBox.x+8))<2 && panelBox.y+panelBox.height<dockBox.y,'member panel stays above the same navigation');
   assert.ok(panelBox.width>gearBox.width && panelBox.width<250);
   assert.equal(await modal.getByRole('button',{name:/powiadomienia|dołączanie|Zaproś osobę/i}).count(),0);
   const rows=access.locator('#shoppingInviteMembers .access-person');

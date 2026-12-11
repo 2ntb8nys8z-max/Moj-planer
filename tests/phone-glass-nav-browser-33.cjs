@@ -9,7 +9,7 @@ const errs=[];page.on('pageerror',e=>errs.push(e.message));
 await page.route('**/*',async r=>{
  const u=new URL(r.request().url()), file=path.resolve(u.pathname==='/'?'index.html':u.pathname.slice(1));
  if(u.origin==='https://planner.test'&&fs.existsSync(file)&&fs.statSync(file).isFile()){
-  const types={'.html':'text/html','.js':'application/javascript','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4'};
+  const types={'.css':'text/css','.html':'text/html','.js':'application/javascript','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4'};
   return r.fulfill({path:file,contentType:types[path.extname(file)]||'application/octet-stream'});
  }
  return r.fulfill(r.request().resourceType()==='script'?{body:'',contentType:'application/javascript'}:{json:{requiresAccess:false,protocolVersion:2,apiVersion:'2026.12.04.33.71-test'}});
@@ -40,13 +40,13 @@ assert.deepEqual([glyph.width,glyph.height],[oldGlyph.width,oldGlyph.height]);
 assert.ok(newBubble.x+newBubble.width<initial.x+initial.width);
 if(width===390&&out){
  await page.waitForTimeout(300);
- await page.screenshot({path:out+'/Okti 33.466 - ekran.png'});
- await page.screenshot({path:out+'/Okti 33.466 - ikony.png',clip:{x:0,y:Math.floor(initial.y)-8,width,height:844-Math.floor(initial.y)+8}});
+ await page.screenshot({path:out+'/Okti 33.467 - ekran.png'});
+ await page.screenshot({path:out+'/Okti 33.467 - ikony.png',clip:{x:0,y:Math.floor(initial.y)-8,width,height:844-Math.floor(initial.y)+8}});
 }
 await add.tap();await page.getByRole('button',{name:'Aparat',exact:true}).waitFor();
 const controls=await page.locator('#phoneAddActions button').allTextContents();
 assert.deepEqual(controls,['Klawiatura','Dyktafon','Aparat']);
-if(width===390&&out){await page.waitForTimeout(180);await page.screenshot({path:out+'/Okti 33.466 - menu.png'});}
+if(width===390&&out){await page.waitForTimeout(180);await page.screenshot({path:out+'/Okti 33.467 - menu.png'});}
 assert.equal(await lens.count(),1);
 await page.keyboard.press('Escape');
 assert.equal(await add.getAttribute('aria-expanded'),'false');
@@ -90,15 +90,62 @@ for(const label of ['Dyktafon','Aparat']){
  await add.tap();await page.locator('#phoneAddActions').getByRole('button',{name:label,exact:true}).tap();
 }
 assert.deepEqual(await page.evaluate(()=>window.mediaClicks),['recordMemo','createPhotoNote']);
+async function verifyUnifiedDock(host,selected){
+ const nav=host.getByRole('navigation',{name:'Główna nawigacja'});
+ assert.equal(await page.locator('.phone-bottom-bar:visible').count(),1);
+ assert.equal(await nav.locator('.phone-nav-glass').count(),1);
+ assert.equal(await nav.locator('#phoneSettingsButton:visible').count(),0,'no legacy gear in the dock');
+ const controls=await nav.locator(':scope > button:visible').evaluateAll(nodes=>nodes.map(node=>node.id||node.getAttribute('aria-label')));
+ assert.deepEqual(controls,['phoneCalendar','phoneTasks','phoneShopping','phoneEntries','Dodaj']);
+ assert.deepEqual(await nav.locator('.phone-dock-label').evaluateAll(nodes=>nodes.map(el=>[el.clientWidth,el.clientHeight])),[[1,1],[1,1],[1,1],[1,1]]);
+ assert.equal(await nav.locator('.phone-nav-icon>svg:visible').count(),4,'one visible icon per tab');
+ assert.equal(await nav.locator('button.active').getAttribute('id'),selected);
+ await nav.locator('.phone-nav-glass').evaluate(async el=>{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  await Promise.allSettled(el.getAnimations().map(animation=>animation.finished));
+ });
+ const mark=await nav.locator('.phone-nav-glass').boundingBox();
+ const active=await nav.locator('#'+selected).boundingBox();
+ assert.ok(Math.abs((mark.x+mark.width/2)-(active.x+active.width/2))<2,'lens centered under selected tab');
+ return nav;
+}
 await bar.getByRole('button',{name:'Zadania',exact:true}).tap();
 await page.locator('#taskBoardDialog[open]').waitFor();
+await verifyUnifiedDock(page,'phoneTasks');
 await page.locator('#phoneCalendar').tap();
 await page.locator('#taskBoardDialog[open]').waitFor({state:'hidden'});
+await verifyUnifiedDock(page,'phoneCalendar');
+await page.locator('#phoneEntries').tap();
+await page.waitForFunction(()=>document.querySelector('.phone-nav-glass').getAnimations().length===0);
+await verifyUnifiedDock(page,'phoneEntries');
 await page.locator('#phoneShopping').tap();
 const owner=page.locator('#ownerPaperDialog[open]');
 await owner.waitFor();
-assert.equal(await owner.locator('.phone-add-slot').isVisible(),false);
-assert.equal(await owner.locator('#phoneSettingsButton').isVisible(),true);
+await page.waitForFunction(()=>document.querySelector('.phone-nav-glass').getAnimations().length===0);
+const onPaper=await verifyUnifiedDock(owner,'phoneShopping');
+assert.equal(await owner.locator('#phoneSettingsButton').isVisible(),true,'shopping settings still accessible above paper');
+assert.equal(await page.locator('.app>.phone-top-settings').isVisible(),false,'no header gear showing through the paper backdrop');
+assert.equal(await page.locator('.app>.voice-area').isVisible(),false,'no octopus showing through the paper backdrop');
+await owner.locator('iframe[data-paper-ready]').waitFor();
+if(width===390&&out){
+ await owner.frameLocator('iframe').getByRole('heading',{name:'Główna lista'}).waitFor();
+ await owner.frameLocator('iframe').locator('#deck').evaluate(async el=>{
+  await Promise.allSettled(el.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished));
+ });
+ await page.screenshot({path:out+'/Okti 33.467 - Zakupy.png'});
+}
+await owner.locator('#phoneSettingsButton').tap();
+const listSettings=page.locator('#phoneSettingsModal[open]');
+await listSettings.waitFor();
+await page.locator('#phoneSettingsModal[data-settings-motion=open]').waitFor();
+await verifyUnifiedDock(listSettings,'phoneShopping');
+await listSettings.locator('#phoneSettingsButton').tap();
+await listSettings.waitFor({state:'hidden'});
+await onPaper.getByRole('button',{name:'Dodaj',exact:true}).tap();
+await onPaper.getByRole('button',{name:'Klawiatura',exact:true}).tap();
+await page.locator('#oktiTextForm').waitFor();
+assert.equal(await owner.count(),0,'global compose closes only the overlay, not the list data');
+await page.getByRole('button',{name:'Zamknij pisanie do Okti'}).tap();
 assert.deepEqual(errs,[]); console.log(width,initial,controls); await page.close();
 }
 await browser.close();
