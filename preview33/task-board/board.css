@@ -154,23 +154,36 @@ html.reading-task { overflow: hidden; }
   position:relative; width:min(100%,24rem); max-height:100%; min-height:0;
   display:flex; flex-direction:column;
 }
+/* Keep the strong paper colours on the board. The opened sheet and dial
+   have a lighter palette in the same family. */
 .detail-paper {
-  --paper:#f9e9c2; --paper-light:#fff1cf; --accent:#93501d; --rail:#efcd8f;
-  --face-ink:#38291b; --face-icon:#874713; --dial-art:url(dial-honey.webp);
+  --paper:#fbf4e3; --paper-light:#fffcf3; --accent:#7a5326; --rail:#eee4ca;
+  --face-ink:#392f20; --face-icon:#875b25; --cap-inset:20%;
+  --dial-start:#e5c27b; --dial-middle:#d7ad60; --dial-end:#b78038;
+  --well-start:#68502d; --well-end:#82613a;
   position:relative; display:flex; flex-direction:column; min-height:0;
   isolation:isolate; transform-origin:center; color:#352e27;
 }
 .detail-paper[data-tone="sage"] {
-  --paper:#d4e4cb; --paper-light:#e4eedb; --accent:#275b3c; --rail:#a5c3a4;
-  --face-ink:#192f20; --face-icon:#174623; --dial-art:url(dial-sage.webp);
+  --paper:#f8f3e5; --paper-light:#fffcf3; --accent:#3f6245; --rail:#e8e5d4;
+  --face-ink:#2c2a22; --face-icon:#427c50;
+  --dial-start:#509a68; --dial-middle:#4a9164; --dial-end:#38714f;
+  --well-start:#334f3a; --well-end:#4a6249;
+  color:#342f25;
 }
 .detail-paper[data-tone="blue"] {
-  --paper:#cbe1fa; --paper-light:#e0edfc; --accent:#214d86; --rail:#aac9e7;
-  --face-ink:#142d46; --face-icon:#173f70; --dial-art:url(dial-blue.webp);
+  --paper:#eef3f8; --paper-light:#fafcff; --accent:#365b83; --rail:#dee9f3;
+  --face-ink:#22364d; --face-icon:#416b98;
+  --dial-start:#a6c5e1; --dial-middle:#8cafd2; --dial-end:#6085b3;
+  --well-start:#394f6a; --well-end:#4a6382;
+  color:#273547;
 }
 .detail-paper[data-tone="plum"] {
-  --paper:#dabbc6; --paper-light:#edcfd7; --accent:#782e4e; --rail:#c498a8;
-  --face-ink:#ffeff1; --face-icon:#f3cbd6; --dial-art:url(dial-plum.webp);
+  --paper:#faf0f2; --paper-light:#fff9fb; --accent:#7c4658; --rail:#efdee4;
+  --face-ink:#442a35; --face-icon:#8e5368;
+  --dial-start:#dda6b5; --dial-middle:#cb8e9f; --dial-end:#a96980;
+  --well-start:#62404d; --well-end:#7a5261;
+  color:#3e3036;
 }
 .detail-paper::before {
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:15px;
@@ -211,13 +224,9 @@ html.reading-task { overflow: hidden; }
   aspect-ratio:1; container-type:inline-size; user-select:none; -webkit-user-select:none;
 }
 .timer-mechanism {position:absolute; inset:0; pointer-events:none;}
-/* Sample only the photographed rail. Its centre and baked-in shadow must never show beneath the moving cap. */
 .timer-mechanism::before {
   content:''; position:absolute; inset:0;
-  background:var(--dial-art) center/100% 100% no-repeat;
-  --rail-mask:radial-gradient(closest-side,transparent calc(76% - .5px),#000 calc(76% + .5px),#000 calc(93% - .5px),transparent calc(93% + .5px));
-  -webkit-mask:var(--rail-mask);
-  mask:var(--rail-mask);
+  -webkit-mask:var(--rail-mask); mask:var(--rail-mask);
 }
 .timer-ring,.timer-button {position:absolute; border-radius:50%; -webkit-tap-highlight-color:transparent;}
 .timer-ring {inset:0; cursor:grab; touch-action:none;}
@@ -245,13 +254,11 @@ html.reading-task { overflow: hidden; }
 }
 .timer-face {
   color:var(--face-ink);
-  background:var(--dial-art) center/var(--cap-texture,156.25%) var(--cap-texture,156.25%) no-repeat;
   --cast:color-mix(in srgb,var(--accent) 62%,#312018);
   box-shadow:2px 6px 6px -1px color-mix(in srgb,var(--cast) 34%,transparent),
              4px 10px 12px -2px color-mix(in srgb,var(--cast) 24%,transparent);
   transition:transform 155ms cubic-bezier(.15,.82,.22,1.08),box-shadow 145ms,filter 145ms;
 }
-.detail-paper:is([data-tone=blue],[data-tone=plum]) {--cap-inset:18.6%; --cap-texture:159.24%;}
 .timer-dial:is(.pressing,.tap-depth) .timer-face {
   transform:translate(1px,5px) scale(.964); filter:brightness(.95);
   box-shadow:0 1px 2px color-mix(in srgb,var(--cast) 30%,transparent);
@@ -272,6 +279,67 @@ html.reading-task { overflow: hidden; }
 .timer-action::before {content:''; display:block; height:100%; width:100%; background:currentColor; clip-path:polygon(24% 4%,91% 50%,24% 96%);}
 .timer-dial[data-mode=running] .timer-action::before {clip-path:polygon(12% 0,38% 0,38% 100%,12% 100%,12% 0,63% 0,88% 0,88% 100%,63% 100%,63% 0);}
 .timer-dial[data-mode=finished] .timer-action::before {clip-path:polygon(1% 55%,14% 42%,37% 64%,85% 10%,99% 23%,38% 94%);}
+/* A fixed, softly lit rim sits in front of the cap during its travel.
+   The cavity behind it makes the cap look recessed, not merely scaled. */
+.detail-paper .timer-mechanism::before {
+  background:
+    url(timer-groove-lower-rim.svg?v=2) center/100% 100% no-repeat,
+    var(--cap-cast,radial-gradient(circle closest-side at 51% 52%,#483a2820 59%,transparent 66.7%)),
+    /* An inset channel: the outer wall shades the upper trough, the
+       inner wall shades it opposite, and the lower wall catches light. */
+    radial-gradient(closest-side, transparent 93.5%, #fbf7e681 96.6%, #e8dfc68a 98%,transparent 99%),
+    radial-gradient(circle 48cqw at 49% 58%,transparent 95%,#52452a11 104%,#51412826 117%),
+    radial-gradient(circle 39cqw at 51% 54%,#43391f1d 69%,#55472a19 79%,transparent 96%),
+    radial-gradient(circle 48cqw at 50% 43%,transparent 88%,#fff5cf22 103%,#fff4d245 115%),
+    radial-gradient(closest-side,transparent 58%,#fff5d81f 69%,#fff8dc31 78%,transparent 91%),
+    radial-gradient(ellipse at 68% 28%,#fffed128,transparent 58%),
+    conic-gradient(var(--dial-start) 0deg,var(--dial-middle) calc(var(--sweep) * .60),var(--dial-end) var(--sweep),
+                   #f1e9d1 var(--sweep),#f3ead0 360deg);
+  --rail-mask:radial-gradient(closest-side,transparent calc(59.3% - .5px),
+    #000 calc(59.3% + .5px),#000 calc(98% - .5px),transparent calc(98% + .5px));
+  z-index:2;
+}
+.detail-paper .timer-dial:is(.pressing,.tap-depth) {
+  --cap-cast:linear-gradient(transparent,transparent);
+}
+.detail-paper .timer-mechanism::after {
+  content:''; position:absolute; inset:19.8%; border-radius:50%;
+  background:conic-gradient(var(--well-start) 0deg,var(--well-end) var(--sweep),#84795a var(--sweep),#776b50 360deg);
+  box-shadow:inset 0 3px 6px #28241959;
+}
+.detail-paper .timer-glint {visibility:hidden;}
+.detail-paper .timer-hand {z-index:3;}
+.detail-paper .timer-hand::after {opacity:0;}
+.detail-paper .timer-ring:is(:focus-visible,:active) ~ .timer-mechanism .timer-hand::after {
+  opacity:1;
+}
+.detail-paper .timer-face {
+  z-index:1;
+  background:radial-gradient(ellipse at 51% 60%,#fffcf4 52%,#f8f2e3 81%,#eee5d1 100%);
+  box-shadow:inset 0 1px 2px #fff,0 3px 4px -2px #60502c37;
+  transition:transform 150ms cubic-bezier(.22,.7,.25,1),box-shadow 150ms,filter 150ms;
+}
+.detail-paper .timer-dial:is(.pressing,.tap-depth) .timer-face {
+  transform:translateY(clamp(5px,2.4cqw,7px)) scale(.964);
+  box-shadow:inset 0 5px 8px -4px #51462e57;
+  transition-duration:42ms;
+}
+.detail-paper .timer-action {
+  display:grid; place-items:center; width:19%; height:auto; aspect-ratio:1;
+  border-radius:50%; color:#fffcf3; background:var(--face-icon);
+  box-shadow:0 2px 3px #223a2536;
+}
+.detail-paper .timer-action::before {position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:48%; height:48%;}
+.detail-paper .detail-icon {color:var(--accent);}
+.detail-paper[data-tone="sage"] .detail-icon {color:#806331;}
+.detail-paper .task-finish {margin-top:clamp(14px,4.4vh,36px);}
+.detail-paper .finish-track {
+  box-shadow:inset 0 1px 3px #574d3838,0 1px 1px #fff;
+}
+@media (prefers-reduced-motion:reduce) {
+  .detail-paper .timer-face {transition:none;}
+  .detail-paper .timer-dial:is(.pressing,.tap-depth) .timer-face {transform:none;}
+}
 .timer-notice {font-size:.875rem; font-weight:650; color:var(--accent);}
 .timer-notice:empty {display:none;}
 :is(.note,.detail-compact)[data-clock="running"] > .minutes::before {
@@ -389,17 +457,3 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 #first-note span {display:block;font-size:26px;font-weight:400;margin-bottom:5px}
 
 #paper-field {position:relative;display:flow-root;overflow-x:clip}
-#paper-field.sample-row {padding-top:var(--sample-row-height)}
-#sample-ad {
-  position:absolute;top:8px;left:0;margin:0;padding:0 6px 6px;
-  width:max-content;border:1px solid #c8b997;border-radius:2px 3px 4px 2px;
-  background:#fff9e8;color:#51442c;box-shadow:1px 3px 6px #44331e38;
-  transform:translateX(var(--sample-x,0px));cursor:grab;
-  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-}
-#sample-ad:focus-visible {outline:2px solid var(--pine);outline-offset:3px}
-#sample-ad.dragging {cursor:grabbing;box-shadow:2px 6px 10px #44331e45}
-#sample-ad figcaption {padding:4px 0;font:650 12px/1.2 var(--okti-font);letter-spacing:.01em}
-#sample-ad img {display:block;width:125px;height:125px;object-fit:cover;object-position:50% 50%;-webkit-user-drag:none}
-#restore-sample {display:block;margin:8px 20px;min-height:40px;border:0;background:transparent;color:var(--pine);font:600 14px var(--okti-font);text-decoration:underline}
-#restore-sample[hidden],#sample-ad[hidden] {display:none}

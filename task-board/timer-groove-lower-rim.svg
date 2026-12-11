@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" fill="none">
+  <defs>
+    <linearGradient id="taper" gradientUnits="userSpaceOnUse" x1="31" x2="249" y1="0" y2="0">
+      <stop stop-color="#fffdf3" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#fffdf3" stop-opacity=".62"/>
+      <stop offset=".50" stop-color="#fffefa" stop-opacity="1"/>
+      <stop offset=".82" stop-color="#fffdf3" stop-opacity=".70"/>
+      <stop offset="1" stop-color="#fffdf3" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M31.5 221.9 A135.9 135.9 0 0 0 248.5 221.9" stroke="url(#taper)" stroke-width="3.15"/>
+</svg>
