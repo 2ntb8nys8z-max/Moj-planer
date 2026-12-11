@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.470-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.471-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.470-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.471-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -4037,7 +4037,7 @@ function openOwnerPaper(initialId='private'){
   if(dock){
     dialog.dataset.previousNav=dock.querySelector('button.active')?.id||'phoneCalendar';
     dock.querySelectorAll('button.active').forEach(button=>button.classList.remove('active'));
-    $('phoneShopping').classList.add('active');dialog.append(dock);
+    $('phoneShopping').classList.add('active');dock.oktiGlass?.freeze();dialog.append(dock);
     const gear=$('phoneSettingsButton');if(gear)dialog.append(gear);
     dock.oktiGlass?.sync();
   }
@@ -4067,7 +4067,7 @@ function exitOwnerPaper(){
   if(dock){
     $('phoneShopping').classList.remove('active');$(dialog.dataset.previousNav||'phoneCalendar')?.classList.add('active');
     const gear=$('phoneSettingsButton');if(gear)dock.prepend(gear);
-    document.querySelector('.app').append(dock);
+    dock.oktiGlass?.freeze();document.querySelector('.app').append(dock);
     dock.oktiGlass?.sync();
   }
   if(dialog.open)dialog.close();
@@ -5276,29 +5276,69 @@ const OktiSettingsGlass=(() => {
     function box(button){
       const b=rect(button),d=rect(dock),left=b.left-d.left-dock.clientLeft,top=b.top-d.top-dock.clientTop;
       if(dock.classList.contains('okti-glass-nav')){
-        const size=Math.max(0,Math.min(b.width-2,b.height,51));
+        const size=Math.max(0,Math.min(b.width-2,d.height-16,57));
         return {left:left+(b.width-size)/2,top:top+(b.height-size)/2,width:size,height:size};
       }
       return {left,top,width:b.width,height:b.height};
     }
-    async function move(button,ms=220){
-      if(!button?.isConnected)return;
-      const current=rect(tile),base=rect(dock),next=box(button);
-      motion?.cancel();motion=null;selected=button;
-      Object.assign(tile.style,frame(next));
-      if(!ms||reduced()||!current.width||!tile.animate)return;
-      const first={left:current.left-base.left-dock.clientLeft,top:current.top-base.top-dock.clientTop,width:current.width,height:current.height};
-      const animation=tile.animate([frame(first),frame(next)],{duration:ms,easing:ease});motion=animation;
-      await animation.finished.catch(()=>{});if(motion===animation)motion=null;
+    function here(){
+      const b=rect(tile),d=rect(dock);
+      return {...b,left:b.left-d.left-dock.clientLeft,top:b.top-d.top-dock.clientTop};
     }
-    function sync(){const target=active();if(target!==selected)move(target);else if(!motion&&target)Object.assign(tile.style,frame(box(target)));}
+    // Moving the dock into the shopping dialog can cancel a running animation.
+    // Preserve the last position in dock coordinates before changing hosts.
+    function freeze(){
+      if(!motion)return;
+      const current=here();
+      motion.cancel();motion=null;selected=null;
+      Object.assign(tile.style,frame(current));
+    }
+    let raf=0,lastTime=0;
+    function settle(){
+      if(motion){motion.playbackRate=1;motion.finish()}
+    }
+    function follow(now){
+      raf=0;
+      // Loading the shopping frame can stall rendering. Advance only on painted
+      // frames so that even a long pause cannot skip an intermediate icon.
+      if(motion?.playState==='running'){
+        const time=motion.currentTime+Math.min(36,Math.max(0,now-lastTime));
+        lastTime=now;
+        if(time>=motion.effect.getTiming().duration)settle();
+        else motion.currentTime=time;
+      }
+      dock.oktiGlass?.refract?.(tile.getBoundingClientRect());
+      if(motion)raf=requestAnimationFrame(follow);
+    }
+    function paint(){if(!raf)raf=requestAnimationFrame(follow)}
+    async function move(button,ms){
+      if(!button?.isConnected)return;
+      const first=here(),next=box(button),distance=Math.abs(next.left-first.left);
+      motion?.cancel();motion=null;selected=button;
+      Object.assign(tile.style,frame(next));paint();
+      if(ms===0||reduced()||!first.width||distance<.5||!tile.animate)return;
+      const middle={left:(first.left+next.left)/2-3,top:(first.top+next.top)/2+1,
+        width:(first.width+next.width)/2+6,height:(first.height+next.height)/2-2};
+      const animation=tile.animate([frame(first),frame(middle),frame(next)],{
+        duration:ms??Math.min(660,335+distance*1.45)*1.28,easing:'cubic-bezier(.36,.05,.24,1)'
+      });
+      animation.playbackRate=0;lastTime=performance.now();motion=animation;
+      await animation.finished.catch(()=>{});
+      if(motion===animation){motion=null;Object.assign(tile.style,frame(box(button)));paint()}
+    }
+    function sync(){
+      const target=active();
+      if(target!==selected)move(target);
+      else if(!motion&&target){Object.assign(tile.style,frame(box(target)));paint()}
+    }
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(reduced())settle()});
     new MutationObserver(sync).observe(dock,{subtree:true,attributes:true,attributeFilter:['class']});
     // Measure after layout, outside the browser's resize notification cycle.
     const afterLayout=()=>requestAnimationFrame(sync);
     window.addEventListener('resize',afterLayout);
     document.fonts?.ready.then(afterLayout);
     sync();
-    return {tile,selectSettings(ms){if(dock.classList.contains('okti-glass-nav'))return sync();override=true;return move(document.getElementById('phoneSettingsButton'),ms);},restore(ms){override=false;return move(active(),ms);},sync,box:()=>rect(tile),cancel(){motion?.cancel();motion=null;},show(){tile.style.visibility='';},hide(){tile.style.visibility='hidden';}};
+    return {tile,freeze,selectSettings(ms){if(dock.classList.contains('okti-glass-nav'))return sync();override=true;return move(document.getElementById('phoneSettingsButton'),ms);},restore(ms){override=false;return move(active(),ms);},sync,box:()=>rect(tile),cancel(){motion?.cancel();motion=null;},show(){tile.style.visibility='';},hide(){tile.style.visibility='hidden';}};
   }
   function panel({modal,sheet,finishClose}){
     let dockController=null,shape=null,epoch=0,animations=[],stage='closed';
@@ -9831,7 +9871,22 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  border:0;background:transparent;box-shadow:none;
 }
 .phone-layout .okti-glass-nav>.phone-add-slot::before{content:none}
-.phone-layout .okti-glass-nav>.phone-nav-glass{border-radius:50%}
+.phone-layout .okti-glass-nav>.phone-nav-glass{
+ border-radius:50%;border:1px solid #91c9dfa6;
+ background:radial-gradient(ellipse at 30% 12%,#fffffff5 0%,#ffffff72 22%,transparent 46%),
+   radial-gradient(ellipse at 66% 92%,#ffffffb0 0%,transparent 52%),
+   linear-gradient(150deg,#dffaffb0,#d2efff54 60%,#8ed8f36b);
+ box-shadow:inset 1px 2px 2px #fff,inset -1px -3px 4px #499bc776,
+   inset 0 0 5px #69c8e495,0 2px 4px #165d824d,0 0 0 1px #ffffffb8;
+}
+.phone-layout .okti-glass-nav>.phone-nav-glass::before{
+ content:"";position:absolute;inset:2px;border-radius:inherit;
+ border-top:2px solid #fff;border-bottom:2px solid #f7ffffce;transform:rotate(-21deg);
+}
+/* Keep WebKit's SVG filter input local, even in the top-layer dialog. */
+.phone-layout .okti-glass-nav .phone-nav-icon:has(.phone-dock-simple-icon){
+ transform:translateZ(0);
+}
 .phone-add-slot:active .phone-add-glyph{scale:.95}
 
 #phoneSettingsModal[data-settings-origin=top] .phone-settings-sheet{top:var(--settings-top,53px);bottom:auto}
@@ -9880,6 +9935,29 @@ const navGlyphs={
 for(const [id,path] of Object.entries(navGlyphs)){
  document.querySelector('#'+id+' .phone-nav-icon').insertAdjacentHTML('beforeend','<svg class="phone-dock-simple-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="dock-glyph-depth">'+path+'</g><g class="dock-glyph-body">'+path+'</g><g class="dock-glyph-light">'+path+'</g></svg>');
 }
+// Refraction is local to the four icon boxes. The count and add button stay sharp.
+const lenses=Object.keys(navGlyphs).map(id=>{
+ const icon=document.getElementById(id).querySelector('.phone-nav-icon');
+ const filter=document.getElementById('okti-lens-template').cloneNode(true);
+ filter.id='glass-'+id;
+ for(const [key,value] of Object.entries({x:'-40%',y:'-40%',width:'180%',height:'180%'}))filter.setAttribute(key,value);
+ filter.querySelector('feGaussianBlur').setAttribute('stdDeviation','.2');
+ filter.querySelector('feDisplacementMap').setAttribute('scale','13');
+ document.getElementById('okti-lens-defs').append(filter);
+ return {icon,map:filter.querySelector('feImage'),url:'url(#'+filter.id+')'};
+});
+dock.oktiGlass.refract=drop=>{
+ for(const {icon,map,url} of lenses){
+  const b=icon.getBoundingClientRect();
+  if(!drop.width||drop.right<=b.left||drop.left>=b.right||drop.bottom<=b.top||drop.top>=b.bottom){
+   if(icon.style.filter)icon.style.removeProperty('filter');
+   continue;
+  }
+  const field={x:drop.left-b.left,y:drop.top-b.top,width:drop.width,height:drop.height};
+  for(const [key,value] of Object.entries(field))map.setAttribute(key,value.toFixed(2));
+  if(!icon.style.filter)icon.style.filter=url;
+ }
+};
 const gear=document.getElementById('phoneSettingsButton');
 const top=document.createElement('button');top.type='button';top.className='phone-top-settings';top.setAttribute('aria-label','Ustawienia');top.setAttribute('aria-haspopup','dialog');top.innerHTML='<span aria-hidden="true">'+gear.querySelector('svg').outerHTML+'</span>';
 top.setAttribute('aria-controls','phoneSettingsModal');top.setAttribute('aria-expanded','false');top.onclick=()=>app.openHeaderSettings();app.prepend(top);
