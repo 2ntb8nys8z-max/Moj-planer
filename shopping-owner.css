@@ -221,33 +221,44 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 
 .owner-bin-bar:not(:has(> :not([hidden]))){display:none}
 
-/* Only the main private sheet is blue. Keep the uncoloured torn fibres and
-   the same layered paper silhouette through the live and animated views. */
+/* Only the main sheet uses rose paper and the custom illustrated header. */
 .paper.private-main-paper{
-  --paper-texture:url(shopping-paper-main-top.webp) center top/100% 68px no-repeat,url(shopping-paper-main-bottom.webp) center bottom/100% 66px no-repeat,url(shopping-paper-main-body.webp) center/100% calc(100% - 105px) no-repeat,linear-gradient(#a6c5e1,#9fbdd9) center/90% calc(100% - 20px) no-repeat;
-  --ink:#173a5f;
-  --rule:#42678680;
+  --paper-texture:url(shopping-paper-rose-top.webp) center top/100% 68px no-repeat,url(shopping-paper-rose-bottom.webp) center bottom/100% 66px no-repeat,url(shopping-paper-rose-body.webp) center/100% calc(100% - 105px) no-repeat,linear-gradient(#e9c2ce,#e7bdc9) center/90% calc(100% - 20px) no-repeat;
+  --ink:#142d49;
+  --rule:#48576979;
 }
 .private-main-paper::before{filter:drop-shadow(2px 7px 5px #25394e60)}
 .paper.private-main-paper .list-heading{
-  grid-template-columns:minmax(0,1fr) clamp(6.6rem,30%,8.6rem);
-  grid-template-rows:35px auto auto;
-  column-gap:6px;padding-bottom:8px;
-  border-bottom:1px solid var(--rule);
+  grid-template-columns:minmax(0,1fr) clamp(5.4rem,33%,9rem);
+  grid-template-rows:40px auto;
+  column-gap:clamp(7px,2.7vw,15px);padding-bottom:10px;
 }
-.private-subtitle{grid-area:3/1;color:#2c5074;font-size:clamp(.88rem,4vw,1.12rem);line-height:1.2}
+.paper.private-main-paper .list-heading h1{
+  width:100%;align-self:center;color:var(--ink);
+  font-size:clamp(1.4rem,7vw,2.25rem);font-weight:600;
+}
+.private-main-paper .paper-title{width:100%;min-height:44px}
+.private-main-paper .is-wordmark-label{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;color:transparent;
+}
+.main-wordmark{display:block;width:100%;height:auto;max-height:125px;object-fit:contain;object-position:left center;pointer-events:none}
 .create-list{
-  grid-area:1/2/span 3;align-self:end;width:100%;margin-top:19px;
+  grid-area:2/2;align-self:end;width:100%;margin-top:32px;
   position:relative;display:grid;place-items:center;
-  border-radius:25px;padding:12px 4px 5px;
-  background:#385e83;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2c;
-  text-align:center;font-size:clamp(.83rem,3.8vw,1rem);line-height:1.02;
+  border-radius:20px;padding:8px 3px 4px;min-height:47px;
+  background:#a1c2b9 radial-gradient(120% 90% at 20% 5%,#e0eee83d,transparent 58%);
+  color:#142d49;box-shadow:inset 0 0 0 1.5px #4e786c70,inset 0 0 0 3px #ffffff38;
+  text-align:center;font-size:clamp(.79rem,3.8vw,1.04rem);line-height:1.04;
 }
-.create-list svg{
-  position:absolute;top:-23px;left:50%;transform:translateX(-50%);
-  width:36px;height:33px;stroke:#173a5f;stroke-width:1.7;fill:#dcebf7;stroke-linecap:round;
+.create-list img{
+  position:absolute;top:-29px;left:50%;transform:translateX(-50%);
+  width:39px;height:35px;pointer-events:none;
 }
-.create-list svg circle{fill:#b5d3ec}
+@media (orientation:landscape) and (max-height:500px){
+  .paper.private-main-paper .list-heading{grid-template-rows:30px auto;padding-bottom:4px}
+  .main-wordmark{max-height:74px}
+}
 .date-heading{margin-inline-start:auto;font-size:.81rem;white-space:nowrap;color:#244a70}
 .added-date{margin-inline-start:auto;flex:none;font-size:.86rem;color:#244a70;font-variant-numeric:tabular-nums}
 .private-main-paper footer>.owner-bulk-bin{justify-self:start}

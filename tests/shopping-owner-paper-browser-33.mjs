@@ -150,7 +150,7 @@ try{
   assert.equal(await paper.locator('#dateHeading').textContent(),'Data dodania');
   assert.match(await paper.locator('#rows time').getAttribute('datetime'),/^\d{4}-\d{2}-\d{2}$/);
   assert.equal(await paper.locator('#foot #ownerBulkBin').count(),1,'main list trash stays in the footer');
-  assert.match(appearance.paper,/shopping-paper-main-top\.webp/);
+  assert.match(appearance.paper,/shopping-paper-rose-top\.webp/);
   await menu();
   assert.equal(await option('Zamknij listę').count(),0,'private lists cannot be archived');
   await option('Archiwum').click();
@@ -405,14 +405,17 @@ try{
     'three pending rows plus their newly visible heading use the available purchased space');
   assert.equal(await paper.locator('#pendingCount').textContent(),'(3)');
   assert.equal(await paper.locator('#boughtLabel').textContent(),'Kupione (21)');
-  await page.setViewportSize({width:390,height:650});
-  assert.ok(await visibleBought()<mixedVisible,'shorter viewport shows fewer bought rows');
-  await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(expected=>{
+  const waitForVisibleBought=(expected,shorter)=>page.waitForFunction(({expected,shorter})=>{
     const doc=document.querySelector('#ownerPaperDialog iframe').contentDocument;
     const view=doc.getElementById('paperContent').getBoundingClientRect();
-    return [...doc.querySelectorAll('#bought .row')].filter(row=>{const r=row.getBoundingClientRect();return r.height>0&&r.top>=view.top&&r.bottom<=view.bottom;}).length===expected;
-  },mixedVisible);
+    const count=[...doc.querySelectorAll('#bought .row')].filter(row=>{const r=row.getBoundingClientRect();return r.height>0&&r.top>=view.top&&r.bottom<=view.bottom;}).length;
+    return shorter ? count<expected : count===expected;
+  },{expected,shorter});
+  await page.setViewportSize({width:390,height:650});
+  await waitForVisibleBought(mixedVisible,true);
+  assert.ok(await visibleBought()<mixedVisible,'shorter viewport shows fewer bought rows');
+  await page.setViewportSize({width:390,height:844});
+  await waitForVisibleBought(mixedVisible,false);
   assert.equal(await visibleBought(),mixedVisible);
   await paper.locator('#boughtLabel').click();
   await paper.locator('#rows').getByRole('checkbox',{name:'Produkt 1',exact:true}).click();

@@ -177,7 +177,9 @@ function paintList(c,field,interactive){
     word[0].toLocaleUpperCase('pl')+word.slice(1));
   const paper=field('title').closest('.paper'),isMain=!!c.private,foot=field('foot'),bin=field('ownerBulkBin'),bulkPanel=field('ownerBulkPanel');
   paper.classList.toggle('private-main-paper',isMain);
-  field('privateSubtitle').hidden=!isMain;
+  const logo=field('wordmark'),branded=isMain&&title==='Główna lista'&&(!logo.complete||!!logo.naturalWidth);
+  logo.hidden=!branded;
+  field('title').classList.toggle('is-wordmark-label',branded);
   field('createList').hidden=!isMain;
   field('createList').disabled=!!c.loading;
   field('share').hidden=isMain;
@@ -898,6 +900,10 @@ noteMount.addEventListener('keydown',event=>{
   }
 });
 window.addEventListener('pagehide',()=>closeNotePreview());
+$('wordmark').addEventListener('error',()=>{
+  $('wordmark').hidden=true;
+  $('title').classList.remove('is-wordmark-label');
+});
 $('createList').onclick=create;$('share').onclick=share;$('exit').onclick=()=>data.close();$('add').onclick=()=>form('Dodaj produkt','Nazwa produktu','','Dodaj',160,text=>mutate({type:'add',id:crypto.randomUUID(),text}));
 $('dismiss').onclick=close;$('panel').addEventListener('click',e=>{if(e.target===$('panel'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').open){e.preventDefault();data.close();}});

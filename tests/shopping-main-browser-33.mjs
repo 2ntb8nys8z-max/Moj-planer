@@ -25,7 +25,16 @@ try {
  const paper=page.frameLocator('#ownerPaperDialog iframe');
  const button=name=>paper.getByRole('button',{name,exact:true});
  await paper.getByRole('heading',{name:'Główna lista',exact:true}).waitFor();
- const suit=paper.locator('#sheet');assert.match(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-main-top/);
+ const suit=paper.locator('#sheet');assert.match(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-rose-top/);
+ const logo=paper.locator('#wordmark');
+ await logo.waitFor();
+ assert.ok(await logo.evaluate(img=>img.complete&&img.naturalWidth>0));
+ assert.equal(await paper.getByText('Lista prywatna',{exact:true}).count(),0);
+ if(!(await button('Utwórz nową listę').boundingBox()))throw new Error('Main create control not visible');
+ const [markBox,createBox,paperBox]=await Promise.all([logo.boundingBox(),button('Utwórz nową listę').boundingBox(),suit.boundingBox()]);
+ assert.ok(markBox.y-paperBox.y>26,'space above lowered title');
+ assert.ok(markBox.x+markBox.width<createBox.x+1,'title and create control do not overlap');
+ assert.match(await button('Utwórz nową listę').evaluate(el=>getComputedStyle(el).backgroundColor),/161, 194, 185/);
  const day=paper.locator('#rows .row').filter({hasText:'Makaron'}).locator('time');
  assert.equal(await day.textContent(),'10.12');assert.equal(await day.getAttribute('datetime'),'2026-12-10');
  assert.equal(await paper.locator('#rows .row').filter({hasText:'Historia bez czasu'}).locator('.added-date').textContent(),'–');
@@ -36,7 +45,11 @@ try {
  await paper.locator('#paperContent').evaluate(el=>el.scrollTop=500);
  assert.ok(Math.abs((await bin.boundingBox()).y-before)<1,'trash stays in the footer while products scroll');
  await paper.locator('#paperContent').evaluate(el=>el.scrollTop=0);
- if(process.env.MAIN_SHOPPING_SCREENSHOT)await page.screenshot({path:process.env.MAIN_SHOPPING_SCREENSHOT});
+ if(process.env.MAIN_SHOPPING_SCREENSHOT){
+  await suit.evaluate(el=>Promise.allSettled(el.closest('.deck').getAnimations({subtree:true}).map(a=>a.finished)));
+  await paper.locator('.curved-paper-face').waitFor({state:'detached'});
+  await page.screenshot({path:process.env.MAIN_SHOPPING_SCREENSHOT});
+ }
  await button('Dodaj').click();await paper.getByLabel('Nazwa produktu').fill('Pomidory');await paper.locator('form button').click();
  await paper.locator('#rows .row').filter({hasText:'Pomidory'}).locator('time').waitFor();
  await paper.locator('#sheet').evaluate(el=>{
@@ -78,8 +91,9 @@ try {
  assert.ok(await paper.locator('#rows').getByText('Pomidory').isVisible());
  assert.ok(await paper.locator('#share').isVisible());
  assert.ok(await paper.locator('#dateHeading').isHidden());
+ assert.ok(await logo.isHidden());
  assert.equal(await paper.locator('.owner-bin-bar #ownerBulkBin').count(),1);
- assert.doesNotMatch(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-main/);
+ assert.doesNotMatch(await suit.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/shopping-paper-rose/);
  assert.equal(await (await page.evaluate(()=>ownerPaperData.list()))[0].items.find(i=>i.text==='Pomidory').done,false);
  assert.deepEqual(remoteWrites,[],'new list remains private until explicitly shared');
  assert.deepEqual(errors,[]);
