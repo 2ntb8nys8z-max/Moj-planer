@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.468-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.469-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.468-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.469-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7334,6 +7334,106 @@ function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
  requestAnimationFrame(()=>paint(0,0));return update;
 }
 
+// WebKit can displace an element's own pixels even when a backdrop URL has no effect.
+// Mirror only the intersecting timeline rows. The closed tree keeps the copies out of
+// calendar selectors, focus order and the accessibility tree.
+function installDayLens(cap,schedule){
+ const list=$('taskList'),day=$('dayView');
+ if(!cap||!list||!day||!Element.prototype.attachShadow)return ()=>null;
+ const clip=document.createElement('span'),surface=document.createElement('span'),track=document.createElement('div');
+ clip.className='okti-day-lens';clip.inert=true;clip.hidden=true;clip.setAttribute('aria-hidden','true');
+ clip.append(surface);cap.before(clip);
+ surface.attachShadow({mode:'closed'}).append(track);
+ track.style.position='absolute';
+ const styles=[
+  'box-sizing display position z-index top left width height min-width min-height max-width max-height margin padding',
+  'border-top border-left border-right border-bottom border-radius box-shadow background overflow opacity color',
+  'font-family font-size font-weight font-style line-height text-align text-shadow white-space word-break overflow-wrap',
+  'text-overflow flex flex-direction align-items justify-content justify-items gap -webkit-line-clamp -webkit-box-orient vertical-align',
+  'fill stroke stroke-width transform transform-origin visibility filter'
+ ].join(' ').split(' ');
+ function paint(el,css){
+  el.removeAttribute('style');
+  for(const name of styles)el.style.setProperty(name,css.getPropertyValue(name));
+ }
+ function copy(node){
+  const replica=node.cloneNode(true),originals=[node,...node.querySelectorAll('*')];
+  [replica,...replica.querySelectorAll('*')].forEach((el,i)=>{
+   paint(el,getComputedStyle(originals[i]));
+   if(!el.matches('.okti-calendar-card,.okti-route-badge'))return;
+   for(const pseudo of ['::before','::after']){
+    const css=getComputedStyle(originals[i],pseudo);
+    if(css.content==='none')continue;
+    const mark=document.createElement('span');paint(mark,css);
+    if(pseudo==='::before')el.prepend(mark);else el.append(mark);
+   }
+  });
+  return replica;
+ }
+ let dirty=true,previous=[],bounds=[];
+ function hide(){
+  if(!clip.hidden){clip.hidden=true;track.replaceChildren()}
+  dirty=true;previous=[];bounds=[];
+ }
+ function refresh(){dirty=true;schedule()}
+ const changes=new MutationObserver(refresh);
+ changes.observe(list,{childList:true,subtree:true,attributes:true,characterData:true});
+ changes.observe(day,{childList:true}); // Day slide completion removes the outgoing sibling.
+ new ResizeObserver(refresh).observe(list);
+ document.fonts?.ready.then(refresh);
+ window.addEventListener('pageshow',refresh);
+ document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('resize',refresh);
+ list.addEventListener('transitionend',refresh);
+ list.addEventListener('transitioncancel',refresh);
+ // Keep the sampled background anchored to the timeline when the stage moves.
+ // Only follow a positional transition while it runs. Pressing the rim doesn't move the lens.
+ const stage=cap.parentElement,positions=['translate','transform','left','right'];
+ function follow(){
+  if(clip.hidden)schedule();
+  else sample(cap.getBoundingClientRect());
+ }
+ new MutationObserver(follow).observe(stage,{attributes:true,attributeFilter:['style']});
+ function trackMove(event){
+  if(event.target!==stage||!positions.includes(event.propertyName))return;
+  follow();schedule();
+ }
+ stage.addEventListener('transitionrun',trackMove);
+ stage.addEventListener('transitionend',trackMove);
+ stage.addEventListener('transitioncancel',trackMove);
+ return sample;
+ function sample(lens){
+  if(stage.getAnimations().some(a=>positions.includes(a.transitionProperty)))schedule();
+  const timeline=list.querySelector('.phone-timeline'),area=timeline?.getBoundingClientRect();
+  if(!lens?.width||!area?.width||lens.bottom<area.top||lens.top>area.bottom||day.querySelector('.okti-day-slide-ghost')){
+   hide();return;
+  }
+  // Include shadows beyond the card edges. Reuse copies while scrolling.
+  if(dirty)bounds=[...timeline.children].map(node=>{
+   const b=node.getBoundingClientRect();
+   return {node,top:b.top-area.top,bottom:b.bottom-area.top,left:b.left-area.left,right:b.right-area.left};
+  });
+  const x=lens.left-area.left,y=lens.top-area.top;
+  const rows=bounds.filter(b=>b.right>b.left&&b.bottom>y-14&&b.top<y+lens.height+14&&
+   b.right>x-14&&b.left<x+lens.width+14).map(b=>b.node);
+  // Leave the native glass in place over moving or unsupported content.
+  if(rows.some(row=>!row.matches('.phone-hour,.phone-free-time,.phone-event,.phone-event-title,.phone-reminder-axis-label,.okti-route-controls')||
+    row.matches('.okti-key-pressed,.okti-key-moving')||row.getAnimations().some(a=>a.transitionProperty==='transform')||
+    row.querySelector('img,video,iframe,input,canvas'))){
+   hide();return;
+  }
+  if(dirty||rows.length!==previous.length||rows.some((node,i)=>node!==previous[i])){
+   const copies=rows.map(copy);
+   track.style.background=getComputedStyle(timeline).background;
+   track.style.width=area.width+'px';track.style.height=area.height+'px';
+   track.replaceChildren(...copies);dirty=false;previous=rows;
+  }
+  track.style.left=-x+'px';track.style.top=-y+'px';
+  clip.hidden=false;
+  return surface;
+ }
+}
+
 // Paint the actual calendar through a circular displacement field. Only sources
 // behind the glass receive it. This also refracts text on WebKit, where a URL
 // filter on a backdrop cannot reliably sample the calendar.
@@ -7343,15 +7443,19 @@ function installOktiGlassOptics(){
  const panels=[...document.querySelectorAll('#dayView,#weekView,#monthView,#ideasView,#eventMainRegion,#eventHeader,#entryScroll,.entry-header')];
  const caps=[...document.querySelectorAll('.okti-glass-optics')];
  const filters=new Map();
+ const dayLens=navigator.standalone===true?installDayLens(document.querySelector('.voice-area .okti-glass-optics'),schedule):null;
  let frame=0;
  function update(){
   frame=0;
   const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===octiCurrentContext());
   const lens=cap?.getBoundingClientRect();
   for(const [index,panel] of panels.entries()){
-   const box=panel.getBoundingClientRect();
+   const local=dayLens&&panel.id==='dayView';
+   const target=local?dayLens(cap?.closest('.voice-area')?lens:null):panel;
+   if(!target)continue;
+   const box=target.getBoundingClientRect();
    const overlap=lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
-   if(!overlap){if(panel.style.getPropertyValue('--okti-lens-source'))panel.style.removeProperty('--okti-lens-source');continue}
+   if(!overlap){if(target.style.getPropertyValue('--okti-lens-source'))target.style.removeProperty('--okti-lens-source');continue}
    let filter=filters.get(panel);
    if(!filter){
     filter=template.cloneNode(true);filter.id='okti-lens-source-'+index;defs.append(filter);filters.set(panel,filter);
@@ -7359,6 +7463,13 @@ function installOktiGlassOptics(){
    const x=lens.left-box.left,y=lens.top-box.top,size=lens.width;
    const area=[x,y,size,lens.height].map(v=>Math.round(v*10)/10);
    if(filter.dataset.area!==area.join(',')){
+    // The 72px field falls 1.08 normalized units per diameter in the centre,
+    // then returns to neutral at the rim. Inverse sampling gives the desired zoom.
+    if(local){
+     const zoom=1.50;
+     filter.querySelector('feGaussianBlur').setAttribute('stdDeviation',.35);
+     filter.querySelector('feDisplacementMap').setAttribute('scale',size*(1-1/zoom)/1.08);
+    }
     const map=filter.querySelector('feImage');
     ['x','y','width','height'].forEach((key,i)=>map.setAttribute(key,area[i]));
     // Bound the expensive pixel operations to this button, even on a large tablet.
@@ -7369,7 +7480,7 @@ function installOktiGlassOptics(){
     filter.dataset.area=area.join(',');
    }
    const url='url(#'+filter.id+')';
-   if(panel.style.getPropertyValue('--okti-lens-source')!==url)panel.style.setProperty('--okti-lens-source',url);
+   if(target.style.getPropertyValue('--okti-lens-source')!==url)target.style.setProperty('--okti-lens-source',url);
   }
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
@@ -9288,7 +9399,7 @@ window.OktiEventMotion=(()=>{
 .octi-dock .stage>.okti-static-glass{z-index:15;object-fit:contain;pointer-events:none;filter:none}
 .octi-dock .stage>.okti-haptic-switch{z-index:23;opacity:0;clip-path:circle(50%);cursor:pointer;touch-action:manipulation;pointer-events:auto}
 .octi-dock .stage>.voice:focus-visible~.okti-static-glass{outline:2px solid #1972b6;outline-offset:2px;border-radius:50%}
-body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-symbol-cast,.okti-haptic-switch,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
+body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-symbol-cast,.okti-haptic-switch,.okti-day-lens,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
 
 [style*="--okti-lens-source:"]{filter:var(--okti-lens-source)}
 /* Endpoints share the same lift; native CSS transitions interpolate the small glass layers. */
@@ -9299,7 +9410,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  --glass-motion:200ms cubic-bezier(.24,.48,.32,1);
 }
 .octi-dock .stage.glass-pressed{--okti-cap-lift:0;--glass-motion:150ms cubic-bezier(.18,.65,.32,1)}
-.octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
+.octi-dock .stage>:is(.okti-day-lens,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
  position:absolute;left:50%;top:50%;width:var(--glass-diameter);height:var(--glass-diameter);
  border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
 }
@@ -9307,11 +9418,15 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  transition:transform var(--glass-motion);
  transform:translate(-50%,calc(-50% + var(--glass-depth))) scale(var(--glass-scale));
 }
-.octi-dock .stage>.okti-glass-optics{
+.octi-dock .stage>.okti-day-lens{z-index:10;overflow:hidden}
+.okti-day-lens>span{position:absolute;inset:0;contain:strict;overflow:hidden}
+.octi-dock .stage>:is(.okti-day-lens,.okti-glass-optics){
  /* Keep the calendar sampling area inside the cap at both ends of its travel.
     Pressing the cap then needs no per-frame layout or SVG filter updates. */
  width:calc(var(--glass-diameter) * .95 - 6px);height:calc(var(--glass-diameter) * .95 - 6px);
  transform:translate(-50%,calc(-50% + 3px));
+}
+.octi-dock .stage>.okti-glass-optics{
  z-index:12;overflow:hidden;-webkit-backdrop-filter:blur(.5px) saturate(1.045);backdrop-filter:blur(.5px) saturate(1.045);
 }
 .octi-dock .stage>.okti-glass-rim{
