@@ -24,8 +24,8 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.11\.33\.473-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.11\.33\.473-test/);
+assert.match(root,/Aplikacja: 2026\.12\.11\.33\.474-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.11\.33\.474-test/);
 for(const page of [root,preview]){
   assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
@@ -90,7 +90,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.71-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.12\.04\.33\.71-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.11.33.473-test');
+assert.equal(release.version,'2026.12.11.33.474-test');
 assert.equal(release.workerVersion,'2026.12.04.33.71-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -102,7 +102,7 @@ assert.ok(fs.readFileSync('preview33/octi-liquid-sphere-33-182.png').equals(fs.r
 assert.ok(fs.readFileSync('preview33/octi-glass-33-184.png').equals(fs.readFileSync('octi-glass-33-184.png')),'The approved pale-blue glass sphere must be published with the UI');
 assert.ok(fs.readFileSync('preview33/octi-glass-key-33-309.webp').equals(fs.readFileSync('octi-glass-key-33-309.webp')),'The transparent glass key must be published with the matching UI');
 assert.ok(fs.readFileSync('preview33/octi-caustic-33-196.svg').equals(fs.readFileSync('octi-caustic-33-196.svg')),'The bright lens caustic must be published with the UI');
-console.log('Preview 33.473: static glass voice button, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
+console.log('Preview 33.474: static glass voice button, dated day card, Yaga opt-in, ornament and read-only navigation verified.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

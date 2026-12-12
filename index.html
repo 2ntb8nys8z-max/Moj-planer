@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.473-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.474-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.473-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.474-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7674,18 +7674,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else requestAnimationFrame(installOktiGlassOptics);
 
 function installVoiceHaptics(stage,button){
+ const main=stage.closest('.octi-dock').dataset.channel==='main';
  const vibrates=typeof navigator.vibrate==='function';
  const input=document.createElement('input');
  const native=!vibrates&&navigator.maxTouchPoints>0&&'switch' in input;
+ let touchControl=button;
  if(native){
-  // A direct tap on WebKit's native switch supplies the system haptic.
+  // On the main dock a label forwards a click without starting switch tracking.
   input.type='checkbox';input.setAttribute('switch','');input.tabIndex=-1;
   input.className='okti-haptic-switch';input.setAttribute('aria-hidden','true');
   input.addEventListener('change',()=>{if(!button.disabled)button.click()});
   stage.append(input);
+  if(main){
+   input.id=button.id+'-haptic';
+   input.classList.add('okti-haptic-passive');
+   touchControl=document.createElement('label');
+   touchControl.htmlFor=input.id;
+   touchControl.className='okti-haptic-label';
+   touchControl.setAttribute('aria-hidden','true');
+   stage.append(touchControl);
+  }else touchControl=input;
  }
  const rim=stage.querySelector('.okti-glass-rim');
- const main=stage.closest('.octi-dock').dataset.channel==='main';
  let liftFrame=0,lift=null;
  function stopLift(){
   if(liftFrame)cancelAnimationFrame(liftFrame);
@@ -7756,7 +7766,7 @@ function installVoiceHaptics(stage,button){
   const r=stage.querySelector('.okti-hit-disc').getBoundingClientRect();
   return Math.hypot(event.clientX-r.left-r.width/2,event.clientY-r.top-r.height/2)<=r.width/2;
  }
- for(const control of native?[input,button]:[button]){
+ for(const control of native?[touchControl,button]:[button]){
   control.addEventListener('pointerdown',event=>{
    if(button.disabled||!event.isPrimary||event.button!==0)return;
    pointer=event.pointerId;press(event);
@@ -7859,7 +7869,7 @@ function initializeOctiDocks(){
    if(mode==='recording'&&lastState!=='recording')startedAt=state.deadline-RECORDING_SECONDS*1000;
    if(stage.classList.contains('recording')!==(mode==='recording'))stage.classList.toggle('recording',mode==='recording');if(stage.classList.contains('ready')!==(mode==='ready'))stage.classList.toggle('ready',mode==='ready');const showDismiss=!!state&&mode!=='sending';
    const status=root.querySelector('.status');const statusText=mode==='recording'?'Nagrywam · '+entryTime(Math.max(0,(Date.now()-startedAt)/1000)):mode==='opening'?'Uruchamiam…':mode==='sending'?'Przetwarzam…':mode==='ready'?'Wyślij nagranie':'Naciśnij i mów';if(status.textContent!==statusText)status.textContent=statusText;
-   if(lastState!==mode){root.dataset.mode=mode;status.setAttribute('aria-hidden',String(mode==='idle'));oldButton.setAttribute('aria-label',mode==='recording'?'Zatrzymaj i wyślij nagranie':mode==='ready'?'Wyślij nagranie':'Naciśnij i mów');oldButton.setAttribute('aria-pressed',String(mode==='recording'));oldButton.disabled=mode==='opening'||mode==='sending';if(hapticSwitch){hapticSwitch.disabled=oldButton.disabled;hapticSwitch.checked=mode==='recording';}strip.disabled=oldButton.disabled;strip.setAttribute('aria-label',oldButton.getAttribute('aria-label'));lastState=mode;}
+   if(lastState!==mode){root.dataset.mode=mode;status.setAttribute('aria-hidden',String(mode==='idle'));oldButton.setAttribute('aria-label',mode==='recording'?'Zatrzymaj i wyślij nagranie':mode==='ready'?'Wyślij nagranie':'Naciśnij i mów');oldButton.setAttribute('aria-pressed',String(mode==='recording'));oldButton.disabled=mode==='opening'||mode==='sending';if(hapticSwitch){hapticSwitch.disabled=oldButton.disabled;if(channel!=='main')hapticSwitch.checked=mode==='recording';}strip.disabled=oldButton.disabled;strip.setAttribute('aria-label',oldButton.getAttribute('aria-label'));lastState=mode;}
    const visible=channel==='main'?octiCurrentContext()==='main':octiCurrentContext()===channel;
    if(visible&&mode==='idle'&&!motion?.matches&&!document.hidden&&getComputedStyle(strip).visibility!=='hidden'&&Date.now()-lastHint>hintDelay){lastHint=Date.now();reel.firstElementChild?.classList.add('outgoing');current=(current+1)%hints.length;setTimeout(renderHints,250);}
    updateActionBubble(showDismiss,mode!=='sending',visible);if(!visible)setMenu(false);
@@ -9607,8 +9617,16 @@ window.OktiEventMotion=(()=>{
 }
 .octi-dock .stage>.okti-static-glass{z-index:15;object-fit:contain;pointer-events:none;filter:none}
 .octi-dock .stage>.okti-haptic-switch{z-index:23;opacity:0;clip-path:circle(50%);cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.octi-dock .stage>.okti-haptic-passive{pointer-events:none}
+.octi-dock .stage>.okti-haptic-label{
+ pointer-events:auto;
+ position:absolute;z-index:23;left:50%;top:50%;
+ width:calc(var(--octi-size,100px) * 1.28);height:calc(var(--octi-size,100px) * 1.28);
+ transform:translate(-50%,-50%);clip-path:circle(50%);cursor:pointer;touch-action:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
 .octi-dock .stage>.voice:focus-visible~.okti-static-glass{outline:2px solid #1972b6;outline-offset:2px;border-radius:50%}
-body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-symbol-cast,.okti-haptic-switch,.okti-day-lens,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
+body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-static-glass,.okti-symbol-cast,.okti-haptic-switch,.okti-haptic-label,.okti-day-lens,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){display:none}
 
 [style*="--okti-lens-source:"]{filter:var(--okti-lens-source)}
 /* Endpoints share the same lift; native CSS transitions interpolate the small glass layers. */
