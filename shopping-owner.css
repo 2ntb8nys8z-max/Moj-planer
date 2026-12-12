@@ -207,11 +207,11 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .owner-bulk-bin[aria-expanded=true]{background:#a5513218}
 #ownerBinLid{transform-origin:49px 22px;transition:transform 240ms cubic-bezier(.22,.75,.3,1)}
 .owner-bulk-bin[aria-expanded=true] #ownerBinLid{transform:translate(-3px,-10px) rotate(23deg)}
-.owner-bin-badge{position:absolute;bottom:0;right:0;min-width:18px;height:18px;border-radius:20px;padding:2px 3px;background:#973d32;color:white;font:700 11px/14px system-ui}
+.owner-bin-badge{position:absolute;bottom:0;right:0;min-width:18px;height:18px;border-radius:20px;padding:2px 3px;background:#bc353b;color:white;font:700 11px/14px system-ui}
 .owner-bulk-panel{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px;padding:2px 8px 2px 11px;background:#fff2e4;color:#65352a;border:1px solid #a5513245;border-radius:10px;font:14px/1.3 system-ui}
 .owner-bulk-panel button{min-height:44px;padding:0 6px;color:#65352a;font-weight:650}
-.owner-bulk-mode .row{background:#fce8a374;border-radius:5px}
-.owner-bulk-mode .row.bulk-picked{background:#e2a78985;color:#712e26}
+.owner-bulk-mode .row{background:transparent}
+.owner-bulk-mode .row.bulk-picked .box path{stroke:#bc353b}
 .owner-bulk-mode .row .name{text-decoration:none}
 .owner-bulk-mode .row .tick{stroke-dashoffset:1}
 .owner-bulk-mode .row.bulk-picked .tick{stroke-dashoffset:0}
@@ -268,7 +268,6 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 /* The main sheet has its own footer bin and a nearby, non-reflowing hint. */
 .private-main-paper footer{position:relative}
 .private-main-paper .owner-bulk-bin[aria-expanded=true]{background:transparent}
-.private-main-paper .owner-bin-badge{background:#244a70}
 .private-main-paper footer>.owner-bulk-panel{
   position:absolute;z-index:3;inset:auto auto calc(100% + 6px) 0;
   width:max-content;max-width:min(100%,242px);margin:0;
@@ -283,6 +282,5 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 }
 .private-main-paper.owner-bulk-mode .row{background:transparent}
 .private-main-paper.owner-bulk-mode .row.bulk-picked{
-  background:#173a5f16;color:var(--ink);
-  box-shadow:inset 2px 0 #244a70;
+  background:transparent;box-shadow:none;
 }
