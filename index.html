@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.12.33.477-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.12.33.478-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.12.33.477-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.12.33.478-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -4866,7 +4866,7 @@ async function plannerRecordingAudible(blob){
   }catch(_){return true}finally{try{await context?.close()}catch(_){}}
 }
 async function sendPlannerRecording(channel,state){if(plannerRecordings[channel]!==state||state.mode!=='ready')return;if(!voiceDialogueValid(state.session)){cancelPlannerRecording(channel);return}state.mode='sending';const u=recordingUi[channel];resetRecordingUi(channel);$(u.hint).textContent=channel==='main'?'':'⏳ Rozpoznaję wypowiedź…';try{const blob=new Blob(state.chunks,{type:state.chunks[0]?.type||'audio/mp4'});const audible=await plannerRecordingAudible(blob);if(state.cancelled||plannerRecordings[channel]!==state)return;if(!audible){cancelPlannerRecording(channel,true);return}const result=await requestVoiceDialogue(state.session,blob);if(state.cancelled||plannerRecordings[channel]!==state)return;state.chunks=[];plannerRecordings[channel]=null;if(result)await applyVoiceDialogueResult(state.session,result)}catch(error){if(state.cancelled||plannerRecordings[channel]!==state)return;console.error(error);state.chunks=[];plannerRecordings[channel]=null;if(error.code==='empty_transcription'){$(u.hint).textContent='';return}$(u.hint).textContent=error.message||'Nie udało się rozpoznać wypowiedzi';if(error.transcription&&voiceDialogueValid(state.session)){state.session.history.push({role:'user',content:error.transcription});showVoiceClarification(state.session,'Wypowiedź zachowano, ale wystąpił błąd techniczny: '+error.message+' Możesz ponowić próbę, wpisując „spróbuj ponownie”, lub doprecyzować polecenie.')}else if(!error.cancelled&&channel!=='main')toast(error.message||'Błąd rozpoznawania')}}
-async function startPlannerRecording(channel,makeSession){if(plannerSchedulePending?.channel===channel)plannerSchedulePending.cancel();const old=plannerRecordings[channel];if(old){if(old.mode==='ready')return sendPlannerRecording(channel,old);if(old.mode==='recording'){old.sendRequested=true;stopRecordingTimers(old);old.recorder.stop()}return}if(voiceDialogues[channel]?.busy)return;const session=makeSession();if(!session)return;const state={session,chunks:[],mode:'opening',cancelled:false,sendRequested:false};plannerRecordings[channel]=state;const u=recordingUi[channel];$(u.hint).textContent=channel==='main'?'':'Uruchamiam mikrofon…';$(u.cancel).classList.remove('hidden');try{state.stream=await navigator.mediaDevices.getUserMedia({audio:true});if(state.cancelled||plannerRecordings[channel]!==state||!voiceDialogueValid(session)){state.stream.getTracks().forEach(t=>t.stop());if(plannerRecordings[channel]===state)cancelPlannerRecording(channel);return}const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));state.recorder=new MediaRecorder(state.stream,mime?{mimeType:mime}:undefined);state.recorder.ondataavailable=e=>{if(!state.cancelled&&e.data?.size)state.chunks.push(e.data)};state.recorder.onstart=()=>{state.mode='recording';state.deadline=Date.now()+RECORDING_SECONDS*1000;$(u.button).classList.add('recording');$(u.button).textContent='Wyślij';if(channel==='idea'){$(u.button).classList.add('entry-send');$(u.button).setAttribute('aria-label','Zatrzymaj i wyślij polecenie głosowe')}$(u.count).textContent=RECORDING_SECONDS;$(u.hint).textContent=channel==='main'?'':'🔴 Nagrywanie — naciśnij Wyślij, gdy skończysz';const finish=()=>{if(state.mode==='recording'&&state.recorder.state==='recording'){stopRecordingTimers(state);state.recorder.stop()}};state.timer=setInterval(()=>{const seconds=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$(u.count).textContent=seconds;if(!seconds)finish()},1000);state.timeout=setTimeout(finish,RECORDING_SECONDS*1000)};state.recorder.onstop=async()=>{stopRecordingTimers(state);state.stream.getTracks().forEach(t=>t.stop());if(state.cancelled||plannerRecordings[channel]!==state)return;$(u.button).classList.remove('recording');$(u.count).textContent='';if(!state.chunks.length){cancelPlannerRecording(channel);return}state.mode='ready';$(u.button).textContent='Wyślij';if(channel==='idea'){$(u.button).classList.add('entry-send');$(u.button).setAttribute('aria-label','Zatrzymaj i wyślij polecenie głosowe')}$(u.cancel).classList.remove('hidden');$(u.hint).textContent=channel==='main'?'':'Nagranie gotowe. Naciśnij Wyślij albo Skasuj.';if(state.sendRequested)await sendPlannerRecording(channel,state)};state.recorder.start()}catch(error){state.stream?.getTracks().forEach(t=>t.stop());if(plannerRecordings[channel]===state){plannerRecordings[channel]=null;resetRecordingUi(channel);$(u.hint).textContent='Nie udało się uruchomić mikrofonu';toast(error.name==='NotAllowedError'?'Zezwól na dostęp do mikrofonu.':error.name==='NotFoundError'?'Nie znaleziono mikrofonu.':typeof MediaRecorder==='undefined'?'Ta przeglądarka nie obsługuje nagrywania.':'Nie udało się rozpocząć nagrania. Sprawdź, czy mikrofon nie jest zajęty.')}}}
+async function startPlannerRecording(channel,makeSession){if(plannerSchedulePending?.channel===channel)plannerSchedulePending.cancel();const old=plannerRecordings[channel];if(old){if(old.mode==='ready')return sendPlannerRecording(channel,old);if(old.mode==='recording'){old.sendRequested=true;stopRecordingTimers(old);old.recorder.stop()}return}if(voiceDialogues[channel]?.busy)return;const session=makeSession();if(!session)return;const state={session,chunks:[],mode:'opening',cancelled:false,sendRequested:false};plannerRecordings[channel]=state;const u=recordingUi[channel];$(u.hint).textContent=channel==='main'?'':'Uruchamiam mikrofon…';$(u.cancel).classList.remove('hidden');try{state.stream=await navigator.mediaDevices.getUserMedia({audio:true});if(state.cancelled||plannerRecordings[channel]!==state||!voiceDialogueValid(session)){state.stream.getTracks().forEach(t=>t.stop());if(plannerRecordings[channel]===state)cancelPlannerRecording(channel);return}const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));state.recorder=new MediaRecorder(state.stream,mime?{mimeType:mime}:undefined);state.recorder.ondataavailable=e=>{if(!state.cancelled&&e.data?.size)state.chunks.push(e.data)};state.recorder.onstart=()=>{if(channel==='main'&&!state.cancelled&&plannerRecordings[channel]===state)$(u.button).dispatchEvent(new Event('okti-recording-start'));state.mode='recording';state.deadline=Date.now()+RECORDING_SECONDS*1000;$(u.button).classList.add('recording');$(u.button).textContent='Wyślij';if(channel==='idea'){$(u.button).classList.add('entry-send');$(u.button).setAttribute('aria-label','Zatrzymaj i wyślij polecenie głosowe')}$(u.count).textContent=RECORDING_SECONDS;$(u.hint).textContent=channel==='main'?'':'🔴 Nagrywanie — naciśnij Wyślij, gdy skończysz';const finish=()=>{if(state.mode==='recording'&&state.recorder.state==='recording'){stopRecordingTimers(state);state.recorder.stop()}};state.timer=setInterval(()=>{const seconds=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$(u.count).textContent=seconds;if(!seconds)finish()},1000);state.timeout=setTimeout(finish,RECORDING_SECONDS*1000)};state.recorder.onstop=async()=>{stopRecordingTimers(state);state.stream.getTracks().forEach(t=>t.stop());if(state.cancelled||plannerRecordings[channel]!==state)return;$(u.button).classList.remove('recording');$(u.count).textContent='';if(!state.chunks.length){cancelPlannerRecording(channel);return}state.mode='ready';$(u.button).textContent='Wyślij';if(channel==='idea'){$(u.button).classList.add('entry-send');$(u.button).setAttribute('aria-label','Zatrzymaj i wyślij polecenie głosowe')}$(u.cancel).classList.remove('hidden');$(u.hint).textContent=channel==='main'?'':'Nagranie gotowe. Naciśnij Wyślij albo Skasuj.';if(state.sendRequested)await sendPlannerRecording(channel,state)};state.recorder.start()}catch(error){state.stream?.getTracks().forEach(t=>t.stop());if(plannerRecordings[channel]===state){plannerRecordings[channel]=null;resetRecordingUi(channel);$(u.hint).textContent='Nie udało się uruchomić mikrofonu';toast(error.name==='NotAllowedError'?'Zezwól na dostęp do mikrofonu.':error.name==='NotFoundError'?'Nie znaleziono mikrofonu.':typeof MediaRecorder==='undefined'?'Ta przeglądarka nie obsługuje nagrywania.':'Nie udało się rozpocząć nagrania. Sprawdź, czy mikrofon nie jest zajęty.')}}}
 function startVoiceRecording(isCorrection=false){if(memoSession){toast('Najpierw zapisz lub anuluj nagranie.');return}return startPlannerRecording('main',()=>beginVoiceDialogue('main',null,isCorrection||pendingVoiceItem?pendingVoiceItem:null))}
 function cancelVoiceRecording(){cancelPlannerRecording('main')}
 $("voice").onclick=()=>startVoiceRecording(false);$("recordCancel").onclick=cancelVoiceRecording;$("correctVoice").onclick=()=>{if(pendingVoiceItem)startVoiceRecording(true)};
@@ -7695,6 +7695,43 @@ function installOktiGlassOptics(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installOktiGlassOptics,{once:true});
 else requestAnimationFrame(installOktiGlassOptics);
 
+function createOctiMotion(actor) {
+ const idle = 'macki-spoczynek.png?v=0915a4d0253d10fc';
+ const asset = typeof fetch !== 'function' ? Promise.resolve(null) : fetch('macki-powrot.webp?v=9976b196abde2146').then(r => r.ok ? r.blob() : null).catch(() => null);
+ let active = false, queued = false, generation = 0, url = '', timer;
+ function show(src) { actor.src = src; }
+ function reset() {
+  generation++;
+  actor.onload = actor.onerror = null;
+  clearTimeout(timer);
+  active = queued = false;
+  show(idle);
+  if (url) URL.revokeObjectURL(url);
+  url = '';
+ }
+ async function start() {
+  if (document.hidden || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  if (active) { queued = true; return; }
+  active = true;
+  const token = generation, data = await asset;
+  if (token !== generation) return;
+  if (!data) { reset(); return; }
+  url = URL.createObjectURL(data);
+  actor.onerror = reset;
+  actor.onload = () => {
+   actor.onload = null;
+   timer = setTimeout(() => {
+    const replay = queued;
+    reset();
+    if (replay) start();
+   }, 5209);
+  };
+  show(url);
+ }
+ reset();
+ return {start, reset};
+}
+
 function installVoiceHaptics(stage,button){
  const main=stage.closest('.octi-dock').dataset.channel==='main';
  const directMainVoice=main&&navigator.maxTouchPoints>0&&/\biPhone\b/.test(navigator.userAgent);
@@ -7720,17 +7757,8 @@ function installVoiceHaptics(stage,button){
  }
  const rim=stage.querySelector('.okti-glass-rim');
  const actor=main&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?stage.querySelector('.okti-static-glass'):null;
- const cast=main?stage.querySelector('.okti-symbol-cast'):null;
- const motionUrl='macki-powrot.webp?v=c8c1a03d86e36eb0',idleUrl='macki-spoczynek.png?v=7121d2fcb8c34a6e';
- let returnTimer;
- function setActor(url){if(actor){actor.src=url;cast.src=url}}
- if(actor){setActor(idleUrl);const preload=new Image();preload.src=motionUrl}
- function resetActor(){clearTimeout(returnTimer);setActor(idleUrl)}
- function releaseActor(){
-  if(!actor||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
-  setActor(motionUrl);
-  returnTimer=setTimeout(resetActor,9100);
- }
+ const actorMotion=actor?createOctiMotion(actor):null;
+ if(actorMotion)button.addEventListener('okti-recording-start',actorMotion.start);
 
  let liftFrame=0,lift=null;
  function stopLift(){
@@ -7783,19 +7811,17 @@ function installVoiceHaptics(stage,button){
   },120);
  }
  function press(event){
-  resetActor();
   gestureClick=true;aborted=false;
   showPress();
   if(vibrates&&event.isTrusted)navigator.vibrate(12);
  }
  function release(event,complete){
-  if(complete)releaseActor();else resetActor();
   pointer=null;keyboard=false;aborted=!complete;
   if(readyToLift)liftCap();
   if(complete&&!button.disabled&&vibrates&&event.isTrusted)navigator.vibrate(6);
  }
  function cancel(){
-  if(document.hidden)resetActor();
+  if(document.hidden)actorMotion?.reset();
   if(pointer!==null||keyboard)aborted=true;
   pointer=null;keyboard=false;pressSequence++;
   stopLift();
@@ -7859,7 +7885,7 @@ function initializeOctiDocks(){
   const symbolShadow=document.createElement('img');
   symbolShadow.className='okti-symbol-cast';symbolShadow.alt='';
   symbolShadow.src=glass.src;symbolShadow.draggable=false;
-  stage.prepend(symbolShadow);
+  if(channel!=='main'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)stage.prepend(symbolShadow);
   stage.append(hitDisc,lens,rim,glass);
   const hapticSwitch=installVoiceHaptics(stage,oldButton);
   const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -9743,6 +9769,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  .octi-dock .stage{--glass-depth:calc(2px - 2px * var(--okti-cap-lift));--glass-scale:1}
  .octi-dock .stage>:is(.okti-glass-rim,.okti-static-glass,.okti-symbol-cast),.octi-dock .stage>.okti-glass-rim::after{transition:none!important}
 }
+.octi-dock[data-channel="main"] .stage>.okti-static-glass{filter:none}
 @property --okti-cap-lift { syntax: '<number>'; inherits: true; initial-value: 1; }
 .octi-dock[data-channel="main"] .stage { transition: --okti-cap-lift var(--glass-motion); }
 .octi-dock[data-channel="main"] .stage > :is(.okti-glass-rim,.okti-static-glass,.okti-symbol-cast),
