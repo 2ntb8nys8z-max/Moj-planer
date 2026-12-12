@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.474</title>
+<title>Mój Planer — test integracji 33.475</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.474</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.474</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.474-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.475</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.475</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.11.33.475-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -383,7 +383,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.474-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.11.33.475-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -6661,6 +6661,12 @@ initializeEventCommands();
 .octi-dock .stage>.action-bubble,.phone-layout .octi-dock .stage>.action-bubble,#eventModal #eventFooter .octi-dock .stage>.action-bubble{position:absolute;left:calc(50% + 89px);top:50%;width:62px;height:62px;min-width:62px;min-height:62px;max-width:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translate(-50%,-50%);transition:none;filter:none;color:#2675ac;overflow:visible;z-index:25;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .octi-dock .action-bubble:before,.octi-dock .action-bubble:after{display:none!important}
 .octi-dock .action-bubble:disabled{opacity:1}
+.octi-dock .action-cancel-label{display:none}
+.octi-dock[data-channel="main"][data-action-state="cancel"] .action-bubble>.action-skin{display:none}
+.octi-dock[data-channel="main"][data-action-state="cancel"] .action-cancel-label{
+ display:inline-block;padding:6px 8px;border:1px solid #d5e0e9;border-radius:20px;
+ background:#f7fbff;color:#264763;font:650 12px/1.2 var(--okti-font),system-ui;white-space:nowrap;
+}
 .octi-dock .action-skin{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 32% 21%,#f8feffbb,#b5dbef66 35%,#5ea3d430 72%,#e5f6ffaa);box-shadow:0 4px 8px #356e9124,inset 0 0 7px #d6f2ff;pointer-events:none;transform-origin:center}
 .octi-dock .action-glass{position:absolute;inset:-3%;width:106%;height:106%;max-width:none;pointer-events:none;animation:octi-action-idle 5.4s ease-in-out infinite}
 .octi-dock .action-warm{position:absolute;inset:9%;border-radius:50%;opacity:var(--action-warm,0);background:radial-gradient(ellipse at 58% 65%,#ee748f80,#e97e962b 48%,transparent 76%);box-shadow:inset 0 0 12px #ec859a55,0 0 9px #c64f6829;filter:blur(2px)}
@@ -7299,6 +7305,14 @@ function octiMenuBuds(root,toggle,stage,menu,motion,channel){
 function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
  stage.append(toggle);toggle.classList.add('action-bubble');
  toggle.innerHTML='<span class="action-fixed-shadow" aria-hidden="true"></span><span class="action-skin" aria-hidden="true"><span class="action-warm"></span><span class="action-rotation"><span class="action-mark"></span></span></span>';
+ const isMain=channel==='main';
+ if(isMain){
+  const caption=document.createElement('span');
+  caption.className='action-cancel-label';
+  caption.textContent='Anuluj';
+  caption.setAttribute('aria-hidden','true');
+  toggle.append(caption);
+ }
  const skin=toggle.querySelector('.action-skin'),rotation=toggle.querySelector('.action-rotation');
  let target=false,amount=0,flow=0,frame=0,lastTime=0,elapsed=0,from=0,fromFlow=0,visible=true;
  const warmLayer=skin.querySelector('.action-warm'),warmMark=rotation.firstElementChild.cloneNode(true);
@@ -7365,7 +7379,15 @@ function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
  }
  function update(show,enabled,isVisible){
   const wasVisible=visible;visible=isVisible;toggle.disabled=!enabled;root.dataset.actionState=show?'cancel':'menu';toggle.setAttribute('aria-label',show?'Skasuj nagranie':root.querySelector('.extras').classList.contains('expanded')?'Zwiń dodatkowe działania':'Dodatkowe działania');
-  if(show!==target){stop();target=show;setMenu(false);toggle.setAttribute('aria-expanded','false');from=amount;fromFlow=flow;elapsed=0;lastTime=performance.now();if(motion?.matches||!visible||document.hidden)settle();else{root.dataset.actionMoving='true';travel();}}
+  if(show!==target){
+   stop();
+   target=show;setMenu(false);toggle.setAttribute('aria-expanded','false');
+   if(isMain||motion?.matches||!visible||document.hidden)settle();
+   else{
+    from=amount;fromFlow=flow;elapsed=0;lastTime=performance.now();
+    root.dataset.actionMoving='true';travel();
+   }
+  }
   else if((!visible||document.hidden||motion?.matches)&&(frame||runs.length))settle();
   else if(visible&&(!wasVisible||!painted)&&!frame&&!runs.length)paint(target?1:0,0);
  }
