@@ -211,7 +211,7 @@ body,#sheet,#paperContent{touch-action:pan-y pinch-zoom}
 .owner-bulk-panel{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px;padding:2px 8px 2px 11px;background:#fff2e4;color:#65352a;border:1px solid #a5513245;border-radius:10px;font:14px/1.3 system-ui}
 .owner-bulk-panel button{min-height:44px;padding:0 6px;color:#65352a;font-weight:650}
 .owner-bulk-mode .row{background:transparent}
-.owner-bulk-mode .row.bulk-picked .box path{stroke:#bc353b}
+.owner-bulk-mode .row.bulk-picked .box .tick{stroke:#bc353b}
 .owner-bulk-mode .row .name{text-decoration:none}
 .owner-bulk-mode .row .tick{stroke-dashoffset:1}
 .owner-bulk-mode .row.bulk-picked .tick{stroke-dashoffset:0}

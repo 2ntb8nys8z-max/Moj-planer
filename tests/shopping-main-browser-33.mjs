@@ -71,7 +71,10 @@ try {
  assert.equal(await rowColor(),'rgba(0, 0, 0, 0)','unselected rows do not change colour');
  const check=paper.getByRole('checkbox',{name:'Zaznacz do usunięcia: Makaron',exact:true});
  await check.check();
- assert.match(await rowColor(),/^rgba\(23, 58, 95, 0\.08/);
+ assert.equal(await rowColor(),'rgba(0, 0, 0, 0)','selecting for deletion keeps the paper visible');
+ assert.equal(await makaron.locator('.box path').first().evaluate(el=>getComputedStyle(el).stroke),'rgb(33, 67, 106)','the square keeps the original blue ink');
+ assert.equal(await makaron.locator('.tick').evaluate(el=>getComputedStyle(el).stroke),'rgb(188, 53, 59)','only the deletion tick is red');
+ assert.equal(await paper.locator('#ownerBulkBadge').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(188, 53, 59)');
  await hint.getByRole('button',{name:'Anuluj'}).click();
  assert.ok(await hint.isHidden());
  assert.equal(await makaron.count(),1);
