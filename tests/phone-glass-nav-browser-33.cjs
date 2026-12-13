@@ -24,7 +24,7 @@ await page.evaluate(()=>document.fonts.ready);
 const add=page.getByRole('button',{name:'Dodaj',exact:true});await add.waitFor();
 const bar=page.getByRole('navigation',{name:'Główna nawigacja'}), initial=await bar.boundingBox();
 assert.ok(Math.abs((844-initial.y-initial.height)-4)<1,JSON.stringify(initial));
-assert.deepEqual(await bar.locator('.dock-glyph-body').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).stroke)),
+assert.deepEqual(await bar.locator('.phone-nav-icon .dock-glyph-body').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).stroke)),
  ['rgb(52, 129, 179)','rgb(63, 145, 190)','rgb(63, 145, 190)','rgb(63, 145, 190)']);
 await page.evaluate(()=>window.scrollTo(0,350));
 assert.equal((await bar.boundingBox()).y,initial.y);
@@ -47,8 +47,37 @@ if(width===390&&out){
 }
 await add.tap();await page.getByRole('button',{name:'Aparat',exact:true}).waitFor();
 const controls=await page.locator('#phoneAddActions button').allTextContents();
-assert.deepEqual(controls,['Klawiatura','Dyktafon','Aparat']);
-if(width===390&&out){await page.waitForTimeout(180);await page.screenshot({path:out+'/Okti 33.468 - menu.png'});}
+assert.deepEqual(controls,['Klawiatura','Aparat','Dyktafon']);
+const bubbles=await page.locator('#phoneAddActions>button').evaluateAll(nodes=>nodes.map(el=>{
+ const b=el.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height};
+}));
+const plus=await add.boundingBox();
+for(const bubble of bubbles){
+ assert.ok(Math.abs(bubble.x+bubble.width/2-plus.x-plus.width/2)<.5,'all bubbles share the exact plus axis');
+ assert.deepEqual([bubble.width,bubble.height],[56,56]);
+ assert.ok(bubble.x>=0&&bubble.x+bubble.width<=width&&bubble.y>=0,'bubbles stay inside the screen');
+}
+assert.ok(Math.abs(bubbles[0].y-bubbles[1].y-bubbles[1].height-18)<.5,'keyboard and camera have an 18px gap');
+assert.ok(Math.abs(bubbles[1].y-bubbles[2].y-bubbles[2].height-18)<.5,'camera and recorder have an 18px gap');
+assert.equal(await page.locator('[data-action=recorder] .dock-glyph-body circle').count(),2,'cassette has two reels');
+assert.equal(await add.locator('.phone-add-glyph').evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgb(210, 131, 146)');
+const disc=await page.locator('.octi-dock[data-channel=main] .okti-hit-disc').boundingBox();
+assert.ok(disc.x+disc.width+11.5<=bubbles[0].x,'Okti leaves a 12px gap to the bubble column');
+assert.ok(Math.abs((await bar.boundingBox()).y-initial.y)<.5,'opening actions does not move the navigation');
+if(width===320){
+ // A larger Okti footprint must move left instead of moving the menu off its axis.
+ const hit=page.locator('.octi-dock[data-channel=main] .okti-hit-disc');
+ await hit.evaluate(el=>{el.style.width='200px';window.dispatchEvent(new Event('resize'));});
+ await page.waitForFunction(()=>{
+  const disc=document.querySelector('.octi-dock[data-channel=main] .okti-hit-disc').getBoundingClientRect();
+  const bubble=document.querySelector('[data-action=keyboard]').getBoundingClientRect();
+  return disc.right+11.5<=bubble.left;
+ });
+ await hit.evaluate(el=>{el.style.removeProperty('width');window.dispatchEvent(new Event('resize'));});
+}
+
+
+if(width===390&&out){await page.waitForTimeout(450);await page.screenshot({path:out+'/Okti 33.468 - menu.png'});}
 assert.equal(await lens.count(),1);
 await page.keyboard.press('Escape');
 assert.equal(await add.getAttribute('aria-expanded'),'false');
@@ -57,6 +86,30 @@ await page.locator('#oktiTextForm').waitFor();
 await page.keyboard.press('Escape');if(await page.locator('#oktiTextForm').isVisible())await page.getByRole('button',{name:'Zamknij pisanie do Okti'}).tap();
 if(width===390){
  await page.emulateMedia({reducedMotion:'no-preference'});
+ await add.tap();
+ const actionButtons=page.locator('#phoneAddActions>button');
+ await page.waitForTimeout(300);
+ assert.equal(await actionButtons.nth(0).isVisible(),true,'keyboard begins first');
+ assert.equal(await actionButtons.nth(1).isVisible(),false,'camera waits its original stagger');
+ assert.equal(await actionButtons.nth(2).isVisible(),false,'recorder waits for the third flight');
+ await actionButtons.nth(0).waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('[data-action=keyboard]').disabled);
+ assert.equal(await actionButtons.nth(1).isDisabled(),true,'camera remains disabled during its flight');
+ await page.waitForFunction(()=>!document.querySelector('[data-action=recorder]').disabled);
+ assert.equal(await actionButtons.nth(2).evaluate(el=>getComputedStyle(el).transitionDuration.split(',')[0].trim()),'1.12s');
+ assert.equal(await actionButtons.nth(2).evaluate(el=>getComputedStyle(el).transitionDelay.split(',')[0].trim()),'1.4s');
+ const anchor=await add.boundingBox();
+ const aligned=await actionButtons.evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return b.x+b.width/2;}));
+ assert.ok(aligned.every(x=>Math.abs(x-anchor.x-anchor.width/2)<.5),'normal-motion flights finish on the plus axis');
+ if(out)await page.screenshot({path:out+'/Okti-33.481-menu-animowane.png'});
+ // Reversing an unfinished collapse must keep the actual menu state in sync.
+ await add.tap();await page.waitForTimeout(150);await add.tap();
+ await page.waitForFunction(()=>!document.querySelector('[data-action=recorder]').disabled);
+ assert.equal(await add.getAttribute('aria-expanded'),'true');
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>document.querySelector('#phoneAddActions').hidden);
+ assert.equal(await actionButtons.evaluateAll(nodes=>nodes.filter(el=>!el.disabled).length),0);
+
  const from=(await lens.boundingBox()).x;
  await page.evaluate(()=>{
   const lens=document.querySelector('.phone-nav-glass');

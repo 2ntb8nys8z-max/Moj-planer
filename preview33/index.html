@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.480</title>
+<title>Mój Planer — test integracji 33.481</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.480</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.480</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.12.33.480-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.481</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.481</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.481-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -383,7 +383,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.12.33.480-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.481-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -9880,13 +9880,49 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 .phone-layout .okti-glass-nav>.phone-add-slot{display:grid;place-items:center;justify-self:center;width:47px;height:47px;min-height:44px;background:transparent;padding:0}
 .phone-add-slot svg{display:block;width:34px;height:34px;stroke:#1564a1;stroke-width:1.75;stroke-linecap:round;border-radius:50%;background:radial-gradient(ellipse at 32% 20%,#fffffff2,#e3f1faad 64%,#8bc2e26e);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #4288b270,0 1px 3px #26496031;transition:transform .19s ease;}
 .phone-add-slot[aria-expanded=true] svg{transform:rotate(45deg)}
-.phone-add-sheet{position:absolute;z-index:5;right:0;bottom:calc(100% + 6px);width:181px;padding:4px;border:1px solid #fffffff0;border-radius:20px;background:linear-gradient(150deg,#fbfdfff0,#eaf4f8d9);backdrop-filter:blur(15px) saturate(1.38);-webkit-backdrop-filter:blur(15px) saturate(1.38);box-shadow:inset 0 1px 1px #fff,0 8px 26px #18355328,0 1px 3px #4064793d;color:#20386e;animation:phoneAddEnter .18s ease-out;transform-origin:bottom right}
-@keyframes phoneAddEnter{from{opacity:0;transform:translateY(4px) scale(.98)}}
+/* The three actions keep the original 1120 ms flight and 700 ms stagger. */
+.phone-add-sheet{
+ position:absolute;z-index:5;left:var(--phone-actions-x);top:var(--phone-actions-y);
+ width:0;height:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;
+}
 .phone-add-sheet[hidden]{display:none}
-.phone-add-sheet>button{width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:4px 11px;text-align:left;background:none;border:0;border-radius:12px;color:inherit;font:650 13px/1.1 var(--okti-font),system-ui;box-shadow:none}
-.phone-add-sheet>button+button{border-top:1px solid #42648118;border-top-left-radius:0;border-top-right-radius:0}
-.phone-add-sheet>button:active{background:#dcebf5}
-.phone-add-sheet svg,.phone-top-settings svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.phone-add-sheet>button{
+ position:absolute;left:0;top:0;display:grid;place-items:center;
+ width:56px;height:56px;min-width:56px;min-height:56px;margin:0;padding:0;
+ border:1px solid #91c9dfa6;border-radius:50%;color:#3f91be;
+ background:radial-gradient(ellipse at 30% 12%,#fffffff5 0%,#ffffff72 22%,transparent 46%),
+  radial-gradient(ellipse at 66% 92%,#ffffffb0 0%,transparent 52%),
+  linear-gradient(150deg,#effbffd9,#e4f6ffba 60%,#a6dff3a8);
+ box-shadow:inset 1px 2px 2px #fff,inset -1px -3px 4px #499bc776,
+  inset 0 0 5px #69c8e460,0 5px 9px #165d8230,0 0 0 1px #ffffffb8;
+ opacity:0;visibility:hidden;pointer-events:none;
+ transform:translate(-50%,-50%) translateY(0) scale(.3);
+ transition:transform 920ms cubic-bezier(.2,.7,.2,1),opacity 400ms,visibility 0s 1640ms;
+ transition-delay:var(--phone-action-close-delay),var(--phone-action-close-delay),1640ms;
+}
+.phone-add-sheet>button::before{
+ content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+ border-top:2px solid #fff;border-bottom:2px solid #f7ffffce;transform:rotate(-21deg);
+}
+.phone-add-sheet[data-open=true]>button{
+ opacity:1;visibility:visible;
+ transform:translate(-50%,-50%) translateY(calc(-1 * var(--phone-action-lift))) scale(1);
+ transition-duration:1120ms,350ms,0s;
+ transition-delay:var(--phone-action-open-delay),var(--phone-action-open-delay),var(--phone-action-open-delay);
+}
+.phone-add-sheet[data-open=true]>button:enabled{pointer-events:auto}
+.phone-add-sheet>button:active{filter:brightness(.96)}
+.phone-add-sheet svg{display:block;width:34px;height:34px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.phone-add-sheet .phone-action-label{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.phone-top-settings svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.phone-layout .app>.voice-area .octi-dock[data-channel=main]>.surface>.dock>.center{
+ transform:translateX(var(--phone-actions-shift,0px));transition:transform 420ms cubic-bezier(.22,.7,.25,1);
+}
+@media(prefers-reduced-motion:reduce){
+ .phone-add-sheet>button,.phone-layout .app>.voice-area .octi-dock[data-channel=main]>.surface>.dock>.center{transition:none!important}
+}
 .phone-layout .app>.phone-top-settings{position:absolute;z-index:110;right:9px;top:max(37px,env(safe-area-inset-top,0px));width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;color:#183853;}
 .phone-top-settings>span{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#fbfdffbb;box-shadow:inset 0 0 0 1px #ffffffcc,0 2px 6px #183b5d26}
 .phone-layout .voice-area .octi-dock[data-channel=main][data-mode=idle] .menu-toggle{visibility:hidden!important;pointer-events:none!important}
@@ -9909,10 +9945,6 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 .phone-layout .okti-glass-nav:before{border-radius:inherit;padding:2px;background:linear-gradient(163deg,#fdffff 0%,#b4e9ff 18%,#eefaff 43%,#8bcdec 77%,#d1f6ff 100%)}
 .phone-layout .okti-glass-nav:after{border-radius:inherit;inset:3px;box-shadow:inset 0 1px 1px #fff}
 .phone-add-slot svg{background:radial-gradient(ellipse at 30% 16%,#fff,#edfaffad 49%,#afdff489 75%,#9fddf6b3);border:1px solid #b5e5fcc9;box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #4ba7d17d,0 1px 3px #2c679d38}
-.phone-add-sheet:not([hidden]){display:flex;width:min(calc(100vw - 24px),330px);padding:4px;}
-.phone-add-sheet>button{flex:1;min-width:0;display:grid;place-items:center;gap:3px;font-size:11px;padding:4px 2px;text-align:center}
-.phone-add-sheet>button+button{border-top:0;border-left:1px solid #42648118;border-radius:4px}
-.phone-layout .app:has(.phone-add-sheet:not([hidden]))>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 117px + var(--reply-keyboard-inset,0px))}
 /* One blue lens stretched across all four tabs and the original-size plus. */
 .phone-layout .okti-glass-nav{
  --dock-bubble-size:62px;
@@ -9954,20 +9986,21 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 }
 .phone-add-glyph{
  position:relative;width:32px;height:32px;display:block;
- transition:transform .19s cubic-bezier(.2,.7,.25,1);
+ transition:transform .42s cubic-bezier(.22,.7,.25,1);
 }
 .phone-add-glyph::before,.phone-add-glyph::after{
  content:"";position:absolute;left:50%;top:50%;width:32px;height:5px;border-radius:5px;
- background:linear-gradient(180deg,#68c7ed,#2675ac);
+ background:linear-gradient(180deg,#ffffff4a,#ffffff00 55%,#174b7435);background-color:#348db9;
+ transition:background-color .42s ease;
  box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #16496b38,0 1px 2px #35688330;
  transform:translate(-50%,-50%);
 }
 .phone-add-glyph::after{transform:translate(-50%,-50%) rotate(90deg)}
 .phone-add-slot[aria-expanded=true] .phone-add-glyph{transform:rotate(45deg)}
+.phone-add-slot[aria-expanded=true] .phone-add-glyph::before,.phone-add-slot[aria-expanded=true] .phone-add-glyph::after{background-color:#d28392}
 
 .phone-layout .app>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px))}
-.phone-layout .app:has(.phone-add-sheet:not([hidden]))>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 129px + var(--reply-keyboard-inset,0px))}
-@media(prefers-reduced-motion:reduce){.phone-add-glyph{transition:none}}
+@media(prefers-reduced-motion:reduce){.phone-add-glyph,.phone-add-glyph::before,.phone-add-glyph::after{transition:none}}
 
 /* Icon-only on the main glass, while preserving the navigation's text alternatives. */
 .phone-layout .okti-glass-nav>:is(#phoneCalendar,#phoneTasks,#phoneShopping,#phoneEntries)>.phone-dock-label{
@@ -10081,24 +10114,77 @@ const add=document.createElement('button');add.type='button';add.className='phon
 add.innerHTML='<span class="phone-add-glyph" aria-hidden="true"></span>';dock.append(add);
 requestAnimationFrame(()=>requestAnimationFrame(()=>dock.oktiGlass?.sync()));
 const sheet=document.createElement('div');sheet.id='phoneAddActions';sheet.className='phone-add-sheet';sheet.hidden=true;dock.append(sheet);add.setAttribute('aria-controls',sheet.id);
-const actions=[['keyboard','Klawiatura','<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1M8 16h8"/>'],['recorder','Dyktafon','<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10v1.5a6.5 6.5 0 0 0 13 0V10M12 18v4m-3 0h6"/>'],['camera','Aparat','<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>']];
-function open(value,focus=false){sheet.hidden=!value;add.setAttribute('aria-expanded',String(value));if(focus)(value?sheet.querySelector('button'):add).focus({preventScroll:true});}
+const actions=[
+ ['keyboard','Klawiatura','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 16h8"/>'],
+ ['camera','Aparat','<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>'],
+ ['recorder','Dyktafon','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><circle cx="16" cy="11" r="2.2"/><path d="M10.2 11h3.6M7 16h2m6 0h2"/>']
+];
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let isOpen=false,timers=[],layoutFrame=0;
+const center=app.querySelector('.octi-dock[data-channel=main]>.surface>.dock>.center');
+const controls=[];
+sheet.setAttribute('aria-hidden','true');sheet.inert=true;
+function measureActions(){
+ const size=56,gap=18,x=add.offsetLeft+add.offsetWidth/2,y=add.offsetTop+add.offsetHeight/2;
+ dock.style.setProperty('--phone-actions-x',x+'px');dock.style.setProperty('--phone-actions-y',y+'px');
+ controls.forEach((button,index)=>button.style.setProperty('--phone-action-lift',(y+16+size/2+index*(size+gap))+'px'));
+ if((!isOpen&&sheet.hidden)||dock.parentElement!==app){center?.style.removeProperty('--phone-actions-shift');return;}
+ if(!isOpen)return;
+ // Reserve a 12 px gap only when the actual Okti hit disc intersects this column.
+ const disc=center?.querySelector('.okti-hit-disc'),stage=center?.querySelector('.stage');
+ if(!disc||!stage)return;
+ const nav=dock.getBoundingClientRect(),box=disc.getBoundingClientRect(),stageBox=stage.getBoundingClientRect();
+ if(!box.width)return;
+ const current=new DOMMatrix(getComputedStyle(center).transform).m41;
+ const left=nav.left+dock.clientLeft+x-size/2,top=nav.top+dock.clientTop-16-3*size-2*gap,bottom=nav.top+dock.clientTop-16;
+ const overlaps=box.bottom>top&&box.top<bottom;
+ const shift=overlaps?Math.max(0,box.right-current+12-left):0;
+ const room=Math.max(0,stageBox.left-current-app.getBoundingClientRect().left);
+ center.style.setProperty('--phone-actions-shift',-Math.min(shift,room)+'px');
+}
+function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(measureActions);}
+function clearTimers(){for(const timer of timers)clearTimeout(timer);timers=[];}
+function open(value,focus=false,immediate=false){
+ clearTimers();isOpen=value;
+ add.setAttribute('aria-expanded',String(value));sheet.setAttribute('aria-hidden',String(!value));sheet.inert=!value;
+ if(value){
+  sheet.hidden=false;measureActions();
+  // Commit the collapsed pose before starting the staggered compositor flights.
+  sheet.getBoundingClientRect();sheet.dataset.open='true';
+  controls.forEach((button,index)=>{
+   button.disabled=true;
+   const ready=()=>{if(!isOpen)return;button.disabled=false;if(focus&&index===0)button.focus({preventScroll:true});};
+   if(motion.matches)ready();else timers.push(setTimeout(ready,1120+index*700));
+  });
+ }else{
+  sheet.dataset.open='false';for(const button of controls)button.disabled=true;
+  const finishClose=()=>{if(!isOpen){sheet.hidden=true;center?.style.removeProperty('--phone-actions-shift');}};
+  if(immediate||motion.matches)finishClose();else timers.push(setTimeout(finishClose,1640));
+  if(focus)add.focus({preventScroll:true});
+ }
+}
 add.onclick=event=>{
- if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){open(false);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
- open(sheet.hidden,event.detail===0);
+ if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){open(false,false,true);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+ open(!isOpen,event.detail===0);
 };
-for(const [kind,label,icon] of actions){
- const button=document.createElement('button');button.type='button';button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>'+label;
+for(const [index,[kind,label,icon]] of actions.entries()){
+ const button=document.createElement('button');button.type='button';button.disabled=true;button.dataset.action=kind;
+ button.style.setProperty('--phone-action-open-delay',index*700+'ms');button.style.setProperty('--phone-action-close-delay',(2-index)*360+'ms');
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="dock-glyph-depth">'+icon+'</g><g class="dock-glyph-body">'+icon+'</g><g class="dock-glyph-light">'+icon+'</g></svg><span class="phone-action-label">'+label+'</span>';
  button.onclick=()=>{
-  open(false);
+  open(false,false,true);
   if(document.getElementById('phoneSettingsModal').open)phoneSettingsPanel?.close();
   if(document.getElementById('ownerPaperDialog').open)exitOwnerPaper();
   const root=document.querySelector('.octi-dock[data-channel=main]');root?.phoneDockAction(kind);
  };
- sheet.append(button);
+ controls.push(button);sheet.append(button);
 }
-document.addEventListener('pointerdown',e=>{if(!sheet.hidden&&!sheet.contains(e.target)&&!add.contains(e.target))open(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){e.preventDefault();open(false,true);}});
-document.addEventListener('focusin',e=>{if(!sheet.hidden&&e.target!==add&&!sheet.contains(e.target))open(false);});
+if(window.ResizeObserver)new ResizeObserver(scheduleLayout).observe(dock);window.addEventListener('resize',scheduleLayout);document.fonts?.ready.then(scheduleLayout);
+motion.addEventListener?.('change',()=>{if(isOpen)open(true);else open(false,false,true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&isOpen)open(false,false,true);});
+document.addEventListener('pointerdown',e=>{if(isOpen&&!sheet.contains(e.target)&&!add.contains(e.target))open(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen){e.preventDefault();open(false,true);}});
+document.addEventListener('focusin',e=>{if(isOpen&&e.target!==add&&!sheet.contains(e.target))open(false);});
+scheduleLayout();
 })();
 </script></body></html>
