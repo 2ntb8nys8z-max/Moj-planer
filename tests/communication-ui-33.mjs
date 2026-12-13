@@ -84,7 +84,7 @@ try{
  // The keyboard opens the bare glass preview. Exercise the retained typed Engine 3 flow explicitly.
  begin();
  const dock=w.document.querySelector('.octi-dock[data-channel=main]');
- const openComposer=async()=>{run("OktiCommunication.close();closeEventActions();showView('day')");await new Promise(r=>w.setTimeout(r,250));const toggle=dock.querySelector('.menu-toggle');if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();dock.querySelector('.keyboard').click();assert.equal(w.getComputedStyle(get('oktiTextForm')).display,'none');run('openOktiTextComposer()')};
+ const openComposer=async()=>{run("OktiCommunication.close();closeEventActions();showView('day')");await new Promise(r=>w.setTimeout(r,250));const toggle=dock.querySelector('.menu-toggle');if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();dock.querySelector('.keyboard').click();assert.notEqual(w.getComputedStyle(get('oktiTextForm')).display,'none')};
  await openComposer();
  const composer=get('oktiTextComposer'),input=get('oktiTextInput'),form=get('oktiTextForm');
  assert.equal(composer.classList.contains('hidden'),false);assert.equal(w.document.activeElement,input);
