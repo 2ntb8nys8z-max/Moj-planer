@@ -82,8 +82,9 @@ assert.equal(await lens.count(),1);
 await page.keyboard.press('Escape');
 assert.equal(await add.getAttribute('aria-expanded'),'false');
 await add.tap();await page.getByRole('button',{name:'Klawiatura',exact:true}).tap();
-await page.locator('#oktiTextForm').waitFor();
-await page.keyboard.press('Escape');if(await page.locator('#oktiTextForm').isVisible())await page.getByRole('button',{name:'Zamknij pisanie do Okti'}).tap();
+await page.locator('#oktiTextComposer.is-glass-preview').waitFor();
+assert.equal(await page.locator('#oktiTextForm').isVisible(),false);
+await page.keyboard.press('Escape');assert.equal(await page.locator('#oktiTextComposer').isVisible(),false);
 if(width===390){
  await page.emulateMedia({reducedMotion:'no-preference'});
  await add.tap();
@@ -214,9 +215,10 @@ await listSettings.locator('#phoneSettingsButton').tap();
 await listSettings.waitFor({state:'hidden'});
 await onPaper.getByRole('button',{name:'Dodaj',exact:true}).tap();
 await onPaper.getByRole('button',{name:'Klawiatura',exact:true}).tap();
-await page.locator('#oktiTextForm').waitFor();
+await page.locator('#oktiTextComposer.is-glass-preview').waitFor();
+assert.equal(await page.locator('#oktiTextForm').isVisible(),false);
 assert.equal(await owner.count(),0,'global compose closes only the overlay, not the list data');
-await page.getByRole('button',{name:'Zamknij pisanie do Okti'}).tap();
+await page.keyboard.press('Escape');
 assert.deepEqual(errs,[]); console.log(width,initial,controls); await page.close();
 }
 await browser.close();

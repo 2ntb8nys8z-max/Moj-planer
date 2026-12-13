@@ -81,10 +81,10 @@ try{
  const staleOption=options()[0],before=requestCount;run("pendingVoiceItem={type:'event',title:'Inny',date:'2027-01-05',startTime:'18:00',endTime:'19:00'}");await staleOption.onclick();assert.equal(requestCount,before);
  run("OktiCommunication.close();clearVoicePreview();pendingVoiceItem={type:'event',title:'Zachowany projekt',date:'2027-01-05',startTime:'18:00',endTime:'19:00'};showVoicePreview(pendingVoiceItem)");get('oktiDecision').querySelector('[aria-label="Zamknij pytanie"]').click();assert.equal(run('pendingVoiceItem.title'),'Zachowany projekt','Closing the review keeps its draft; only the explicit reject button discards it');
  assert.match(fs.readFileSync('index.html','utf8'),/min-height:82px/);assert.match(fs.readFileSync('index.html','utf8'),/okti-decision-card h2\{[^}]*clamp\(25px/);
- // The main plus → keyboard starts a real typed Engine 3 turn, without starting audio.
+ // The keyboard opens the bare glass preview. Exercise the retained typed Engine 3 flow explicitly.
  begin();
  const dock=w.document.querySelector('.octi-dock[data-channel=main]');
- const openComposer=async()=>{run("OktiCommunication.close();closeEventActions();showView('day')");await new Promise(r=>w.setTimeout(r,250));const toggle=dock.querySelector('.menu-toggle');if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();dock.querySelector('.keyboard').click()};
+ const openComposer=async()=>{run("OktiCommunication.close();closeEventActions();showView('day')");await new Promise(r=>w.setTimeout(r,250));const toggle=dock.querySelector('.menu-toggle');if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();dock.querySelector('.keyboard').click();assert.equal(w.getComputedStyle(get('oktiTextForm')).display,'none');run('openOktiTextComposer()')};
  await openComposer();
  const composer=get('oktiTextComposer'),input=get('oktiTextInput'),form=get('oktiTextForm');
  assert.equal(composer.classList.contains('hidden'),false);assert.equal(w.document.activeElement,input);
