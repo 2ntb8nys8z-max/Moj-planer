@@ -278,15 +278,15 @@ body.okti-weather-open{overflow:hidden}
 #oktiTextLog{max-height:min(16vh,140px)}
 #oktiTextLog .okti-text-message{background:transparent;border:0;padding:3px 4px}
 #oktiTextInput{background:rgba(255,255,255,.32)}
-#oktiTextComposer.is-glass-preview{grid-template-columns:minmax(0,1fr)}
-#oktiTextComposer.is-glass-preview .action-card{height:min(34vh,280px);max-height:100%}
+#oktiTextComposer.is-glass-preview{grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:clamp(24px,calc(var(--okti-text-height,100dvh)*.14),120px)}
+#oktiTextComposer.is-glass-preview .action-card{height:min(calc(var(--okti-text-height,100dvh)*.34),280px);max-height:100%}
 #oktiTextComposer.is-glass-preview #oktiTextForm{display:none}
 
 </style>
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.485-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.486-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -397,7 +397,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.485-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.486-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7180,7 +7180,7 @@ function openOktiTextComposer(glassPreview=false){
    return tail;
   }
   const refresh=()=>{send.disabled=sending||!input.value.trim();};
-  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(restoreFocus)(document.querySelector('.app>.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
+  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
   const close=()=>{if(!sending)hide();};
   const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
@@ -7230,6 +7230,8 @@ function openOktiTextComposer(glassPreview=false){
   refresh();
  }
  modal.querySelector('.okti-text-manual').textContent=$('ideasView').classList.contains('hidden')?'Dodaj wydarzenie ręcznie':'Zapisz notatkę ręcznie';
+ const host=glassPreview&&$('ownerPaperDialog').open?$('ownerPaperDialog'):document.body;
+ if(modal.parentElement!==host)host.append(modal);
  modal.classList.toggle('is-glass-preview',glassPreview);
  modal.tabIndex=-1;
  if(glassPreview){modal.removeAttribute('aria-labelledby');modal.setAttribute('aria-label','Podgląd tafli szkła');}
@@ -10227,6 +10229,7 @@ for(const [index,[kind,label,icon]] of actions.entries()){
  button.onclick=()=>{
   open(false,false,true);
   if(document.getElementById('phoneSettingsModal').open)phoneSettingsPanel?.close();
+  if(kind==='keyboard'){openOktiTextComposer(true);return;}
   if(document.getElementById('ownerPaperDialog').open)exitOwnerPaper();
   const root=document.querySelector('.octi-dock[data-channel=main]');root?.phoneDockAction(kind);
  };
