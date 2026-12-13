@@ -270,7 +270,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.481-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.482-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -381,7 +381,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.481-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.482-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -9878,7 +9878,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 .phone-layout .okti-glass-nav>.phone-add-slot{display:grid;place-items:center;justify-self:center;width:47px;height:47px;min-height:44px;background:transparent;padding:0}
 .phone-add-slot svg{display:block;width:34px;height:34px;stroke:#1564a1;stroke-width:1.75;stroke-linecap:round;border-radius:50%;background:radial-gradient(ellipse at 32% 20%,#fffffff2,#e3f1faad 64%,#8bc2e26e);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #4288b270,0 1px 3px #26496031;transition:transform .19s ease;}
 .phone-add-slot[aria-expanded=true] svg{transform:rotate(45deg)}
-/* The three actions keep the original 1120 ms flight and 700 ms stagger. */
+/* Chained glass actions share a compositor timeline; each grows from its predecessor. */
 .phone-add-sheet{
  position:absolute;z-index:5;left:var(--phone-actions-x);top:var(--phone-actions-y);
  width:0;height:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;
@@ -9894,9 +9894,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  box-shadow:inset 1px 2px 2px #fff,inset -1px -3px 4px #499bc776,
   inset 0 0 5px #69c8e460,0 5px 9px #165d8230,0 0 0 1px #ffffffb8;
  opacity:0;visibility:hidden;pointer-events:none;
- transform:translate(-50%,-50%) translateY(0) scale(.3);
- transition:transform 920ms cubic-bezier(.2,.7,.2,1),opacity 400ms,visibility 0s 1640ms;
- transition-delay:var(--phone-action-close-delay),var(--phone-action-close-delay),1640ms;
+ transform:translate(-50%,-50%) translateY(0) scale(0);
 }
 .phone-add-sheet>button::before{
  content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
@@ -9905,8 +9903,6 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 .phone-add-sheet[data-open=true]>button{
  opacity:1;visibility:visible;
  transform:translate(-50%,-50%) translateY(calc(-1 * var(--phone-action-lift))) scale(1);
- transition-duration:1120ms,350ms,0s;
- transition-delay:var(--phone-action-open-delay),var(--phone-action-open-delay),var(--phone-action-open-delay);
 }
 .phone-add-sheet[data-open=true]>button:enabled{pointer-events:auto}
 .phone-add-sheet>button:active{filter:brightness(.96)}
@@ -10118,7 +10114,8 @@ const actions=[
  ['recorder','Dyktafon','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><circle cx="16" cy="11" r="2.2"/><path d="M10.2 11h3.6M7 16h2m6 0h2"/>']
 ];
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let isOpen=false,timers=[],layoutFrame=0;
+const flightDuration=680,flightStagger=340;
+let isOpen=false,timers=[],flights=[],layoutFrame=0;
 const center=app.querySelector('.octi-dock[data-channel=main]>.surface>.dock>.center');
 const controls=[];
 sheet.setAttribute('aria-hidden','true');sheet.inert=true;
@@ -10142,24 +10139,60 @@ function measureActions(){
 }
 function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(measureActions);}
 function clearTimers(){for(const timer of timers)clearTimeout(timer);timers=[];}
-function open(value,focus=false,immediate=false){
- clearTimers();isOpen=value;
- add.setAttribute('aria-expanded',String(value));sheet.setAttribute('aria-hidden',String(!value));sheet.inert=!value;
- if(value){
-  sheet.hidden=false;measureActions();
-  // Commit the collapsed pose before starting the staggered compositor flights.
-  sheet.getBoundingClientRect();sheet.dataset.open='true';
+function stopFlights(){for(const flight of flights){flight.onfinish=null;flight.cancel();}flights=[];}
+function currentPoses(){
+ const origin=sheet.getBoundingClientRect();
+ return controls.map(button=>{
+  if(sheet.hidden)return {y:0,scale:0,opacity:0};
+  const box=button.getBoundingClientRect(),style=getComputedStyle(button);
+  return {y:box.top+box.height/2-origin.top,scale:box.width/56,opacity:Number(style.opacity)};
+ });
+}
+function flyActions(value,starts,finish){
+ const duration=flightDuration+(controls.length-1)*flightStagger;
+ const keys=controls.map(()=>[]),smooth=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};
+ const lifts=controls.map(button=>parseFloat(button.style.getPropertyValue('--phone-action-lift'))||0);
+ // Sample moving parents once; the browser plays only native transform/opacity frames.
+ for(let frame=0;frame<=68;frame++){
+  const elapsed=duration*frame/68,poses=[];
   controls.forEach((button,index)=>{
-   button.disabled=true;
-   const ready=()=>{if(!isOpen)return;button.disabled=false;if(focus&&index===0)button.focus({preventScroll:true});};
-   if(motion.matches)ready();else timers.push(setTimeout(ready,1120+index*700));
+   const start=starts[index],delay=(value?index:controls.length-1-index)*flightStagger;
+   const p=Math.max(0,Math.min(1,(elapsed-delay)/flightDuration)),travel=smooth(p);
+   const parent=index?poses[index-1].y:0;
+   const source=value&&start.opacity<.001?parent:start.y;
+   const target=value?-lifts[index]:parent;
+   const y=source+(target-source)*travel;
+   const scale=value?start.scale+(1-start.scale)*smooth(p/.6):start.scale*(1-smooth(p));
+   const opacity=value?start.opacity+(1-start.opacity)*smooth(p/.2):start.opacity*(1-smooth(p));
+   poses.push({y});
+   keys[index].push({offset:frame/68,transform:`translate(-50%,-50%) translateY(${y}px) scale(${scale})`,opacity,visibility:opacity>.001?'visible':'hidden'});
   });
- }else{
-  sheet.dataset.open='false';for(const button of controls)button.disabled=true;
-  const finishClose=()=>{if(!isOpen){sheet.hidden=true;center?.style.removeProperty('--phone-actions-shift');}};
-  if(immediate||motion.matches)finishClose();else timers.push(setTimeout(finishClose,1640));
-  if(focus)add.focus({preventScroll:true});
  }
+ const timeline=document.timeline.currentTime;
+ controls.forEach((button,index)=>{
+  const flight=button.animate(keys[index],{duration,fill:'both',easing:'linear'});
+  if(timeline!==null)flight.startTime=timeline;flights.push(flight);
+ });
+ flights[flights.length-1].onfinish=finish;
+}
+function open(value,focus=false,immediate=false){
+ const starts=currentPoses();clearTimers();stopFlights();isOpen=value;
+ add.setAttribute('aria-expanded',String(value));sheet.setAttribute('aria-hidden',String(!value));sheet.inert=!value;
+ if(value){sheet.hidden=false;measureActions();}
+ sheet.dataset.open=String(value);for(const button of controls)button.disabled=true;
+ const finish=()=>{
+  clearTimers();stopFlights();
+  if(!isOpen){sheet.hidden=true;center?.style.removeProperty('--phone-actions-shift');}
+  else{for(const button of controls)button.disabled=false;if(focus&&document.activeElement===add)controls[0].focus({preventScroll:true});}
+ };
+ if(immediate||motion.matches||sheet.hidden||!controls.every(button=>typeof button.animate==='function'))finish();
+ else{
+  flyActions(value,starts,finish);
+  if(value)controls.forEach((button,index)=>timers.push(setTimeout(()=>{
+   if(!isOpen)return;button.disabled=false;if(focus&&index===0)button.focus({preventScroll:true});
+  },flightDuration+index*flightStagger)));
+ }
+ if(!value&&focus)add.focus({preventScroll:true});
 }
 add.onclick=event=>{
  if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){open(false,false,true);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
@@ -10167,7 +10200,6 @@ add.onclick=event=>{
 };
 for(const [index,[kind,label,icon]] of actions.entries()){
  const button=document.createElement('button');button.type='button';button.disabled=true;button.dataset.action=kind;
- button.style.setProperty('--phone-action-open-delay',index*700+'ms');button.style.setProperty('--phone-action-close-delay',(2-index)*360+'ms');
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="dock-glyph-depth">'+icon+'</g><g class="dock-glyph-body">'+icon+'</g><g class="dock-glyph-light">'+icon+'</g></svg><span class="phone-action-label">'+label+'</span>';
  button.onclick=()=>{
   open(false,false,true);

@@ -88,28 +88,44 @@ if(width===390){
  await page.emulateMedia({reducedMotion:'no-preference'});
  await add.tap();
  const actionButtons=page.locator('#phoneAddActions>button');
- await page.waitForTimeout(300);
+ await page.evaluate(()=>{
+  window.dockFlights=[...document.querySelectorAll('#phoneAddActions>button')].map(button=>button.getAnimations()[0]);
+  for(const flight of window.dockFlights)flight.pause();
+ });
+ async function seekActions(time){
+  await page.evaluate(async time=>{
+   for(const flight of window.dockFlights)flight.currentTime=time;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  },time);
+ }
+ const actionCenters=()=>actionButtons.evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return b.y+b.height/2;}));
+ await seekActions(300);
  assert.equal(await actionButtons.nth(0).isVisible(),true,'keyboard begins first');
- assert.equal(await actionButtons.nth(1).isVisible(),false,'camera waits its original stagger');
- assert.equal(await actionButtons.nth(2).isVisible(),false,'recorder waits for the third flight');
- await actionButtons.nth(0).waitFor({state:'visible'});
- await page.waitForFunction(()=>!document.querySelector('[data-action=keyboard]').disabled);
- assert.equal(await actionButtons.nth(1).isDisabled(),true,'camera remains disabled during its flight');
+ assert.equal(await actionButtons.nth(1).isVisible(),false,'camera waits until the first bubble has moved');
+ assert.equal(await actionButtons.nth(2).isVisible(),false,'recorder waits for the second bubble');
+ const plusBox=await add.boundingBox(),plusY=plusBox.y+plusBox.height/2;
+ await seekActions(340);
+ let centers=await actionCenters();
+ assert.ok(Math.abs(centers[1]-centers[0])<.5,'camera starts at the moving keyboard, not at the plus');
+ assert.ok(plusY-centers[1]>20,'the second birth point has already left the plus');
+ await seekActions(680);
+ centers=await actionCenters();
+ assert.ok(Math.abs(centers[2]-centers[1])<.5,'recorder starts at the moving camera');
+ assert.ok(plusY-centers[2]>80,'the third birth point is above the first bubble');
+ assert.equal(await page.evaluate(()=>window.dockFlights[0].effect.getTiming().duration),1360,'complete chain takes 1.36s');
+ await seekActions(1360);
+ await page.evaluate(()=>{for(const flight of window.dockFlights)flight.finish();});
  await page.waitForFunction(()=>!document.querySelector('[data-action=recorder]').disabled);
- assert.equal(await actionButtons.nth(2).evaluate(el=>getComputedStyle(el).transitionDuration.split(',')[0].trim()),'1.12s');
- assert.equal(await actionButtons.nth(2).evaluate(el=>getComputedStyle(el).transitionDelay.split(',')[0].trim()),'1.4s');
- const anchor=await add.boundingBox();
  const aligned=await actionButtons.evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return b.x+b.width/2;}));
- assert.ok(aligned.every(x=>Math.abs(x-anchor.x-anchor.width/2)<.5),'normal-motion flights finish on the plus axis');
- if(out)await page.screenshot({path:out+'/Okti-33.481-menu-animowane.png'});
- // Reversing an unfinished collapse must keep the actual menu state in sync.
+ assert.ok(aligned.every(x=>Math.abs(x-plusBox.x-plusBox.width/2)<.5),'normal-motion flights finish on the plus axis');
+ if(out)await page.screenshot({path:out+'/Okti-33.482-menu-animowane.png'});
+ // Reversing an unfinished collapse keeps visible bubbles and actual menu state in sync.
  await add.tap();await page.waitForTimeout(150);await add.tap();
  await page.waitForFunction(()=>!document.querySelector('[data-action=recorder]').disabled);
  assert.equal(await add.getAttribute('aria-expanded'),'true');
  await page.keyboard.press('Escape');
  await page.waitForFunction(()=>document.querySelector('#phoneAddActions').hidden);
  assert.equal(await actionButtons.evaluateAll(nodes=>nodes.filter(el=>!el.disabled).length),0);
-
  const from=(await lens.boundingBox()).x;
  await page.evaluate(()=>{
   const lens=document.querySelector('.phone-nav-glass');
