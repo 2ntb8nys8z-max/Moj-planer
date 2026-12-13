@@ -85,6 +85,12 @@ await add.tap();await page.getByRole('button',{name:'Klawiatura',exact:true}).ta
 await page.locator('#oktiTextComposer.is-glass-preview').waitFor();
 assert.equal(await page.locator('#oktiTextForm').isVisible(),true);
 assert.equal(await page.evaluate(()=>document.activeElement.id),'oktiTextInput');
+assert.equal(await page.locator('#oktiTextForm .okti-text-label').isVisible(),false);
+assert.equal(await page.locator('#oktiTextForm .okti-text-manual').isVisible(),false);
+assert.equal(await page.locator('#oktiTextForm header').isVisible(),false);
+assert.equal(await page.locator('#oktiTextForm footer').isVisible(),false);
+assert.equal(await page.locator('#oktiTextInput').getAttribute('placeholder'),null);
+assert.deepEqual(await page.locator('#oktiTextInput').evaluate(el=>[getComputedStyle(el).borderTopWidth,getComputedStyle(el).backgroundColor]),['0px','rgba(0, 0, 0, 0)']);
 await page.keyboard.press('Escape');assert.equal(await page.locator('#oktiTextComposer').isVisible(),false);
 if(width===390){
  await page.emulateMedia({reducedMotion:'no-preference'});
@@ -195,7 +201,7 @@ await entriesNav.getByRole('button',{name:'Dodaj',exact:true}).tap();
 await entriesNav.getByRole('button',{name:'Klawiatura',exact:true}).tap();
 const entriesGlass=page.locator('#oktiTextComposer.is-glass-preview');
 await entriesGlass.waitFor();
-assert.match(await entriesGlass.innerText(),/Napisz do Okti/);
+assert.match(await entriesGlass.innerText(),/Dzień dobry, Okti z tej strony\.\s*Jak mogę pomóc\?/);
 assert.equal(await page.locator('#oktiTextInput').isVisible(),true);
 assert.equal(await page.evaluate(()=>document.activeElement.id),'oktiTextInput');
 assert.equal(await entriesGlass.evaluate(el=>el.parentElement===document.body),true);
@@ -235,7 +241,7 @@ assert.equal(await page.locator('#oktiTextForm').isVisible(),true);
 assert.equal(await page.evaluate(()=>document.activeElement.id),'oktiTextInput');
 assert.equal(await owner.count(),1,'shopping stays open underneath the glass');
 assert.equal(await page.locator('#oktiTextComposer').evaluate(el=>el.parentElement.id),'ownerPaperDialog');
-assert.match(await page.locator('#oktiTextComposer').innerText(),/Napisz do Okti/);
+assert.match(await page.locator('#oktiTextComposer').innerText(),/Dzień dobry, Okti z tej strony\.\s*Jak mogę pomóc\?/);
 const shoppingPane=await page.locator('#oktiTextComposer .action-card').boundingBox();
 assert.ok(Math.abs(shoppingPane.y-raisedPane.y)<1,'shopping and notes use the same raised position');
 assert.equal(await page.evaluate(()=>{

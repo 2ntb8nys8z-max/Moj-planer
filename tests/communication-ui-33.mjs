@@ -91,7 +91,9 @@ try{
  const untouched=requestCount;await form.onsubmit(new w.Event('submit'));assert.equal(requestCount,untouched);
  input.value='Utwórz wizytę 4 stycznia o 7:00';
  model=command({query:'Wizyta',date:'2027-01-04',startTime:'07:00'});
- await form.onsubmit(new w.Event('submit'));
+ input.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ while(requestCount===untouched)await new Promise(r=>w.setTimeout(r,5));
+ while(input.readOnly)await new Promise(r=>w.setTimeout(r,5));
  assert.equal(lastPayload.text,'Utwórz wizytę 4 stycznia o 7:00');assert.equal(lastPayload.audio,undefined);
  assert.ok(composer.classList.contains('hidden'));assert.equal(input.value,'');
  assert.equal(hours().length,0,'A typed 24-hour time does not need the audio disambiguation');
