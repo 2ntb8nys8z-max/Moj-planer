@@ -7,7 +7,7 @@ const worker=fs.readFileSync('worker.js','utf8');
 const rootWorkerText=fs.readFileSync('worker.txt','utf8');
 const previewWorkerText=fs.readFileSync('preview33/worker.txt','utf8');
 const release=JSON.parse(fs.readFileSync('preview33/release.json','utf8'));
-for(const file of ['fonts/nunito-latin-variable.woff2','fonts/OFL-Nunito.txt','fonts/kalam-regular.ttf','fonts/OFL-Kalam.txt'])assert.ok(fs.readFileSync('preview33/'+file).equals(fs.readFileSync(file)),'Preview must include its locally served font and license');
+for(const file of ['fonts/nunito-latin-variable.woff2','fonts/OFL-Nunito.txt','fonts/kalam-regular.ttf','fonts/OFL-Kalam.txt','fonts/okti-terminal-raster-33-491.woff','okti-terminal-ticks-33-491.wav'])assert.ok(fs.readFileSync('preview33/'+file).equals(fs.readFileSync(file)),'Preview must include its locally served terminal assets');
 for(const file of ['header-sailboat.webp','okti-glass-symbol.svg','octi-water-depth-332.png','octi-glass-33-184.png','octi-caustic-33-196.svg','shopping-paper-top.webp','shopping-paper-body.webp','shopping-paper-bottom.webp','shopping-update-button.webp','shopping-close-x-v2.webp','shopping-purchased-note-v3.webp']){
   const bytes=fs.readFileSync(file),hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,16);
   assert.ok(fs.readFileSync('preview33/'+file).equals(bytes),'Preview must contain the exact visual asset');
@@ -24,8 +24,8 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.13\.33\.490-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.13\.33\.490-test/);
+assert.match(root,/Aplikacja: 2026\.12\.14\.33\.491-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.14\.33\.491-test/);
 for(const page of [root,preview]){
   assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
@@ -90,7 +90,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.71-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.12\.04\.33\.71-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.13.33.490-test');
+assert.equal(release.version,'2026.12.14.33.491-test');
 assert.equal(release.workerVersion,'2026.12.04.33.71-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -102,7 +102,12 @@ assert.ok(fs.readFileSync('preview33/octi-liquid-sphere-33-182.png').equals(fs.r
 assert.ok(fs.readFileSync('preview33/octi-glass-33-184.png').equals(fs.readFileSync('octi-glass-33-184.png')),'The approved pale-blue glass sphere must be published with the UI');
 assert.ok(fs.readFileSync('preview33/octi-glass-key-33-309.webp').equals(fs.readFileSync('octi-glass-key-33-309.webp')),'The transparent glass key must be published with the matching UI');
 assert.ok(fs.readFileSync('preview33/octi-caustic-33-196.svg').equals(fs.readFileSync('octi-caustic-33-196.svg')),'The bright lens caustic must be published with the UI');
-console.log('Preview 33.490: minimal live glass text composer and existing planner behavior verified.');
+assert.match(root,/GREETINGS PROFESSOR FALKEN/);
+assert.match(root,/Dzień dobry, Robercie\./);
+assert.match(root,/function typeOktiTerminalText/);
+assert.match(root,/okti-terminal-block-cursor/);
+assert.match(root,/\.action-card::before\{[^}]*inset:170px 0 0/,'the blur must start below the terminal greeting');
+console.log('Preview 33.491: Falken terminal greeting, synthesized A3 sound and existing planner behavior verified.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.490</title>
+<title>Mój Planer — test integracji 33.491</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,8 +12,11 @@
 <link rel="apple-touch-icon" href="app-icon-180.png?v=octi-1">
 <link rel="preload" href="fonts/nunito-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/kalam-regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/okti-terminal-raster-33-491.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="okti-terminal-ticks-33-491.wav" as="fetch" type="audio/wav" crossorigin>
 <style>
 @font-face{font-family:"Okti Nunito";src:url("fonts/nunito-latin-variable.woff2") format("woff2");font-style:normal;font-weight:200 1000;font-display:swap}
+@font-face{font-family:"Okti Terminal";src:url("fonts/okti-terminal-raster-33-491.woff") format("woff");font-style:normal;font-weight:400;font-display:block}
 :root{--okti-muted-ink:#455664;--okti-control-edge:#83939b;--okti-cream:#faf7ed;--okti-font:"Okti Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f7f8fc;color:#172033}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;padding:20px 16px 100px}h1{margin:0;font-size:30px}h2{margin-top:0}.subtitle{color:#667085;margin-top:4px}.card{background:#fff;border:1px solid #e1e5ec;border-radius:18px;padding:16px;margin-bottom:16px}.tabs{display:flex;gap:6px;background:#eef1f6;padding:5px;border-radius:14px;margin:18px 0 16px}.tabs button{flex:1;border:0;background:transparent;padding:11px 6px;border-radius:10px;color:#246bfd}.tabs button.active{background:#fff;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:145px}label{display:block;font-size:13px;margin:0 0 5px 3px;color:#667085}input,select,textarea{width:100%;border:1px solid #d8dde6;border-radius:12px;padding:12px;background:#fff}.primary,.secondary,.danger{border-radius:12px;padding:13px 18px;font-weight:700}.primary{border:0;background:#172033;color:#fff}.secondary{border:1px solid #d8dde6;background:#fff;color:#172033}.danger{border:0;background:#f2f4f7;color:#b42318}.voice-area{text-align:center;padding:22px 16px}.voice-button{width:118px;height:118px;border-radius:50%;border:0;background:#172033;color:#fff;font-size:48px;box-shadow:0 8px 24px rgba(23,32,51,.18)}.voice-button:not(.recording){font-size:30px}.voice-button.recording{background:#b42318;font-size:30px}.voice-countdown{font-size:26px;font-weight:800;min-height:34px;margin-bottom:8px;color:#b42318}.voice-controls{display:flex;justify-content:center;align-items:center;gap:12px}.voice-cancel{min-width:84px;height:52px;padding:8px;border-radius:12px;border:1px solid #d8dde6;background:#fff;color:#b42318;font-size:16px;font-weight:800}#voiceHint{margin-top:14px;color:#667085;min-height:24px;font-size:15px}.preview{border:2px solid #246bfd;border-radius:16px;padding:16px;margin-top:18px;text-align:left}.preview-type{display:inline-block;font-size:12px;font-weight:800;background:#eef4ff;color:#175cd3;padding:5px 9px;border-radius:20px;margin-bottom:10px}.preview-title{font-size:20px;font-weight:750;margin-bottom:6px}.preview-info{color:#667085;line-height:1.5}.preview-actions,.action-buttons{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.preview-actions button,.action-buttons button{flex:1;min-width:120px}.daybar{display:flex;justify-content:space-between;align-items:center;gap:8px}.navbutton{border:1px solid #dfe3ea;background:#fff;border-radius:10px;padding:8px 12px}.task{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:14px 2px;cursor:pointer}.task:last-child{border-bottom:0}.task-time{width:125px;font-weight:750}.task-title{flex:1}.task.done .task-title{text-decoration:line-through;opacity:.5}.delete{border:0;background:transparent;font-size:20px;color:#246bfd}.empty{padding:30px 5px;text-align:center;color:#98a2b3}.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week-day{border:1px solid #e1e5ec;border-radius:12px;padding:8px;min-height:110px;font-size:12px}.week-event,.week-idea{display:block;padding:5px 4px;margin:2px 0;border-radius:7px;cursor:pointer}.week-event:hover,.week-idea:hover{background:#eef4ff}.week-event.done{text-decoration:line-through;opacity:.5}.week-idea{color:#7a5a00;background:#fff8df}.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.month-day{border:1px solid #e1e5ec;border-radius:10px;min-height:80px;padding:7px;font-size:12px}.today{border:2px solid #172033}.idea{border-bottom:1px solid #eee;padding:15px 2px;display:flex;gap:12px;align-items:flex-start}.idea:last-child{border-bottom:0}.idea-content{flex:1}.idea-text{font-size:17px;line-height:1.4}.idea-date{margin-top:6px;color:#98a2b3;font-size:13px}.idea.done .idea-text{text-decoration:line-through;opacity:.5}.idea-actions{display:flex;gap:6px;flex-wrap:wrap}.idea-actions button{border:1px solid #d8dde6;background:#fff;border-radius:9px;padding:7px 10px}.idea-actions .delete{border:0;background:transparent}.hidden{display:none!important}.timer{display:flex;align-items:center;justify-content:space-between}#clock{font-size:30px;font-weight:700}textarea{min-height:120px;resize:vertical}.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:999}.toast.show{opacity:1}.modal-backdrop{position:fixed;inset:0;background:rgba(23,32,51,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:1000}.action-card{max-height:90vh;overflow-y:auto;width:min(620px,100%);background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.2)}.action-card h2{margin-bottom:5px}.action-meta{color:#667085;margin-bottom:12px}.reschedule-box,.timer-box,.event-edit-box{margin-top:16px;padding-top:16px;border-top:1px solid #eee}.event-voice{margin:16px 0;text-align:center}.event-mic{width:76px;height:76px;border-radius:50%;border:0;background:#172033;color:#fff;font-size:32px}.event-mic.recording{background:#b42318;font-size:18px}.event-voice-hint{margin-top:8px;color:#667085;font-size:14px;min-height:20px}.close-x{float:right;border:0;background:transparent;font-size:24px}.timer-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.timer-presets button{border:1px solid #d8dde6;background:#fff;border-radius:10px;padding:10px 13px}@media(max-width:700px){.week-grid{grid-template-columns:1fr}.month-day{min-height:55px}.tabs button{font-size:13px}.voice-button{width:105px;height:105px}}
 .voice-conversation{height:calc(3 * 1.5em + 16px);overflow-y:scroll;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;border:1px solid #d8dde6;border-radius:12px;padding:8px 10px;margin-top:10px;text-align:left;font-size:15px;line-height:1.5;background:#f7f8fc}.voice-message{white-space:pre-wrap;overflow-wrap:anywhere}.voice-message strong{color:#172033}.voice-reply{margin-top:8px;text-align:left}.voice-reply .preview-actions{margin-top:8px}
@@ -272,38 +275,54 @@ body.okti-weather-open{overflow:hidden}
 #oktiTextComposer.is-glass-preview:not(.hidden){background:rgba(7,18,26,.10);animation:okti-glass-backdrop-in 450ms ease-out both}
 @media(prefers-reduced-motion:reduce){#oktiTextComposer.is-glass-preview:not(.hidden){animation:none}}
 #oktiTextComposer .action-card{
+  position:relative;isolation:isolate;
   border:1px solid rgba(47,64,76,.62);border-radius:26px;
   background-color:rgba(239,246,251,.33);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.48' numOctaves='2' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' surfaceScale='2' diffuseConstant='1' lighting-color='white'%3E%3CfeDistantLight azimuth='235' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.16'/%3E%3C/svg%3E");
-  -webkit-backdrop-filter:blur(6px) saturate(115%);backdrop-filter:blur(6px) saturate(115%);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:inset 0 1px 2px #fff, inset 0 -1px 1px #ffffffd9,0 4px 12px #243d541f;
 }
+#oktiTextComposer .action-card::before{content:"";position:absolute;z-index:0;inset:170px 0 0;pointer-events:none;background:rgba(239,246,251,.03);-webkit-backdrop-filter:blur(6px) saturate(115%);backdrop-filter:blur(6px) saturate(115%)}
+#oktiTextComposer #oktiTextForm{position:relative;z-index:1}
 #oktiTextLog{max-height:min(16vh,140px)}
 #oktiTextLog .okti-text-message{background:transparent;border:0;padding:3px 4px}
 #oktiTextInput{background:rgba(255,255,255,.32)}
 #oktiTextComposer.is-glass-preview{grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:clamp(12px,calc(var(--okti-text-height,100dvh)*.06),64px)}
 #oktiTextComposer.is-glass-preview .action-card{height:min(410px,calc(var(--okti-text-height,100dvh) - 48px));max-height:100%}
-#oktiTextComposer.is-glass-preview #oktiTextForm{font-family:"Okti Nunito",sans-serif;color:#006b73;font-weight:650}
+#oktiTextComposer.is-glass-preview #oktiTextForm{font-family:"Okti Terminal","Courier New",monospace;color:#00565c;font-size:18px;font-weight:400;line-height:24px}
 #oktiTextComposer.is-glass-preview #oktiTextForm header,
 #oktiTextComposer.is-glass-preview .okti-text-label,
 #oktiTextComposer.is-glass-preview #oktiTextForm footer{display:none}
 #oktiTextComposer.is-glass-preview #oktiTextStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#oktiTextComposer.is-glass-preview #oktiTextLog{max-height:min(230px,calc(var(--okti-text-height,100dvh) - 145px));display:grid;gap:12px;margin:0 0 14px;padding:2px 0;color:#006b73;overflow:auto}
+#oktiTextComposer.is-glass-preview #oktiTextLog{max-height:min(260px,calc(var(--okti-text-height,100dvh) - 115px));display:grid;gap:12px;margin:0 0 14px;padding:2px 0;color:#00565c;overflow:auto}
 #oktiTextComposer.is-glass-preview .okti-terminal-greeting{margin:0;white-space:pre-line}
-#oktiTextComposer.is-glass-preview .okti-text-message{max-width:none;width:100%;padding:0;color:#006b73;text-shadow:none;justify-self:start}
+#oktiTextComposer.is-glass-preview .okti-terminal-char{opacity:0;animation:okti-terminal-char-in 1ms step-end forwards;animation-delay:var(--okti-terminal-delay,0ms)}
+@keyframes okti-terminal-char-in{to{opacity:1}}
+#oktiTextComposer.is-glass-preview .okti-text-message{max-width:none;width:100%;padding:0;color:#00565c;text-shadow:none;justify-self:start}
 #oktiTextComposer.is-glass-preview .okti-text-message strong{display:none}
 #oktiTextComposer.is-glass-preview .okti-text-message.user::before{content:'> ';font-weight:800}
 #oktiTextComposer.is-glass-preview .okti-text-message p{display:inline;margin:0}
-#oktiTextComposer.is-glass-preview .okti-terminal-prompt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;color:#006b73;font-size:18px;font-weight:800}
+#oktiTextComposer.is-glass-preview .okti-terminal-prompt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;color:#00565c;font-size:18px;transition:opacity 80ms linear}
+#oktiTextComposer.is-glass-preview .okti-terminal-prompt.is-waiting{opacity:0}
 #oktiTextComposer.is-glass-preview .okti-terminal-mark{line-height:32px}
-#oktiTextComposer.is-glass-preview #oktiTextInput{min-height:32px;max-height:96px;color:#005a61;border:0;border-radius:0;background:transparent;box-shadow:none;padding:4px 0;resize:none;text-shadow:none;caret-color:#006b73;font:inherit;font-weight:650;line-height:24px}
+#oktiTextComposer.is-glass-preview .okti-terminal-input-shell{display:grid;min-width:0;min-height:32px;max-height:96px}
+#oktiTextComposer.is-glass-preview #oktiTextInput,
+#oktiTextComposer.is-glass-preview .okti-terminal-input-mirror{grid-area:1/1;min-height:32px;max-height:96px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:4px 0;font:inherit;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+#oktiTextComposer.is-glass-preview #oktiTextInput{display:block;width:100%;color:#00565c;resize:none;text-shadow:none;caret-color:transparent}
+#oktiTextComposer.is-glass-preview .okti-terminal-input-mirror{pointer-events:none;color:transparent;overflow:hidden}
+#oktiTextComposer.is-glass-preview .okti-terminal-block-cursor{display:inline-block;position:relative;width:0}
+#oktiTextComposer.is-glass-preview .okti-terminal-block-cursor::after{content:"";position:absolute;left:0;top:-.82em;width:.62em;height:1em;background:#00565c;animation:okti-terminal-cursor-blink 1s step-end infinite}
+#oktiTextComposer.is-glass-preview .okti-terminal-input-shell.has-selection .okti-terminal-block-cursor::after,
+#oktiTextComposer.is-glass-preview .okti-terminal-input-shell:not(:focus-within) .okti-terminal-block-cursor::after{visibility:hidden}
+@keyframes okti-terminal-cursor-blink{50%{opacity:0}}
 #oktiTextComposer.is-glass-preview #oktiTextInput:focus-visible{outline:0}
+@media(prefers-reduced-motion:reduce){#oktiTextComposer.is-glass-preview .okti-terminal-char{opacity:1;animation:none}#oktiTextComposer.is-glass-preview .okti-terminal-block-cursor::after{animation:none}}
 
 </style>
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.490</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.490</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.13.33.490-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.491</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.491</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.14.33.491-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -416,7 +435,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.13.33.490-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.14.33.491-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7171,22 +7190,107 @@ function octiManualAction(){
 function openOktiManualEvent(){
  $('manualCard').classList.remove('hidden');$('date').value=iso(selected);$('manualCard').scrollIntoView({block:'nearest'});$('title').focus();
 }
+const oktiTerminalAudio=(()=>{
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ let context=null,soundBuffer=null,loadPromise=null,nextTick=0;
+ function load(){
+  if(!AudioContextClass)return Promise.resolve(null);
+  if(!context)context=new AudioContextClass();
+  if(!loadPromise){
+   loadPromise=fetch('okti-terminal-ticks-33-491.wav',{cache:'force-cache'})
+    .then(response=>{if(!response.ok)throw Error('terminal_sound_unavailable');return response.arrayBuffer();})
+    .then(bytes=>context.decodeAudioData(bytes))
+    .then(decoded=>soundBuffer=decoded)
+    .catch(()=>null);
+  }
+  return loadPromise;
+ }
+ function unlock(){
+  const pending=load();
+  if(context?.state==='suspended')context.resume().catch(()=>{});
+  return pending;
+ }
+ function play(index=nextTick++){
+  if(!context||!soundBuffer)return;
+  if(context.state!=='running'){
+   context.resume().then(()=>play(index)).catch(()=>{});
+   return;
+  }
+  const source=context.createBufferSource(),gain=context.createGain();
+  source.buffer=soundBuffer;
+  gain.gain.value=.78;
+  source.connect(gain).connect(context.destination);
+  const offset=(Math.abs(index)%8)*.034;
+  source.start(0,offset,.032);
+ }
+ return {unlock,play};
+})();
+function stopOktiTerminalText(element){
+ for(const timer of element?.oktiTerminalTimers||[])clearTimeout(timer);
+ if(element)element.oktiTerminalTimers=[];
+}
+function typeOktiTerminalText(element,text,{greeting=false,onComplete=null}={}){
+ stopOktiTerminalText(element);
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  element.textContent=text;
+  element.setAttribute('aria-label',text);
+  onComplete?.();
+  return;
+ }
+ let elapsed=0,prefix='';
+ const delays=[];
+ for(const character of text){
+  delays.push(elapsed);
+  prefix+=character;
+  elapsed+=36;
+  if(greeting&&prefix.endsWith('FALKEN\n'))elapsed+=340;
+  if(greeting&&prefix.endsWith(':)\n'))elapsed+=480;
+  if(!greeting&&character==='\n')elapsed+=90;
+ }
+ const fragment=document.createDocumentFragment(),timers=[];
+ [...text].forEach((character,index)=>{
+  if(character==='\n'){
+   fragment.append(document.createElement('br'));
+   return;
+  }
+  const span=document.createElement('span');
+  span.className='okti-terminal-char';
+  span.style.setProperty('--okti-terminal-delay',delays[index]+'ms');
+  span.setAttribute('aria-hidden','true');
+  span.textContent=character;
+  fragment.append(span);
+  if(character.trim())timers.push(setTimeout(()=>oktiTerminalAudio.play(index),delays[index]));
+ });
+ element.replaceChildren(fragment);
+ element.setAttribute('aria-label',text);
+ timers.push(setTimeout(()=>onComplete?.(),elapsed+10));
+ element.oktiTerminalTimers=timers;
+}
 function openOktiTextComposer(){
  let modal=$('oktiTextComposer');
  if(!modal){
   modal=document.createElement('div');modal.id='oktiTextComposer';modal.className='modal-backdrop hidden';
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','oktiTextTitle');
-  modal.innerHTML='<section class="action-card"><form id="oktiTextForm"><header><h2 id="oktiTextTitle">Rozmowa z Okti</h2><button type="button" class="close-x" aria-label="Zamknij pisanie do Okti">×</button></header><div id="oktiTextLog" role="log" aria-label="Rozmowa z Okti" tabindex="0"><p class="okti-terminal-greeting">Dzień dobry, Okti z tej strony.<br>Jak mogę pomóc?</p></div><label class="okti-text-label" for="oktiTextInput">Wpisz wiadomość do Okti</label><div class="okti-terminal-prompt"><span class="okti-terminal-mark" aria-hidden="true">&gt;</span><textarea id="oktiTextInput" rows="1" maxlength="4000" aria-label="Wpisz wiadomość do Okti"></textarea></div><p id="oktiTextStatus" role="status"></p><footer><button type="button" class="okti-text-manual">Dodaj wydarzenie ręcznie</button><button type="submit" class="primary">Wyślij</button></footer></form></section>';
+  modal.innerHTML='<section class="action-card"><form id="oktiTextForm"><header><h2 id="oktiTextTitle">Rozmowa z Okti</h2><button type="button" class="close-x" aria-label="Zamknij pisanie do Okti">×</button></header><div id="oktiTextLog" role="log" aria-label="Rozmowa z Okti" tabindex="0"><p class="okti-terminal-greeting">GREETINGS PROFESSOR FALKEN<br>:)<br><br>Dzień dobry, Robercie.<br>Czym mogę Ci pomóc?</p></div><label class="okti-text-label" for="oktiTextInput">Wpisz wiadomość do Okti</label><div class="okti-terminal-prompt is-waiting"><span class="okti-terminal-mark" aria-hidden="true">&gt;</span><div class="okti-terminal-input-shell"><textarea id="oktiTextInput" rows="1" maxlength="4000" aria-label="Wpisz wiadomość do Okti"></textarea><div class="okti-terminal-input-mirror" aria-hidden="true"><span class="okti-terminal-cursor-before"></span><span class="okti-terminal-block-cursor"></span><span class="okti-terminal-cursor-after"></span></div></div></div><p id="oktiTextStatus" role="status"></p><footer><button type="button" class="okti-text-manual">Dodaj wydarzenie ręcznie</button><button type="submit" class="primary">Wyślij</button></footer></form></section>';
   document.body.append(modal);
   const input=$('oktiTextInput'),form=$('oktiTextForm'),status=$('oktiTextStatus'),send=form.querySelector('[type=submit]'),dismiss=form.querySelector('.close-x'),manual=form.querySelector('.okti-text-manual');
-  const log=$('oktiTextLog'),messages=[];
+  const log=$('oktiTextLog'),messages=[],greeting=log.querySelector('.okti-terminal-greeting'),prompt=form.querySelector('.okti-terminal-prompt');
+  const inputShell=form.querySelector('.okti-terminal-input-shell'),cursorBefore=form.querySelector('.okti-terminal-cursor-before'),cursorAfter=form.querySelector('.okti-terminal-cursor-after');
   let sending=false;
+  function updateInputCursor(){
+   const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+   cursorBefore.textContent=input.value.slice(0,start);
+   cursorAfter.textContent=input.value.slice(start)||'\u200b';
+   inputShell.classList.toggle('has-selection',start!==end);
+  }
   function showMessage(role,content){
    if(typeof content!=='string'||!content.trim())return;
    messages.push({role,content:content.trim()});
    const row=document.createElement('div'),label=document.createElement('strong'),body=document.createElement('p');
-   row.className='okti-text-message '+role;label.textContent=role==='user'?'Ty':'Okti';body.textContent=content.trim();
+   row.className='okti-text-message '+role;label.textContent=role==='user'?'Ty':'Okti';
+   if(role==='user')body.textContent=content.trim();
    row.append(label,body);log.append(row);
+   if(role==='assistant')typeOktiTerminalText(body,content.trim(),{onComplete:()=>log.scrollTop=log.scrollHeight});
    if(messages.length>40){messages.shift();log.querySelector('.okti-text-message')?.remove();}
    log.scrollTop=log.scrollHeight;
   }
@@ -7199,14 +7303,16 @@ function openOktiTextComposer(){
    return tail;
   }
   const refresh=()=>{send.disabled=sending||!input.value.trim();};
-  const hide=(restoreFocus=true)=>{modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
+  const hide=(restoreFocus=true)=>{stopOktiTerminalText(greeting);modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
   const close=()=>{if(!sending)hide();};
   const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
   modal.addEventListener('click',event=>{if(event.target===modal)close();});
   dismiss.onclick=close;
   manual.onclick=()=>{if(!sending){hide(false);if(!$('ideasView').classList.contains('hidden'))octiNewManualNote();else openOktiManualEvent();}};
-  input.addEventListener('input',refresh);
+  input.addEventListener('input',()=>{prompt.classList.remove('is-waiting');refresh();updateInputCursor();});
+  for(const eventName of ['keyup','click','select','focus'])input.addEventListener(eventName,updateInputCursor);
+  document.addEventListener('selectionchange',()=>{if(document.activeElement===input)updateInputCursor();});
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
   modal.addEventListener('keydown',event=>{
    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}
@@ -7242,11 +7348,18 @@ function openOktiTextComposer(){
    }else if(!questionShown&&!$('mainClarification')&&!window.OktiCommunication?.getState()){
     const message='Nie udało się przetworzyć tekstu. Spróbuj ponownie.';status.textContent=message;showMessage('assistant',message);return;
     }else if(!inline)hide(false);
-    input.value='';status.textContent='';
+    input.value='';status.textContent='';updateInputCursor();
    }catch(error){modal.classList.remove('hidden');const message=error.message||'Nie udało się wysłać tekstu. Spróbuj ponownie.';status.textContent=message;showMessage('assistant',message);input.focus();}
    finally{if(session)delete session.onComposerQuestion;sending=false;input.readOnly=false;dismiss.disabled=manual.disabled=false;refresh();if(!modal.classList.contains('hidden'))input.focus({preventScroll:true});}
   };
-  refresh();
+  modal.startTerminalGreeting=()=>{
+   if(messages.length){prompt.classList.remove('is-waiting');return;}
+   prompt.classList.add('is-waiting');
+   const text='GREETINGS PROFESSOR FALKEN\n:)\n\nDzień dobry, Robercie.\nCzym mogę Ci pomóc?';
+   const start=()=>typeOktiTerminalText(greeting,text,{greeting:true,onComplete:()=>{prompt.classList.remove('is-waiting');updateInputCursor();}});
+   oktiTerminalAudio.unlock().then(start,start);
+  };
+  refresh();updateInputCursor();
  }
  modal.querySelector('.okti-text-manual').textContent=$('ideasView').classList.contains('hidden')?'Dodaj wydarzenie ręcznie':'Zapisz notatkę ręcznie';
  const host=$('ownerPaperDialog').open?$('ownerPaperDialog'):document.body;
@@ -7254,6 +7367,7 @@ function openOktiTextComposer(){
  modal.classList.add('is-glass-preview');
  modal.removeAttribute('aria-label');modal.setAttribute('aria-labelledby','oktiTextTitle');
  modal.classList.remove('hidden');
+ modal.startTerminalGreeting?.();
  $('oktiTextInput').focus({preventScroll:true});
 }
 function octiNewManualNote(){
