@@ -24,8 +24,8 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.14\.33\.491-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.14\.33\.491-test/);
+assert.match(root,/Aplikacja: 2026\.12\.14\.33\.492-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.14\.33\.492-test/);
 for(const page of [root,preview]){
   assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
@@ -90,7 +90,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.71-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.12\.04\.33\.71-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.14.33.491-test');
+assert.equal(release.version,'2026.12.14.33.492-test');
 assert.equal(release.workerVersion,'2026.12.04.33.71-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -106,8 +106,9 @@ assert.match(root,/GREETINGS PROFESSOR FALKEN/);
 assert.match(root,/Dzień dobry, Robercie\./);
 assert.match(root,/function typeOktiTerminalText/);
 assert.match(root,/okti-terminal-block-cursor/);
+assert.match(root,/span\.classList\.add\('is-visible'\)/,'each terminal character must be revealed by the same timer that drives its sound');
 assert.match(root,/\.action-card::before\{[^}]*inset:170px 0 0/,'the blur must start below the terminal greeting');
-console.log('Preview 33.491: Falken terminal greeting, synthesized A3 sound and existing planner behavior verified.');
+console.log('Preview 33.492: Falken terminal greeting, synthesized A3 sound and timed character reveal verified.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');
