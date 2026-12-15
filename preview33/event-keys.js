@@ -4,7 +4,28 @@ window.OktiEventKey=(()=>{
  if(!list)return{getState:()=>null,cancel:()=>{}};
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const suppressed=new WeakMap();let current=null;
+ const suppressed=new WeakMap();let current=null,hapticLabel=null;
+ // A completed touch is the only haptic trigger; scroll, cancellation and
+ // synthetic/repeated clicks must never vibrate or capture a calendar gesture.
+ function hapticTap(event){
+  if(!event.isTrusted||!['touch','pen'].includes(event.pointerType))return;
+  try{
+   if(typeof navigator.vibrate==='function'){navigator.vibrate(12);return;}
+   if(!navigator.maxTouchPoints||!/iPhone|iPad|iPod/.test(navigator.userAgent))return;
+   // Best-effort WebKit fallback. Recent iOS versions may suppress programmatic
+   // switch feedback. Keep this control outside taskList, non-interactive and
+   // never overlay a tile or intercept scroll. The calendar must work either way.
+   if(!hapticLabel){
+    const input=document.createElement('input');if(!('switch' in input))return;
+    input.type='checkbox';input.setAttribute('switch','');input.id='okti-event-tap-feedback';input.tabIndex=-1;
+    const label=document.createElement('label');label.htmlFor=input.id;
+    for(const node of [label,input]){node.setAttribute('aria-hidden','true');node.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;';}
+    document.body.append(input,label);hapticLabel=label;
+   }
+   const focused=document.activeElement;hapticLabel.click();
+   if(document.activeElement!==focused&&focused?.isConnected)focused.focus({preventScroll:true});
+  }catch(_){/* Haptics are optional and cannot interrupt event opening. */}
+ }
  function tileAt(target){
   const tile=target?.closest?.('.okti-calendar-card');
   if(!tile||!list.contains(tile)||target.closest('input,select,textarea,a'))return null;
@@ -70,7 +91,8 @@ window.OktiEventKey=(()=>{
   const record=current;if(!record||record.phase!=='pressed'||record.pointerId!==event.pointerId)return;
   const box=record.tile.getBoundingClientRect();
   if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom){cancel();return}
-  release(record);
+  if(!valid(record)){cancel();return;}
+  release(record);hapticTap(event);
  },true);
  document.addEventListener('pointercancel',event=>{if(current?.pointerId===event.pointerId)cancel()},true);
  list.addEventListener('click',event=>{

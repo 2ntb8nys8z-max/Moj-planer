@@ -5,6 +5,17 @@ const css=html.match(/<style id="okti-calendar-art-33-247">([\s\S]*?)<\/style>/)
 const dom=new JSDOM('<style>'+css+'</style><div id="dayView"><div id="taskList"><button class="phone-event okti-calendar-card" data-event-id="one" data-event-palette="blue">Spacer</button><span class="phone-event-title"><span class="phone-event-title-text">Spacer</span></span><div class="task okti-calendar-card" data-event-id="two"><input type="checkbox"><button class="delete">Menu</button></div></div></div>',{runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,tile=w.document.querySelector('.phone-event'),copy=tile.nextElementSibling;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),animations=[],opened=[];
+const pulses=[];
+Object.defineProperty(w.navigator,'vibrate',{configurable:true,value:ms=>{pulses.push(ms);return true}});
+// jsdom cannot emit trusted events. Capture the real release listener and
+// drive it with a trusted-event fixture, while leaving normal DOM tests intact.
+let pointerRelease;
+const add=w.document.addEventListener;
+w.document.addEventListener=function(type,handler,options){
+ if(type==='pointerup')pointerRelease=handler;
+ return add.call(this,type,handler,options);
+};
+const trustedRelease=(overrides={})=>pointerRelease({isTrusted:true,pointerType:'touch',pointerId:1,clientX:80,clientY:30,...overrides});
 w.tasks=[{id:'one',title:'Spacer'},{id:'two',title:'Drugie'}];
 w.openEventActions=task=>opened.push(task.id);
 w.matchMedia=()=>({matches:false});
@@ -23,16 +34,19 @@ w.eval(source);
  const before=JSON.stringify(w.tasks);
  pointer('pointerdown');assert(tile.classList.contains('okti-key-pressed'));assert(copy.classList.contains('okti-key-pressed'));
  await wait(185);assert.equal(opened.length,0,'Holding never opens the event');
- pointer('pointerup');tile.click();await wait(25);
+ trustedRelease();trustedRelease();tile.click();await wait(25);
+ assert.deepEqual(pulses,[12],'A completed touch produces one pulse, even with a duplicate release/click');
  assert.equal(w.OktiEventKey.getState().phase,'releasing');assert(!tile.classList.contains('okti-key-pressed'));
  assert.equal(opened.length,0,'Release returns the key before opening');
  await wait(280);assert.equal(opened.length,0,'The complete rebound is visible before the settling pause');
  await wait(100);assert.deepEqual(opened,['one']);assert.equal(w.OktiEventKey.getState(),null);
  assert(!tile.classList.contains('okti-key-moving'));assert(!copy.classList.contains('okti-key-copy'));
  assert.equal(animations[0].options.duration,280);assert.equal(animations[0].frames.at(-1).transform,'translateY(0)');
- opened.length=0;pointer('pointerdown');pointer('pointermove',{clientY:65});pointer('pointerup',{clientY:65});tile.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));await wait(560);
+ opened.length=0;pointer('pointerdown');pointer('pointermove',{clientY:65});trustedRelease({clientY:65});tile.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));await wait(560);
  assert.equal(opened.length,0,'Dragging/scrolling cannot open an event');
- pointer('pointerdown');pointer('pointercancel');await wait(200);assert.equal(w.OktiEventKey.getState(),null);
+ assert.deepEqual(pulses,[12],'Scrolling does not vibrate');
+ pointer('pointerdown');pointer('pointercancel');trustedRelease();await wait(200);assert.equal(w.OktiEventKey.getState(),null);
+ assert.deepEqual(pulses,[12],'Cancellation does not vibrate');
  const input=w.document.querySelector('input');input.click();assert.equal(w.OktiEventKey.getState(),null,'Checkboxes retain their normal action');
  let menu=0;w.document.querySelector('.delete').onclick=()=>menu++;w.document.querySelector('.delete').click();assert.equal(menu,1);
  tile.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
@@ -41,6 +55,19 @@ w.eval(source);
  opened.length=0;pointer('pointerdown');await wait(180);pointer('pointerup');
  w.document.dispatchEvent(new w.Event('scroll'));await wait(400);assert.equal(opened.length,0,'Scrolling during release cancels delayed opening');
  w.matchMedia=()=>({matches:true});tile.click();await wait(30);assert.deepEqual(opened,['one'],'Reduced motion skips the visible spring and pause');
+ assert.deepEqual(pulses,[12],'Keyboard and synthetic clicks never vibrate');
+ // A failed/unavailable haptic path must never prevent opening a card.
+ opened.length=0;Object.defineProperty(w.navigator,'vibrate',{configurable:true,value:()=>{throw Error('Unsupported')}});
+ pointer('pointerdown');trustedRelease();await wait(30);assert.deepEqual(opened,['one']);
+ // Fixture covers the non-overlay WebKit fallback, NOT physical iPhone feedback.
+ opened.length=0;Object.defineProperty(w.navigator,'vibrate',{configurable:true,value:undefined});
+ Object.defineProperty(w.navigator,'maxTouchPoints',{configurable:true,value:5});
+ Object.defineProperty(w.navigator,'userAgent',{configurable:true,value:'iPhone'});
+ Object.defineProperty(w.HTMLInputElement.prototype,'switch',{configurable:true,value:false});
+ pointer('pointerdown');trustedRelease();await wait(30);assert.deepEqual(opened,['one']);
+ const native=w.document.getElementById('okti-event-tap-feedback');
+ assert(native?.checked);assert.equal(native.style.pointerEvents,'none');assert.equal(native.closest('#taskList'),null);
+ assert.match(css,/border-width:1\.5px;border-color:#d4d9d9/);
  assert.equal(JSON.stringify(w.tasks),before,'Presentation never changes stored event data');
- console.log('Event keys: held press, 280ms rebound then pause, duplicate click, drag/pointer cancellation, scroll, keyboard, nested controls and reduced motion passed (DOM animation fixtures).');
+ console.log('Event keys: held press, 280ms rebound then pause, duplicate click, drag/pointer cancellation, scroll, keyboard, nested controls and reduced motion passed; single completed-touch pulse and non-blocking WebKit fallback verified with fixtures, not physical haptics.');
 }finally{dom.window.close()}})().catch(error=>{console.error(error);process.exitCode=1});

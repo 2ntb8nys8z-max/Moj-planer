@@ -7,7 +7,7 @@
  #taskList .okti-route-controls button{pointer-events:auto}
  .okti-route-controls button{-webkit-tap-highlight-color:transparent;touch-action:pan-y;font-family:var(--okti-font,sans-serif)}
  .okti-route-badge{position:relative;display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;padding:0;border:0;border-radius:9px;background:transparent;color:#465f70!important;box-shadow:none}
- .okti-route-badge:before{content:'';position:absolute;inset:5px;border:1px solid #b9c8ce;border-top-color:#fff;border-left-color:#e5edf0;border-radius:7px;background:linear-gradient(145deg,#fff 12%,#fdfefe 62%,#edf1f2);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 1px #a9b8c342,1px 4px 2px -1px #32495738,1px 7px 9px -3px #3249572e;transition:transform 160ms ease,box-shadow 160ms ease}
+ .okti-route-badge:before{content:'';position:absolute;inset:5px;border:1.5px solid #9eafb7;border-top-color:#e8f0f4;border-left-color:#d2dfe5;border-radius:7px;background:linear-gradient(145deg,#fff 12%,#f7fafb 62%,#e5edf0);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 1px #a9b8c359,0 5px 3px -3px #344d5d55,1px 8px 8px -3px #344d5d38;transition:transform 160ms ease,box-shadow 160ms ease}
  .okti-route-badge:active:before{transform:translateY(2px);box-shadow:inset 0 1px 2px #263a4d15,0 1px 2px #263a4d19}
  .okti-route-badge>svg{position:relative;width:26px;height:26px}.okti-route-badge>.okti-route-spinner{position:relative}
  .okti-route-duration{min-width:0;min-height:44px;padding:0 2px;border:0;border-radius:4px;box-shadow:none;background:transparent!important;color:#526477;font-size:13px;line-height:17px;font-weight:700;text-align:right;white-space:normal}
