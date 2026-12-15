@@ -398,6 +398,8 @@ body {margin:0;min-height:100vh;background:var(--ivory)}
 main {max-width:660px;min-height:100dvh;margin:auto;padding:max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
 header {margin:0 20px 10px;padding:0 0 10px;border-bottom:1px solid #d9d9cb}
 .heading,.actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* The parent Okti shell's 44px settings target occupies the right edge. */
+@media(max-width:600px){.heading{padding-right:44px}}
 h1 {font-weight:600;font-size:34px;line-height:1.12;letter-spacing:-1px;margin:14px 0 0}
 #hint,#empty {font-size:14px;color:#424b38;line-height:1.45}
 #hint {margin:6px 0 12px} #empty {margin:26px 20px}

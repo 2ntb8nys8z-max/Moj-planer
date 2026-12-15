@@ -17,7 +17,7 @@
 <style>
 @font-face{font-family:"Okti Nunito";src:url("fonts/nunito-latin-variable.woff2") format("woff2");font-style:normal;font-weight:200 1000;font-display:swap}
 @font-face{font-family:"Okti Terminal";src:url("fonts/okti-terminal-raster-33-491.woff") format("woff");font-style:normal;font-weight:400;font-display:block}
-:root{--okti-muted-ink:#455664;--okti-control-edge:#83939b;--okti-cream:#faf7ed;--okti-font:"Okti Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{--okti-top-clearance:max(calc(env(safe-area-inset-top,0px) + 22px),72px);--okti-muted-ink:#455664;--okti-control-edge:#83939b;--okti-cream:#faf7ed;--okti-font:"Okti Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f7f8fc;color:#172033}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;padding:20px 16px 100px}h1{margin:0;font-size:30px}h2{margin-top:0}.subtitle{color:#667085;margin-top:4px}.card{background:#fff;border:1px solid #e1e5ec;border-radius:18px;padding:16px;margin-bottom:16px}.tabs{display:flex;gap:6px;background:#eef1f6;padding:5px;border-radius:14px;margin:18px 0 16px}.tabs button{flex:1;border:0;background:transparent;padding:11px 6px;border-radius:10px;color:#246bfd}.tabs button.active{background:#fff;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:145px}label{display:block;font-size:13px;margin:0 0 5px 3px;color:#667085}input,select,textarea{width:100%;border:1px solid #d8dde6;border-radius:12px;padding:12px;background:#fff}.primary,.secondary,.danger{border-radius:12px;padding:13px 18px;font-weight:700}.primary{border:0;background:#172033;color:#fff}.secondary{border:1px solid #d8dde6;background:#fff;color:#172033}.danger{border:0;background:#f2f4f7;color:#b42318}.voice-area{text-align:center;padding:22px 16px}.voice-button{width:118px;height:118px;border-radius:50%;border:0;background:#172033;color:#fff;font-size:48px;box-shadow:0 8px 24px rgba(23,32,51,.18)}.voice-button:not(.recording){font-size:30px}.voice-button.recording{background:#b42318;font-size:30px}.voice-countdown{font-size:26px;font-weight:800;min-height:34px;margin-bottom:8px;color:#b42318}.voice-controls{display:flex;justify-content:center;align-items:center;gap:12px}.voice-cancel{min-width:84px;height:52px;padding:8px;border-radius:12px;border:1px solid #d8dde6;background:#fff;color:#b42318;font-size:16px;font-weight:800}#voiceHint{margin-top:14px;color:#667085;min-height:24px;font-size:15px}.preview{border:2px solid #246bfd;border-radius:16px;padding:16px;margin-top:18px;text-align:left}.preview-type{display:inline-block;font-size:12px;font-weight:800;background:#eef4ff;color:#175cd3;padding:5px 9px;border-radius:20px;margin-bottom:10px}.preview-title{font-size:20px;font-weight:750;margin-bottom:6px}.preview-info{color:#667085;line-height:1.5}.preview-actions,.action-buttons{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.preview-actions button,.action-buttons button{flex:1;min-width:120px}.daybar{display:flex;justify-content:space-between;align-items:center;gap:8px}.navbutton{border:1px solid #dfe3ea;background:#fff;border-radius:10px;padding:8px 12px}.task{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:14px 2px;cursor:pointer}.task:last-child{border-bottom:0}.task-time{width:125px;font-weight:750}.task-title{flex:1}.task.done .task-title{text-decoration:line-through;opacity:.5}.delete{border:0;background:transparent;font-size:20px;color:#246bfd}.empty{padding:30px 5px;text-align:center;color:#98a2b3}.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week-day{border:1px solid #e1e5ec;border-radius:12px;padding:8px;min-height:110px;font-size:12px}.week-event,.week-idea{display:block;padding:5px 4px;margin:2px 0;border-radius:7px;cursor:pointer}.week-event:hover,.week-idea:hover{background:#eef4ff}.week-event.done{text-decoration:line-through;opacity:.5}.week-idea{color:#7a5a00;background:#fff8df}.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.month-day{border:1px solid #e1e5ec;border-radius:10px;min-height:80px;padding:7px;font-size:12px}.today{border:2px solid #172033}.idea{border-bottom:1px solid #eee;padding:15px 2px;display:flex;gap:12px;align-items:flex-start}.idea:last-child{border-bottom:0}.idea-content{flex:1}.idea-text{font-size:17px;line-height:1.4}.idea-date{margin-top:6px;color:#98a2b3;font-size:13px}.idea.done .idea-text{text-decoration:line-through;opacity:.5}.idea-actions{display:flex;gap:6px;flex-wrap:wrap}.idea-actions button{border:1px solid #d8dde6;background:#fff;border-radius:9px;padding:7px 10px}.idea-actions .delete{border:0;background:transparent}.hidden{display:none!important}.timer{display:flex;align-items:center;justify-content:space-between}#clock{font-size:30px;font-weight:700}textarea{min-height:120px;resize:vertical}.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:999}.toast.show{opacity:1}.modal-backdrop{position:fixed;inset:0;background:rgba(23,32,51,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:1000}.action-card{max-height:90vh;overflow-y:auto;width:min(620px,100%);background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.2)}.action-card h2{margin-bottom:5px}.action-meta{color:#667085;margin-bottom:12px}.reschedule-box,.timer-box,.event-edit-box{margin-top:16px;padding-top:16px;border-top:1px solid #eee}.event-voice{margin:16px 0;text-align:center}.event-mic{width:76px;height:76px;border-radius:50%;border:0;background:#172033;color:#fff;font-size:32px}.event-mic.recording{background:#b42318;font-size:18px}.event-voice-hint{margin-top:8px;color:#667085;font-size:14px;min-height:20px}.close-x{float:right;border:0;background:transparent;font-size:24px}.timer-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.timer-presets button{border:1px solid #d8dde6;background:#fff;border-radius:10px;padding:10px 13px}@media(max-width:700px){.week-grid{grid-template-columns:1fr}.month-day{min-height:55px}.tabs button{font-size:13px}.voice-button{width:105px;height:105px}}
 .voice-conversation{height:calc(3 * 1.5em + 16px);overflow-y:scroll;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;border:1px solid #d8dde6;border-radius:12px;padding:8px 10px;margin-top:10px;text-align:left;font-size:15px;line-height:1.5;background:#f7f8fc}.voice-message{white-space:pre-wrap;overflow-wrap:anywhere}.voice-message strong{color:#172033}.voice-reply{margin-top:8px;text-align:left}.voice-reply .preview-actions{margin-top:8px}
 .weather-place{font-size:14px;margin-bottom:8px;color:#667085}.weather-strip{display:flex;gap:0;border:1px solid #e1e5ec;border-radius:12px;background:#f7f8fc;margin-bottom:8px;overflow-x:auto}.weather-period{flex:1;min-width:135px;padding:10px;text-align:center}.weather-period+.weather-period{border-left:1px solid #e1e5ec}.weather-period-label,.weather-detail{font-size:12px;color:#667085}.weather-icon{display:inline-block;font-size:27px;margin:5px 7px}.weather-temperature{font-size:20px}.weather-detail{line-height:1.5}
@@ -284,7 +284,7 @@ body.okti-weather-open{overflow:hidden}
 #oktiTextLog{max-height:min(16vh,140px)}
 #oktiTextLog .okti-text-message{background:transparent;border:0;padding:3px 4px}
 #oktiTextInput{background:rgba(255,255,255,.32)}
-#oktiTextComposer.is-glass-preview{grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:max(calc(env(safe-area-inset-top,0px) + 22px),72px)}
+#oktiTextComposer.is-glass-preview{grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:var(--okti-top-clearance)}
 #oktiTextComposer.is-glass-preview .action-card{height:min(410px,calc(var(--okti-text-height,100dvh) - 84px));max-height:calc(var(--okti-text-height,100dvh) - 84px)}
 #oktiTextComposer.is-glass-preview #oktiTextForm{font-family:"Okti Terminal","Courier New",monospace;color:#003f45;font-size:18px;font-weight:400;line-height:24px}
 #oktiTextComposer.is-glass-preview #oktiTextForm header,
@@ -319,7 +319,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.15.33.504-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.16.33.505-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -430,7 +430,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.15.33.504-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.16.33.505-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -766,7 +766,7 @@ const oktiTaskBoard = (() => {
     const frame = document.createElement('iframe');
     frame.title = 'Tablica zadań Okti';
     const target = isTaskPaper(idea) ? '#' + encodeURIComponent(JSON.stringify(idea.id)) : '';
-    frame.src = 'task-board/index.html?v=33-465' + (focusMic ? '&focusMic=1' : '') + target;
+    frame.src = 'task-board/index.html?v=33-505' + (focusMic ? '&focusMic=1' : '') + target;
     dialog.replaceChildren(frame);
     if (dialog.parentElement.classList.contains('app')) dialog.show();
     else dialog.showModal();
@@ -5494,7 +5494,9 @@ const OktiSettingsGlass=(() => {
 
 function initializePhoneSkin(){
  if(typeof window.matchMedia!=='function')return;
- document.body.classList.add('phone-layout');const app=document.querySelector('.app'),header=document.createElement('header');header.className='phone-header';app.prepend(header);header.append(app.querySelector('h1'));header.querySelector('h1').textContent='Mój Planer';
+ document.body.classList.add('phone-layout');
+ if(navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches)document.body.classList.add('okti-standalone');
+ const app=document.querySelector('.app'),header=document.createElement('header');header.className='phone-header';app.prepend(header);header.append(app.querySelector('h1'));header.querySelector('h1').textContent='Mój Planer';
  const settings=document.createElement('details');settings.className='phone-settings';settings.innerHTML='<summary>Ustawienia, synchronizacja i kopie danych</summary>';settings.open=true;
  const settingsModal=document.createElement('dialog');settingsModal.id='phoneSettingsModal';settingsModal.className='modal-backdrop hidden';
  settingsModal.setAttribute('aria-labelledby','phoneSettingsTitle');
@@ -10354,6 +10356,20 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 
 /* Match the shopping dialog when the same dock returns to the app. */
 .phone-layout .app>.okti-glass-nav{bottom:var(--phone-nav-bottom)}
+/* Top safety is independent of the bottom dock. An iframe cannot inherit the
+   device's safe-area env(), so its host reserves the top band. Use the same
+   clearance as Joshua in installed portrait PWAs; leave native browser chrome
+   and landscape layouts unchanged. Neither the status-bar metadata nor the
+   bottom safe-area/viewport rules need to change. */
+@media(max-width:600px) and (min-height:501px){
+ .phone-layout.okti-standalone .app{--phone-top-inset:var(--okti-top-clearance)}
+ .phone-layout.okti-standalone .app>.phone-top-settings,
+ .phone-layout.okti-standalone :is(#ownerPaperDialog,#phoneSettingsModal)>#phoneSettingsButton{
+  top:var(--okti-top-clearance)
+ }
+ .phone-layout.okti-standalone .app>#taskBoardDialog[open],
+ .phone-layout.okti-standalone #ownerPaperDialog[open]{padding-top:var(--okti-top-clearance)}
+}
 </style><script>(()=>{
 const app=document.querySelector('.phone-layout .app'),dock=app?.querySelector(':scope>.phone-bottom-bar');
 if(!dock)return;

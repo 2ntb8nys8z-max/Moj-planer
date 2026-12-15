@@ -24,8 +24,8 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.15\.33\.504-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.15\.33\.504-test/);
+assert.match(root,/Aplikacja: 2026\.12\.16\.33\.505-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.16\.33\.505-test/);
 for(const page of [root,preview]){
   assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
@@ -90,7 +90,7 @@ assert.equal(previewWorkerText,worker,'published test Worker must exactly match 
 assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.71-TEST — CONVERSATION 33/);
 assert.match(worker,/apiVersion:"2026\.12\.04\.33\.71-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.15.33.504-test');
+assert.equal(release.version,'2026.12.16.33.505-test');
 assert.equal(release.workerVersion,'2026.12.04.33.71-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
@@ -110,10 +110,16 @@ assert.match(root,/span\.classList\.add\('is-visible'\)/,'each terminal characte
 assert.match(root,/#oktiTextComposer\.is-glass-preview #oktiTextForm\{font-family:[^}]*color:#003f45/,'terminal copy starts at the top and keeps the darker ink');
 assert.match(root,/#oktiTextComposer \.action-card\{[^}]*backdrop-filter:blur\(11px\) saturate\(88%\) brightness\(104%\)/,'the whole pane uniformly obscures the page below');
 assert.match(root,/#oktiTextComposer\.is-glass-preview:not\(\.hidden\)\{background:none\}/,'the terminal no longer dims or blurs the area outside its pane');
-assert.match(root,/padding-top:max\(calc\(env\(safe-area-inset-top,0px\) \+ 22px\),72px\)/,'the pane starts clearly below the iPhone system status area');
+assert.match(root,/--okti-top-clearance:max\(calc\(env\(safe-area-inset-top,0px\) \+ 22px\),72px\)/,'the pane and installed shell share an independently reserved top safe area');
+assert.match(root,/#oktiTextComposer\.is-glass-preview\{[^}]*padding-top:var\(--okti-top-clearance\)/,'Joshua uses the shared clearance without changing its placement');
+assert.match(root,/navigator\.standalone===true\|\|window\.matchMedia\('\(display-mode: standalone\)'\)\.matches/,'installed iPhone PWA is detected independently of its URL');
+assert.match(root,/\.phone-layout\.okti-standalone \.app\{--phone-top-inset:var\(--okti-top-clearance\)\}/,'calendar and entries reserve the same top band');
+assert.match(root,/\.phone-layout\.okti-standalone \.app>#taskBoardDialog\[open\],\s*\.phone-layout\.okti-standalone #ownerPaperDialog\[open\]\{padding-top:var\(--okti-top-clearance\)\}/,'embedded tasks and shopping inherit the parent top clearance through their host');
+assert.match(root,/\.phone-layout \.app>\.okti-glass-nav\{bottom:var\(--phone-nav-bottom\)\}/,'the bottom navigation remains independent of the top clearance');
+assert.match(fs.readFileSync('task-board/board.css','utf8'),/\.heading\{padding-right:44px\}/,'reserve the settings touch target beside Add task');
 assert.match(root,/height:min\(410px,calc\(var\(--okti-text-height,100dvh\) - 84px\)\)/,'the lowered pane still fits above the keyboard');
 assert.doesNotMatch(root,/\.action-card::after\{/,'there is no separate patch behind the text');
-console.log('Preview 33.504: clear system strip and lowered terminal pane preserved.');
+console.log('Preview 33.505: clear system strip and lowered terminal pane preserved.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

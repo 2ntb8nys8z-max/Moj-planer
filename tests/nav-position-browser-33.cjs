@@ -48,7 +48,9 @@ async function compare(browser,width,height,icon,safe){
   for(const phase of candidate?['before','after']:['after']){
    html=fs.readFileSync(phase==='after'&&candidate?candidate:'index.html','utf8');
    // Mobile profiles don't supply a physical home indicator. Leave the zero-inset case native.
-   if(safe)html=html.replace(/env\(safe-area-inset-bottom(?:,\s*0px)?\)/g,safe+'px');
+   if(safe)html=html.replace(/env\(safe-area-inset-bottom(?:,\s*0px)?\)/g,safe+'px')
+    .replace(/env\(safe-area-inset-top(?:,\s*0px)?\)/g,'59px');
+   const topClearance=Math.max(72,(safe?59:0)+22);
    await page.goto((icon?home:base).href);
    await page.evaluate(()=>document.fonts.ready);
    const bar=page.locator('.phone-bottom-bar');
@@ -64,9 +66,18 @@ async function compare(browser,width,height,icon,safe){
       return btn.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
      });
      const active=el.querySelector('button.active'),a=active.getBoundingClientRect(),lens=el.querySelector('.phone-nav-glass').getBoundingClientRect();
+     const gear=(el.parentElement.id==='ownerPaperDialog'?el.parentElement.querySelector('#phoneSettingsButton'):document.querySelector('.app>.phone-top-settings'));
+     const g=gear?.getBoundingClientRect(),frame=document.querySelector('#taskBoardDialog[open] iframe'),f=frame?.getBoundingClientRect();
+     const add=frame?.contentDocument?.getElementById('add'),button=add?.getBoundingClientRect();
+     const gearHit=!!g&&gear.contains(document.elementFromPoint(g.left+g.width/2,g.top+g.height/2));
+     const addHit=!!button&&add.contains(frame.contentDocument.elementFromPoint(button.left+button.width/2,button.top+button.height/2));
+     const addBox=f&&button&&{left:f.left+button.left,right:f.left+button.right,top:f.top+button.top,bottom:f.top+button.bottom};
      return {same:original===el,active:active.id,hit:controls.length,
       dx:lens.x+lens.width/2-a.x-a.width/2,dy:lens.y+lens.height/2-a.y-a.height/2,
       gap:innerHeight-b.bottom,x:b.x,y:b.y,width:b.width,height:b.height,
+      gear:g&&{top:g.top,left:g.left,right:g.right,bottom:g.bottom,hit:gearHit},
+      add:addBox&&{...addBox,hit:addHit&&document.elementFromPoint((addBox.left+addBox.right)/2,(addBox.top+addBox.bottom)/2)===frame},
+      frameTop:f?.top,ownerTop:document.querySelector('#ownerPaperDialog[open]>iframe')?.getBoundingClientRect().top,
       overlap:(el.parentElement.querySelector('#taskBoardDialog[open] iframe,:scope>iframe')?.getBoundingClientRect().bottom||0)-b.top};
     },original);
     const detail=JSON.stringify({config,phase,view,at,record});
@@ -75,6 +86,16 @@ async function compare(browser,width,height,icon,safe){
     assert.ok(record.overlap<1,detail);
     const expected=phase==='before'&&view!=='Shopping'?Math.max(5,safe):Math.max(4,safe-14);
     assert.ok(Math.abs(record.gap-expected)<.5,detail);
+    if(phase==='after'&&icon){
+     assert.ok(record.gear?.top>=topClearance-.5, 'settings enters the system strip: '+detail);
+     assert.ok(record.gear.hit,'settings is not tappable: '+detail);
+     if(view==='Tasks'&&at==='open'){
+      assert.ok(record.frameTop>=topClearance-.5&&record.add?.top>=topClearance, 'task action enters the system strip: '+detail);
+      assert.ok(record.add.right<=record.gear.left || record.add.top>=record.gear.bottom,'task action overlaps settings: '+detail);
+      assert.ok(record.add.hit,'task action is not tappable: '+detail);
+     }
+     if(view==='Shopping')assert.ok(record.ownerTop>=topClearance-.5,'shopping frame enters the system strip: '+detail);
+    }
     if(!first)first=record;
     for(const key of ['x','width','height',...(phase==='after'?['y']:[])])assert.ok(Math.abs(first[key]-record[key])<.5,detail);
     if(out&&width===390&&icon&&at==='open')await page.screenshot({scale:'css',path:path.join(out,[config,phase,view].join('-')+'.png')});
