@@ -319,7 +319,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.15.33.497-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.15.33.498-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -430,7 +430,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.15.33.497-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.15.33.498-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -1273,9 +1273,10 @@ async function plannerApiRequest(path,options={}){
 $('apiAccessButton').onclick=()=>askApiAccess(true);
 $('apiUsageButton').onclick=async()=>{try{const info=await getApiInfo();if(!info.requiresAccess){$('apiUsageStatus').textContent='Podmień Worker w Cloudflare, aby uruchomić zabezpieczenia i licznik serwerowy.';return}renderApiUsage((await plannerApiRequest('/usage',{method:'GET'})).usage)}catch(e){$('apiUsageStatus').textContent=e.message}};
 
-const voiceDialogues={main:null,event:null,idea:null};
-const voiceDialogueHints={main:'voiceHint',event:'eventVoiceHint',idea:'ideaVoiceHint'};
+const voiceDialogues={main:null,event:null,idea:null,joshua:null};
+const voiceDialogueHints={main:'voiceHint',event:'eventVoiceHint',idea:'ideaVoiceHint',joshua:'oktiTextStatus'};
 function voiceDialogueCurrent(channel,id){
+  if(channel==='joshua')return null;
   if(channel==='event'){const t=tasks.find(t=>t.id===id);return t?{...voiceEventSnapshot(t),seriesId:t.seriesId||null}:null}
   if(channel==='idea'){const t=ideas.find(t=>t.id===id);return t?{type:'idea',title:t.title||'',text:t.text,content:t.content||'',notes:t.notes||'',list:t.list||null,additions:t.additions||[],deadline:t.deadline||null,alarm:t.alarm||null}:null}
   return pendingVoiceItem;
@@ -1294,7 +1295,7 @@ async function plannerDeviceCity(){
   const city=place.city||place.label?.split(',')[0]?.trim();
   return city?{city,...(/^[A-Z]{2}$/.test(place.countryCode||'')?{countryCode:place.countryCode}:{})}:null;
 }
-function clearVoiceDialogue(channel,keepConversation=false){if(!keepConversation)window.OktiCommunication?.clear(channel);cancelPlannerGooglePicker(channel);if(plannerSchedulePending?.channel===channel)plannerSchedulePending.cancel();if(channel==='idea')$('entryReminderPreview')?.remove();voiceDialogues[channel]=null;const box=$(channel+'Clarification');if(box)box.remove();if(channel==='main')$('mainConversationTools')?.querySelector('.reply-keyboard')?.remove();if(!keepConversation){$(channel+'Conversation')?.remove();if(channel==='main')$('mainConversationTools')?.remove()}}
+function clearVoiceDialogue(channel,keepConversation=false){if(channel==='joshua'){voiceDialogues.joshua=null;return;}if(!keepConversation)window.OktiCommunication?.clear(channel);cancelPlannerGooglePicker(channel);if(plannerSchedulePending?.channel===channel)plannerSchedulePending.cancel();if(channel==='idea')$('entryReminderPreview')?.remove();voiceDialogues[channel]=null;const box=$(channel+'Clarification');if(box)box.remove();if(channel==='main')$('mainConversationTools')?.querySelector('.reply-keyboard')?.remove();if(!keepConversation){$(channel+'Conversation')?.remove();if(channel==='main')$('mainConversationTools')?.remove()}}
 // Presentation only: retain the original log, controls, inputs and event handlers.
 function mountMainConversationFrame(box,tools){
   let frame=document.querySelector('.voice-area .octi-chat-frame');
@@ -1303,6 +1304,7 @@ function mountMainConversationFrame(box,tools){
   requestAnimationFrame(()=>{if(!frame.isConnected)return;const bubble=document.querySelector('.octi-dock[data-channel="main"] .voice')?.getBoundingClientRect(),rect=frame.getBoundingClientRect();if(bubble?.width&&rect.width)frame.style.setProperty('--chat-origin-x',(bubble.left+bubble.width/2-rect.left)+'px')});
 }
 function renderVoiceConversation(session){
+  if(session.channel==='joshua')return;
   if(plannerSchedulePending?.channel===session.channel)plannerSchedulePending.cancel();
   let box=$(session.channel+'Conversation');
   if(!box){box=document.createElement('div');box.id=session.channel+'Conversation';box.className='voice-conversation';box.tabIndex=0;box.setAttribute('role','log');box.setAttribute('aria-label','Historia rozmowy z Octi');box.setAttribute('aria-live','polite');session.channel==='idea'?$('entryConversation').appendChild(box):$(voiceDialogueHints[session.channel]).after(box)}
@@ -1335,6 +1337,7 @@ function showVoiceClarification(session,question){
   const previous=$(session.channel+'Clarification');if(previous)previous.remove();if(session.channel==='main')$('mainConversationTools')?.querySelector('.reply-keyboard')?.remove();
   const last=session.history[session.history.length-1];
   if(!last||last.role!=='assistant'||last.content!==question)session.history.push({role:'assistant',content:question});
+  if(session.channel==='joshua'){session.terminal.question(question,session.dialogueState);return;}
   if(session.inputSource==='text'&&session.onComposerQuestion?.(question,session.dialogueState))return;
   renderVoiceConversation(session);
   const box=document.createElement('div');box.id=session.channel+'Clarification';box.className='voice-reply';
@@ -1362,7 +1365,7 @@ async function requestVoiceDialogue(session,body,selection=null){
     // create a second dialogue that freezes the previous location.
     delete session.weatherContext;delete session.onWeatherAction;delete session.pendingLocationResult;
     const deviceLocation=await plannerDeviceCity();if(!voiceDialogueValid(session))return null;
-    window.OktiBriefLinks?.attach(session);
+    if(session.channel!=='joshua')window.OktiBriefLinks?.attach(session);
     const payload={protocolVersion:2,conversationEngine:3,lastOperation:session.lastOperation||null,text:typed?body:'',currentItem:session.currentItem,dialogue:session.history,dialogueState:{...session.dialogueState,deviceLocation,eventCreationPolicy:"immediate-v1"}};
     if(selection?.manualTimeChoice)payload.manualTimeChoice=selection.manualTimeChoice;
     if(selection?.clarificationChoice)payload.clarificationChoice=selection.clarificationChoice;
@@ -1391,7 +1394,7 @@ async function requestVoiceDialogue(session,body,selection=null){
     renderVoiceConversation(session);
     if(await prepareVoiceLocation(session,result))return null;
     if(!voiceDialogueValid(session))return null;
-    if(session.channel==='event')$('eventClarification')?.remove();else clearVoiceDialogue(session.channel,true);return result;
+    if(session.channel==='event')$('eventClarification')?.remove();else if(session.channel!=='joshua')clearVoiceDialogue(session.channel,true);return result;
   }finally{session.busy=false;window.OktiCommunication?.setBusy(session,false)}
 }
 
@@ -1442,11 +1445,12 @@ function cancelPlannerGooglePicker(channel){if(plannerGooglePicker&&(!channel||p
 async function choosePlannerVoiceLocation(item,session,current=()=>voiceDialogueValid(session)){
   if(!plannerLocation(item)||plannerGooglePlace(item))return {accepted:true,confirmed:false};
   const query=plannerLocation(item);
-  cancelPlannerGooglePicker();
+  const terminal=session.channel==='joshua';
+  if(!terminal)cancelPlannerGooglePicker();
   return new Promise(resolve=>{
     let finished=false;
     const picker={channel:session.channel,cancel:()=>finish(false)};
-    const valid=()=>!finished&&plannerGooglePicker===picker&&current();
+    const valid=()=>!finished&&(terminal||plannerGooglePicker===picker)&&current();
     function finish(accepted,retry=false,confirmed=accepted){
       if(finished)return;
       const fresh=valid();finished=true;
@@ -1456,10 +1460,11 @@ async function choosePlannerVoiceLocation(item,session,current=()=>voiceDialogue
     }
     function show(question,actions,locationSummary=null){
       if(!valid()){finish(false);return}
+      if(session.channel==='joshua'){session.terminal.choose(question,actions.map(action=>action.label)).then(index=>{if(!valid())return;if(index===null)finish(false);else actions[index]?.run()});return;}
       window.OktiCommunication.showActions(session.channel,question,actions,valid,{locationPicker:picker,onClose:()=>finish(false),speak:session.inputSource==='audio',title:'Lokalizacja',locationSummary,inputValue:query,inputLabel:'Adres lub miejscowość',inputAction:'Szukaj',onText:value=>window.OktiCommunication.replyText(session,'Zmień lokalizację na '+value+'.')});
     }
     function select(place){if(!valid())return;setPlannerGooglePlace(item,place,query);finish(true)}
-    plannerGooglePicker=picker;
+    if(!terminal)plannerGooglePicker=picker;
     (async()=>{
       try{
         const info=await getApiInfo();if(!valid()){finish(false);return}
@@ -1554,6 +1559,7 @@ async function prepareVoiceLocation(session,result){
       const previous=plannerLocation(session.currentItem);
       if(session.dialogueState?.draft)session.dialogueState.draft.location=previous;
       if(session.dialogueState)session.dialogueState.pendingProposal=null;
+      if(!selection.retry&&session.channel==='joshua'&&session.terminal.current())session.terminal.say('Nie wybrano lokalizacji. Wydarzenie nie zostało zapisane.');
       if(selection.retry){
         session.dialogueState.locationSearch={query:selection.query};
         const question=selection.question||'Podaj inną lokalizację.';session.history.push({role:'assistant',content:question});showVoiceClarification(session,question);
@@ -1574,6 +1580,7 @@ function applyVoicePlaceMetadata(task,item){
 }
 // 33.57: all commands in an open event are bound to that event's identity.
 function openEventCommandTask(session){
+ if(session?.channel==='joshua')return null;
  if(!activeTask||$('eventModal').classList.contains('hidden'))return null;
  if(session?.channel==='event'&&session.id!==activeTask.id)return null;
  return tasks.find(task=>task.id===activeTask.id)||null;
@@ -1691,6 +1698,7 @@ function initializeEventCommands(){
 const appliedVoiceResults=new WeakSet();
 async function applyVoiceDialogueResult(session,result){
   if(appliedVoiceResults.has(result))return;appliedVoiceResults.add(result);
+  if(session.channel==='joshua')return applyJoshuaResult(session,result);
   window.OktiCommunication?.clear(session.channel);
   if(result.startVoiceMemo===true&&isMemoStartCommand(session,result.utterance)){clearVoiceDialogue('main');return startVoiceMemo()}
   const eventTask=openEventCommandTask(session);if(eventTask){
@@ -1880,18 +1888,19 @@ function correctPendingVoiceEvent(item){
   }
   window.OktiCommunication?.startVoice('main');
 }
-async function saveCreatedVoiceEvent(item,sourceEntryId=null,history=[],inputSource=null){
-  sourceEntryId=sourceEntryId??pendingIdeaConversion?.ideaId??null;
-  pendingIdeaConversion=sourceEntryId?{ideaId:sourceEntryId}:null;
+async function saveCreatedVoiceEvent(item,sourceEntryId=null,history=[],inputSource=null,terminal=null){
+  if(!terminal){sourceEntryId=sourceEntryId??pendingIdeaConversion?.ideaId??null;
+  pendingIdeaConversion=sourceEntryId?{ideaId:sourceEntryId}:null;}
   const fitted=fitDefaultEventDuration(item);
   if(!fitted){
+    if(terminal){terminal.correct(item,'Nie ma miejsca na wydarzenie i 15 minut przerwy przed następnym. Na którą godzinę je ustawić?');return;}
     pendingVoiceItem=null;const session=beginVoiceDialogue('main',null,null);
     session.history=[...history];session.dialogueState={engine:3,mode:'create',draft:{...item},pendingField:'startTime',lastOperation:{status:'not_saved'}};
     showVoiceClarification(session,'Nie ma miejsca na wydarzenie i 15 minut przerwy przed następnym. Na którą godzinę je ustawić?');return;
   }
-  fitted.immediateCreation=true;pendingVoiceItem=fitted;pendingIdeaConversion=sourceEntryId?{ideaId:sourceEntryId}:null;
+  fitted.immediateCreation=true;if(!terminal){pendingVoiceItem=fitted;pendingIdeaConversion=sourceEntryId?{ideaId:sourceEntryId}:null;}
   const candidates=plannerSeriesCandidates(fitted).map(candidate=>fitDefaultEventDuration({...candidate,endDate:!candidate.startTime||candidate.endTime<=candidate.startTime?PlannerSyncCore.nextDate(candidate.date):candidate.date}));
-  if(candidates.some(candidate=>!candidate)){showVoicePreview(fitted,history);toast('Brak miejsca na 15 minut przerwy w jednym z terminów serii. Popraw termin.');return}
+  if(candidates.some(candidate=>!candidate)){if(terminal){terminal.correct(item,'Brak miejsca na 15 minut przerwy w jednym z terminów serii. Podaj inny termin.');return;}showVoicePreview(fitted,history);toast('Brak miejsca na 15 minut przerwy w jednym z terminów serii. Popraw termin.');return}
   if(fitted.recurrence&&fitted.defaultDuration){
     // A Google series has one duration. Fit the whole series to its tightest gap.
     const duration=Math.min(...candidates.map(candidate=>{const range=plannerInterval(candidate);return Math.round((range.end-range.start)/60000)}));
@@ -1899,11 +1908,12 @@ async function saveCreatedVoiceEvent(item,sourceEntryId=null,history=[],inputSou
     fitted.endTime=candidates[0].endTime;fitted.endDate=candidates[0].endDate;
   }
   if(plannerScheduleWarnings(candidates).length){
-    showVoicePreview(fitted,history);
-    if(!await approvePlannerSchedule(candidates,[],{onCorrect:()=>correctPendingVoiceEvent(fitted)})||pendingVoiceItem!==fitted)return;
+    if(terminal){if(!await approvePlannerSchedule(candidates,[],{terminal})){terminal.correct(item,'Nie zapisano wydarzenia. Możesz podać inny termin.');return;}}
+    else{showVoicePreview(fitted,history);
+    if(!await approvePlannerSchedule(candidates,[],{onCorrect:()=>correctPendingVoiceEvent(fitted)})||pendingVoiceItem!==fitted)return;}
   }
   // No asynchronous work between reading the current calendar and the atomic commit.
-  if(pendingVoiceItem!==fitted)return;
+  if(terminal?!terminal.current():pendingVoiceItem!==fitted)return;
   const beforeTasks=structuredClone(tasks),beforeIdeas=structuredClone(ideas),ids=new Set(tasks.map(t=>t.id));
   try{
     if(fitted.recurrence)addRecurringTasks(fitted,{deferSave:true});
@@ -1916,9 +1926,10 @@ async function saveCreatedVoiceEvent(item,sourceEntryId=null,history=[],inputSou
     const source=ideas.find(i=>i.id===sourceEntryId);if(source){source.done=false;source.status='calendar';source.calendarEventTitle=fitted.title;source.calendarEventDate=fitted.date;}
     window.preparePlannerSave?.();PlannerData.commit({...PlannerData.snapshot(),tasks,ideas});
   }catch(error){
-    tasks=beforeTasks;ideas=beforeIdeas;showVoicePreview(fitted,history);
+    tasks=beforeTasks;ideas=beforeIdeas;if(terminal){terminal.correct(item,'Nie udało się zapisać wydarzenia. Możesz ponowić zapis.');return;}showVoicePreview(fitted,history);
     $('voiceHint').textContent='Nie udało się zapisać wydarzenia. Możesz ponowić zapis.';toast('Nie udało się zapisać wydarzenia.');return;
   }
+  if(terminal){renderAll();await terminal.saved(tasks.find(task=>!ids.has(task.id)),'Zapisano: '+fitted.title+(fitted.startTime?' · '+fitted.startTime+'–'+fitted.endTime:' · cały dzień'));return;}
   selected=new Date(fitted.date+'T12:00:00');monthCursor=new Date(selected.getFullYear(),selected.getMonth(),1);$('date').value=fitted.date;
   clearVoicePreview();pendingIdeaConversion=null;showView('day');renderAll();
   const message='Zapisano: '+fitted.title+(fitted.startTime?' · '+fitted.startTime+'–'+fitted.endTime:' · cały dzień');
@@ -4301,37 +4312,39 @@ async function applyVoiceUiAction(session,action,reply=''){
     openEntryDeadline(activeIdea,resolved);const question=!resolved.date?'Na jaki dzień ustalić termin?':!resolved.startTime?'Na którą godzinę ustalić termin?':null;
     if(question)showVoiceClarification(session,question);else{$('ideaClarification')?.remove();session.history.push({role:'assistant',content:'Sprawdź termin i swój wolny czas. Potwierdź przyciskiem Zapisz termin.'});renderVoiceConversation(session)}return;
   }
-  const searchRun=++plannerSearchRun;
+  const terminal=session?.channel==='joshua'?session.terminal:null;
+  const searchRun=terminal?null:++plannerSearchRun;
   if(action.type==='open_create_event'){
     return startEventCreationConversation({...action,date:action.date||plannerSearchDate(action.query)||recentEntrySearchDate(action.query)},session);
   }
   if(!['list_entries','find_entry','open_event','find_free_time'].includes(action.type))throw new Error('Nieobsługiwana akcja interfejsu');
-  pendingVoiceItem=null;$('aiPreview').classList.add('hidden');
+  if(!terminal){pendingVoiceItem=null;$('aiPreview').classList.add('hidden');}
   if(session?.channel){session.dialogueState={engine:3,mode:'search',draft:{},pendingProposal:null,lastOperation:{status:'searching'}};if(session.channel==='main'){session.currentItem=null;session.snapshot=JSON.stringify(null);}voiceDialogues[session.channel]=session;}
   if(action.type==='find_free_time'){
     const start=action.windowStart||'08:00',end=action.windowEnd||'22:00',slots=plannerFreeTimeSlots(action.date,tasks,start,end);
-    showFreeTimeResults(action.date,slots,start,end);
+    if(!terminal)showFreeTimeResults(action.date,slots,start,end);
     if(session){const clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;session.lastOperation={status:'free_time_complete',date:action.date,count:slots.length};if(session.dialogueState)session.dialogueState.lastOperation=session.lastOperation;session.history.push({role:'assistant',content:slots.length?`Znalazłem ${slots.length} wolnych przedziałów ${slots.map(([a,b])=>`${clock(a)}–${clock(b)}`).join(', ')}.`:`Nie ma wolnych przedziałów między ${start} a ${end}.`});renderVoiceConversation(session);}
+    if(terminal)terminal.display(session.history.at(-1).content);
     return;
   }
   const scope=action.scope||(action.type==='open_event'?'calendar':'all'),createdDay=action.createdOn==='today'?iso(today()):action.createdOn||null,scheduledDay=action.scheduledOn||action.date||null,query=String(action.query||'').trim();
-  if(action.type==='find_entry'&&scheduledDay)recentEntrySearch={query,date:scheduledDay,at:Date.now()};
+  if(!terminal&&action.type==='find_entry'&&scheduledDay)recentEntrySearch={query,date:scheduledDay,at:Date.now()};
   const candidates=plannerEntryRecords().filter(entry=>scope==='all'||(scope==='calendar'?entry.type==='event':entry.type==='entry'))
     .filter(entry=>!createdDay||plannerEntryCreatedOn(entry,createdDay))
     .filter(entry=>!scheduledDay||(entry.type==='event'&&entry.item.date===scheduledDay))
     ;
   let matches=candidates;
   if(query&&candidates.length){
-    showEntryResults([],`Szukam: ${query}`,'Przeszukuję treść wpisów…');
+    if(!terminal)showEntryResults([],`Szukam: ${query}`,'Przeszukuję treść wpisów…');
     const collectionVersion=JSON.stringify(plannerEntryRecords());
     const versions=candidates.map(entry=>JSON.stringify(entry.item));
     const snapshots=candidates.map((entry,i)=>({key:String(i),title:entry.title,content:entry.type==='event'?[entry.item.title,entry.item.notes].filter(Boolean).join(' '):plannerIdeaSearchText(entry.item)}));
     try{
       const batches=plannerSearchBatches(snapshots),keys=new Set();
       for(const records of batches){
-        if(searchRun!==plannerSearchRun)return;
+        if(terminal?!terminal.current():searchRun!==plannerSearchRun)return;
         const result=await plannerApiRequest('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation:'search_entries',query,records})});
-        if(searchRun!==plannerSearchRun)return;
+        if(terminal?!terminal.current():searchRun!==plannerSearchRun)return;
         if(!result.success||!Array.isArray(result.matches)||result.matches.some(key=>!records.some(r=>r.key===key)))throw Error('Nieprawidłowa odpowiedź wyszukiwarki.');
         result.matches.forEach(key=>keys.add(key));
       }
@@ -4339,11 +4352,12 @@ async function applyVoiceUiAction(session,action,reply=''){
       const current=plannerEntryRecords();
       if(JSON.stringify(current)!==collectionVersion||candidates.some((entry,i)=>!current.some(e=>e.type===entry.type&&e.item.id===entry.item.id&&JSON.stringify(e.item)===versions[i])))throw Error('Wpisy zmieniły się podczas wyszukiwania. Wyszukaj ponownie.');
       matches=candidates.filter((entry,i)=>keys.has(String(i)));
-    }catch(error){if(searchRun===plannerSearchRun)showEntryResults([],`Wyszukiwanie: ${query}`,'Nie udało się zakończyć wyszukiwania. '+error.message);return;}
+    }catch(error){if(terminal){terminal.say('Nie udało się zakończyć wyszukiwania. '+error.message);}else if(searchRun===plannerSearchRun)showEntryResults([],`Wyszukiwanie: ${query}`,'Nie udało się zakończyć wyszukiwania. '+error.message);return;}
   }
   matches.sort((a,b)=>String(plannerCreatedAt(b.type,b.item)||'').localeCompare(String(plannerCreatedAt(a.type,a.item)||'')));
   const title=query?`Wyniki wyszukiwania: ${query}`:`${scope==='calendar'?'Wydarzenia':'Wpisy'}${createdDay?' utworzone '+createdDay:''}${scheduledDay?' zaplanowane na '+scheduledDay:''}`;
   if(session){session.lastOperation={status:'search_complete',count:matches.length};if(session.dialogueState)session.dialogueState.lastOperation=session.lastOperation;}
+  if(terminal){terminal.say(matches.length?title+':\n'+matches.slice(0,30).map((record,i)=>`${i+1}. ${record.title}${record.type==='event'?' — '+plannerDisplayDate(record.item.date)+' '+(record.item.time||'cały dzień'):''}`).join('\n')+(matches.length>30?'\nPozostałe wyniki: '+(matches.length-30):''):'Nie znalazłem pasujących wpisów.');return;}
   showEntryResults(matches,title);
   if(session?.channel){session.history.push({role:'assistant',content:matches.length?`Znalazłem ${matches.length} pasujących wpisów. Wybierz wpis z wyników.`:'Nie znalazłem pasujących wpisów.'});renderVoiceConversation(session);}
 }
@@ -4476,11 +4490,12 @@ function plannerEditedCandidates(target,next,scope){
   return group.map(t=>{const d=new Date(t.date+'T12:00:00');d.setDate(d.getDate()+shift);return {...t,...next,date:iso(d)}});
 }
 let plannerSchedulePending=null;
-async function approvePlannerSchedule(proposed,excluded=[],{onCorrect,previous=[]}={}){
+async function approvePlannerSchedule(proposed,excluded=[],{onCorrect,previous=[],terminal=null}={}){
   // Editing an address does not recreate an overlap already present in the saved event.
   // Time changes and new travel paths have different signatures and still need approval.
   const unchanged=new Set(plannerScheduleWarnings(previous,excluded).map(issue=>issue.signature));
   const issues=plannerScheduleWarnings(proposed,excluded).filter(issue=>!unchanged.has(issue.signature));if(!issues.length)return true;
+  if(terminal){const snapshot=JSON.stringify(tasks),description=issues.slice(0,20).map(issue=>issue.kind==='overlap'?`Kolizja z „${issue.title}”: ${plannerDisplayDate(issue.date)}, ${issue.time}–${issue.endTime||''}.`:`Brak przerwy na dojazd: ${issue.origin} → ${issue.destination}.`).join('\n');const choice=await terminal.choose(description+(issues.length>20?'\nDalsze kolizje: '+(issues.length-20):'')+'\nZapisać mimo to?',['Tak','Nie']);return choice===0&&terminal.current()&&snapshot===JSON.stringify(tasks);}
   if(plannerSchedulePending){toast('Najpierw zakończ poprzednie potwierdzenie.');return false}
   const snapshot=JSON.stringify(tasks);const approved=await new Promise(resolve=>{
     const channel=openEventCommandTask()?'event':activeIdea&&!$('ideaModal').classList.contains('hidden')?'idea':'main';
@@ -4920,7 +4935,7 @@ function startVoiceRecording(isCorrection=false){if(memoSession){toast('Najpierw
 function cancelVoiceRecording(){cancelPlannerRecording('main')}
 $("voice").onclick=()=>startVoiceRecording(false);$("recordCancel").onclick=cancelVoiceRecording;$("correctVoice").onclick=()=>{if(pendingVoiceItem)startVoiceRecording(true)};
 function formatReminder(reminder){if(!reminder)return "";const m=Number(reminder.minutesBefore??reminder);if(!Number.isFinite(m))return "Przypomnienie";if(m===0)return "o czasie wydarzenia";if(m===60)return "1 godz. wcześniej";if(m===120)return "2 godz. wcześniej";if(m%60===0)return `${m/60} godz. wcześniej`;return `${m} min wcześniej`}
-function saveNewEntry(item){
+function saveNewEntry(item,terminal=false){
  // Only the confirmed create path may translate voice metadata into a board card.
  const {entryDestination, iconKey, approvedProposalId, taskPaper:ignored, ...fields}=item;
  const onBoard=entryDestination==='tasks' && !fields.list && !fields.listAction && !fields.items?.length;
@@ -4936,10 +4951,11 @@ function saveNewEntry(item){
      }
      entry=addIdea(fields);
    }
-   showView('ideas');
+   if(!terminal)showView('ideas');
    const stored=JSON.parse(PlannerData.storage.getItem(IDEA_KEY)||'[]');
-   if(!stored.some(x=>x.id===entry.id)||![...$('ideasList').querySelectorAll('[data-entry-id]')].some(x=>x.dataset.entryId===String(entry.id)))throw Error('Brak wpisu w dzienniku.');
- } catch(error) {$('voiceHint').textContent='Nie udało się zapisać wpisu. '+error.message;toast('Nie udało się zapisać wpisu');return null}
+   if(!stored.some(x=>x.id===entry.id)||!terminal&&![...$('ideasList').querySelectorAll('[data-entry-id]')].some(x=>x.dataset.entryId===String(entry.id)))throw Error('Brak wpisu w dzienniku.');
+ } catch(error) {if(terminal)throw error;$('voiceHint').textContent='Nie udało się zapisać wpisu. '+error.message;toast('Nie udało się zapisać wpisu');return null}
+ if(terminal)return entry;
  clearVoicePreview();$('voiceHint').textContent='';toast('Wpis zapisany');
  if(onBoard) oktiTaskBoard.open();
  return entry;
@@ -7261,17 +7277,76 @@ function typeOktiTerminalText(element,text,{greeting=false,onComplete=null}={}){
  timers.push(setTimeout(()=>onComplete?.(),elapsed+10));
  element.oktiTerminalTimers=timers;
 }
+// Joshua owns only the text presentation and conversation state. Storage,
+// Worker protocol, scheduling and location validation are shared with Okti.
+async function applyJoshuaResult(session,result){
+ const terminal=session.terminal;
+ const reset=()=>{session.dialogueState=null;session.lastOperation=null;session.currentItem=null;};
+ async function save(item,immediate=false){
+  if(item.type==='reminder'){
+   if(!isValidPlannerDate(item.date)||!isValidPlannerTime(item.time,false)||!String(item.message||'').trim())throw Error('Niepełne dane powiadomienia.');
+  }else if(!validateAiItem(item))throw Error(plannerItemQuestion(item));
+  if(!immediate){
+   const summary=item.type==='event'?[item.title,plannerDisplayDate(item.date),item.startTime?item.startTime+'–'+item.endTime:'Cały dzień',item.location,item.notes,item.reminder?formatReminder(item.reminder):'',item.recurrence?formatRecurrence(item.recurrence):''].filter(Boolean).join('\n'):item.type==='reminder'?item.message+'\n'+plannerDisplayDate(item.date)+' '+item.time:item.text||item.title;
+   if(await terminal.choose(summary+'\nZapisać?',['Tak','Nie'])!==0){if(terminal.current())terminal.say('Anulowano. Niczego nie zapisano.');reset();return;}
+  }
+  if(!terminal.current())return;
+  if(item.type==='event'){
+   await saveCreatedVoiceEvent(structuredClone(item),null,session.history,'text',terminal);
+   return;
+  }
+  const entry=saveNewEntry(item.type==='reminder'?{type:'idea',title:item.message,text:item.message,alarm:{date:item.date,time:item.time,startTime:item.time,message:item.message,deliveredAt:null}}:item,true);
+  if(!entry)throw Error('Nie udało się zapisać wpisu.');
+  reset();terminal.say('Zapisano: '+(entry.title||entry.text||'wpis')+'.');
+ }
+ if(result.item){
+  return save(result.item,result.saveEvent===true||result.saveEntry===true);
+ }
+ const action=result.uiAction;
+ if(!action){if(result.reply)terminal.say(result.reply);return;}
+ if(action.type==='open_create_event'){
+  const previous=session.dialogueState?.mode==='create'&&!action.newFlow?session.dialogueState.draft||{}:{};
+  const startTime=action.startTime||previous.startTime||'',durationMinutes=action.durationMinutes??previous.durationMinutes;
+  const date=action.date||previous.date||plannerSearchDate(action.query);
+  const endTime=action.endTime||(startTime&&durationMinutes?eventEndFromDuration(startTime,durationMinutes):previous.endTime)||'';
+  const draft={...previous,type:'event',title:action.query||previous.title||'',date,startTime,endTime,endDate:action.endDate||(date&&startTime&&endTime&&endTime<=startTime?PlannerSyncCore.nextDate(date):date),defaultDuration:action.defaultDuration===true};
+  const allDay=action.allDay??session.dialogueState?.allDay??false,question=eventCreationQuestion(draft,allDay);
+  if(question){session.dialogueState={engine:3,mode:'create',revision:session.dialogueState?.revision||0,draft,allDay,pendingField:!draft.title?'title':!date?'date':!startTime?'startTime':'endTime',lastOperation:{status:'draft_only'}};showVoiceClarification(session,question);return;}
+  if(draft.location&&!plannerGooglePlace(draft)){const selection=await choosePlannerVoiceLocation(draft,session);if(!selection.accepted){terminal.correct(draft,selection.question||'Podaj poprawną lokalizację.');return;}}
+  return save(draft,action.saveImmediately===true);
+ }
+ if(action.type==='set_entry_reminder'){
+  const prior=action.newFlow?{}:session.dialogueState?.reminderDraft||{};
+  const resolved={...prior,...Object.fromEntries(Object.entries(action).filter(([,value])=>value!=null&&value!==''))};
+  const question=!resolved.date?'Na jaki dzień ustawić powiadomienie?':!resolved.startTime?'O której godzinie mam przypomnieć?':!resolved.message?'O czym mam przypomnieć?':null;
+  if(question){session.dialogueState={...(session.dialogueState||{}),engine:3,mode:'reminder',reminderDraft:resolved,pendingField:!resolved.date?'date':!resolved.startTime?'startTime':'message'};showVoiceClarification(session,question);return;}
+  return save({type:'reminder',date:resolved.date,time:resolved.startTime,message:resolved.message});
+ }
+ if(action.type==='shopping_summary'){
+  const state=collectShoppingSummary(shoppingRecords(),action);
+  reset();terminal.say('Niekupione produkty — '+state.range.label+':\n'+(state.groups.map((group,i)=>String(i+1)+'. '+group.text).join('\n')||'Brak produktów.'));return;
+ }
+ if(action.type==='start_timer'){
+  if(!Number.isInteger(action.minutes)||action.minutes<1||action.minutes>1440){session.dialogueState={engine:3,mode:'timer',timerDraft:{},pendingField:'minutes'};showVoiceClarification(session,'Na ile minut ustawić minutnik?');return;}
+  startTimer(action.minutes,null,true);reset();terminal.say('Ustawiono minutnik na '+action.minutes+' min.');return;
+ }
+ if(['list_entries','find_entry','open_event','find_free_time'].includes(action.type))return applyVoiceUiAction(session,action,result.reply);
+ // Never fall back to Okti's visual interface. Actions that still need a
+ // dedicated text interaction are reported explicitly, without a mutation.
+ reset();terminal.say('Ta operacja nie ma jeszcze obsługi tekstowej w Joshua. Nie wprowadzono zmian.');
+}
+
 function openOktiTextComposer(){
  let modal=$('oktiTextComposer');
  if(!modal){
   modal=document.createElement('div');modal.id='oktiTextComposer';modal.className='modal-backdrop hidden';
   modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','oktiTextTitle');
-  modal.innerHTML='<section class="action-card"><form id="oktiTextForm"><header><h2 id="oktiTextTitle">Rozmowa z Okti</h2><button type="button" class="close-x" aria-label="Zamknij pisanie do Okti">×</button></header><div id="oktiTextLog" role="log" aria-label="Rozmowa z Okti" tabindex="0"><p class="okti-terminal-greeting">GREETINGS PROFESSOR FALKEN<br>:)<br><br>Dzień dobry, Robercie.<br>Czym mogę Ci pomóc?</p></div><label class="okti-text-label" for="oktiTextInput">Wpisz wiadomość do Okti</label><div class="okti-terminal-prompt is-waiting"><span class="okti-terminal-mark" aria-hidden="true">&gt;</span><div class="okti-terminal-input-shell"><textarea id="oktiTextInput" rows="1" maxlength="4000" aria-label="Wpisz wiadomość do Okti"></textarea><div class="okti-terminal-input-mirror" aria-hidden="true"><span class="okti-terminal-cursor-before"></span><span class="okti-terminal-block-cursor"></span><span class="okti-terminal-cursor-after"></span></div></div></div><p id="oktiTextStatus" role="status"></p><footer><button type="button" class="okti-text-manual">Dodaj wydarzenie ręcznie</button><button type="submit" class="primary">Wyślij</button></footer></form></section>';
+  modal.innerHTML='<section class="action-card"><form id="oktiTextForm"><header><h2 id="oktiTextTitle">Rozmowa z Joshua</h2><button type="button" class="close-x" aria-label="Zamknij pisanie do Joshua">×</button></header><div id="oktiTextLog" role="log" aria-label="Rozmowa z Joshua" tabindex="0"><p class="okti-terminal-greeting">GREETINGS PROFESSOR FALKEN<br>:)<br><br>Dzień dobry, Robercie.<br>Czym mogę Ci pomóc?</p></div><label class="okti-text-label" for="oktiTextInput">Wpisz wiadomość do Joshua</label><div class="okti-terminal-prompt is-waiting"><span class="okti-terminal-mark" aria-hidden="true">&gt;</span><div class="okti-terminal-input-shell"><textarea id="oktiTextInput" rows="1" maxlength="4000" aria-label="Wpisz wiadomość do Joshua"></textarea><div class="okti-terminal-input-mirror" aria-hidden="true"><span class="okti-terminal-cursor-before"></span><span class="okti-terminal-block-cursor"></span><span class="okti-terminal-cursor-after"></span></div></div></div><p id="oktiTextStatus" role="status"></p><footer><button type="button" class="okti-text-manual">Dodaj wydarzenie ręcznie</button><button type="submit" class="primary">Wyślij</button></footer></form></section>';
   document.body.append(modal);
   const input=$('oktiTextInput'),form=$('oktiTextForm'),status=$('oktiTextStatus'),send=form.querySelector('[type=submit]'),dismiss=form.querySelector('.close-x'),manual=form.querySelector('.okti-text-manual');
   const log=$('oktiTextLog'),messages=[],greeting=log.querySelector('.okti-terminal-greeting'),prompt=form.querySelector('.okti-terminal-prompt');
   const inputShell=form.querySelector('.okti-terminal-input-shell'),cursorBefore=form.querySelector('.okti-terminal-cursor-before'),cursorAfter=form.querySelector('.okti-terminal-cursor-after');
-  let sending=false;
+  let sending=false,waiting=null;
   function updateInputCursor(){
    const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
    cursorBefore.textContent=input.value.slice(0,start);
@@ -7282,7 +7357,7 @@ function openOktiTextComposer(){
    if(typeof content!=='string'||!content.trim())return;
    messages.push({role,content:content.trim()});
    const row=document.createElement('div'),label=document.createElement('strong'),body=document.createElement('p');
-   row.className='okti-text-message '+role;label.textContent=role==='user'?'Ty':'Okti';
+   row.className='okti-text-message '+role;label.textContent=role==='user'?'Ty':'Joshua';
    if(role==='user')body.textContent=content.trim();
    row.append(label,body);log.append(row);
    if(role==='assistant')typeOktiTerminalText(body,content.trim(),{onComplete:()=>log.scrollTop=log.scrollHeight});
@@ -7297,9 +7372,68 @@ function openOktiTextComposer(){
    }
    return tail;
   }
-  const refresh=()=>{send.disabled=sending||!input.value.trim();};
+  const refresh=()=>{send.disabled=(sending&&!waiting)||!input.value.trim();};
+  function turnInput(enabled){input.readOnly=!enabled;dismiss.disabled=manual.disabled=!enabled;refresh();}
+  function terminalWait(question,options=null){
+   if(waiting)throw Error('Poprzednie pytanie oczekuje na odpowiedź.');
+   const session=voiceDialogues.joshua;
+   const description=question+(options?'\n'+options.map((label,i)=>(i+1)+'. '+label).join('\n'):'');
+   session.history.push({role:'assistant',content:description});showMessage('assistant',description);
+   return new Promise(resolve=>{waiting={options,resolve,session};input.value='';status.textContent='';updateInputCursor();turnInput(true);input.focus({preventScroll:true});});
+  }
+  function finishWait(value){
+   const pending=waiting;if(!pending)return;waiting=null;input.value='';updateInputCursor();turnInput(false);pending.resolve(value);
+  }
+  function handleWait(value){
+   const pending=waiting;if(!pending)return false;
+   if(pending.session!==voiceDialogues.joshua){finishWait(null);return true;}
+   if(!pending.options){if(/^anuluj$/i.test(value)){finishWait(null);return true;}pending.session.history.push({role:'user',content:value});finishWait(value);return true;}
+   const normalized=plannerSearchText(value),numeric=/^\d+$/.test(value)?Number(value)-1:-1;
+   let index=numeric>=0&&numeric<pending.options.length?numeric:pending.options.findIndex(label=>plannerSearchText(label)===normalized);
+   if(index<0&&/^(?:tak|dobrze|ok|okej)(?: prosze)?$/.test(normalized))index=pending.options.findIndex(label=>/^tak\b/i.test(label));
+   if(index<0&&/^(?:nie|anuluj|pomin)(?: dziekuje)?$/.test(normalized))index=pending.options.findIndex(label=>/^nie\b/i.test(label));
+   if(index<0){showMessage('assistant','Wpisz numer lub treść jednej z odpowiedzi.');input.value='';updateInputCursor();refresh();return true;}
+   pending.session.history.push({role:'user',content:pending.options[index]});finishWait(index);return true;
+  }
+  function terminalSelection(session,text){
+   const ds=session.dialogueState||{},hours=ds.activeHourChoice,choices=ds.clarificationChoices;
+   if(hours?.choices?.length){const time=hours.choices.includes(text)?text:/^[12]$/.test(text)?hours.choices[Number(text)-1]:null;if(time)return {manualTimeChoice:{field:hours.field,time,revision:ds.revision}};}
+   if(choices?.options?.length){const num=/^\d+$/.test(text)?Number(text)-1:-1,normalized=plannerSearchText(text);const index=num>=0&&num<choices.options.length?num:choices.options.findIndex(option=>[option.label,option.answer].some(value=>plannerSearchText(value)===normalized));if(index>=0)return {clarificationChoice:{id:choices.id,index,revision:ds.revision}};}
+   return null;
+  }
+  function attachTerminal(session){
+   const current=()=>voiceDialogues.joshua===session&&!modal.classList.contains('hidden');
+   const say=content=>{session.history.push({role:'assistant',content});showMessage('assistant',content);};
+   session.terminal={
+    current,say,display:content=>showMessage('assistant',content),
+    question(question,state){const options=state?.activeHourChoice?.choices||state?.clarificationChoices?.options?.map(option=>option.label);showMessage('assistant',question+(options?.length?'\n'+options.map((label,i)=>(i+1)+'. '+label).join('\n'):''));},
+    choose:(question,options)=>terminalWait(question,options),
+    correct(item,question){if(!current())return;session.dialogueState={engine:3,mode:'create',draft:structuredClone(item),pendingField:'startTime',lastOperation:{status:'not_saved'}};showVoiceClarification(session,question);},
+    async saved(task,message){
+     session.dialogueState=null;session.lastOperation={status:'saved',eventId:task?.id};say(message+'.');
+     if(!task||plannerLocation(task)||!current())return;
+     if(await terminalWait('Dodać lokalizację?',['Tak','Nie'])!==0||!current())return;
+     while(current()){
+      const value=await terminalWait('Podaj lokalizację. Aby zakończyć, wpisz anuluj.');
+      if(value===null||!current())return;
+      const existing=tasks.find(record=>record.id===task.id),snapshot=JSON.stringify(existing);
+      if(!existing||plannerLocation(existing)){say('Wydarzenie zmieniło się. Nie zapisano lokalizacji.');return;}
+      const candidate=structuredClone(existing);candidate.location=value;
+      const unchanged=()=>current()&&JSON.stringify(tasks.find(record=>record.id===task.id))===snapshot;
+      const choice=await choosePlannerVoiceLocation(candidate,session,unchanged);
+      if(!unchanged())return;
+      if(!choice.accepted){if(choice.retry){say(choice.question||'Podaj inną lokalizację.');continue;}say('Nie zmieniono lokalizacji.');return;}
+      if(!await approvePlannerSchedule([candidate],[existing.id],{previous:[existing],terminal:session.terminal})||!unchanged()){say('Nie zmieniono lokalizacji.');return;}
+      const before=structuredClone(tasks);
+      try{PlannerData.assertWritable();clearPlannerWeatherResolution(existing);existing.location=candidate.location;applyVoicePlaceMetadata(existing,candidate);if(existing.googleEventId){existing.googleDirty=true;existing.googleSynced=false;}historyAdd(existing,'conversation','Dodano lokalizację: '+existing.location,session.history);saveTasks();renderAll();say('Lokalizacja zapisana: '+existing.location+'.');}
+      catch(error){tasks=before;renderAll();say('Nie udało się zapisać lokalizacji: '+error.message);}
+      return;
+     }
+    }
+   };
+  }
   const hide=(restoreFocus=true)=>{stopOktiTerminalText(greeting);modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
-  const close=()=>{if(!sending)hide();};
+  const close=()=>{if(waiting){hide();finishWait(null);}else if(!sending)hide();};
   const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
   modal.addEventListener('click',event=>{if(event.target===modal)close();});
@@ -7315,37 +7449,24 @@ function openOktiTextComposer(){
   });
   form.onsubmit=async event=>{
    event.preventDefault();
-   const text=input.value.trim();if(sending||!text||text.length>4000||voiceDialogues.main?.busy)return;
-   sending=true;input.readOnly=true;dismiss.disabled=manual.disabled=true;refresh();status.textContent='Okti przetwarza tekst…';
+   const text=input.value.trim();if(!text||text.length>4000)return;
+   if(waiting){showMessage('user',text);handleWait(text);return;}
+   if(sending||voiceDialogues.joshua?.busy)return;
+   sending=true;turnInput(false);status.textContent='Joshua analizuje…';
    const last=messages.at(-1);
    if(last?.role!=='user'||last.content!==text)showMessage('user',text);
-   let session,questionShown=false,inline=false;
+   let session;
    try{
-    session=beginVoiceDialogue('main',null,pendingVoiceItem||null);
-    if(!session.history.length&&!session.currentItem)session.history=conversationTail();
-    session.onComposerQuestion=(question,state)=>{
-     questionShown=true;showMessage('assistant',question);
-     // Keep the existing controls for exact choices, proposals and edit flows.
-     inline=!state?.activeHourChoice&&!state?.clarificationChoices?.options?.length&&!state?.conversationAmbiguity&&!state?.pendingProposal&&!state?.pendingField&&!state?.weatherContext&&!state?.locationContext;
-     return inline;
-    };
-    const result=await requestVoiceDialogue(session,text);
-    if(result){
-     if(result.reply)showMessage('assistant',result.reply);
-     // Native calendar and save/review controls must stay reachable.
-     hide(false);
-     const assistantBefore=new Set(session.history.filter(message=>message.role==='assistant'));
-     await applyVoiceDialogueResult(session,result);
-     for(const message of session.history){
-      if(message.role==='assistant'&&!assistantBefore.has(message)&&messages.at(-1)?.content!==message.content)showMessage('assistant',message.content);
-     }
-     if(inline)modal.classList.remove('hidden');
-   }else if(!questionShown&&!$('mainClarification')&&!window.OktiCommunication?.getState()){
-    const message='Nie udało się przetworzyć tekstu. Spróbuj ponownie.';status.textContent=message;showMessage('assistant',message);return;
-    }else if(!inline)hide(false);
+    session=beginVoiceDialogue('joshua',null,null);
+    if(!session.history.length)session.history=conversationTail();
+    attachTerminal(session);
+    const selection=terminalSelection(session,text);
+    const body=selection?.clarificationChoice?session.dialogueState.clarificationChoices.options[selection.clarificationChoice.index].answer:selection?.manualTimeChoice?.time||text;
+    const result=await requestVoiceDialogue(session,body,selection);
+    if(result)await applyVoiceDialogueResult(session,result);
     input.value='';status.textContent='';updateInputCursor();
-   }catch(error){modal.classList.remove('hidden');const message=error.message||'Nie udało się wysłać tekstu. Spróbuj ponownie.';status.textContent=message;showMessage('assistant',message);input.focus();}
-   finally{if(session)delete session.onComposerQuestion;sending=false;input.readOnly=false;dismiss.disabled=manual.disabled=false;refresh();if(!modal.classList.contains('hidden'))input.focus({preventScroll:true});}
+   }catch(error){const message=error.message||'Nie udało się wysłać tekstu. Spróbuj ponownie.';status.textContent=message;showMessage('assistant',message);}
+   finally{sending=false;turnInput(true);if(!modal.classList.contains('hidden'))input.focus({preventScroll:true});}
   };
   modal.startTerminalGreeting=()=>{
    if(messages.length){prompt.classList.remove('is-waiting');return;}

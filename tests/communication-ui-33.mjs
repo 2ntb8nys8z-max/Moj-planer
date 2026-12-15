@@ -91,14 +91,43 @@ try{
  const untouched=requestCount;await form.onsubmit(new w.Event('submit'));assert.equal(requestCount,untouched);
  input.value='Utwórz wizytę 4 stycznia o 7:00';
  model=command({query:'Wizyta',date:'2027-01-04',startTime:'07:00'});
- input.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
- while(requestCount===untouched)await new Promise(r=>w.setTimeout(r,5));
- while(input.readOnly)await new Promise(r=>w.setTimeout(r,5));
- assert.equal(lastPayload.text,'Utwórz wizytę 4 stycznia o 7:00');assert.equal(lastPayload.audio,undefined);
- assert.ok(composer.classList.contains('hidden'));assert.equal(input.value,'');
- assert.equal(hours().length,0,'A typed 24-hour time does not need the audio disambiguation');
- assert.equal(run('tasks[0].time'),'07:00');
- await options().find(b=>b.textContent==='Nie — zakończ').onclick();
+ const first=form.onsubmit(new w.Event('submit'));
+ const waitFor=async predicate=>{for(let i=0;i<200&&!predicate();i++)await new Promise(r=>w.setTimeout(r,5));assert.ok(predicate(),'Expected terminal question');};
+ const noBubbles=()=>{assert.equal(composer.classList.contains('hidden'),false);assert.equal(get('oktiDecision').hidden,true);assert.equal(get('mainClarification'),null);};
+ const reply=async value=>{input.value=value;await form.onsubmit(new w.Event('submit'));};
+ await waitFor(()=>run('tasks.length')===1&&!input.readOnly);
+ assert.equal(lastPayload.text,'Utwórz wizytę 4 stycznia o 7:00');assert.equal(lastPayload.audio,undefined);assert.ok(!lastPayload.dialogue.some(m=>m.content.includes('Zachowany projekt')),'Joshua has its own history');
+ noBubbles();assert.equal(run('tasks[0].time'),'07:00');assert.equal(run('voiceDialogues.main===testSession'),true,'Joshua does not take over the Okti session');
+ await reply('Nie');await first;assert.equal(input.value,'');noBubbles();
+ // Terminal-only structured questions and exact choices, with no visual Okti handoff.
+ run("clearVoiceDialogue('joshua')");
+ model=command({query:'Konsultacja',date:'2027-01-05'});await reply('Utwórz konsultację 5 stycznia');
+ assert.equal(run('voiceDialogues.joshua.dialogueState.pendingField'),'startTime');noBubbles();
+ model=command({query:'Konsultacja',date:'2027-01-05',startTime:'19:00'});input.value='19:00';
+ const second=form.onsubmit(new w.Event('submit'));await waitFor(()=>run('tasks.length')===2&&!input.readOnly);
+ // Continue in the same terminal with a real saved location, using a mocked geocoder.
+ run("originalInfo=getApiInfo;getApiInfo=async()=>({conversationFeatures:['google-geocoding-v1']});originalRequest=plannerApiRequest;plannerApiRequest=async(path,options)=>path==='/locations/resolve'?{places:[{label:'Dresden, Teststraße 1',city:'Dresden',countryCode:'DE',placeId:'test-place',latitude:51.05,longitude:13.74}]}:originalRequest(path,options)");
+ await reply('Tak');await waitFor(()=>!input.readOnly);
+ await reply('Dresden, Teststraße 1');await waitFor(()=>!input.readOnly);
+ await reply('Tak');await second;
+ noBubbles();assert.equal(run('tasks[1].time'),'19:00');assert.equal(run('tasks[1].location'),'Dresden, Teststraße 1');assert.equal(run('tasks[1].googlePlace.placeId'),'test-place');
+ run('getApiInfo=originalInfo;plannerApiRequest=originalRequest');
+ // Overlap requires a written decision before actual persistence.
+ run("clearVoiceDialogue('joshua')");
+ model=command({query:'Kolizja',date:'2027-01-04',startTime:'07:15',durationMinutes:30});
+ input.value='Dodaj Kolizję 4 stycznia o 07:15 na 30 minut';
+ const overlap=form.onsubmit(new w.Event('submit'));await waitFor(()=>!input.readOnly);
+ assert.equal(run('tasks.length'),2);noBubbles();
+ await reply('Nie');await overlap;assert.equal(run('tasks.length'),2);noBubbles();
+ // Written yes/no review is used for reminders, never the voice confirmation card.
+ run("clearVoiceDialogue('joshua')");
+ model=command({type:'set_entry_reminder',date:'2027-01-08',startTime:'14:15',message:'Dokumenty'});
+ input.value='Przypomnij mi o dokumentach 8 stycznia o 14:15';
+ const reminder=form.onsubmit(new w.Event('submit'));await waitFor(()=>!input.readOnly);
+ noBubbles();assert.equal(run('ideas.some(i=>i.alarm?.message==="Dokumenty")'),false);
+ await reply('Tak');await reminder;assert.equal(run('ideas.some(i=>i.alarm?.message==="Dokumenty")'),true);noBubbles();
+
+ get('oktiTextComposer').querySelector('.close-x').click();
  begin();await openComposer();input.value='Zrób listę zakupów:\nMleko\nChleb';
  run("originalRequest=plannerApiRequest;plannerApiRequest=async()=>{throw Error('Test offline')}");
  await form.onsubmit(new w.Event('submit'));
@@ -112,7 +141,7 @@ try{
  input.value='Pomożesz mi zrobić listę?';await form.onsubmit(new w.Event('submit'));
  const log=get('oktiTextLog');
  assert.equal(composer.classList.contains('hidden'),false);
- assert.match(log.textContent,/TyPomożesz.*OktiMogę pomóc/s);
+ assert.match(log.textContent,/TyPomożesz.*JoshuaMogę pomóc/s);
  assert.equal(get('oktiDecision').hidden,true,'Plain answers stay in the message window');
  model=chat('Rozumiem, chodzi o mleko i chleb.');
  input.value='Mleko i chleb.';await form.onsubmit(new w.Event('submit'));
@@ -122,5 +151,5 @@ try{
  get('oktiTextComposer').querySelector('.close-x').click();await openComposer();
  assert.match(log.textContent,/Pomożesz mi zrobić listę/,'Reopening the same page retains the visible chat');
  get('oktiTextComposer').querySelector('.close-x').click();
- console.log('Communication UI: real normalized audio → Worker → two exact hour buttons → next request → durable save; PL/EN, AM/PM including midnight/noon, minutes, arbitrary manual wheels, date and 3-option answers, hidden transcript/internal history, voice handoff, stale/closed decisions, offline retry and source freshness passed (external providers mocked).');
+ console.log('Communication UI: real normalized audio → Worker → two exact hour buttons → next request → durable save; PL/EN, AM/PM including midnight/noon, minutes, arbitrary manual wheels, date and 3-option answers, hidden transcript/internal history, voice handoff, stale/closed decisions, offline retry and source freshness passed; Joshua isolated session, text-only creation, exact time, Google location, overlap rejection, reminder confirmation and continued chat passed (external providers mocked).');
 }finally{dom.window.close();globalThis.fetch=savedFetch}
