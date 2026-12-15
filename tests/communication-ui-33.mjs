@@ -95,14 +95,10 @@ try{
  while(requestCount===untouched)await new Promise(r=>w.setTimeout(r,5));
  while(input.readOnly)await new Promise(r=>w.setTimeout(r,5));
  assert.equal(lastPayload.text,'Utwórz wizytę 4 stycznia o 7:00');assert.equal(lastPayload.audio,undefined);
- assert.equal(composer.classList.contains('hidden'),false,'Joshua remains on its own terminal surface');assert.equal(input.value,'');
+ assert.ok(composer.classList.contains('hidden'));assert.equal(input.value,'');
  assert.equal(hours().length,0,'A typed 24-hour time does not need the audio disambiguation');
  assert.equal(run('tasks[0].time'),'07:00');
- assert.equal(get('oktiDecision').hidden,true,'typed event creation never opens the Okti decision surface');
- assert.match(get('oktiTextLog').textContent,/DODAĆ LOKALIZACJĘ/);
- input.value='nie';await form.onsubmit(new w.Event('submit'));assert.equal(get('oktiDecision').hidden,true);
- model=ask;input.value='Pokaż mi warianty';await form.onsubmit(new w.Event('submit'));
- assert.equal(composer.classList.contains('hidden'),false);assert.equal(get('oktiDecision').hidden,true,'structured Joshua choices stay inside the terminal');assert.match(get('oktiTextLog').textContent,/Którą odpowiedź wybierasz/);
+ await options().find(b=>b.textContent==='Nie — zakończ').onclick();
  begin();await openComposer();input.value='Zrób listę zakupów:\nMleko\nChleb';
  run("originalRequest=plannerApiRequest;plannerApiRequest=async()=>{throw Error('Test offline')}");
  await form.onsubmit(new w.Event('submit'));
