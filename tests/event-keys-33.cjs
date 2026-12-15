@@ -33,6 +33,14 @@ w.eval(source);
 (async()=>{try{
  const before=JSON.stringify(w.tasks);
  pointer('pointerdown');assert(tile.classList.contains('okti-key-pressed'));assert(copy.classList.contains('okti-key-pressed'));
+ assert.equal(w.getComputedStyle(tile).userSelect,'none','Long press on a calendar tile must not select text');
+ assert.equal(w.getComputedStyle(copy.querySelector('.phone-event-title-text')).userSelect,'none','Overlaid event captions must not select text either');
+ assert.match(css,/#dayView #taskList \.okti-calendar-card:not\(\.done\):active\{filter:none\}/);
+ assert.match(css,/#dayView #taskList \.okti-calendar-card\.done:active\{filter:saturate\(\.55\)\}/);
+ assert.match(css,/-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent/);
+ assert.match(w.getComputedStyle(tile).boxShadow,/inset 0 1px 2px #fff,inset 0 -2px 2px #e1e1e1b8/,'Pressed glass retains the same light inner shadows');
+ const contextMenu=new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true});
+ tile.dispatchEvent(contextMenu);assert.equal(contextMenu.defaultPrevented,true,'Long press cannot show the system context menu');
  await wait(185);assert.equal(opened.length,0,'Holding never opens the event');
  trustedRelease();trustedRelease();tile.click();await wait(25);
  assert.deepEqual(pulses,[12],'A completed touch produces one pulse, even with a duplicate release/click');
