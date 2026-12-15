@@ -25,10 +25,10 @@
  .okti-route-person img{display:block;width:1568px;height:40px;max-width:none;transform:translateX(-1536px)}
  .okti-route-person.is-ready{visibility:visible}
  @media(prefers-reduced-motion:no-preference){
-  .okti-route-person.is-ready{animation:okti-person-approach .8s ease-out both}
+  .okti-route-person.is-ready{animation:okti-person-approach 800ms linear both}
   .okti-route-person.is-ready img{animation:okti-person-poses 1.6s steps(48,end) both}
  }
- @keyframes okti-person-approach{from{transform:translateX(-26px)}to{transform:none}}
+ @keyframes okti-person-approach{from{transform:translateX(var(--okti-approach-start,-26px))}to{transform:none}}
  @keyframes okti-person-poses{from{transform:translateX(0)}to{transform:translateX(-1536px)}}
  .okti-route-solid{fill:none;stroke:currentColor;stroke-width:6.6;stroke-linecap:round}
  .okti-route-particle,.okti-route-dot{fill:currentColor}
@@ -198,7 +198,9 @@
    image.onload=()=>reveal(true);image.onerror=()=>reveal(false);
    const preference=window.PlannerData?.storage.getItem('okti-route-actor');
    const actor=preference==='hiker'||preference==='dancer'?preference:['hiker','dancer'][nextActor++%2];
-   image.src=new URL('assets/transport/'+actor+'-walk-v1.webp',iconBase).href;
+   // Match the sprite's two grounded steps to its travel distance.
+   person.style.setProperty('--okti-approach-start',actor==='hiker'?'-26px':'-22px');
+   image.src=new URL('assets/transport/'+actor+'-walk-v3.webp',iconBase).href;
   }
   document.body.append(layer);refreshFocus(menu,true);
   requestAnimationFrame(()=>{if(activeMenu===menu)layer.dataset.state='open'});

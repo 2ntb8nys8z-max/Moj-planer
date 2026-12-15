@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.16.33.505-integration';
-const PREVIEW_VERSION='2026.12.16.33.505-test';
+const APP_VERSION='2026.12.16.33.506-integration';
+const PREVIEW_VERSION='2026.12.16.33.506-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -157,7 +157,7 @@ for(const file of ['sync-core.js','google-calendar.js']){
 }
 const travelRoutes=fs.readFileSync('travel-routes.js','utf8');
 for(const actor of ['hiker','dancer']){
-  const path='assets/transport/'+actor+'-walk-v1.webp';
+  const path='assets/transport/'+actor+'-walk-v3.webp';
   output('preview33/'+path,fs.readFileSync(path),false);
 }
 for(const file of ['porsche','bus','road-bike'])output('preview33/assets/transport/'+file+'-33-314.webp',fs.readFileSync('assets/transport/'+file+'-33-314.webp'),false);
