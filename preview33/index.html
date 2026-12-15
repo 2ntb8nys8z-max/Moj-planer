@@ -5093,9 +5093,407 @@ function voiceEventChangePreview(before,after,fields,transcription){
 }
 
 function googleTaskUrl(task){const text=[task?.notes||"",task?.googleData?.description||""].join(" ");const m=text.match(/https:\/\/tasks\.google\.com\/[^\s<>"\']+/i);return m?m[0]:null}
-function openEventActions(task){if(activeTask?.id!==task.id){cancelPlannerRecording("event",true);clearVoiceDialogue("event")}activeTask=task;$("actionTitle").textContent=task.title;const isGoogleOrigin=!!task.googleEventId&&task.source!=="planner"&&!googleTaskUrl(task);const hasGoogleReminder=task.googleHasReminder===true||task.googleData?.reminders?.useDefault===true||(Array.isArray(task.googleData?.reminders?.overrides)&&task.googleData.reminders.overrides.length>0);const googleOrigin=isGoogleOrigin?`<br>📅 Google Calendar${hasGoogleReminder?" · 🔔 przypomnienie Google":""}`:"";const syncConflict=task.googleConflict==='deleted'?`<br><br><strong>⚠️ Konflikt synchronizacji</strong><br>${task.googleBackupRestored?"To wydarzenie odzyskano z kopii, ale w Google jest usunięte. Wybierz, czy je przywrócić, czy usunąć z Planera.":"To wydarzenie zostało usunięte w Google, ale zmienione w Planerze."}<br><button id="restoreGoogleConflict" class="secondary" type="button">Przywróć w Google</button> <button id="removeLocalConflict" class="secondary" type="button">Usuń z Planera</button>`:task.googleConflict==='edited'?`<br><strong>⚠️ Różne zmiany w Planerze i Google.</strong><br>Rozstrzygnij je pod przyciskiem synchronizacji.`:"";$("actionMeta").innerHTML=`${escapeHtml(task.date)}${task.time?" • "+escapeHtml(task.time):""}${task.endDate&&task.endDate!==task.date?" → "+escapeHtml(task.time?task.endDate:PlannerSyncCore.nextDate(t
-... 75681 bytes omitted ...
-insertBefore(current.element,current.next?.parentNode===current.home?current.next:null);
+function openEventActions(task){if(activeTask?.id!==task.id){cancelPlannerRecording("event",true);clearVoiceDialogue("event")}activeTask=task;$("actionTitle").textContent=task.title;const isGoogleOrigin=!!task.googleEventId&&task.source!=="planner"&&!googleTaskUrl(task);const hasGoogleReminder=task.googleHasReminder===true||task.googleData?.reminders?.useDefault===true||(Array.isArray(task.googleData?.reminders?.overrides)&&task.googleData.reminders.overrides.length>0);const googleOrigin=isGoogleOrigin?`<br>📅 Google Calendar${hasGoogleReminder?" · 🔔 przypomnienie Google":""}`:"";const syncConflict=task.googleConflict==='deleted'?`<br><br><strong>⚠️ Konflikt synchronizacji</strong><br>${task.googleBackupRestored?"To wydarzenie odzyskano z kopii, ale w Google jest usunięte. Wybierz, czy je przywrócić, czy usunąć z Planera.":"To wydarzenie zostało usunięte w Google, ale zmienione w Planerze."}<br><button id="restoreGoogleConflict" class="secondary" type="button">Przywróć w Google</button> <button id="removeLocalConflict" class="secondary" type="button">Usuń z Planera</button>`:task.googleConflict==='edited'?`<br><strong>⚠️ Różne zmiany w Planerze i Google.</strong><br>Rozstrzygnij je pod przyciskiem synchronizacji.`:"";$("actionMeta").innerHTML=`${escapeHtml(task.date)}${task.time?" • "+escapeHtml(task.time):""}${task.endDate&&task.endDate!==task.date?" → "+escapeHtml(task.time?task.endDate:PlannerSyncCore.nextDate(task.endDate,-1)):""}${task.endTime?"–"+escapeHtml(task.endTime):""}${googleOrigin}${syncConflict}${task.notes?`<br>📝 ${escapeHtml(task.notes)}`:""}${googleTaskUrl(task)?`<br><br>☑️ Zadanie Google<br>Zmian w tym zadaniu nie można wprowadzać w Mój Planer. Wszelkie zmiany wykonaj bezpośrednio w Kalendarzu Google.`:""}${plannerLocation(task)?`<br>📍 ${escapeHtml(plannerLocation(task))}`:""}${task.reminder?`<br>${task.seriesReminder?"🔁🔔":"🔔"} ${escapeHtml(formatReminder(task.reminder))}`:""}${task.seriesId?`<br>🔁 ${escapeHtml(formatRecurrence(task.recurrence))}`:""}`;if(task.sourceEntryId!=null){const source=ideas.find(i=>i.id===task.sourceEntryId);const link=entryButton(source?'Otwórz wpis źródłowy: '+(source.title||source.text):'Wpis źródłowy został usunięty',()=>{closeEventActions();openIdeaActions(source)},'secondary entry-source-button');link.disabled=!source;$('actionMeta').append(document.createElement('br'),link)}$("actionDone").textContent=task.done?"↩ Przywróć":"✓ Gotowe";$("editTitle").value=task.title;$("editDate").value=task.date;$("editStart").value=task.time||"";$("editEnd").value=task.endTime||"";$("editNotes").value=task.notes||"";$("editLocation").value=plannerLocation(task);$("editLocation").disabled=false;$("editReminder").value=task.reminder?Number(task.reminder.minutesBefore??task.reminder):"";$("eventEditBox").classList.add("hidden");$("timerBox").classList.add("hidden");const navLocation=plannerLocation(task);$("navigateBtn").classList.toggle("hidden",!navLocation);$("navigateBtn").onclick=()=>{if(navLocation)window.open(plannerGoogleMapsUrl(task),"_blank","noopener,noreferrer")};const isGoogleTask=!!googleTaskUrl(task);const voiceWrap=$("eventVoice").closest(".event-voice");voiceWrap.classList.toggle("hidden",isGoogleTask);$("actionEdit").classList.toggle("hidden",isGoogleTask);$("actionDone").classList.toggle("hidden",isGoogleTask);$("actionTimer").classList.toggle("hidden",isGoogleTask);$("actionDelete").classList.toggle("hidden",isGoogleTask);$("eventVoiceHint").textContent="Powiedz, co chcesz zmienić";$("eventVoiceCountdown").textContent="";const dur=minutesBetween(task.time,task.endTime);$("eventDurationHint").textContent=dur?`Czas wydarzenia: ${dur} min`:"Wybierz czas minutnika.";$("durationPreset").classList.toggle("hidden",!dur);$("durationPreset").dataset.min=dur||"";$("eventModal").classList.remove("hidden");showPlannerWeather(task);const restoreConflict=$("restoreGoogleConflict"),removeConflict=$("removeLocalConflict");if(restoreConflict)restoreConflict.onclick=async()=>{if(activeTask&&window.restoreConflictToGoogle)await window.restoreConflictToGoogle(activeTask);if(activeTask)openEventActions(activeTask)};if(removeConflict)removeConflict.onclick=()=>{if(!activeTask)return;tasks=tasks.filter(t=>t.id!==activeTask.id);saveTasks();renderAll();toast("🗑 Usunięto z Planera");closeEventActions()}}
+function closeEventActions(){cancelPlannerGooglePicker("event");cancelEventChangePreview();plannerWeatherSequence++;plannerWeatherAbort?.abort();cancelPlannerRecording("event",true);clearVoiceDialogue("event");$("eventModal").classList.add("hidden");activeTask=null}document.addEventListener("click",e=>{if(e.target&&e.target.id==="closeEvent"){e.preventDefault();e.stopPropagation();closeEventActions()}});$("eventModal").onclick=e=>{if(e.target===$("eventModal"))closeEventActions()};$("actionDone").onclick=()=>{if(!activeTask)return;activeTask.done=!activeTask.done;saveTasks();renderAll();toast(activeTask.done?"✓ Oznaczono jako gotowe":"Przywrócono wydarzenie");closeEventActions()};$("actionEdit").onclick=()=>{$("eventEditBox").classList.toggle("hidden");$("timerBox").classList.add("hidden")};$("saveEdit").onclick=async()=>{if(!activeTask)return;const title=$("editTitle").value.trim(),d=$("editDate").value;if(!title||!d){toast("Podaj nazwę i datę");return}const original={title:activeTask.title,date:activeTask.date,time:activeTask.time||"",endTime:activeTask.endTime||"",endDate:activeTask.endDate||"",notes:activeTask.notes||"",location:activeTask.location||"",reminder:activeTask.reminder??null};const r=$("editReminder").value,next={title,date:d,time:$("editStart").value||"",endTime:$("editEnd").value||"",endDate:!$("editStart").value?PlannerSyncCore.nextDate(d):$("editEnd").value<=$("editStart").value?PlannerSyncCore.nextDate(d,1):d,notes:$("editNotes").value.trim(),location:$("editLocation").value.trim(),reminder:r===""?null:{minutesBefore:Math.max(0,Number(r))}};const locationTarget=activeTask,locationQuery=next.location;const locationCurrent=()=>activeTask===locationTarget&&$("editLocation").value.trim()===locationQuery;if(next.location!==plannerLocation(locationTarget)&&(!await choosePlannerGoogleLocation(next,locationCurrent,"event")||!locationCurrent()))return;let scope="1";if(activeTask.seriesId){scope=chooseSeriesScope(activeTask,"edit");if(!scope)return}const question=plannerItemQuestion({...next,type:'event',startTime:next.time});if(question){toast(question);return}const candidates=plannerEditedCandidates(activeTask,{...next,startTime:next.time},scope);const target=activeTask;if(!await approvePlannerSchedule(candidates,candidates.map(t=>t.id),{previous:candidates.map(candidate=>tasks.find(task=>task.id===candidate.id)).filter(Boolean)}))return;if(activeTask!==target||!tasks.includes(target))return;const apply=t=>{const locationChanged=plannerLocation(t)!==next.location;t.title=next.title;t.time=next.time;t.endTime=next.endTime;t.endDate=!next.time?PlannerSyncCore.nextDate(t.date):next.endDate>next.date?PlannerSyncCore.nextDate(t.date,1):t.date;t.notes=next.notes;t.location=next.location;t.reminder=next.reminder;if(locationChanged){clearPlannerWeatherResolution(t);applyVoicePlaceMetadata(t,next)}if(t.googleEventId){t.googleDirty=true;t.googleSynced=false}};if(scope==="1"){activeTask.date=next.date;apply(activeTask)}else{const sid=activeTask.seriesId,boundary=original.date,series=tasks.filter(t=>t.seriesId===sid&&(scope==="3"||seriesOccurrenceOrder(t)>=seriesOccurrenceOrder(target)));const dayShift=Math.round((new Date(next.date+"T12:00:00")-new Date(original.date+"T12:00:00"))/86400000);series.forEach(t=>{if(dayShift){const td=new Date(t.date+"T12:00:00");td.setDate(td.getDate()+dayShift);t.date=iso(td)}apply(t)})}saveTasks();selected=new Date(next.date+"T12:00:00");monthCursor=new Date(selected.getFullYear(),selected.getMonth(),1);$("date").value=next.date;renderAll();if(scope==="1"&&window.syncEditedTaskToGoogle)await window.syncEditedTaskToGoogle(activeTask);toast(scope==="1"?"✓ Zmieniono tylko to wydarzenie":scope==="2"?"✓ Zmieniono to i wszystkie następne • oczekuje na synchronizację":"✓ Zmieniono całą serię • oczekuje na synchronizację");openEventActions(activeTask)};$("actionDelete").onclick=async()=>{if(!activeTask)return;if(!activeTask.seriesId){if(!confirm("Czy na pewno chcesz usunąć to wydarzenie?"))return;const deleting=activeTask;if(deleting.googleEventId&&window.queueGoogleDelete){window.queueGoogleDelete(deleting);tasks=tasks.filter(t=>t.id!==deleting.id);saveTasks();renderAll();toast("🗑 Usunięte z Planera • oczekuje na synchronizację");closeEventActions();return}if(deleting.googleEventId&&window.deleteTaskFromGoogle){const removed=await window.deleteTaskFromGoogle(deleting);if(!removed)return}tasks=tasks.filter(t=>t.id!==deleting.id);saveTasks();renderAll();toast("🗑 Wydarzenie usunięte");closeEventActions();return}const choice=chooseSeriesScope(activeTask,"delete");if(choice==="1"){if(activeTask.googleEventId&&window.queueGoogleDelete)window.queueGoogleDelete(activeTask);tasks=tasks.filter(t=>t.id!==activeTask.id);toast("🗑 Usunięto tylko to wydarzenie")}else if(choice==="2"){if(!confirm("Usunąć to wydarzenie i wszystkie następne z tej serii?"))return;window.deletePlannerSeriesRange(activeTask,"following");toast("🗑 Usunięto to i wszystkie następne")}else if(choice==="3"){if(!confirm("Usunąć całą serię wydarzeń?"))return;window.deletePlannerSeriesRange(activeTask,"all");toast("🗑 Usunięto całą serię")}else{return}saveTasks();renderAll();closeEventActions()};$("actionTimer").onclick=()=>{$("timerBox").classList.toggle("hidden");$("eventEditBox").classList.add("hidden")};
+
+$("closeIdea").onclick=dismissIdeaActions;$("ideaModal").onclick=e=>{if(e.target===$("ideaModal"))dismissIdeaActions()};$("ideaDone").onclick=()=>{if(entryRecording){toast("Najpierw zapisz lub anuluj nagranie.");return}if(!activeIdea)return;if(isTaskPaper(activeIdea)){try{oktiTaskBoard.complete(JSON.stringify(activeIdea.id),!activeIdea.done);closeIdeaActions()}catch(error){toast(error.message)}return}activeIdea.done=!activeIdea.done;if(!activeIdea.done&&activeIdea.status==="calendar")activeIdea.status="todo";else if(activeIdea.done&&activeIdea.status!=="calendar")activeIdea.status="done";saveIdeas();renderAll();closeIdeaActions()};$("ideaTimer").onclick=()=>{if(!activeIdea)return;const v=prompt("Ustaw minutnik (minuty):","30");if(v!==null)startTimer(parseInt(v,10),activeIdea)};$("ideaDelete").onclick=()=>{if(entryRecording){toast("Najpierw zapisz lub anuluj nagranie.");return}if(!activeIdea||!confirm("Czy na pewno chcesz usunąć ten pomysł?"))return;ideas=ideas.filter(i=>i.id!==activeIdea.id);saveIdeas();entryAttachments(activeIdea).forEach(a=>deleteVoiceMemo(a.id));renderAll();closeIdeaActions();toast("🗑 Wpis usunięty")};
+$("closeEvent").onclick=e=>{e.preventDefault();e.stopPropagation();closeEventActions()};
+$("actionTimer").insertAdjacentHTML('afterend','<button id="eventHistory" class="secondary history-button" type="button">📄 Historia</button>');
+$("closeHistory").onclick=()=>$("historyModal").classList.add("hidden");$("historyModal").onclick=e=>{if(e.target===$("historyModal"))$("historyModal").classList.add("hidden")};
+$("ideaHistory").onclick=()=>{if(activeIdea)showEntryHistory(activeIdea)};$("eventHistory").onclick=()=>{if(activeTask)showEntryHistory(activeTask)};
+
+// Event people are deliberately local until the user explicitly chooses an invitation provider.
+// Reuse people already attached to events as the lightweight Okti address book.
+let eventPeopleTaskId=null,eventPeopleCandidates=[],eventPeopleSelected=new Set();
+function eventPersonKey(person){const email=String(person?.email||'').trim().toLowerCase();return email?'email:'+email:'name:'+String(person?.name||person?.displayName||'').trim().toLocaleLowerCase('pl')}
+function normalizeEventPerson(person={}){const email=String(person.email||'').trim().toLowerCase(),name=String(person.name||person.displayName||email.split('@')[0]||'Osoba').trim();return {id:String(person.id||eventPersonKey({name,email})||crypto.randomUUID()),name:name.slice(0,120),email:email.slice(0,254),status:person.status||person.responseStatus||'local'} }
+function eventPeopleForTask(task){const all=[...(Array.isArray(task?.people)?task.people:[]),...(Array.isArray(task?.googleData?.attendees)?task.googleData.attendees.filter(person=>!person.self):[])],seen=new Set();return all.map(normalizeEventPerson).filter(person=>{const key=eventPersonKey(person);if(!key||seen.has(key))return false;seen.add(key);return true})}
+function eventPersonInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'?'}
+function eventPersonStatus(person){return {accepted:'Przyjęła/przyjął',declined:'Odrzucone',tentative:'Może',needsAction:'Brak odpowiedzi',ready:'Gotowa do zaproszenia',local:'Tylko w Okti'}[person.status]||'Tylko w Okti'}
+function renderEventPeople(task){const card=$("eventPeopleCard"),list=$("eventPeopleList"),people=eventPeopleForTask(task);card.classList.toggle('hidden',!people.length);list.replaceChildren();for(const person of people){const row=document.createElement('div');row.className='event-person-chip';const avatar=document.createElement('span');avatar.className='event-person-avatar';avatar.textContent=eventPersonInitials(person.name);const copy=document.createElement('span');copy.className='event-person-copy';const name=document.createElement('strong');name.textContent=person.name;const status=document.createElement('small');status.textContent=eventPersonStatus(person);copy.append(name,status);row.append(avatar,copy);list.append(row)}}
+function collectEventPeople(){const map=new Map();for(const task of tasks)for(const person of eventPeopleForTask(task)){const key=eventPersonKey(person);if(key&&!map.has(key))map.set(key,person)}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'))}
+function updateEventPeopleCount(){const count=eventPeopleSelected.size;$("eventPeopleSelectedCount").textContent=count+(count===1?' wybrana osoba':' wybrane osoby');$("reviewEventPeople").disabled=count===0}
+function renderEventPeopleChoices(){const query=$("eventPeopleSearch").value.trim().toLocaleLowerCase('pl'),box=$("eventPeopleChoices");box.replaceChildren();const visible=eventPeopleCandidates.filter(person=>!query||`${person.name} ${person.email}`.toLocaleLowerCase('pl').includes(query));if(!visible.length){const empty=document.createElement('p');empty.className='people-empty';empty.textContent=query?'Nie znaleziono takiej osoby. Dodaj ją powyżej.':'Nie masz jeszcze zapisanych osób. Dodaj pierwszy kontakt powyżej.';box.append(empty)}for(const person of visible){const key=eventPersonKey(person),label=document.createElement('label');label.className='people-row';const input=document.createElement('input');input.type='checkbox';input.checked=eventPeopleSelected.has(key);input.onchange=()=>{if(input.checked)eventPeopleSelected.add(key);else eventPeopleSelected.delete(key);label.classList.toggle('selected',input.checked);updateEventPeopleCount()};const avatar=document.createElement('span');avatar.className='people-avatar';avatar.textContent=eventPersonInitials(person.name);const details=document.createElement('span');details.className='people-details';const name=document.createElement('strong');name.textContent=person.name;const email=document.createElement('small');email.textContent=person.email||'Bez adresu e-mail · tylko w Okti';details.append(name,email);const tick=document.createElement('span');tick.className='people-tick';tick.textContent='✓';label.classList.toggle('selected',input.checked);label.append(input,avatar,details,tick);box.append(label)}updateEventPeopleCount()}
+function closeEventPeoplePicker(){const modal=$("eventPeopleModal");if(modal.classList.contains('hidden'))return;modal.classList.add('hidden');$("eventModal").inert=false;eventPeopleTaskId=null;document.querySelector('.octi-dock[data-channel="event"] .extra.people')?.focus()}
+function openEventPeoplePicker(){if(!activeTask)return;eventPeopleTaskId=activeTask.id;const existing=eventPeopleForTask(activeTask);eventPeopleCandidates=collectEventPeople();for(const person of existing)if(!eventPeopleCandidates.some(item=>eventPersonKey(item)===eventPersonKey(person)))eventPeopleCandidates.push(person);eventPeopleSelected=new Set(existing.map(eventPersonKey));$("eventPeopleEventName").textContent=activeTask.title;$("eventPeopleSearch").value='';$("eventPersonName").value='';$("eventPersonEmail").value='';$("eventPersonError").textContent='';$("eventPeopleInviteStatus").textContent='';$("eventPeopleChoose").classList.remove('hidden');$("eventPeopleReview").classList.add('hidden');renderEventPeopleChoices();$("eventModal").inert=true;$("eventPeopleModal").classList.remove('hidden');requestAnimationFrame(()=>$("eventPeopleSearch").focus())}
+function reviewEventPeople(){if(!eventPeopleSelected.size)return;const box=$("eventPeopleReviewList");box.replaceChildren();for(const person of eventPeopleCandidates.filter(item=>eventPeopleSelected.has(eventPersonKey(item)))){const chip=document.createElement('span');chip.className='people-review-chip';chip.innerHTML=`<span>${escapeHtml(eventPersonInitials(person.name))}</span><strong>${escapeHtml(person.name)}</strong>${person.email?`<small>${escapeHtml(person.email)}</small>`:'<small>bez e-maila</small>'}`;box.append(chip)}$("eventPeopleChoose").classList.add('hidden');$("eventPeopleReview").classList.remove('hidden')}
+function saveEventPeopleSelection(mode='local'){const task=tasks.find(item=>item.id===eventPeopleTaskId);if(!task){closeEventPeoplePicker();return}task.people=eventPeopleCandidates.filter(person=>eventPeopleSelected.has(eventPersonKey(person))).map(person=>({...normalizeEventPerson(person),status:mode==='invite'&&person.email?'ready':'local'}));historyAdd(task,'manual',task.people.length?`Dodano osoby: ${task.people.map(person=>person.name).join(', ')}`:'Usunięto osoby z wydarzenia');saveTasks();renderEventPeople(task);closeEventPeoplePicker();toast(mode==='invite'?'Osoby zapisane jako gotowe do zaproszenia. Nikt nie otrzymał jeszcze wiadomości.':'Osoby dodane do wydarzenia')}
+$("actionPeople")?.remove();$("editEventPeople").onclick=openEventPeoplePicker;$("closeEventPeople").onclick=closeEventPeoplePicker;$("cancelEventPeople").onclick=closeEventPeoplePicker;$("eventPeopleModal").onclick=event=>{if(event.target===$("eventPeopleModal"))closeEventPeoplePicker()};$("eventPeopleSearch").oninput=renderEventPeopleChoices;
+$("addEventPerson").onclick=()=>{const name=$("eventPersonName").value.trim(),email=$("eventPersonEmail").value.trim().toLowerCase(),error=$("eventPersonError");error.textContent='';if(!name){error.textContent='Wpisz imię lub nazwę osoby.';$("eventPersonName").focus();return}if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Sprawdź adres e-mail.';$("eventPersonEmail").focus();return}const person=normalizeEventPerson({name,email}),key=eventPersonKey(person),found=eventPeopleCandidates.find(item=>eventPersonKey(item)===key);if(found){eventPeopleSelected.add(key)}else{eventPeopleCandidates.unshift(person);eventPeopleSelected.add(key)}$("eventPersonName").value='';$("eventPersonEmail").value='';$("eventPeopleSearch").value='';renderEventPeopleChoices()};
+$("reviewEventPeople").onclick=reviewEventPeople;$("backEventPeople").onclick=()=>{$("eventPeopleReview").classList.add('hidden');$("eventPeopleChoose").classList.remove('hidden');$("eventPeopleSearch").focus()};$("saveEventPeople").onclick=()=>saveEventPeopleSelection('local');$("prepareEventInvites").onclick=()=>saveEventPeopleSelection('invite');
+const openEventActionsPeopleBase=openEventActions;openEventActions=function(task){openEventActionsPeopleBase(task);renderEventPeople(task)};
+const closeEventActionsPeopleBase=closeEventActions;closeEventActions=function(){closeEventPeoplePicker();closeEventActionsPeopleBase()};
+function startIdeaVoice(){if(entryRecording||memoSession){toast('Najpierw zapisz lub anuluj nagranie.');return}return startPlannerRecording('idea',()=>activeIdea?beginVoiceDialogue('idea',activeIdea.id,voiceDialogueCurrent('idea',activeIdea.id)):null)}
+$("ideaVoice").onclick=startIdeaVoice;$("ideaRecordCancel").onclick=()=>cancelPlannerRecording('idea');
+function startEventVoice(){return startPlannerRecording('event',()=>activeTask&&tasks.some(t=>t.id===activeTask.id)?beginVoiceDialogue('event',activeTask.id,voiceDialogueCurrent('event',activeTask.id)):null)}
+$("eventVoice").onclick=startEventVoice;$("eventRecordCancel").onclick=()=>cancelPlannerRecording('event');
+function closeEventRecurrencePreview(){pendingEventRecurrence=null;$("eventRecurrencePreview").classList.add("hidden")}
+$("closeEventRecurrencePreview").onclick=closeEventRecurrencePreview;
+$("cancelEventRecurrence").onclick=()=>{const target=pendingEventRecurrence?tasks.find(t=>t.id===pendingEventRecurrence.voiceTaskId):null;closeEventRecurrencePreview();if(target)openEventActions(target);$("eventVoiceHint").textContent="Anulowano zmianę"};
+$("eventRecurrencePreview").onclick=e=>{if(e.target===$("eventRecurrencePreview"))closeEventRecurrencePreview()};
+$("confirmEventRecurrence").onclick=async()=>{if(!pendingEventRecurrence)return;const p=pendingEventRecurrence,target=tasks.find(t=>t.id===p.voiceTaskId);if(!target){closeEventRecurrencePreview();toast("Wydarzenie już nie istnieje");return}if(!await approvePlannerSchedule(plannerSeriesCandidates(p.base),[target.id]))return;if(pendingEventRecurrence!==p||!tasks.includes(target))return;if(target.googleEventId){if(window.queueGoogleRecurrenceConversionDelete)window.queueGoogleRecurrenceConversionDelete(target);else if(window.queueGoogleDelete)window.queueGoogleDelete(target)}tasks=tasks.filter(t=>t.id!==p.originalId);const made=addRecurringTasks(p.base);const sid=tasks.length?tasks[tasks.length-1].seriesId:null;if(sid)tasks.filter(t=>t.seriesId===sid).forEach(t=>{t.googleSynced=false;t.googleDirty=false});saveTasks();renderAll();closeEventRecurrencePreview();toast(`🔁 Zmieniono na serię: ${made} wydarzeń • oczekuje na synchronizację`);closeEventActions()};
+$("correctEventRecurrence").onclick=()=>{if(!pendingEventRecurrence)return;const p=pendingEventRecurrence,target=tasks.find(t=>t.id===p.voiceTaskId);if(!target){closeEventRecurrencePreview();return}closeEventRecurrencePreview();activeTask=target;startEventVoice()};
+let timer=300,interval=null,timerIdea=null,timerDeadline=null;function displayTimer(){$("clock").textContent=`${String(Math.floor(timer/60)).padStart(2,"0")}:${String(timer%60).padStart(2,"0")}`;updateEntryTimerUI()}function startTimer(minutes,idea=null,keepEntryOpen=false){if(!Number.isFinite(minutes)||minutes<1||minutes>1440){toast("Nieprawidłowy czas minutnika");return}if(isTaskPaper(idea)){oktiTaskBoard.savePaper(JSON.stringify(idea.id),'clock',{minutes,deadline:Date.now()+minutes*60000,left:null});oktiTaskBoard.open(idea);return}if(interval)clearInterval(interval);timerIdea=idea;timer=minutes*60;timerDeadline=Date.now()+timer*1000;displayTimer();$("timerBtn").textContent="Ⅱ";interval=setInterval(()=>{timer=Math.max(0,Math.ceil((timerDeadline-Date.now())/1000));displayTimer();if(timer<=0){clearInterval(interval);interval=null;$("timerBtn").textContent="▶";toast("⏰ Minutnik zakończony");if(timerIdea){timerIdea.done=true;saveIdeas();renderAll();$("celebrate").classList.remove("hidden");timerIdea=null}timer=300;displayTimer()}},1000);toast(`⏱ Minutnik: ${minutes} min`);if(!keepEntryOpen){closeEventActions();document.getElementById("toolsArea").scrollIntoView({behavior:"smooth"})}}document.querySelectorAll(".timer-presets button[data-min]").forEach(btn=>btn.onclick=()=>startTimer(parseInt(btn.dataset.min,10)));$("customTimer").onclick=()=>{const v=prompt("Ustaw minutnik (minuty):","5");if(v!==null)startTimer(parseInt(v,10))};$("timerBtn").onclick=()=>{if(interval){clearInterval(interval);interval=null;$("timerBtn").textContent="▶";return}const v=prompt("Ustaw minutnik (minuty):","5");if(v!==null)startTimer(parseInt(v,10))};
+$("closeCelebrate").onclick=()=>$("celebrate").classList.add("hidden");try{const legacy=PlannerData.snapshot();if(!PlannerData.isLocked()&&legacy.note.trim()){const entry={id:crypto.randomUUID(),type:'idea',title:'Wolne myśli',text:legacy.note,done:false,status:'todo',history:[]};PlannerData.commit({...legacy,ideas:[entry,...legacy.ideas],note:''});ideas=JSON.parse(PlannerData.storage.getItem(IDEA_KEY));}}catch(error){console.error('Nie udało się przenieść starszej notatki do wpisów.');}$("note").value='';$("saveNote").onclick=()=>{const text=$("note").value.trim();if(!text)return;if(saveNewEntry({type:'idea',text}))$("note").value='';};$("date").value=iso(selected);initializeEntryView();initializeShoppingSummary();displayTimer();renderAll();PlannerData.init();checkDueEntryReminders();
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="sync-core.js?v=ba4dfa18938e7bba"></script>
+<script src="google-calendar.js?v=385d2e43eebc2c60"></script>
+<style id="phone-skin">
+body.phone-layout{background:#eeebf5;color:#292536}.phone-layout .app{max-width:480px;padding:16px 12px max(18px,env(safe-area-inset-bottom));background:#fcfbff;min-height:100svh}.phone-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.phone-header h1{font-size:22px!important}.phone-settings-button{border:0;background:transparent;color:#6554bc;min-width:44px;min-height:44px;font-size:25px}.phone-layout .subtitle{display:none}.phone-layout .app>.tabs{margin:10px 0;background:#f0ecfa}.phone-layout .tabs button{color:#615774;min-height:44px}.phone-layout .tabs button.active{background:#6954b8;color:#fff}.notebook-tabs{display:flex;gap:3px;border-bottom:1px solid #dcd4ee;margin-bottom:12px}.notebook-tabs button{flex:1;min-height:44px;border:1px solid #dcd4ee;border-bottom:0;border-radius:18px 18px 0 0;background:#eae4f7;color:#817496;font-weight:650}.notebook-tabs button.active{background:#fcfbff;color:#6954b8;box-shadow:0 -3px 8px #63549b0b;transform:translateY(1px)}.phone-layout .card{padding:12px;border-color:#e4ddef;background:#fcfbff}.phone-layout #dayView{border:0;padding:0}.phone-layout .daybar h2{font-size:17px;margin:0;flex:1;text-align:center}.phone-layout .navbutton{min-width:44px;min-height:44px;color:#6654bc;border-color:#ded5ef;padding:6px}.phone-layout #todayBtn{font-size:13px;min-height:36px}.phone-week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;border:1px solid #e4ddef;border-radius:14px;padding:5px;margin:8px 0 12px}.phone-week-strip button{border:0;background:transparent;border-radius:10px;color:#625876;min-height:48px;padding:4px 1px;font-size:14px}.phone-week-strip small{display:block;font-size:10px;margin-bottom:4px}.phone-week-strip button.active{background:#6954b8;color:white}.phone-plan-heading{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.phone-plan-heading h3{font-size:18px;margin:0}.phone-plan-heading button{width:44px;height:44px;border:1px solid #9884d0;border-radius:50%;color:#6954b8;background:white;font-size:26px}.phone-timeline-scroll{max-height:52svh;min-height:240px;overflow:auto;overscroll-behavior:contain;padding-right:1px}.phone-timeline{position:relative;margin-top:14px;margin-bottom:24px}.phone-hour{position:absolute;left:0;right:0;pointer-events:none;border-top:1px dashed #e5dfef;height:1px;margin-left:42px}.phone-hour span{position:absolute;right:calc(100% + 6px);top:-8px;font-size:10px;color:#716580;white-space:nowrap}.phone-event{position:absolute;border:1px solid #d2c5ed;border-left:5px solid #8b67e9;border-radius:10px;background:#eee8fa;color:#30283e;box-shadow:0 2px 5px #4f38630c;text-align:left;padding:7px;font-size:13px;font-weight:650;overflow:hidden;overflow-wrap:anywhere;min-width:0}.phone-event.layered{background:#e8eafa;border-left-color:#646bde;box-shadow:-3px 2px 8px #4f38631c}.phone-event.done{opacity:.65;text-decoration:line-through}.phone-reminder-line{position:absolute;left:42px;right:22px;border-top:1px dotted #9273cc;pointer-events:none;z-index:0}.phone-reminder-line:before{content:'';position:absolute;left:-3px;top:-4px;width:6px;height:6px;border-radius:50%;background:#fcfbff;border:1px solid #7953c2}.phone-reminder-label{position:absolute;right:calc(100% + 6px);top:-7px;font-size:9px;color:#7953c2;background:#fcfbff}.phone-bell{position:absolute;right:0;width:44px;height:44px;padding:10px;border:0;background:#fcfbff;color:#7045ca;z-index:20}.phone-bell svg{width:24px;height:24px}.phone-bell-count{position:absolute;right:1px;top:1px;background:#6954b8;color:#fff;border-radius:8px;font-size:9px;padding:1px 3px}.phone-deadlines{margin:8px 0}.phone-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.phone-actions button{font-size:12px;min-height:44px;padding:8px 4px;border-color:#a48ed7;color:#6654b8;font-weight:500}.phone-layout .voice-area{padding:0;border:0;margin:10px 0;text-align:left}.phone-layout .voice-controls{position:relative;display:flex;gap:6px}.phone-layout #voice{border-radius:14px;width:100%;height:76px;box-shadow:none;background:#6954b8;color:white;text-align:left;padding:12px 12px 12px 62px;font-size:22px}.phone-layout #voice:not(.recording):before{content:'♩';position:absolute;left:12px;top:15px;width:40px;height:46px;display:grid;place-items:center;background:#ffffff20;border-radius:10px;font-size:26px}.phone-command-copy{pointer-events:none;position:absolute;left:65px;right:12px;top:17px;color:white}.phone-command-copy small{display:block;font-size:9px;letter-spacing:.06em;margin-bottom:5px;opacity:.8}.phone-command-copy strong{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phone-layout .voice-controls:has(.recording) .phone-command-copy{display:none}.phone-layout #voiceHint{font-size:12px;margin:6px 2px;min-height:0}.phone-layout .voice-conversation{font-size:13px}.phone-layout .preview{padding:12px}.phone-layout .preview-actions button{min-width:90px;font-size:12px}.phone-settings{border:1px solid #e3d9ef;background:#f6f2fc;border-radius:14px;margin:12px 0;padding:12px}.phone-settings .card{margin-top:10px}.phone-settings>summary{font-size:14px;font-weight:650;color:#6954b8;min-height:32px;cursor:pointer}.phone-settings #appVersion,.phone-settings #workerVersion{overflow-wrap:anywhere}.phone-layout .week-grid{grid-template-columns:1fr}.phone-layout .month-day{min-width:0;padding:4px}.phone-layout #toolsArea .card{margin-top:12px}.phone-layout button:focus-visible{outline:3px solid #b49de5;outline-offset:2px}.phone-reminder-pop{position:fixed;z-index:1001;inset:auto 10px max(16px,env(safe-area-inset-bottom));max-width:460px;margin:auto;background:#fcfbff;border:1px solid #d4c6ea;border-radius:18px;box-shadow:0 12px 70px #29213a55;padding:16px;animation:entry-open .2s ease-out;max-height:65svh;overflow:auto}.phone-reminder-pop h3{margin:0 44px 12px 0;font-size:18px}.phone-reminder-pop .close-x{min-width:44px;min-height:44px;margin-top:-8px}.phone-reminder-pop button.secondary{display:block;width:100%;text-align:left;margin:8px 0;font-size:14px}.phone-reminder-pop time{display:block;font-size:12px;color:#81728e;margin-bottom:5px}
+.phone-layout #voice:not(.recording){color:transparent}.phone-layout #voice:not(.recording):before{display:none}.phone-command-icon{position:absolute;pointer-events:none;left:10px;top:14px;width:42px;height:48px;background:#ffffff20;border-radius:10px;display:grid;place-items:center;color:white}.phone-command-icon svg{width:25px;height:25px}.voice-controls:has(.recording) .phone-command-icon{display:none}
+/* Fixed phone viewport on tablets/desktops; native available viewport on phones. */
+body.phone-layout{height:100dvh;overflow:hidden;padding:12px;display:flex;align-items:center;justify-content:center}
+.phone-layout .app{width:393px;max-width:393px;height:min(852px,calc(100dvh - 24px));min-height:0;margin:0;padding:10px 12px 12px;border:1px solid #d9d0e8;border-radius:24px;box-shadow:0 8px 32px #43345415;display:flex;flex-direction:column;overflow:hidden}
+.phone-layout .app>*{flex-shrink:0}.phone-header{margin-bottom:6px}.notebook-tabs{margin-bottom:6px}.phone-layout .app>.tabs{margin:6px 0 8px}.phone-layout #dayView,.phone-layout #weekView,.phone-layout #monthView,.phone-layout #ideasView{flex:1;min-height:0;margin-bottom:0;overflow:auto;overscroll-behavior:contain}.phone-layout #dayView{display:flex;flex-direction:column;overflow:hidden}.phone-layout #taskList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-top:3px}.phone-layout .phone-timeline-scroll{max-height:none;min-height:0;overflow:visible}.phone-layout #dayView .daybar+div:not(.phone-week-strip){margin:3px!important}.phone-layout #todayBtn{min-height:44px;margin-right:8px}.phone-plan-heading h3{flex:1}.phone-week-strip{margin:6px 0}.phone-plan-heading{margin:5px 0}.phone-layout .voice-area{flex-shrink:0;max-height:42%;min-height:88px;overflow:auto;margin:7px 0 0}.phone-actions{margin-top:7px}.phone-layout #manualCard{max-height:45%;overflow:auto;margin:5px 0;flex-shrink:1}.phone-layout #voiceHint{margin:4px 2px;font-size:11px;line-height:1.3}.phone-layout #voiceCountdown:empty{display:none}.phone-layout #voice{height:70px}.phone-layout .app>.row:empty{display:none}
+.route-actor-options{margin:14px 0 0;padding:0;border:0}.route-actor-options legend{font-weight:650}.route-actor-options label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:18px;color:inherit;font-size:16px}.route-actor-options input{width:auto;margin:0}
+#phoneSettingsModal{align-items:center;padding:12px;background:#29213a66}.phone-settings-sheet{width:min(393px,100%);max-height:min(852px,calc(100dvh - 24px));border:1px solid var(--okti-control-edge);background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}.phone-settings-sheet .card{border-color:#b6c1c6;background:#fff;box-shadow:0 1px 2px #253c491c,0 4px 10px -6px #253c4940}
+.phone-settings-sheet>header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e5ddef}.phone-settings-sheet h2{font-size:18px;margin:0}.phone-settings-sheet>header button{min-width:44px;min-height:44px;border:0;background:transparent;font-size:28px;color:#625080}.phone-settings-sheet .phone-settings{min-height:0;overflow:auto;margin:0;padding:14px;border:0;border-radius:0;background:var(--okti-cream)}.phone-settings>summary{display:none}.phone-settings .row{gap:6px}.phone-settings .row>button{font-size:12px;padding:10px;min-height:44px}.phone-settings .card h2{font-size:18px}.phone-settings .card p{font-size:13px;line-height:1.5}
+@media(max-width:600px){body.phone-layout{padding:0;display:block}.phone-layout .app{width:100%;max-width:none;height:100dvh;border:0;border-radius:0;box-shadow:none;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}#phoneSettingsModal{padding:0;align-items:stretch}.phone-settings-sheet{width:100%;max-height:100dvh;border-radius:0;border:0}.phone-settings-sheet>header{padding-top:max(10px,env(safe-area-inset-top))}.phone-settings-sheet .phone-settings{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
+/* Compact chrome; 44px touch targets remain independent of smaller visual icons. */
+.phone-layout .app{--phone-top-inset:59px;--phone-bottom-inset:34px;position:relative;padding-top:calc(var(--phone-top-inset) + 4px);padding-bottom:var(--phone-bottom-inset)}
+.phone-system-bar{position:absolute;top:12px;left:20px;right:20px;height:26px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:650;color:#302a3e}.phone-system-bar:before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:-3px;width:88px;height:25px;background:#292536;border-radius:16px}.phone-system-bar svg{width:54px;height:16px}.phone-layout .app:after{content:'';position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:#292536;pointer-events:none}
+.phone-layout .phone-header{gap:5px;min-height:44px;margin-bottom:2px}.phone-layout .phone-header h1{font-size:13px!important;width:49px;line-height:1.15;flex:none}.phone-layout .phone-header .notebook-tabs{flex:1;min-width:0;margin:0;gap:4px;border:0;align-self:center}.phone-layout .notebook-tabs button{height:44px;min-height:44px;font-size:12px;padding:5px 3px;border-radius:12px 12px 0 0}.phone-layout .phone-settings-button{width:44px;height:44px;flex:none;padding:10px;font-size:20px}.phone-layout .app>.tabs{padding:0;margin:2px 0 3px;gap:6px;background:transparent}.phone-layout .app>.tabs button{height:44px;min-height:44px;padding:4px;font-size:12px;border-radius:9px}.phone-layout .daybar{gap:2px;min-height:44px}.phone-layout .daybar h2{font-size:12px;line-height:1.2;text-align:left;min-width:0}.phone-layout .daybar .navbutton,.phone-layout .daybar .phone-add{width:44px;min-width:44px;height:44px;min-height:44px;flex:none;padding:4px;border:0;background:transparent}.phone-layout .daybar #todayBtn{font-size:10px;margin:0;width:46px;min-width:46px}.phone-layout .daybar .phone-add{font-size:24px;color:#6954b8;border-radius:50%}.phone-layout .phone-week-strip{padding:0;border:0;margin:1px 0 5px;gap:4px}.phone-layout .phone-week-strip button{min-height:44px;height:44px;padding:2px 0;font-size:12px}.phone-layout .phone-week-strip small{font-size:9px;margin-bottom:2px}.phone-layout .phone-plan-heading{display:none}
+.phone-layout .voice-area{min-height:44px;max-height:44%;margin:6px 0 0}.phone-layout .voice-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:8px;align-items:start}.phone-layout #voice{height:44px;min-height:44px;min-width:44px;border-radius:11px;padding:4px 4px 4px 34px;font-size:13px}.phone-layout .phone-command-copy{left:36px;right:108px;top:6px}.phone-layout .phone-command-copy small{font-size:7px;line-height:10px;margin-bottom:1px;letter-spacing:.03em}.phone-layout .phone-command-copy strong{font-size:11px;line-height:17px}.phone-layout .phone-command-icon{left:6px;top:7px;width:25px;height:30px;border-radius:7px}.phone-layout .phone-command-icon svg{width:18px;height:18px}.phone-layout #createPhotoNote,.phone-layout #recordMemo{height:44px;min-height:44px;width:44px;min-width:44px;padding:10px;display:grid;place-items:center;background:#f2edf9;border:1px solid #dfd4ed;border-radius:10px;color:#6954b8}.phone-layout #createPhotoNote svg,.phone-layout #recordMemo svg{width:22px;height:22px}.phone-layout .voice-cancel{grid-column:1/-1;width:100%;height:44px;min-height:44px}.phone-layout .phone-idle-hint{display:none}.phone-layout button:active{filter:brightness(.94)}.phone-layout .phone-event{display:flex;align-items:flex-start;justify-content:flex-start}
+@media(max-width:600px){.phone-layout .app{--phone-top-inset:env(safe-area-inset-top,0px);--phone-bottom-inset:env(safe-area-inset-bottom,0px);padding-top:max(4px,var(--phone-top-inset));padding-bottom:max(6px,var(--phone-bottom-inset))}.phone-system-bar,.phone-layout .app:after{display:none}}
+/* Clear reminder reference and smaller visual section tabs. */
+.phone-layout .phone-header h1{display:none}.phone-layout .phone-header .notebook-tabs{flex:none;width:auto;margin-right:auto;gap:8px}.phone-layout .notebook-tabs button{flex:none;position:relative;width:92px;height:44px;min-height:44px;border:0;border-radius:0;padding:8px 0;background:transparent;box-shadow:none;transform:none;font-size:12px;color:#83748f}.phone-layout .notebook-tabs button span{display:block;height:28px;line-height:28px;border-radius:9px;padding:0 9px}.phone-layout .notebook-tabs button.active{background:transparent;color:#6550ad}.phone-layout .notebook-tabs button.active span{background:#eee7f8;font-weight:650}.phone-layout .phone-settings-button{font-size:23px}
+.phone-layout .phone-hour{margin-left:56px}.phone-layout .phone-reminder-line{left:56px;right:22px;border-top:1.5px dashed #b16a38}.phone-layout .phone-reminder-line:before{width:8px;height:8px;left:-4px;top:-4.5px;border:2px solid #a65e2a;background:#fff8ef}.phone-layout .phone-reminder-label{right:calc(100% + 8px);top:-10px;padding:1px 4px;border:1px solid #dfb48f;border-radius:6px;background:#fff4e9;color:#945020;font-style:italic;font-weight:600;font-size:10px;line-height:16px;white-space:nowrap}.phone-layout .phone-bell{color:#a65e2a}.phone-layout .phone-bell-count{background:#a65e2a}
+.phone-layout .daybar #todayBtn{width:48px;min-width:48px;height:44px;min-height:44px;border:1px solid #dacdec;border-radius:22px;background:#f4eefb;padding:3px;font-size:9px;line-height:11px;color:#6550ad;white-space:pre-line;margin:0 4px}.phone-layout #taskList,.phone-layout .phone-week-strip{touch-action:pan-y}
+.phone-layout .phone-reminder-line{z-index:25;opacity:.85}.phone-layout .phone-bell{z-index:40}.phone-event{color:transparent!important}.phone-event-title{position:absolute;z-index:30;pointer-events:none;padding:7px 7px 2px 12px;font-size:13px;font-weight:650;color:#30283e;overflow:hidden;box-sizing:border-box}.phone-event-title::first-line{background:#eee8fa}.phone-event-title{background:linear-gradient(#eee8fa,#eee8fa);background-clip:content-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;border-radius:8px}.phone-event-title.done{opacity:.65;text-decoration:line-through}.phone-event-title.layered{background-image:linear-gradient(#e8eafa,#e8eafa)}.phone-free-time{position:absolute;left:70px;right:56px;height:56px;box-sizing:border-box;padding:9px 10px;border:1px dashed #cfc5df;border-radius:10px;background:#f6f3fa;color:#716580;font-size:11px}.phone-free-time strong,.phone-free-time span{display:block}.phone-free-time strong{font-weight:500;margin-bottom:4px}
+
+/* Keep the reminder time in its right-hand rail; the axis stays uniform. */
+.phone-layout .phone-bell .phone-reminder-label{right:50%;top:38px;transform:translateX(50%);font-size:10px;font-weight:500;line-height:14px;padding:1px 3px;pointer-events:none}.phone-layout .phone-hour span{right:calc(100% + 12px);font-size:11px;font-weight:600;top:-8px}.phone-layout .phone-reminder-line:before{width:6px;height:6px;left:-3px;top:-3.5px;border-width:1.5px}
+
+/* 33.42: one-step larger phone type and a lower, roomier action dock. */
+.phone-layout .notebook-tabs button,.phone-layout .app>.tabs button{font-size:13px}.phone-layout .daybar h2{font-size:13px}.phone-layout .daybar #todayBtn{font-size:10px;line-height:12px}.phone-layout .phone-week-strip button{font-size:13px}.phone-layout .phone-week-strip small{font-size:10px}.phone-layout .phone-hour span{font-size:12px}.phone-event-title{font-size:14px;line-height:19px}.phone-free-time{font-size:12px}.phone-layout .voice-area{min-height:52px;margin-top:auto;margin-bottom:0}.phone-layout .voice-controls{grid-template-columns:minmax(0,1fr) 52px 52px}.phone-layout #voice{height:52px;min-height:52px;font-size:14px;padding-left:40px}.phone-layout .phone-command-copy{left:42px;right:124px;top:7px}.phone-layout .phone-command-copy small{font-size:8px;line-height:11px}.phone-layout .phone-command-copy strong{font-size:12px;line-height:19px}.phone-layout .phone-command-icon{left:7px;top:8px;width:30px;height:36px}.phone-layout .phone-command-icon svg{width:21px;height:21px}.phone-layout #createPhotoNote,.phone-layout #recordMemo{width:52px;min-width:52px;height:52px;min-height:52px;padding:11px;border-radius:12px}.phone-layout #createPhotoNote svg,.phone-layout #recordMemo svg{width:26px;height:26px}.phone-layout #voiceHint{font-size:12px}.phone-layout .voice-conversation{font-size:14px}.phone-layout .preview-actions button{font-size:13px}
+
+/* 33.53: Google-style overlays extend into the free right track; reminders expand locally. */
+.phone-layout .phone-event{border:1px solid #d8ccea;border-left:3px solid #9a82dc;border-radius:10px;background:#eee8fa!important;box-shadow:0 2px 5px #4f38630c}.phone-layout .phone-event.layered{background:#e8eafa!important;border-left-color:#827bd5;box-shadow:0 2px 5px #4f386312}.phone-event-title{display:block;padding:5px 6px 3px 9px;background:transparent!important;background-image:none!important;line-height:18px;overflow-wrap:anywhere;word-break:break-word}.phone-event-title::first-line{background:transparent}.phone-event-title-text{display:block;overflow:hidden}.phone-event-title.lines-2 .phone-event-title-text,.phone-event-title.lines-3 .phone-event-title-text{display:-webkit-box;-webkit-box-orient:vertical}.phone-event-title.lines-2 .phone-event-title-text{-webkit-line-clamp:2}.phone-event-title.lines-3 .phone-event-title-text{-webkit-line-clamp:3}.phone-event-title.single-line{white-space:nowrap;overflow-wrap:normal;word-break:normal;padding-top:3px;padding-bottom:2px;line-height:16px;-webkit-mask-image:none;mask-image:none}.phone-event-title.single-line .phone-event-title-text{display:inline-block;max-width:none;min-width:max-content;white-space:nowrap;will-change:transform}.phone-event-time{display:block;margin-top:1px;color:#716580;font-size:9px;font-weight:500;line-height:11px;white-space:nowrap}.phone-event-title.single-line.is-overflowing{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%)}.phone-event-title.single-line.is-overflowing .phone-event-title-text{animation:phone-title-marquee var(--phone-title-duration,8s) ease-in-out infinite}@keyframes phone-title-marquee{0%,14%{transform:translateX(0)}68%,84%{transform:translateX(var(--phone-title-shift,0))}100%{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.phone-event-title.single-line.is-overflowing{-webkit-mask-image:none;mask-image:none;text-overflow:ellipsis}.phone-event-title.single-line.is-overflowing .phone-event-title-text{animation:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+.phone-layout .phone-free-time{border:1px dashed #b8d3b1;background:#f2f8ee;color:#667963}.phone-layout .phone-free-time strong,.phone-layout .phone-free-time span{font-weight:400;font-style:normal}.phone-layout .phone-free-time strong{margin-bottom:4px}
+.phone-layout .phone-reminder-line{left:0;right:0;height:2px;border:0;z-index:5;opacity:1}.phone-layout .phone-reminder-line:before{display:none}.phone-reminder-segment{position:absolute;top:0;height:2px;background:#c97932}.phone-reminder-axis-label{position:absolute;left:0;width:56px;box-sizing:border-box;transform:translateY(-50%);padding:1px 3px;border:1px solid #d89553;border-radius:10px;background:#fff3dc;color:#a4541e;font-size:10px;font-style:italic;font-weight:650;line-height:18px;text-align:center;white-space:nowrap;z-index:35}.phone-layout .phone-hour span.phone-reminder-hour-hidden{visibility:hidden}.phone-layout .phone-bell{right:0;width:44px;height:44px;padding:9px;border:1.5px solid #d89553;border-radius:50%;background:#fff3dc;color:#b65d20;z-index:40}.phone-layout .phone-bell svg{width:24px;height:24px;fill:none}.phone-layout .phone-bell-count{right:-1px;top:-4px;min-width:18px;height:18px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1px solid #d89553;border-radius:50%;background:#fff3dc;color:#994817;font-size:10px;font-weight:750;line-height:1}
+.phone-layout .phone-event-time{display:flex;align-items:center;gap:3px}.phone-event-location-icon{display:inline-grid;place-items:center;flex:none}.phone-event-location-icon svg{display:block;width:10px;height:10px}
+
+/* Keep the time row visible and title lines inside their own card. */
+.phone-event-title{display:flex;flex-direction:column;gap:1px}.phone-event-title-text{flex:0 1 auto;min-height:0;max-height:calc(100% - 13px)}.phone-event-title.single-line .phone-event-title-text{display:block;flex:none;height:16px;line-height:16px;width:max-content}.phone-event-time{flex:none;margin-top:0;overflow:hidden}.phone-event-title.single-line{padding-top:5px;padding-bottom:5px}
+
+/* 33.55: separate foreground text columns; time ranges can wrap on narrow phones. */
+.phone-event-title.single-line{padding-top:3px;padding-bottom:3px}
+.phone-event-title.narrow{padding-left:6px;padding-right:3px}
+.phone-event-title.narrow .phone-event-time{font-size:8px;gap:2px;align-items:flex-start}
+.phone-event-title.narrow .phone-event-location-icon svg{width:9px;height:9px}
+.phone-event-time-range{min-width:0;white-space:normal}
+.phone-event-title.crowded .phone-event-time{flex-direction:column;gap:1px}
+.phone-event-title.crowded .phone-event-title-text{max-height:calc(100% - 34px)}
+.phone-event-title-text{max-height:calc(100% - 23px)}
+
+</style>
+<script>
+// Phone skin: presentation only; original storage, recording and dialogue handlers are reused.
+function phoneMinutes(value){const [h,m]=String(value).split(':').map(Number);return h*60+m}
+function phoneEventLayout(records,date){
+ const previous=new Date(date+'T12:00:00');previous.setDate(previous.getDate()-1);const previousDate=iso(previous),out=[];
+ for(const task of records){if(!task.time||!isValidPlannerTime(task.time,false))continue;const start=phoneMinutes(task.time),end=task.endTime&&isValidPlannerTime(task.endTime,false)?phoneMinutes(task.endTime):start+60;const overnight=task.endDate?task.endDate>task.date:end<=start;
+ if(task.date===date)out.push({task,start,end:overnight?1440:Math.min(1440,Math.max(start+1,end))});
+ else if(task.date===previousDate&&overnight&&end>0)out.push({task,start:0,end});
+ }
+ out.sort((a,b)=>a.start-b.start||b.end-a.end);
+ // Presentation metadata only; reserve a footer only for a real itinerary leg.
+ const located=out.filter(event=>plannerLocation(event.task)).sort((a,b)=>phoneMinutes(a.task.time)-phoneMinutes(b.task.time));
+ const now=new Date(),fromPhone=located.find(event=>new Date(event.task.date+'T'+event.task.time)>now);
+ for(const [i,event] of located.entries()){
+  const previous=located[i-1];
+  event.hasTravel=event===fromPhone || !!previous && plannerLocationKey(plannerLocation(previous.task))!==plannerLocationKey(plannerLocation(event.task));
+ }
+ // A contained short event uses its large card as a background, not as an occupied column.
+ const anchors=new Map();
+ for(const event of out){if(event.end-event.start>30)continue;const anchor=out.find(other=>other!==event&&other.end-other.start>30&&other.start<=event.start&&other.end>=event.end);if(anchor)anchors.set(event,anchor)}
+ // If the background has no uncovered header space, use ordinary columns instead.
+ const headerAxis=phoneTimeAxis(out,[],0,1440);
+ for(const anchor of new Set(anchors.values())){
+  const height=Math.max(32,headerAxis.y(anchor.end)-headerAxis.y(anchor.start)-2),mode=phoneEventTextMode(anchor,height),needed=Math.min(height,Math.max(78,phoneEventCardMetrics(anchor).height));
+  let cursor=headerAxis.y(anchor.start),room=false;
+  for(const event of out.filter(event=>anchors.get(event)===anchor)){const top=headerAxis.y(event.start),bottom=headerAxis.y(event.end);if(top-cursor>=needed){room=true;break}cursor=Math.max(cursor,bottom)}
+  if(headerAxis.y(anchor.end)-2-cursor>=needed)room=true;
+  if(!room)for(const [event,parent] of anchors)if(parent===anchor)anchors.delete(event);
+ }
+ function columns(records,place){
+  let group=[],until=-1;
+  const flush=()=>{
+   if(!group.length)return;
+   let active=[],count=0;
+   for(const event of group){active=active.filter(other=>other.end>event.start);const used=new Set(active.map(other=>other.slot));let slot=0;while(used.has(slot))slot++;event.slot=slot;active.push(event);count=Math.max(count,slot+1)}
+   for(const event of group){let span=1;while(event.slot+span<count&&!group.some(other=>other.slot===event.slot+span&&other.start<event.end&&event.start<other.end))span++;place(event,event.slot,count,span)}
+   group=[];
+  };
+  for(const event of records){if(event.start>=until){flush();until=-1}group.push(event);until=Math.max(until,event.end)}flush();
+ }
+ columns(out.filter(event=>!anchors.has(event)),(event,slot,count,span)=>{
+  const track=count===1?([...anchors.values()].includes(event)?.8:1):1;event.lane=slot;event.lanes=count;event.stack=0;event.geometryStart=track*slot/count;event.geometryEnd=track*(slot+span)/count;event.startInset=0;event.endInset=0;
+ });
+ const overlays=new Map();for(const [event,anchor] of anchors){if(!overlays.has(anchor))overlays.set(anchor,[]);overlays.get(anchor).push(event)}
+ for(const [anchor,records] of overlays){const start=anchor.geometryStart,end=anchor.lanes===1?1:anchor.geometryEnd;
+  columns(records,(event,slot,count,span)=>{
+   const left=slot/count,right=(slot+span)/count;
+   event.lane=slot;event.lanes=count;event.stack=1;event.anchor=anchor;
+   event.geometryStart=start+(end-start)*left;event.geometryEnd=start+(end-start)*right;
+   // Interpolate a fixed 16px inset as well as the fractional track; never touch the purple edge.
+   event.startInset=16*(1-left);event.endInset=16*(1-right);
+  });
+ }
+ return out;
+}
+// Presentation-only piecewise time axis; saved dates and durations stay unchanged.
+function phoneTimeAxis(events,points,from,to){
+ const busy=[...events.map(e=>({start:e.start,end:e.end})),...points.map(m=>({start:m-15,end:m+15}))].sort((a,b)=>a.start-b.start),merged=[];
+ for(const range of busy){const start=Math.max(from,range.start),end=Math.min(to,range.end);if(end<=start)continue;const last=merged.at(-1);if(last&&start<=last.end)last.end=Math.max(last.end,end);else merged.push({start,end})}
+ const gaps=[];let cursor=from;for(const range of merged){if(range.start-cursor>=90)gaps.push({start:cursor,end:range.start});cursor=Math.max(cursor,range.end)}if(to-cursor>=90)gaps.push({start:cursor,end:to});
+ const compressed=[...gaps.map(gap=>({...gap,target:64,kind:'free'}))];
+ for(const range of merged){const duration=range.end-range.start;if(duration<180)continue;const boundaries=[range.start,range.end];for(const event of events){if(event.end<=range.start||event.start>=range.end)continue;boundaries.push(Math.max(range.start,event.start),Math.min(range.end,event.end))}boundaries.sort((a,b)=>a-b);let smallest=duration;for(let index=1;index<boundaries.length;index++){const step=boundaries[index]-boundaries[index-1];if(step>0)smallest=Math.min(smallest,step)}const scale=Math.max(.55,Math.min(.95,26/smallest));if(scale<.95)compressed.push({...range,target:duration*scale,kind:'busy'})}
+ compressed.sort((a,b)=>a.start-b.start);const baseY=minute=>{let result=(minute-from)*.95;for(const span of compressed){const elapsed=Math.max(0,Math.min(minute,span.end)-span.start);result-=elapsed*(.95-span.target/(span.end-span.start))}return result},reminderExpansions=[],uniquePoints=[...new Set(points)].filter(Number.isFinite).sort((a,b)=>a-b),expandedY=minute=>baseY(minute)+reminderExpansions.reduce((sum,span)=>sum+span.value*Math.max(0,Math.min(1,(minute-span.start)/(span.end-span.start))),0);for(let index=1;index<uniquePoints.length;index++){const start=uniquePoints[index-1],end=uniquePoints[index],distance=expandedY(end)-expandedY(start);if(end>start&&distance<48)reminderExpansions.push({start,end,value:48-distance})}const eventExpansions=[],eventY=minute=>expandedY(minute)+eventExpansions.reduce((sum,span)=>sum+span.value*Math.max(0,Math.min(1,(minute-span.start)/(span.end-span.start))),0);for(const event of [...events].sort((a,b)=>a.start-b.start||a.end-b.end)){if(event.end<=event.start)continue;const distance=eventY(event.end)-eventY(event.start);const minimum=phoneEventMinimumHeight(event)+2;if(distance<minimum)eventExpansions.push({start:event.start,end:event.end,value:minimum-distance})}return {gaps,compressed,reminderExpansions,eventExpansions,y:eventY};
+}
+let phoneReminderEditor=null;
+function phoneShowFreeTime(){return PlannerData.storage.getItem('okti-show-free-time')==='true'}
+function phoneClock(minute){return String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')}
+function phoneEventGeometry(event){if(Number.isFinite(event.geometryStart)&&Number.isFinite(event.geometryEnd))return {start:event.geometryStart,end:event.geometryEnd,startInset:event.startInset||0,endInset:event.endInset||0};const lanes=Math.max(1,event.lanes||1);return lanes===1?{start:0,end:1}:{start:event.lane/lanes,end:(event.lane+1)/lanes}}
+function phoneTrackPosition(fraction,inset=0){if(inset)return 'calc('+ (fraction*100).toFixed(4)+'% + '+(58-66*fraction+inset).toFixed(3)+'px)';if(fraction<=0)return '58px';if(fraction>=1)return 'calc(100% - 8px)';return 'calc('+(fraction*100).toFixed(4)+'% + '+(58-66*fraction).toFixed(3)+'px)'}
+function phoneTrackWidth(start,end,gap=4,startInset=0,endInset=0){const span=end-start;return 'calc('+(span*100).toFixed(4)+'% - '+(66*span+gap+startInset-endInset).toFixed(3)+'px)'}
+function phoneEventCardWidth(event){const geometry=phoneEventGeometry(event);return (($('taskList')?.clientWidth||window.innerWidth-24)-66)*(geometry.end-geometry.start)-4-(geometry.startInset||0)+(geometry.endInset||0)}
+let phoneEventMeasureContext;
+function phoneEventCardMetrics(event){
+ const width=phoneEventCardWidth(event);
+ if(event.lanes>=3||width<220)return {rows:false,height:event.lanes>=3||width<105?188:144,header:event.lanes>=3||width<105?78:64};
+ const title=String(event.task?.title||'');let textWidth=title.length*7.8;
+ if(window.CanvasRenderingContext2D){
+  phoneEventMeasureContext||=document.createElement('canvas').getContext('2d');
+  if(phoneEventMeasureContext){phoneEventMeasureContext.font='750 16px '+(getComputedStyle(document.documentElement).getPropertyValue('--okti-font').trim()||'sans-serif');textWidth=phoneEventMeasureContext.measureText(title).width;}
+ }
+ const lines=textWidth>width-83?2:1,meta=event.hasTravel?44:22;
+ return {rows:true,lines,meta,height:(event.hasTravel?72:56)+(lines-1)*20};
+}
+function phoneEventMinimumHeight(event){return phoneEventCardMetrics(event).height}
+function phoneEventTextMode(event,height){const metrics=phoneEventCardMetrics(event);if(metrics.rows&&event.task)return metrics.lines===2?'lines-2':'single-line';return event.end-event.start<=30||height<42?'single-line':height>=74?'lines-3':'lines-2'}
+function phoneFitEventTitle(title){
+ const text=title.querySelector('.phone-event-title-text'),time=title.querySelector('.phone-event-time'),style=getComputedStyle(title),clock=getComputedStyle(time),line=parseFloat(style.lineHeight)||18;
+ const height=parseFloat(title.style.height),padding=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0),clockLines=title.classList.contains('narrow')?2:1;
+ const pin=title.classList.contains('crowded')&&time.querySelector('svg')?12+(parseFloat(clock.gap)||0):0;
+ const available=height-padding-clockLines*(parseFloat(clock.lineHeight)||14)-pin-(parseFloat(style.gap)||0);
+ const limit=title.classList.contains('single-line')?1:title.classList.contains('lines-3')?3:2;
+ text.style.maxHeight=(Math.max(1,Math.min(limit,Math.floor(available/line)))*line)+'px';
+}
+function phonePrepareTitleMarquee(title){if(title.dataset.cardLayout==='rows')return;const text=title.querySelector('.phone-event-title-text');if(!text||!title.classList.contains('single-line'))return;const overflow=Math.max(0,text.scrollWidth-Math.max(0,title.clientWidth-15));title.classList.toggle('is-overflowing',overflow>2);if(overflow>2){title.style.setProperty('--phone-title-shift',-(overflow+8)+'px');title.style.setProperty('--phone-title-duration',Math.min(14,Math.max(7,overflow/22+5)).toFixed(1)+'s')}}
+function oktiCreateDatePicker({app,getDate,pick}){
+ const dialog=document.createElement('dialog');dialog.id='phoneDateModal';dialog.className='phone-date-dialog';dialog.setAttribute('aria-labelledby','phoneDateTitle');
+ dialog.innerHTML='<section class="phone-date-card"><header><h2 id="phoneDateTitle">Wybierz dzień</h2><button type="button" class="phone-date-close" aria-label="Zamknij wybór dnia">×</button></header><nav aria-label="Wybierz miesiąc"><button type="button" class="phone-date-prev" aria-label="Poprzedni miesiąc">‹</button><strong class="phone-date-month" aria-live="polite"></strong><button type="button" class="phone-date-next" aria-label="Następny miesiąc">›</button></nav><div class="phone-date-weekdays" aria-hidden="true"><span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span></div><div class="phone-date-grid" role="group" aria-label="Dni miesiąca"></div><button type="button" class="phone-date-today">Dzisiaj</button></section>';
+ document.body.append(dialog);const card=dialog.firstElementChild,grid=dialog.querySelector('.phone-date-grid');let month=null,focus=null,motion=null,referenceDate=null;
+ const key=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+ function close(){if(!dialog.open)return;motion?.cancel();motion=null;dialog.close?.();dialog.removeAttribute('open');app.inert=false;document.getElementById('phoneDateButton')?.setAttribute('aria-expanded','false');(document.getElementById('phoneDateButton')||focus)?.focus({preventScroll:true})}
+ function choose(date){close();pick(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12));document.getElementById('phoneDateButton')?.focus({preventScroll:true})}
+ function render(focusDate){
+  dialog.querySelector('.phone-date-month').textContent=month.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});grid.replaceChildren();
+  const first=new Date(month.getFullYear(),month.getMonth(),1,12),offset=(first.getDay()+6)%7,count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  for(let n=0;n<offset;n++){const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');grid.append(blank)}
+  for(let day=1;day<=count;day++){
+   const date=new Date(month.getFullYear(),month.getMonth(),day,12),button=document.createElement('button');button.type='button';button.textContent=day;button.dataset.date=key(date);button.setAttribute('aria-label',date.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));button.setAttribute('aria-pressed',String(key(date)===key(referenceDate||getDate())));if(key(date)===key(new Date()))button.setAttribute('aria-current','date');button.onclick=()=>choose(date);grid.append(button);
+  }
+  if(focusDate)grid.querySelector('[data-date="'+key(focusDate)+'"]')?.focus({preventScroll:true});
+ }
+ function moveMonth(direction){month=new Date(month.getFullYear(),month.getMonth()+direction,1,12);render()}
+ dialog.querySelector('.phone-date-prev').onclick=()=>moveMonth(-1);dialog.querySelector('.phone-date-next').onclick=()=>moveMonth(1);dialog.querySelector('.phone-date-close').onclick=close;dialog.querySelector('.phone-date-today').onclick=()=>choose(new Date());
+ dialog.addEventListener('cancel',event=>{event.preventDefault();close()});dialog.addEventListener('click',event=>{if(event.target===dialog)close()});
+ grid.addEventListener('keydown',event=>{
+  const button=event.target.closest('button[data-date]'),steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};if(!button||!(event.key in steps))return;
+  event.preventDefault();const date=new Date(button.dataset.date+'T12:00:00');date.setDate(date.getDate()+steps[event.key]);if(date.getMonth()!==month.getMonth()||date.getFullYear()!==month.getFullYear()){month=new Date(date.getFullYear(),date.getMonth(),1,12);render(date)}else grid.querySelector('[data-date="'+key(date)+'"]')?.focus({preventScroll:true});
+ });
+ function open(initialDate=null){
+  if(dialog.open)return;const candidate=typeof initialDate==='string'?new Date(initialDate+'T12:00:00'):null;referenceDate=candidate&&Number.isFinite(+candidate)?candidate:new Date(getDate());focus=document.activeElement;month=new Date(referenceDate.getFullYear(),referenceDate.getMonth(),1,12);render();if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');app.inert=true;
+  const anchor=document.getElementById('phoneDateButton');anchor?.setAttribute('aria-expanded','true');
+  const from=anchor?.getBoundingClientRect(),to=card.getBoundingClientRect();
+  if(from?.width&&to.width&&card.animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){motion=card.animate([{opacity:.35,transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.22,.75,.22,1)'});const activeMotion=motion;activeMotion.finished.catch(()=>{}).then(()=>{if(motion===activeMotion)motion=null})}
+  (grid.querySelector('[aria-pressed="true"]')||grid.querySelector('button')||dialog.querySelector('.phone-date-close')).focus({preventScroll:true});
+ }
+ return {open,close};
+}
+const OktiSettingsGlass=(() => {
+  'use strict';
+  const ease='cubic-bezier(.24,.76,.2,1)';
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rect=el=>{const b=el.getBoundingClientRect();return {left:b.left,top:b.top,width:b.width,height:b.height};};
+  const frame=b=>({left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});
+  function dock(dock){
+    const tile=document.createElement('span');tile.className='phone-nav-glass';tile.setAttribute('aria-hidden','true');dock.append(tile);
+    let motion=null,override=false,selected=null;
+    function active(){return override?document.getElementById('phoneSettingsButton'):dock.querySelector('button.active')||document.getElementById('phoneCalendar');}
+    function box(button){
+      const b=rect(button),d=rect(dock),left=b.left-d.left-dock.clientLeft,top=b.top-d.top-dock.clientTop;
+      if(dock.classList.contains('okti-glass-nav')){
+        const size=Math.max(0,Math.min(b.width-2,d.height-16,57));
+        return {left:left+(b.width-size)/2,top:top+(b.height-size)/2,width:size,height:size};
+      }
+      return {left,top,width:b.width,height:b.height};
+    }
+    function here(){
+      const b=rect(tile),d=rect(dock);
+      return {...b,left:b.left-d.left-dock.clientLeft,top:b.top-d.top-dock.clientTop};
+    }
+    // Moving the dock into the shopping dialog can cancel a running animation.
+    // Preserve the last position in dock coordinates before changing hosts.
+    function freeze(){
+      if(!motion)return;
+      const current=here();
+      motion.cancel();motion=null;selected=null;
+      Object.assign(tile.style,frame(current));
+    }
+    let raf=0,lastTime=0;
+    function settle(){
+      if(motion){motion.playbackRate=1;motion.finish()}
+    }
+    function follow(now){
+      raf=0;
+      // Loading the shopping frame can stall rendering. Advance only on painted
+      // frames so that even a long pause cannot skip an intermediate icon.
+      if(motion?.playState==='running'){
+        const time=motion.currentTime+Math.min(36,Math.max(0,now-lastTime));
+        lastTime=now;
+        if(time>=motion.effect.getTiming().duration)settle();
+        else motion.currentTime=time;
+      }
+      dock.oktiGlass?.refract?.(tile.getBoundingClientRect());
+      if(motion)raf=requestAnimationFrame(follow);
+    }
+    function paint(){if(!raf)raf=requestAnimationFrame(follow)}
+    async function move(button,ms){
+      if(!button?.isConnected)return;
+      const first=here(),next=box(button),distance=Math.abs(next.left-first.left);
+      motion?.cancel();motion=null;selected=button;
+      Object.assign(tile.style,frame(next));paint();
+      if(ms===0||reduced()||!first.width||distance<.5||!tile.animate)return;
+      const middle={left:(first.left+next.left)/2-3,top:(first.top+next.top)/2+1,
+        width:(first.width+next.width)/2+6,height:(first.height+next.height)/2-2};
+      const animation=tile.animate([frame(first),frame(middle),frame(next)],{
+        duration:ms??Math.min(660,335+distance*1.45)*1.28,easing:'cubic-bezier(.36,.05,.24,1)'
+      });
+      animation.playbackRate=0;lastTime=performance.now();motion=animation;
+      await animation.finished.catch(()=>{});
+      if(motion===animation){motion=null;Object.assign(tile.style,frame(box(button)));paint()}
+    }
+    function sync(){
+      const target=active();
+      if(target!==selected)move(target);
+      else if(!motion&&target){Object.assign(tile.style,frame(box(target)));paint()}
+    }
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(reduced())settle()});
+    new MutationObserver(sync).observe(dock,{subtree:true,attributes:true,attributeFilter:['class']});
+    // Measure after layout, outside the browser's resize notification cycle.
+    const afterLayout=()=>requestAnimationFrame(sync);
+    window.addEventListener('resize',afterLayout);
+    document.fonts?.ready.then(afterLayout);
+    sync();
+    return {tile,freeze,selectSettings(ms){if(dock.classList.contains('okti-glass-nav'))return sync();override=true;return move(document.getElementById('phoneSettingsButton'),ms);},restore(ms){override=false;return move(active(),ms);},sync,box:()=>rect(tile),cancel(){motion?.cancel();motion=null;},show(){tile.style.visibility='';},hide(){tile.style.visibility='hidden';}};
+  }
+  function panel({modal,sheet,finishClose}){
+    let dockController=null,shape=null,epoch=0,animations=[],stage='closed';
+    const info={stage:'closed'};
+    function setStage(value){stage=value;info.stage=value;modal.dataset.settingsMotion=value;}
+    function cancel(){epoch++;for(const a of animations)a.cancel();animations=[];dockController?.cancel();}
+    function anchor(){
+      const bar=modal.querySelector('.okti-glass-nav');
+      return rect(bar?.querySelector('button.active')||document.getElementById('phoneSettingsButton'));
+    }
+    function position(){
+      const topOrigin=modal.dataset.settingsOrigin==='top'&&document.querySelector('.phone-top-settings');
+      if(topOrigin){
+        const from=rect(topOrigin),width=sheet.getBoundingClientRect().width,top=from.top+from.height+4;
+        sheet.style.setProperty('--settings-left',Math.max(12,Math.min(from.left+from.width-width,innerWidth-width-12))+'px');
+        sheet.style.setProperty('--settings-top',top+'px');
+        sheet.style.setProperty('--settings-max-height',Math.max(100,innerHeight-top-12)+'px');
+        return;
+      }
+      const bar=modal.querySelector('.phone-bottom-bar')||document.querySelector('.phone-bottom-bar');
+      if(!bar)return;
+      const b=rect(bar),width=sheet.getBoundingClientRect().width;
+      const left=Math.max(12,Math.min(b.left+8,innerWidth-width-12));
+      sheet.style.setProperty('--settings-left',left+'px');
+      sheet.style.setProperty('--settings-bottom',(innerHeight-b.top+12)+'px');
+      sheet.style.setProperty('--settings-max-height',Math.max(120,b.top-28)+'px');
+    }
+    function material(b){
+      if(!shape){shape=document.createElement('div');shape.className='settings-grow-glass';shape.setAttribute('aria-hidden','true');modal.prepend(shape);}
+      Object.assign(shape.style,frame(b));return shape;
+    }
+    async function animate(el,frames,options){
+      const a=el.animate(frames,{fill:'both',easing:ease,...options});animations.push(a);
+      await a.finished.catch(()=>{});return a;
+    }
+    function settleOpen(){
+      shape?.remove();shape=null;sheet.style.opacity='';delete modal.dataset.glassGrowing;
+      dockController?.show();setStage('open');modal.removeAttribute('aria-busy');
+      for(const a of animations)a.cancel();animations=[];
+      const focusTarget=modal.dataset.settingsView==='share'?'#shoppingCardTitle,#shoppingInviteTitle':modal.dataset.settingsView==='shopping'?'#shoppingAccessDialog':'#phoneSettingsTitle';
+      sheet.querySelector(focusTarget)?.focus({preventScroll:true});
+    }
+    async function open(){
+      cancel();const run=epoch;
+      dockController=modal.querySelector('.phone-bottom-bar')?.oktiGlass;
+      position();
+      if(modal.dataset.settingsOrigin==='top'){settleOpen();return;}
+      sheet.style.opacity='0';modal.dataset.glassGrowing='';modal.setAttribute('aria-busy','true');setStage('sliding');
+      if(reduced()||!sheet.animate){dockController?.selectSettings(0);if(run===epoch)settleOpen();return;}
+      await dockController?.selectSettings(240);if(run!==epoch)return;
+      position();const from=anchor(),to=rect(sheet),bottom=from.top+from.height;
+      const strip={left:to.left,top:to.top,width:from.width,height:Math.max(from.height,bottom-to.top)};
+      const surface=material(from);dockController?.hide();setStage('rising');
+      const rise=await animate(surface,[{...frame(from),borderRadius:'19px'},{...frame(strip),borderRadius:'17px'}],{duration:280});
+      if(run!==epoch)return;Object.assign(surface.style,frame(strip));rise.cancel();setStage('spreading');
+      dockController?.show();
+      const expand=animate(surface,[{...frame(strip),borderRadius:'17px'},{...frame(to),borderRadius:'18px'}],{duration:320});
+      const reveal=animate(sheet,[{opacity:0},{opacity:1}],{duration:180,delay:125});
+      await Promise.all([expand,reveal]);if(run!==epoch)return;
+      settleOpen();
+    }
+    async function close(){
+      const previousStage=stage,current=shape?rect(shape):null;
+      cancel();const run=epoch;setStage('closing');
+      if(modal.dataset.settingsOrigin==='top'){finishClose();return;}modal.setAttribute('aria-busy','true');
+      if(reduced()||!sheet.animate){dockController?.show();dockController?.restore(0);if(run===epoch)finishClose();return;}
+      if(previousStage==='sliding'||previousStage==='closed'){
+        sheet.style.opacity='0';shape?.remove();shape=null;dockController?.show();
+        await dockController?.restore(200);if(run===epoch)finishClose();return;
+      }
+      position();const from=current||rect(sheet),to=anchor(),strip={left:to.left,top:from.top,width:to.width,height:to.top+to.height-from.top};
+      const surface=material(from);modal.dataset.glassGrowing='';
+      const fade=animate(sheet,[{opacity:getComputedStyle(sheet).opacity},{opacity:0}],{duration:100});
+      const contract=animate(surface,[{...frame(from),borderRadius:'18px'},{...frame(strip),borderRadius:'17px'}],{duration:250});
+      await Promise.all([fade,contract]);if(run!==epoch)return;
+      sheet.style.opacity='0';Object.assign(surface.style,frame(strip));for(const a of animations)a.cancel();animations=[];
+      dockController?.hide();setStage('lowering');
+      await animate(surface,[{...frame(strip),borderRadius:'17px'},{...frame(to),borderRadius:'19px'}],{duration:240});
+      if(run!==epoch)return;shape.remove();shape=null;dockController?.show();setStage('returning');
+      await dockController?.restore(240);if(run===epoch)finishClose();
+    }
+    function reset(){cancel();shape?.remove();shape=null;sheet.style.opacity='';delete modal.dataset.glassGrowing;modal.removeAttribute('aria-busy');dockController?.show();dockController?.restore(0);stage='closed';info.stage=stage;}
+    window.addEventListener('resize',()=>{if(!modal.open)return;position();if(stage!=='open'&&stage!=='closed'){cancel();settleOpen();}});
+    return {open,close,reset,position,state:info};
+  }
+  return {dock,panel};
+})();
+
+function initializePhoneSkin(){
+ if(typeof window.matchMedia!=='function')return;
+ document.body.classList.add('phone-layout');const app=document.querySelector('.app'),header=document.createElement('header');header.className='phone-header';app.prepend(header);header.append(app.querySelector('h1'));header.querySelector('h1').textContent='Mój Planer';
+ const settings=document.createElement('details');settings.className='phone-settings';settings.innerHTML='<summary>Ustawienia, synchronizacja i kopie danych</summary>';settings.open=true;
+ const settingsModal=document.createElement('dialog');settingsModal.id='phoneSettingsModal';settingsModal.className='modal-backdrop hidden';
+ settingsModal.setAttribute('aria-labelledby','phoneSettingsTitle');
+ settingsModal.innerHTML='<section class="phone-settings-sheet"><header><h2 id="phoneSettingsTitle" tabindex="-1">Ustawienia</h2><button type="button" aria-label="Zamknij ustawienia">×</button></header><nav class="settings-sections" aria-label="Części ustawień" hidden><button type="button" data-settings-view="general">Ogólne</button><button type="button" data-settings-view="shopping">Uczestnicy listy</button></nav></section>';
+ const settingsSheet=settingsModal.firstChild,accessView=$('shoppingAccessDialog'),settingsSections=settingsModal.querySelector('.settings-sections');
+ const listOptions=document.createElement('div');
+ listOptions.className='phone-settings shopping-list-options';listOptions.hidden=true;
+ settingsSheet.append(settings,accessView,listOptions);settingsModal.append(accessView.querySelector('#shoppingAccessStatus'));document.body.append(settingsModal);
+ let previousAppInert=false,previousEntryOpen=false;
+ let settingsFocus=null,settingsSource=null,settingsClosing=false,settingsDockHome=null,settingsHasShopping=false,settingsShare=null;
+ function restoreShareView(){
+   const current=settingsShare;settingsShare=null;if(!current)return;
+   current.home.insertBefore(current.element,current.next?.parentNode===current.home?current.next:null);
    current.element.hidden=true;current.closed?.();
  }
  const settingsGlass=OktiSettingsGlass.panel({modal:settingsModal,sheet:settingsSheet,finishClose:finishSettingsClose});
