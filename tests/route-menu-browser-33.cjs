@@ -118,16 +118,22 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
    await page.locator('.okti-route-close').tap();
    const retreat=await person.evaluate(node=>{
     const layer=node.closest('.okti-route-focus'),style=getComputedStyle(node),sprite=getComputedStyle(node.querySelector('img'));
-    return {closing:layer.dataset.state,transform:style.scale,animation:style.animationName,steps:sprite.animationName,
-     duration:style.animationDuration,blocked:document.querySelector('.app').inert,
-     scrim:getComputedStyle(layer.querySelector('.okti-route-scrim')).pointerEvents};
+    const walk=node.getAnimations().find(animation=>animation.animationName==='okti-person-retreat');
+    const time=walk.currentTime;walk.pause();
+    const leftAt=ms=>{walk.currentTime=ms;return node.getBoundingClientRect().left};
+    const start=leftAt(0),middle=leftAt(650),end=leftAt(1300);
+    const facing=new DOMMatrixReadOnly(style.transform).m11;
+    walk.currentTime=time;walk.play();
+    return {closing:layer.dataset.state,facing,firstHalf:start-middle,secondHalf:middle-end,
+     duration:style.animationDuration,steps:sprite.animationName,cycles:sprite.animationIterationCount,
+     blocked:document.querySelector('.app').inert,scrim:getComputedStyle(layer.querySelector('.okti-route-scrim')).pointerEvents};
    });
-   assert.deepEqual(retreat,{closing:'closing',transform:'-1 1',animation:'okti-person-retreat',steps:'okti-person-steps',
-    duration:'0.8s',blocked:false,scrim:'none'});
+   assert.deepEqual(retreat,{closing:'closing',facing:-1,firstHalf:28,secondHalf:28,
+    duration:'1.3s',steps:'okti-person-steps',cycles:'2',blocked:false,scrim:'none'});
    await page.locator('.okti-route-focus').waitFor({state:'detached'});
   }
   await context.close();await video.saveAs(path.join(out,'retreat-and-loading.webm'));
-  console.log(kind+': immediate transport icon while loading, both actors retreat, and calendar interaction restored during the exit.');
+  console.log(kind+': immediate transport icon while loading, both actors move left for 1.3 s, and calendar interaction restored during the exit.');
  }
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage();await routing(page);await page.goto(live||'https://planner.test');await require('./permission-fixture.cjs').dismissInitialPermissions(page);await seed(page);await openMenu(page);assert.equal(await page.locator('.okti-route-menu').evaluate(n=>n.getAnimations().length),0);assert.equal(await page.locator('.okti-route-focus-lines').getAttribute('data-state'),'complete','Reduced motion shows the finished route immediately');await closeMenu(page);await context.close();assert.deepEqual(errors,[]);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
