@@ -28,15 +28,15 @@
  @media(prefers-reduced-motion:no-preference){
   .okti-route-person.is-ready{animation:okti-person-approach 800ms linear both}
   .okti-route-person.is-ready img{animation:okti-person-poses 1.6s steps(48,end) both}
-  .okti-route-focus[data-state=closing] .okti-route-person.is-ready{scale:-1 1;animation:okti-person-retreat var(--okti-retreat-time) linear both}
-  .okti-route-focus[data-state=closing] .okti-route-person.is-ready img{animation:okti-person-steps var(--okti-retreat-time) steps(24,end) both}
+  .okti-route-focus[data-state=closing] .okti-route-person.is-ready{animation:okti-person-retreat var(--okti-retreat-time) linear both}
+  .okti-route-focus[data-state=closing] .okti-route-person.is-ready img{animation:okti-person-steps calc(var(--okti-retreat-time) / 2) steps(24,end) 2 both}
  }
  @keyframes okti-person-approach{from{transform:translateX(var(--okti-approach-start,-26px))}to{transform:none}}
  @keyframes okti-person-poses{from{transform:translateX(0)}to{transform:translateX(-1536px)}}
  @keyframes okti-person-retreat{
-  from{transform:var(--okti-retreat-start);opacity:1}
+  from{transform:translateX(var(--okti-retreat-start)) scaleX(-1);opacity:1}
   75%{opacity:1}
-  to{transform:var(--okti-retreat-start) translateX(var(--okti-approach-start));opacity:0}
+  to{transform:translateX(calc(var(--okti-retreat-start) - 56px)) scaleX(-1);opacity:0}
  }
  @keyframes okti-person-steps{from{transform:translateX(0)}to{transform:translateX(-768px)}}
  .okti-route-solid{fill:none;stroke:currentColor;stroke-width:6.6;stroke-linecap:round}
@@ -107,10 +107,11 @@
   menu.inert=true;menu.dataset.state='closing';menu.setAttribute('aria-hidden','true');menu.style.pointerEvents='none';
   for(const animation of menu.getAnimations?.()||[])animation.cancel();
   if(immediate||!motionEnabled()){cleanup(menu);return}
-  const person=menu.routePerson,retreatTime=person?.classList.contains('is-ready')?800:0;
+  const person=menu.routePerson,retreatTime=person?.classList.contains('is-ready')?1300:0;
   if(retreatTime){
    const transform=getComputedStyle(person).transform;
-   person.style.setProperty('--okti-retreat-start',transform==='none'?'translateX(0px)':transform);
+   const startX=transform==='none'?0:new DOMMatrixReadOnly(transform).m41;
+   person.style.setProperty('--okti-retreat-start',startX+'px');
    person.style.setProperty('--okti-retreat-time',retreatTime+'ms');
   }
   closing.add(menu);menu.focusLayer.dataset.state='closing';
