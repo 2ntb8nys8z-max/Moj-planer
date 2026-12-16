@@ -130,8 +130,32 @@ async function compare(browser,width,height,icon,safe){
     }
     rows.push({phase,view,gap:open.gap,y:open.y,height:open.height,moved});
    }
+   if(phase==='after'&&width===390&&icon){
+    for(let i=0;i<36;i++){
+     await page.locator('#phoneCalendar').tap();
+     const view=['week','month','day'][i%3];
+     assert.equal(await page.locator('.app').getAttribute('data-phone-view'),view);
+     await measure('Calendar',view);
+    }
+    const position=await bar.evaluate(async dock=>{
+     const frames=async()=>{for(let i=0;i<2;i++)await new Promise(requestAnimationFrame)};
+     const viewport=window.visualViewport,originalHeight=viewport.height;
+     const gear=document.querySelector('.phone-top-settings');
+     const start=dock.getBoundingClientRect().bottom,gearTop=gear.getBoundingClientRect().top;
+     Object.defineProperty(viewport,'height',{configurable:true,value:originalHeight-52});
+     try{
+      viewport.dispatchEvent(new Event('resize'));await frames();
+      return {delta:start-dock.getBoundingClientRect().bottom,gearDelta:gearTop-gear.getBoundingClientRect().top};
+     }finally{
+      delete viewport.height;viewport.dispatchEvent(new Event('resize'));await frames();
+     }
+    });
+    assert.ok(Math.abs(position.delta-52)<1,'A shorter visible viewport must move only the dock');
+    assert.ok(Math.abs(position.gearDelta)<1,'The top gear stays in place');
+    await measure('Calendar','viewport-restored');
+   }
    await bar.locator('.phone-add-slot').tap();
-   await bar.locator('#phoneAddActions').waitFor();
+   await bar.locator('#phoneAddActions > button').first().waitFor();
    await measure('Calendar','menu');
    await bar.locator('.phone-add-slot').tap();
    assert.equal(await bar.locator('.phone-add-slot').getAttribute('aria-expanded'),'false');

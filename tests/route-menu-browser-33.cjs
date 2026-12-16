@@ -90,5 +90,44 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
  assert.ok(Math.abs(below.top-below.cardBottom-10)<1,JSON.stringify({label,below}));assert.ok(below.bottom<=height-9,label+': the lower panel remains visible');await closeMenu(page);
  await context.close();console.log(kind+' '+label+': inline time, four modes, sharp pair and center line, bounded white panel, animation, outside/Escape/close, risk, persistence and data preservation passed.');
  }
+ if(!live){
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Europe/Berlin',
+   recordVideo:{dir:path.join(out,'video'),size:{width:390,height:844}}});
+  const page=await context.newPage(),video=page.video();
+  await routing(page);await page.clock.setFixedTime(new Date('2026-11-07T10:00:00+01:00'));
+  await page.goto('https://planner.test');await require('./permission-fixture.cjs').dismissInitialPermissions(page);
+  const pending=await page.evaluate(()=>{
+   window.OktiLocalWeather={snapshot:()=>({enabled:true,place:{latitude:51,longitude:13,checkedAt:Date.now()}})};
+   selected=new Date('2026-11-07T12:00:00');monthCursor=selected;
+   tasks=[{id:'actor-destination',title:'Spotkanie w Dreźnie',date:'2026-11-07',time:'12:00',endTime:'13:00',location:'Dresden'}];
+   renderAll();
+   const control=document.querySelector('#taskList .okti-route-controls');
+   return {transport:control?.querySelector('.okti-route-badge svg')?.dataset.transport,
+    busy:control?.querySelector('.okti-route-duration')?.getAttribute('aria-busy'),
+    text:control?.querySelector('.okti-route-duration')?.textContent};
+  });
+  assert.deepEqual(pending,{transport:'drive',busy:'true',text:'Liczymy…'},'The same calendar paint displays the icon before routing returns');
+  await page.locator('.okti-route-duration').filter({hasText:'26 min'}).waitFor();
+  for(const actor of ['hiker','dancer']){
+   await page.evaluate(actor=>PlannerData.storage.setItem('okti-route-actor',actor),actor);
+   await openMenu(page);
+   const person=page.locator('.okti-route-person.is-ready');
+   await person.waitFor();
+   assert.match(await person.locator('img').getAttribute('src'),new RegExp(actor+'-walk-v3'));
+   await person.evaluate(node=>Promise.all(node.querySelector('img').getAnimations().map(animation=>animation.finished)));
+   await page.locator('.okti-route-close').tap();
+   const retreat=await person.evaluate(node=>{
+    const layer=node.closest('.okti-route-focus'),style=getComputedStyle(node),sprite=getComputedStyle(node.querySelector('img'));
+    return {closing:layer.dataset.state,transform:style.scale,animation:style.animationName,steps:sprite.animationName,
+     duration:style.animationDuration,blocked:document.querySelector('.app').inert,
+     scrim:getComputedStyle(layer.querySelector('.okti-route-scrim')).pointerEvents};
+   });
+   assert.deepEqual(retreat,{closing:'closing',transform:'-1 1',animation:'okti-person-retreat',steps:'okti-person-steps',
+    duration:'0.8s',blocked:false,scrim:'none'});
+   await page.locator('.okti-route-focus').waitFor({state:'detached'});
+  }
+  await context.close();await video.saveAs(path.join(out,'retreat-and-loading.webm'));
+  console.log(kind+': immediate transport icon while loading, both actors retreat, and calendar interaction restored during the exit.');
+ }
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage();await routing(page);await page.goto(live||'https://planner.test');await require('./permission-fixture.cjs').dismissInitialPermissions(page);await seed(page);await openMenu(page);assert.equal(await page.locator('.okti-route-menu').evaluate(n=>n.getAnimations().length),0);assert.equal(await page.locator('.okti-route-focus-lines').getAttribute('data-state'),'complete','Reduced motion shows the finished route immediately');await closeMenu(page);await context.close();assert.deepEqual(errors,[]);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
