@@ -9,13 +9,14 @@
  .okti-route-badge{position:relative;display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;padding:0;border:0;border-radius:9px;background:transparent;color:#465f70!important;box-shadow:none}
  .okti-route-badge:before{content:'';position:absolute;inset:5px;border:1.5px solid #9eafb7;border-top-color:#e8f0f4;border-left-color:#d2dfe5;border-radius:7px;background:linear-gradient(145deg,#fff 12%,#f7fafb 62%,#e5edf0);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 1px #a9b8c359,0 5px 3px -3px #344d5d55,1px 8px 8px -3px #344d5d38;transition:transform 160ms ease,box-shadow 160ms ease}
  .okti-route-badge:active:before{transform:translateY(2px);box-shadow:inset 0 1px 2px #263a4d15,0 1px 2px #263a4d19}
- .okti-route-badge>svg{position:relative;width:26px;height:26px}.okti-route-badge>.okti-route-spinner{position:relative}
+ .okti-route-badge>svg{position:relative;width:26px;height:26px}
  .okti-route-duration{min-width:0;min-height:44px;padding:0 2px;border:0;border-radius:4px;box-shadow:none;background:transparent!important;color:#526477;font-size:13px;line-height:17px;font-weight:700;text-align:right;white-space:normal}
  .okti-route-controls[data-risk=late] .okti-route-duration{color:#913e36}.okti-route-controls[data-risk=tight] .okti-route-duration{color:#78531e}
  .okti-route-controls[data-layout=compact]{flex-direction:column;gap:0}.okti-route-controls[data-layout=compact] .okti-route-duration{min-height:30px;font-size:12px;line-height:15px;text-align:center}
  .okti-route-controls[data-layout=narrow] .okti-route-duration{font-size:12px;line-height:16px}.okti-route-controls button:focus-visible{outline:2px solid #bd882a;outline-offset:1px}
  .okti-route-focus{position:fixed;inset:0;z-index:24990;pointer-events:none}
  .okti-route-scrim{position:absolute;inset:0;pointer-events:auto;background:#29323e00;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background-color 520ms cubic-bezier(.4,0,.2,1),backdrop-filter 520ms cubic-bezier(.4,0,.2,1),-webkit-backdrop-filter 520ms cubic-bezier(.4,0,.2,1)}
+ .okti-route-focus[data-state=closing] .okti-route-scrim{pointer-events:none}
  .okti-route-focus[data-state=open] .okti-route-scrim{background:#29323e24;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
  .okti-route-focus-copy{position:absolute;pointer-events:none!important;margin:0!important;transform:none!important;transition:none!important;animation:none!important}
  .okti-route-focus-copy.phone-event-title{color:#173b5b}.okti-route-focus-copy.okti-calendar-card{outline:1px solid #c58e2733;outline-offset:0}
@@ -27,9 +28,17 @@
  @media(prefers-reduced-motion:no-preference){
   .okti-route-person.is-ready{animation:okti-person-approach 800ms linear both}
   .okti-route-person.is-ready img{animation:okti-person-poses 1.6s steps(48,end) both}
+  .okti-route-focus[data-state=closing] .okti-route-person.is-ready{scale:-1 1;animation:okti-person-retreat var(--okti-retreat-time) linear both}
+  .okti-route-focus[data-state=closing] .okti-route-person.is-ready img{animation:okti-person-steps var(--okti-retreat-time) steps(24,end) both}
  }
  @keyframes okti-person-approach{from{transform:translateX(var(--okti-approach-start,-26px))}to{transform:none}}
  @keyframes okti-person-poses{from{transform:translateX(0)}to{transform:translateX(-1536px)}}
+ @keyframes okti-person-retreat{
+  from{transform:var(--okti-retreat-start);opacity:1}
+  75%{opacity:1}
+  to{transform:var(--okti-retreat-start) translateX(var(--okti-approach-start));opacity:0}
+ }
+ @keyframes okti-person-steps{from{transform:translateX(0)}to{transform:translateX(-768px)}}
  .okti-route-solid{fill:none;stroke:currentColor;stroke-width:6.6;stroke-linecap:round}
  .okti-route-particle,.okti-route-dot{fill:currentColor}
  .okti-route-ring{fill:#fbfcfe;stroke:currentColor;stroke-width:2.2}
@@ -58,8 +67,7 @@
  .okti-route-options{display:flex;gap:4px;align-items:stretch;border-top:1px solid #e2e6e8;padding-top:7px}
  .okti-route-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0;min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:7px;background:transparent;color:#193b5c;box-shadow:none;touch-action:manipulation}
  .okti-route-options button[aria-checked=true]{border-color:var(--okti-route-accent,#4d95c3);background:color-mix(in srgb,var(--okti-route-accent,#4d95c3) 10%,#fff);color:var(--okti-route-accent,#4d95c3)}.okti-route-options svg{width:26px;height:26px}.okti-route-options [data-mode=drive] svg{width:44px;height:44px}.okti-route-options [data-mode=transit] svg{width:42px;height:42px}.okti-route-options [data-mode=bicycle] svg{width:38px;height:38px}.okti-route-menu button:focus-visible{outline:2px solid var(--okti-route-accent,#4d95c3);outline-offset:1px}
- .okti-route-spinner{width:14px;height:14px;border:2px solid #d4d9dd;border-top-color:#7c8994;border-radius:50%;animation:okti-route-spin .7s linear infinite}@keyframes okti-route-spin{to{transform:rotate(360deg)}}
- @media(prefers-reduced-motion:reduce){.okti-route-scrim,.okti-route-focus-lines,.okti-route-focus-copy{transition:none!important}.okti-route-spinner{animation:none}}
+ @media(prefers-reduced-motion:reduce){.okti-route-scrim,.okti-route-focus-lines,.okti-route-focus-copy{transition:none!important}}
  `;document.head.append(style);
  const icons={
   drive:'<path d="m5 8 1.5-4h11L19 8"/><rect x="3" y="8" width="18" height="11" rx="3"/><path d="M6 19v2m12-2v2M7 15h.01M17 15h.01M10 16h4"/>',
@@ -67,11 +75,20 @@
   bicycle:'<circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="m5 17 5-9 5 9H5m5-9h7l2 9M8 5h4m4-2h3l1 4"/>',
   transit:'<rect x="5" y="2" width="14" height="18" rx="3"/><path d="M5 12h14M8 5h8M8 20l-2 2m10-2 2 2M9 16h.01M15 16h.01"/>'};
  const names={drive:'Samochód',walk:'Pieszo',bicycle:'Rower',transit:'Komunikacja'};
- const iconBase=new URL('.',document.currentScript?.src||location.href),iconAssets={drive:'porsche',bicycle:'road-bike',transit:'bus'};let iconSerial=0;
+ const iconBase=new URL('.',document.currentScript?.src||location.href),iconAssets={drive:'porsche',bicycle:'road-bike',transit:'bus'};
+ const iconImages=new Map();let iconSerial=0;
  const svg=mode=>{
-  if(!iconAssets[mode])return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[mode]+'</svg>';
-  const id='okti-route-icon-'+(++iconSerial),asset=new URL('assets/transport/'+iconAssets[mode]+'-33-314.webp',iconBase).href;
-  return `<svg viewBox="0 0 24 24" data-transport="${mode}" aria-hidden="true"><defs><mask id="${id}" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" style="mask-type:alpha"><image href="${asset}" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#${id})"/></svg>`;
+  const fallback='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-transport="'+mode+'" aria-hidden="true">'+icons[mode]+'</svg>';
+  if(!iconAssets[mode])return fallback;
+  if(!iconImages.has(mode)){
+   const image=new Image();iconImages.set(mode,image);
+   image.onload=queue;
+   image.src=new URL('assets/transport/'+iconAssets[mode]+'-33-314.webp',iconBase).href;
+  }
+  const image=iconImages.get(mode);
+  if(!image.complete||!image.naturalWidth)return fallback;
+  const id='okti-route-icon-'+(++iconSerial);
+  return `<svg viewBox="0 0 24 24" data-transport="${mode}" aria-hidden="true"><defs><mask id="${id}" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" style="mask-type:alpha"><image href="${image.src}" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#${id})"/></svg>`;
  };
  const modeKey='okti-route-modes-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(modeKey)||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={}}catch(_){}
  const routes=new Map(),inflight=new Map(),closing=new Set();let frame=0,activeMenu=null,menuSerial=0;
@@ -90,9 +107,15 @@
   menu.inert=true;menu.dataset.state='closing';menu.setAttribute('aria-hidden','true');menu.style.pointerEvents='none';
   for(const animation of menu.getAnimations?.()||[])animation.cancel();
   if(immediate||!motionEnabled()){cleanup(menu);return}
+  const person=menu.routePerson,retreatTime=person?.classList.contains('is-ready')?800:0;
+  if(retreatTime){
+   const transform=getComputedStyle(person).transform;
+   person.style.setProperty('--okti-retreat-start',transform==='none'?'translateX(0px)':transform);
+   person.style.setProperty('--okti-retreat-time',retreatTime+'ms');
+  }
   closing.add(menu);menu.focusLayer.dataset.state='closing';
   if(menu.animate)menu.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(5px)'}],{duration:240,easing:'ease-out',fill:'both'});
-  menu.closeTimer=setTimeout(()=>cleanup(menu),540);
+  menu.closeTimer=setTimeout(()=>cleanup(menu),Math.max(540,retreatTime+32));
  }
  function readRoute(from,to,mode){const value=routes.get(cacheKey(pairKey(from,to),mode,from,to));return value&&Number.isFinite(value.minutes)&&Date.now()-value.at<15*60000?{...value}:null}
  async function calculate(key,from,to,mode,origin){
@@ -265,7 +288,7 @@
    const inset=Math.min(8,Math.max(0,(rect.width-44)/2)),controlWidth=layout==='wide'?Math.min(144,Math.max(96,rect.width-116)):layout==='compact'?Math.min(76,rect.width-inset*2):Math.min(104,rect.width-inset*2),controlHeight=layout==='compact'?74:44;
    controls.style.width=controlWidth+'px';controls.style.height=controlHeight+'px';controls.style.left=(rect.right-bounds.left-controlWidth-inset)+'px';controls.style.top=(rect.bottom-bounds.top-controlHeight-6)+'px';
    const caption=b.node.nextElementSibling,clock=caption?.querySelector?.('.phone-event-time');if(caption?.dataset.cardLayout==='rows'&&clock){clock.style.maxWidth=Math.max(44,rect.width-17-controlWidth-inset-6)+'px';const line=clock.getBoundingClientRect();controls.style.top=(line.top-bounds.top+(line.height-controlHeight)/2)+'px';}
-   const modeButton=document.createElement('button');modeButton.type='button';modeButton.className='okti-route-badge';modeButton.innerHTML=busy?'<span class="okti-route-spinner" aria-hidden="true"></span>':svg(mode);
+   const modeButton=document.createElement('button');modeButton.type='button';modeButton.className='okti-route-badge';modeButton.innerHTML=svg(mode);
    const displayMinutes=ready?Math.round(state.minutes):0,duration=document.createElement('button');duration.type='button';duration.className='okti-route-duration';duration.textContent=layout==='compact'&&ready&&displayMinutes>=60?Math.floor(displayMinutes/60)+':'+String(displayMinutes%60).padStart(2,'0'):label;
    for(const button of [modeButton,duration]){button.dataset.destinationEventId=String(b.task.id);button.dataset.risk=risk;button.dataset.routeMode=mode;button.dataset.routeDuration=label;button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',names[mode]+', '+label+'. Dojazd z '+a.task.title+' do '+b.task.title+'. '+(button===modeButton?'Zmień środek transportu':'Pokaż szczegóły dojazdu'));button.disabled=!!busy;button.onclick=event=>{event.stopPropagation();showModes(key,a.task,b.task,button)}}
    if(needsFix){
@@ -275,12 +298,13 @@
      button.onclick=event=>{event.stopPropagation();if(weather?.enabled)window.OktiLocalWeather.refresh(true,{freshGPS:true});else window.OktiPermissions?.open()};
     }
    }
-   duration.title=state?.error?state.error:risk==='late'?'Za mało czasu na dojazd':risk==='tight'?'Mały zapas czasu':(a.task.deviceOrigin?'Dojazd z mojej lokalizacji':'Dojazd z poprzedniego wydarzenia');controls.append(modeButton,duration);timeline.append(controls);
+   duration.setAttribute('aria-busy',String(busy));duration.title=state?.error?state.error:risk==='late'?'Za mało czasu na dojazd':risk==='tight'?'Mały zapas czasu':(a.task.deviceOrigin?'Dojazd z mojej lokalizacji':'Dojazd z poprzedniego wydarzenia');controls.append(modeButton,duration);timeline.append(controls);
    const copy=b.node.nextElementSibling;if(copy?.matches('.phone-event-title')){copy.classList.add('has-inline-route');copy.dataset.routeLayout=layout}
    if(!needsFix&&activeMenu?.dataset.routeKey===key){menuTrigger=activeMenu.routeTrigger?.classList.contains('okti-route-duration')?duration:modeButton;activeMenu.routeFrom=a.task;activeMenu.routeTo=b.task}if(!needsFix&&!state)setTimeout(()=>calculate(key,a.task,b.task,mode),0);
   }
   if(activeMenu){if(menuTrigger){updateMenu(activeMenu,menuTrigger);positionMenu(activeMenu);refreshFocus(activeMenu)}else closeMenu(false,true)}
  }
+ window.renderPlannerRouteControls=draw;
  window.flushPlannerRouteLayout=()=>{closeMenu(false,true);draw()};
  window.OktiTravelRoutes={
   get:readRoute,
