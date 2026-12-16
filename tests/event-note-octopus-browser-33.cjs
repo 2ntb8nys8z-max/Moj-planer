@@ -34,7 +34,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   });
   for(let i=0;i<2;i++){
    await page.evaluate(i=>openEventActions(tasks[i]),i);
-   const mic=page.locator('#eventVoice'),plus=page.locator('.octi-dock[data-channel=event] .action-bubble');
+   const mic=page.locator('#eventVoice'),cancel=page.locator('#eventRecordCancel');
    await mic.tap();await page.waitForFunction(()=>plannerRecordings.event?.mode==='recording');
    // The current confirmation appears in the shared decision dialog. Exercise
    // its real touch target rather than the covered legacy compatibility button.
@@ -48,14 +48,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const starts=await page.evaluate(()=>window.noteMicStarts);
    await mic.tap();await page.waitForFunction(()=>plannerRecordings.event?.mode==='recording');
    assert.equal(await page.evaluate(()=>window.noteMicStarts),starts+1,'A real touch requests the microphone again');
-   await plus.tap();await page.waitForFunction(()=>!plannerRecordings.event);
-   await plus.tap();assert.equal(await plus.getAttribute('aria-expanded'),'true');await plus.tap();
+   await cancel.tap();await page.waitForFunction(()=>!plannerRecordings.event);
+   assert.equal(await cancel.isVisible(),false);
    await page.locator('#closeEvent').tap();
    await page.waitForFunction(()=>{const modal=document.querySelector('#eventModal');return modal.classList.contains('hidden')&&!modal.classList.contains('okti-event-exiting')},null,{timeout:5000});
    assert.equal(await page.locator('#eventModal').isVisible(),false);
   }
   await page.close();
  }
- console.log('Event voice note browser regression: save -> hit test -> second touch recording, plus/cancel/X on five mobile viewports passed (microphone and provider response mocked).');
+ console.log('Event voice note browser regression: save -> hit test -> second touch recording, cancel/X on five mobile viewports passed (microphone and provider response mocked).');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

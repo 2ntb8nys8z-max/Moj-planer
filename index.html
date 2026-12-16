@@ -72,7 +72,6 @@ body.event-sheet-open{overflow:hidden}
 #eventModal #navigateBtn{flex:none;width:auto!important;margin:0!important;min-height:44px;padding:9px 12px;border-color:#d4c6e9;color:#6554bc;font-size:13px}
 #eventActionsToggle{flex:none;width:44px;height:44px;min-width:44px;margin:-4px 0 0;padding:9px;border-radius:14px;z-index:3}
 #eventActionsToggle svg{display:block;width:24px;height:24px}
-#eventMainRegion>#eventActionsToggle{display:none}
 #eventActionsMenu{position:absolute;right:14px;top:10px;max-width:calc(100% - 28px);width:220px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;flex-wrap:nowrap;gap:5px;margin:0;padding:8px;border:1px solid #dfd4ed;border-radius:16px;background:#fcfbff;box-shadow:0 8px 30px #29213a25;z-index:8}
 #eventActionsMenu button{width:100%;flex:none;min-width:0;min-height:44px;text-align:left;font-size:14px;padding:10px 12px}
 #eventModal .event-edit-box,#eventModal .timer-box{margin:10px 0 0;padding-top:12px}
@@ -319,7 +318,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.16.33.507-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.16.33.509-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -388,8 +387,8 @@ body.okti-weather-open{overflow:hidden}
 </section>
 <button type="button" id="shoppingJoinAlert" aria-live="polite" hidden></button>
 <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionTitle"><section class="action-card event-sheet">
-<header id="eventHeader"><div class="okti-event-header-art" aria-hidden="true"></div><div class="event-header-top"><h2 id="actionTitle"></h2><div id="eventHeaderActions"><button id="eventActionsToggle" type="button" aria-label="Więcej działań wydarzenia" aria-controls="eventActionsMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><button id="closeEvent" class="close-x" type="button" aria-label="Zamknij wydarzenie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div id="eventHeaderMeta"><div id="eventDate"></div><div class="event-time-row"><div id="eventTime"></div><div id="eventReminderBadge" class="hidden"></div></div></div></header>
-<div id="eventMainRegion"><div id="eventContent"><div id="eventWeather" class="hidden"></div><div id="eventLocationRow" class="event-location-row hidden"><div class="okti-event-location-copy"><div id="eventLocationText"></div><div id="eventTravelSummary" aria-live="polite"></div></div><button id="navigateBtn" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m20 3-7 18-3-7-7-3 17-8Z"/></svg><span>Nawiguj</span></button></div><section id="eventPeopleCard" class="event-people-card hidden" aria-labelledby="eventPeopleHeading"><div class="event-people-heading"><h3 id="eventPeopleHeading">Osoby</h3><button id="editEventPeople" type="button" aria-label="Zmień osoby w wydarzeniu">Zmień</button></div><div id="eventPeopleList" class="event-people-list"></div></section><div id="actionMeta" class="action-meta"></div><div id="eventNotesCards"></div><section id="eventChangePreview" class="preview hidden"><h3>Potwierdź zmianę wydarzenia</h3><div id="eventChangeInfo"></div><div class="preview-actions"><button id="eventChangeConfirm" class="primary" type="button">Potwierdź</button><button id="eventChangeCancel" class="secondary" type="button">Anuluj</button></div></section><div id="eventEditBox" class="event-edit-box hidden"><h3>Edytuj wydarzenie</h3><div class="field"><label>Nazwa</label><input id="editTitle"></div><div class="row" style="margin-top:10px"><div class="field"><label>Data</label><input id="editDate" type="date"></div><div class="field"><label>Od</label><input id="editStart" type="time"></div><div class="field"><label>Do</label><input id="editEnd" type="time"></div><div class="field"><label>Przypomnienie (min wcześniej)</label><input id="editReminder" type="number" min="0" placeholder="Brak"></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres</label><input id="editLocation" placeholder="Np. Hauptstraße 15, Dresden"></div><div class="field" style="margin-top:10px"><label>Notatka</label><textarea id="editNotes" style="min-height:80px"></textarea></div><button id="saveEdit" class="primary" style="margin-top:12px">Zapisz zmiany</button></div><div id="timerBox" class="timer-box hidden"><h3>Włącz minutnik</h3><div id="eventDurationHint" class="action-meta"></div><div class="timer-presets"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="30">30 min</button><button data-min="60">60 min</button><button id="durationPreset">Czas wydarzenia</button><button id="customTimer">Własny</button></div></div></div><button id="eventActionsToggle" type="button" aria-label="Działania wydarzenia" aria-controls="eventActionsMenu" aria-expanded="false">+</button><div id="eventActionsMenu" class="action-buttons hidden" aria-label="Działania wydarzenia"><button id="actionPeople" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-4 2.2-6 5.5-6s5.1 2 5.5 6M16 11a2.7 2.7 0 1 0 0-5.4M15 13c3.2 0 5 1.9 5.4 5.5"/></svg><span>Dodaj osoby</span></button><button id="actionDone" class="primary">✓ Gotowe</button><button id="actionEdit" class="secondary">✏️ Edytuj ręcznie</button><button id="actionTimer" class="secondary">⏱ Minutnik</button><button id="actionDelete" class="danger">🗑 Usuń</button></div></div>
+<header id="eventHeader"><div class="okti-event-header-art" aria-hidden="true"></div><div class="event-header-top"><h2 id="actionTitle"></h2><div id="eventHeaderActions"><button id="actionPeople" type="button" aria-label="Dodaj osoby" aria-haspopup="dialog" aria-controls="eventPeopleModal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-4 2.2-6 5.5-6s5.1 2 5.5 6M16 11a2.7 2.7 0 1 0 0-5.4M15 13c3.2 0 5 1.9 5.4 5.5"/></svg></button><button id="eventActionsToggle" type="button" aria-label="Więcej działań wydarzenia" aria-controls="eventActionsMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><button id="closeEvent" class="close-x" type="button" aria-label="Zamknij wydarzenie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div id="eventHeaderMeta"><div id="eventDate"></div><div class="event-time-row"><div id="eventTime"></div><div id="eventReminderBadge" class="hidden"></div></div></div></header>
+<div id="eventMainRegion"><div id="eventContent"><div id="eventWeather" class="hidden"></div><div id="eventLocationRow" class="event-location-row hidden"><div class="okti-event-location-copy"><div id="eventLocationText"></div><div id="eventTravelSummary" aria-live="polite"></div></div><button id="navigateBtn" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m20 3-7 18-3-7-7-3 17-8Z"/></svg><span>Nawiguj</span></button></div><section id="eventPeopleCard" class="event-people-card hidden" aria-labelledby="eventPeopleHeading"><div class="event-people-heading"><h3 id="eventPeopleHeading">Osoby</h3><button id="editEventPeople" type="button" aria-label="Zmień osoby w wydarzeniu">Zmień</button></div><div id="eventPeopleList" class="event-people-list"></div></section><div id="actionMeta" class="action-meta"></div><div id="eventNotesCards"></div><section id="eventChangePreview" class="preview hidden"><h3>Potwierdź zmianę wydarzenia</h3><div id="eventChangeInfo"></div><div class="preview-actions"><button id="eventChangeConfirm" class="primary" type="button">Potwierdź</button><button id="eventChangeCancel" class="secondary" type="button">Anuluj</button></div></section><div id="eventEditBox" class="event-edit-box hidden"><h3>Edytuj wydarzenie</h3><div class="field"><label>Nazwa</label><input id="editTitle"></div><div class="row" style="margin-top:10px"><div class="field"><label>Data</label><input id="editDate" type="date"></div><div class="field"><label>Od</label><input id="editStart" type="time"></div><div class="field"><label>Do</label><input id="editEnd" type="time"></div><div class="field"><label>Przypomnienie (min wcześniej)</label><input id="editReminder" type="number" min="0" placeholder="Brak"></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres</label><input id="editLocation" placeholder="Np. Hauptstraße 15, Dresden"></div><div class="field" style="margin-top:10px"><label>Notatka</label><textarea id="editNotes" style="min-height:80px"></textarea></div><button id="saveEdit" class="primary" style="margin-top:12px">Zapisz zmiany</button></div><div id="timerBox" class="timer-box hidden"><h3>Włącz minutnik</h3><div id="eventDurationHint" class="action-meta"></div><div class="timer-presets"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="30">30 min</button><button data-min="60">60 min</button><button id="durationPreset">Czas wydarzenia</button><button id="customTimer">Własny</button></div></div></div><div id="eventActionsMenu" class="action-buttons hidden" aria-label="Działania wydarzenia"><button id="actionDone" class="primary">✓ Gotowe</button><button id="actionEdit" class="secondary">✏️ Edytuj ręcznie</button><button id="actionTimer" class="secondary">⏱ Minutnik</button><button id="actionDelete" class="danger">🗑 Usuń</button></div></div>
 <section id="eventConversationPanel" class="octi-chat-frame hidden" aria-labelledby="eventConversationTitle"><header id="eventConversationTools" class="event-conversation-header octi-chat-tools"><h3 id="eventConversationTitle" class="hidden">Rozmowa z Okti</h3><button id="eventConversationKeyboard" type="button" class="reply-keyboard" aria-label="Odpowiedz tekstowo" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg></button><button id="closeEventConversation" class="octi-conversation-close" type="button" aria-label="Ukryj rozmowę">×</button></header><div id="eventConversationBody"></div></section>
 <footer id="eventFooter" class="event-voice"><form id="eventTextForm" class="event-text-form hidden"><input id="eventTextInput" maxlength="4000" autocomplete="off" placeholder="Napisz, co zmienić w wydarzeniu" aria-label="Polecenie dotyczące tego wydarzenia"><button id="eventTextSend" type="submit" aria-label="Wyślij polecenie">↑</button></form><div id="eventReplyDock"></div><div id="eventVoiceCountdown" class="voice-countdown"></div><div class="event-communication-row octi-legacy"><button id="eventVoice" class="event-mic" type="button">🎤</button><button id="eventRecordCancel" type="button" class="secondary hidden" aria-label="Skasuj nagranie">Skasuj</button><button id="eventConversationToggle" class="hidden" type="button" aria-label="Pokaż rozmowę" aria-controls="eventConversationPanel" aria-expanded="false">☵</button></div><div id="eventVoiceHint" class="event-voice-hint octi-legacy" aria-hidden="true">Powiedz, co chcesz zmienić</div></footer></section></div>
 <div id="eventPeopleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eventPeopleTitle"><section class="people-sheet"><header><div><span class="people-kicker">WYDARZENIE</span><h2 id="eventPeopleTitle">Dodaj osoby</h2><p id="eventPeopleEventName"></p></div><button id="closeEventPeople" type="button" aria-label="Zamknij wybór osób">×</button></header><div id="eventPeopleChoose" class="people-step"><label class="people-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="eventPeopleSearch" type="search" autocomplete="off" placeholder="Szukaj po imieniu lub e-mailu" aria-label="Szukaj kontaktów"></label><div class="people-new"><div><strong>Nowy kontakt</strong><small>Wpisz osobę, której nie ma jeszcze na liście.</small></div><div class="people-new-fields"><input id="eventPersonName" maxlength="120" placeholder="Imię i nazwisko" aria-label="Imię i nazwisko"><input id="eventPersonEmail" type="email" maxlength="254" placeholder="Adres e-mail (opcjonalnie)" aria-label="Adres e-mail"></div><button id="addEventPerson" class="secondary" type="button">Dodaj do wyboru</button><p id="eventPersonError" role="status"></p></div><div class="people-list-label"><span>Ostatnie i zapisane przy wydarzeniach</span><span id="eventPeopleSelectedCount">0 wybranych</span></div><div id="eventPeopleChoices" class="people-choices"></div><footer><button id="cancelEventPeople" class="secondary" type="button">Anuluj</button><button id="reviewEventPeople" class="primary" type="button">Dalej</button></footer></div><div id="eventPeopleReview" class="people-step hidden"><button id="backEventPeople" class="people-back" type="button">← Wróć do wyboru</button><h3>Co chcesz zrobić?</h3><div id="eventPeopleReviewList" class="people-review-list"></div><div class="people-choice-action"><div><strong>Dodaj bez wysyłania</strong><small>Osoby będą widoczne tylko w Twoim wydarzeniu w Okti.</small></div><button id="saveEventPeople" class="secondary" type="button">Dodaj</button></div><div class="people-choice-action invite"><div><strong>Wyślij zaproszenia</strong><small>Do wysłania potrzebny będzie połączony Google Calendar albo Apple/iCloud.</small></div><button id="prepareEventInvites" class="primary" type="button">Wybierz</button></div><p id="eventPeopleInviteStatus" role="status"></p></div></section></div>
@@ -430,7 +429,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.16.33.507-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.16.33.509-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -5118,7 +5117,7 @@ $("ideaHistory").onclick=()=>{if(activeIdea)showEntryHistory(activeIdea)};$("eve
 
 // Event people are deliberately local until the user explicitly chooses an invitation provider.
 // Reuse people already attached to events as the lightweight Okti address book.
-let eventPeopleTaskId=null,eventPeopleCandidates=[],eventPeopleSelected=new Set();
+let eventPeopleTaskId=null,eventPeopleCandidates=[],eventPeopleSelected=new Set(),eventPeopleReturnFocus=null;
 function eventPersonKey(person){const email=String(person?.email||'').trim().toLowerCase();return email?'email:'+email:'name:'+String(person?.name||person?.displayName||'').trim().toLocaleLowerCase('pl')}
 function normalizeEventPerson(person={}){const email=String(person.email||'').trim().toLowerCase(),name=String(person.name||person.displayName||email.split('@')[0]||'Osoba').trim();return {id:String(person.id||eventPersonKey({name,email})||crypto.randomUUID()),name:name.slice(0,120),email:email.slice(0,254),status:person.status||person.responseStatus||'local'} }
 function eventPeopleForTask(task){const all=[...(Array.isArray(task?.people)?task.people:[]),...(Array.isArray(task?.googleData?.attendees)?task.googleData.attendees.filter(person=>!person.self):[])],seen=new Set();return all.map(normalizeEventPerson).filter(person=>{const key=eventPersonKey(person);if(!key||seen.has(key))return false;seen.add(key);return true})}
@@ -5128,11 +5127,11 @@ function renderEventPeople(task){const card=$("eventPeopleCard"),list=$("eventPe
 function collectEventPeople(){const map=new Map();for(const task of tasks)for(const person of eventPeopleForTask(task)){const key=eventPersonKey(person);if(key&&!map.has(key))map.set(key,person)}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'))}
 function updateEventPeopleCount(){const count=eventPeopleSelected.size;$("eventPeopleSelectedCount").textContent=count+(count===1?' wybrana osoba':' wybrane osoby');$("reviewEventPeople").disabled=count===0}
 function renderEventPeopleChoices(){const query=$("eventPeopleSearch").value.trim().toLocaleLowerCase('pl'),box=$("eventPeopleChoices");box.replaceChildren();const visible=eventPeopleCandidates.filter(person=>!query||`${person.name} ${person.email}`.toLocaleLowerCase('pl').includes(query));if(!visible.length){const empty=document.createElement('p');empty.className='people-empty';empty.textContent=query?'Nie znaleziono takiej osoby. Dodaj ją powyżej.':'Nie masz jeszcze zapisanych osób. Dodaj pierwszy kontakt powyżej.';box.append(empty)}for(const person of visible){const key=eventPersonKey(person),label=document.createElement('label');label.className='people-row';const input=document.createElement('input');input.type='checkbox';input.checked=eventPeopleSelected.has(key);input.onchange=()=>{if(input.checked)eventPeopleSelected.add(key);else eventPeopleSelected.delete(key);label.classList.toggle('selected',input.checked);updateEventPeopleCount()};const avatar=document.createElement('span');avatar.className='people-avatar';avatar.textContent=eventPersonInitials(person.name);const details=document.createElement('span');details.className='people-details';const name=document.createElement('strong');name.textContent=person.name;const email=document.createElement('small');email.textContent=person.email||'Bez adresu e-mail · tylko w Okti';details.append(name,email);const tick=document.createElement('span');tick.className='people-tick';tick.textContent='✓';label.classList.toggle('selected',input.checked);label.append(input,avatar,details,tick);box.append(label)}updateEventPeopleCount()}
-function closeEventPeoplePicker(){const modal=$("eventPeopleModal");if(modal.classList.contains('hidden'))return;modal.classList.add('hidden');$("eventModal").inert=false;eventPeopleTaskId=null;document.querySelector('.octi-dock[data-channel="event"] .extra.people')?.focus()}
-function openEventPeoplePicker(){if(!activeTask)return;eventPeopleTaskId=activeTask.id;const existing=eventPeopleForTask(activeTask);eventPeopleCandidates=collectEventPeople();for(const person of existing)if(!eventPeopleCandidates.some(item=>eventPersonKey(item)===eventPersonKey(person)))eventPeopleCandidates.push(person);eventPeopleSelected=new Set(existing.map(eventPersonKey));$("eventPeopleEventName").textContent=activeTask.title;$("eventPeopleSearch").value='';$("eventPersonName").value='';$("eventPersonEmail").value='';$("eventPersonError").textContent='';$("eventPeopleInviteStatus").textContent='';$("eventPeopleChoose").classList.remove('hidden');$("eventPeopleReview").classList.add('hidden');renderEventPeopleChoices();$("eventModal").inert=true;$("eventPeopleModal").classList.remove('hidden');requestAnimationFrame(()=>$("eventPeopleSearch").focus())}
+function closeEventPeoplePicker(){const modal=$("eventPeopleModal");if(modal.classList.contains('hidden'))return;modal.classList.add('hidden');$("eventModal").inert=false;eventPeopleTaskId=null;(eventPeopleReturnFocus?.isConnected?eventPeopleReturnFocus:$('actionPeople'))?.focus({preventScroll:true});eventPeopleReturnFocus=null}
+function openEventPeoplePicker(event){if(!activeTask)return;eventPeopleReturnFocus=event?.currentTarget||$('actionPeople');eventPeopleTaskId=activeTask.id;const existing=eventPeopleForTask(activeTask);eventPeopleCandidates=collectEventPeople();for(const person of existing)if(!eventPeopleCandidates.some(item=>eventPersonKey(item)===eventPersonKey(person)))eventPeopleCandidates.push(person);eventPeopleSelected=new Set(existing.map(eventPersonKey));$("eventPeopleEventName").textContent=activeTask.title;$("eventPeopleSearch").value='';$("eventPersonName").value='';$("eventPersonEmail").value='';$("eventPersonError").textContent='';$("eventPeopleInviteStatus").textContent='';$("eventPeopleChoose").classList.remove('hidden');$("eventPeopleReview").classList.add('hidden');renderEventPeopleChoices();$("eventModal").inert=true;$("eventPeopleModal").classList.remove('hidden');requestAnimationFrame(()=>$("eventPeopleSearch").focus())}
 function reviewEventPeople(){if(!eventPeopleSelected.size)return;const box=$("eventPeopleReviewList");box.replaceChildren();for(const person of eventPeopleCandidates.filter(item=>eventPeopleSelected.has(eventPersonKey(item)))){const chip=document.createElement('span');chip.className='people-review-chip';chip.innerHTML=`<span>${escapeHtml(eventPersonInitials(person.name))}</span><strong>${escapeHtml(person.name)}</strong>${person.email?`<small>${escapeHtml(person.email)}</small>`:'<small>bez e-maila</small>'}`;box.append(chip)}$("eventPeopleChoose").classList.add('hidden');$("eventPeopleReview").classList.remove('hidden')}
 function saveEventPeopleSelection(mode='local'){const task=tasks.find(item=>item.id===eventPeopleTaskId);if(!task){closeEventPeoplePicker();return}task.people=eventPeopleCandidates.filter(person=>eventPeopleSelected.has(eventPersonKey(person))).map(person=>({...normalizeEventPerson(person),status:mode==='invite'&&person.email?'ready':'local'}));historyAdd(task,'manual',task.people.length?`Dodano osoby: ${task.people.map(person=>person.name).join(', ')}`:'Usunięto osoby z wydarzenia');saveTasks();renderEventPeople(task);closeEventPeoplePicker();toast(mode==='invite'?'Osoby zapisane jako gotowe do zaproszenia. Nikt nie otrzymał jeszcze wiadomości.':'Osoby dodane do wydarzenia')}
-$("actionPeople")?.remove();$("editEventPeople").onclick=openEventPeoplePicker;$("closeEventPeople").onclick=closeEventPeoplePicker;$("cancelEventPeople").onclick=closeEventPeoplePicker;$("eventPeopleModal").onclick=event=>{if(event.target===$("eventPeopleModal"))closeEventPeoplePicker()};$("eventPeopleSearch").oninput=renderEventPeopleChoices;
+$("actionPeople").onclick=openEventPeoplePicker;$("editEventPeople").onclick=openEventPeoplePicker;$("closeEventPeople").onclick=closeEventPeoplePicker;$("cancelEventPeople").onclick=closeEventPeoplePicker;$("eventPeopleModal").onclick=event=>{if(event.target===$("eventPeopleModal"))closeEventPeoplePicker()};$("eventPeopleSearch").oninput=renderEventPeopleChoices;
 $("addEventPerson").onclick=()=>{const name=$("eventPersonName").value.trim(),email=$("eventPersonEmail").value.trim().toLowerCase(),error=$("eventPersonError");error.textContent='';if(!name){error.textContent='Wpisz imię lub nazwę osoby.';$("eventPersonName").focus();return}if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent='Sprawdź adres e-mail.';$("eventPersonEmail").focus();return}const person=normalizeEventPerson({name,email}),key=eventPersonKey(person),found=eventPeopleCandidates.find(item=>eventPersonKey(item)===key);if(found){eventPeopleSelected.add(key)}else{eventPeopleCandidates.unshift(person);eventPeopleSelected.add(key)}$("eventPersonName").value='';$("eventPersonEmail").value='';$("eventPeopleSearch").value='';renderEventPeopleChoices()};
 $("reviewEventPeople").onclick=reviewEventPeople;$("backEventPeople").onclick=()=>{$("eventPeopleReview").classList.add('hidden');$("eventPeopleChoose").classList.remove('hidden');$("eventPeopleSearch").focus()};$("saveEventPeople").onclick=()=>saveEventPeopleSelection('local');$("prepareEventInvites").onclick=()=>saveEventPeopleSelection('invite');
 const openEventActionsPeopleBase=openEventActions;openEventActions=function(task){openEventActionsPeopleBase(task);renderEventPeople(task)};
@@ -5972,7 +5971,6 @@ initializePhoneSkin();
 // Event sheet presentation only. Keep original button nodes, dialogue state and recording handlers.
 function initializeEventSheet(){
  const modal=$('eventModal'),meta=$('actionMeta'),panel=$('eventConversationPanel'),body=$('eventConversationBody'),dock=$('eventReplyDock'),menu=$('eventActionsMenu'),plus=$('eventActionsToggle'),toggle=$('eventConversationToggle');
- modal.querySelector('#eventMainRegion>#eventActionsToggle')?.remove();
  let visible=false,taskId=null,returnFocus=null,replyOwner=null;
  const tools=$('eventConversationTools'),keyboard=$('eventConversationKeyboard'),form=$('eventTextForm');
  $('eventActionsMenu').append(toggle);toggle.textContent='Pokaż rozmowę z Okti';toggle.setAttribute('aria-label','Pokaż rozmowę z Okti');
@@ -6108,44 +6106,44 @@ initializeEventCommands();
 @media(prefers-reduced-motion:reduce){.octi-dock .commands:before{animation:none}}
 @media(prefers-reduced-motion:reduce){.octi-dock .reel-item{transition:none}}
 
-.octi-dock .extras{display:flex;flex-direction:column;gap:9px;align-items:stretch;position:relative;z-index:2;transform:translateY(-10px)}
-.octi-dock .extra{width:100%;min-height:66px;border:1px solid #d4dcef;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;font-family:'Nunito Sans',Arial,sans-serif;font-size:13px;font-weight:800;color:#5268a5;background:linear-gradient(145deg,#fafcff,#e5edfb);box-shadow:inset 0 1px 1px #fff,0 3px 8px #5268a50c;transition:transform .15s,box-shadow .2s}
-.octi-dock .extra.recorder{color:#7053ad;border-color:#dfd5ee;background:linear-gradient(145deg,#fbfaff,#ece6f7)}
-.octi-dock .extra svg{width:29px;height:29px;stroke-width:1.8}
-.octi-dock .extra:active{transform:scale(.96)}
-.octi-dock .extra:focus-visible{outline:2px solid #7662b5;outline-offset:3px}
+
+
+
+
+
+
 .octi-dock .hint{min-height:32px;line-height:1.4}
-.octi-dock .extras{gap:0;border-radius:21px;background:linear-gradient(145deg,#537cc4,#7360be);box-shadow:inset 0 1px 2px #ffffff88,inset 0 0 18px #adc8ff33,0 5px 14px #6658a824;padding:5px 4px}
-.octi-dock .extra,.octi-dock .extra.recorder{min-height:70px;border:0;border-radius:15px;background:transparent;box-shadow:none;color:#fff;gap:5px;font-size:12px;font-weight:800;text-shadow:0 1px 2px #43358155}
-.octi-dock .extra svg{width:38px;height:38px;stroke-width:1.6;filter:drop-shadow(0 2px 2px #23386444)}
-.octi-dock .extra.recorder{border-top:1px solid #ffffff33;border-radius:0 0 15px 15px;color:#f8efff}
-.octi-dock .extra.recorder span{letter-spacing:.1em}
+
+
+
+
+
 
 .octi-dock .surface{padding-top:68px}
-.octi-dock .extras{height:164px;position:relative;display:block;padding:0;transform:translateY(-10px);background:none;box-shadow:none;border-radius:0}
-.octi-dock .menu-actions{position:absolute;inset:0}
-.octi-dock .extra,.octi-dock .extra.recorder{position:absolute;left:50%;width:46px;height:46px;min-height:46px;padding:5px;border-radius:50%;border:1px solid #aba5d7;background:linear-gradient(145deg,#c7d8fa,#9294d9 70%,#aa96e3);box-shadow:inset 0 2px 4px #ffffffb0,0 3px 8px #6a5a9e27;color:#fff;opacity:0;visibility:hidden;transform:translate(-50%,70px) scale(.45);transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .3s,visibility .3s}
-.octi-dock .extra svg{width:27px;height:27px;stroke-width:2.2}
-.octi-dock .extra.camera{top:-45px}
-.octi-dock .extra.recorder{top:7px;gap:0}
-.octi-dock .extra.keyboard{top:59px}
-.octi-dock .extra.recorder svg{height:24px;width:24px}
-.octi-dock .extra.recorder span{display:flex;align-items:center;gap:3px;font-size:9px;letter-spacing:0;line-height:1}
+
+
+
+
+
+
+
+
+
 .octi-dock .red-dot{height:5px;width:5px;border-radius:50%;background:#ef3f59}
-.octi-dock .menu-toggle{position:absolute;left:50%;top:28px;width:68px;height:68px;padding:15px;border-radius:50%;border:1px solid #b0a4dc;background:linear-gradient(145deg,#c5d7fa,#9693df 65%,#a88ae0);color:white;box-shadow:inset 0 2px 5px #ffffffe0,0 4px 12px #7767a644;transform:translateX(-50%);transition:transform .65s cubic-bezier(.2,.75,.2,1)}
-.octi-dock .menu-toggle svg{width:100%;height:100%;stroke-width:3;display:block}
-.octi-dock .extras.expanded .menu-toggle{transform:translate(-50%,94px) rotate(45deg) scale(.76)}
-.octi-dock .extras.expanded .extra{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
-.octi-dock .extras.expanded .extra.keyboard{transition-delay:.13s}
-.octi-dock .extras.expanded .extra.recorder{transition-delay:.21s}
-.octi-dock .extras.expanded .extra.camera{transition-delay:.29s}
-.octi-dock .menu-toggle{width:78px;height:78px;padding:11px;top:23px;transition:transform .65s cubic-bezier(.2,.75,.2,1),color .35s,background .35s,border-color .35s}
-.octi-dock .menu-toggle svg{width:100%!important;height:100%!important;stroke-width:3.4!important}
+
+
+
+
+
+
+
+
+
 .octi-dock .surface{max-width:570px}
 .octi-dock .dock{grid-template-columns:minmax(0,1fr) 154px 88px;column-gap:5px}
 .octi-dock .stage{transform:translateX(-7px)}
 .octi-dock .status{transform:translateX(-7px)}
-.octi-dock .menu-toggle{top:17px}
+
 .octi-dock .voice{box-shadow:0 5px 0 #ded8ed,0 9px 15px #51407125,inset 0 2px 4px #ffffffcc;transition:transform .15s,box-shadow .15s}
 .octi-dock .voice:before{content:'';position:absolute;inset:0;z-index:2;border-radius:50%;background:radial-gradient(ellipse at 28% 14%,#ffffff55,transparent 55%),linear-gradient(160deg,transparent 60%,#38226712);box-shadow:inset 0 2px 3px #ffffffaa,inset 0 -3px 5px #53367620;pointer-events:none}
 .octi-dock .voice:after{z-index:3;box-shadow:inset 0 1px 1px #fff9,0 1px 1px #38226744}
@@ -6159,8 +6157,8 @@ initializeEventCommands();
 .octi-dock .reel-item{white-space:nowrap;font-size:14px}
 .octi-dock .selected{font-size:16px}
 .octi-dock .commands{padding-right:32px}
-.octi-dock .extras.expanded .menu-toggle{transform:translate(-50%,94px) rotate(45deg) scale(.78);color:#d84b60;border-color:#e6a7b2;background:linear-gradient(145deg,#fff5f7,#f3dce4);box-shadow:inset 0 2px 5px #ffffffe0,0 4px 12px #bc62752b}
-@media(prefers-reduced-motion:reduce){.octi-dock .menu-toggle,.octi-dock .extra{transition:none!important}}
+
+@media(prefers-reduced-motion:reduce){}
 
 /* Production dock: stable bottom footprint, independent of recording and menu state. */
 .octi-dock{padding:0!important;flex-shrink:0;width:100%;overflow:visible;font-family:inherit}
@@ -6183,17 +6181,17 @@ initializeEventCommands();
 .octi-dock .selected span.overflowing{animation:octi-command-marquee var(--marquee-time,6s) linear infinite}
 .octi-dock .reel:after{top:34px;height:35px;border:1px solid #ffffff75;box-shadow:inset 0 0 7px #ffffff28,0 0 7px #e0f4ff40}
 .octi-dock .status{font-family:inherit;font-size:14px;transform:none;height:24px;margin:0;text-align:center;font-weight:800}
-.octi-dock .extras{height:138px;transform:translateY(-8px)}
-.octi-dock .menu-toggle{width:62px;height:62px;top:18px}
-.octi-dock .menu-toggle:before,.octi-dock .menu-toggle:after{content:'';position:absolute;left:50%;top:50%;width:36px;height:5px;background:currentColor;border-radius:4px;transform:translate(-50%,-50%)}.octi-dock .menu-toggle:after{transform:translate(-50%,-50%) rotate(90deg)}
-.octi-dock .extras.expanded .menu-toggle{transform:translate(-50%,79px) rotate(45deg) scale(.78)}
-.octi-dock .extra.camera{top:-44px}.octi-dock .extra.recorder{top:3px}.octi-dock .extra.keyboard{top:50px}
-.octi-dock .extra,.octi-dock .extra.recorder{width:44px;height:44px;min-height:44px}
+
+
+
+
+
+
 .octi-dock button:focus-visible{outline:3px solid #6853b5;outline-offset:3px}
 .octi-dock .surface:has(.recording) .status{color:#cf334d}
-.octi-dock .dismiss{position:absolute;right:-7px;bottom:-7px;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:2px solid #cf334d;border-radius:50%;background:#fff5f5;color:#cf334d;font-size:32px;font-weight:700;line-height:1;padding:0;z-index:5}
-.octi-dock .dismiss[hidden]{display:none}
-.octi-dock .voice:after{content:""!important}.octi-dock .voice:before{content:""!important}.octi-legacy,#eventVoiceCountdown,#ideaVoiceCountdown,#ideaRecordCancel{display:none!important}
+
+
+.octi-dock .voice:after{content:""!important}.octi-dock .voice:before{content:""!important}.octi-legacy,#eventVoiceCountdown,#ideaVoiceCountdown{display:none!important}
 .phone-layout .voice-area{min-height:178px;max-height:55dvh;padding:0;overflow:visible;display:flex;flex-direction:column;flex-shrink:0}
 .phone-layout .voice-area>.octi-dock{margin-top:auto}.phone-layout .voice-area .preview{flex:1 1 auto;min-height:0;max-height:22dvh;overflow:auto}.phone-layout .voice-area .voice-reply{flex-shrink:0}
 .phone-layout .voice-area>#voiceHint{font-size:11px;min-height:16px;margin:0;max-height:32px;overflow:auto}
@@ -6210,8 +6208,8 @@ initializeEventCommands();
 #eventFooter .event-voice-hint,#ideaModal .entry-status-row{font-size:11px;margin:0;min-height:16px}
 @keyframes octi-live-ripple{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.17);opacity:0}}
 @keyframes octi-command-marquee{0%,20%{transform:translateX(0)}80%,100%{transform:translateX(var(--text-shift,0))}}
-@media(max-width:360px){.octi-dock .stage{--octi-size:92px}.octi-dock .dock{grid-template-columns:minmax(0,1fr) 124px 60px}.octi-dock .voice{width:92px!important;height:92px!important;min-width:92px!important;min-height:92px!important}.octi-dock .wave,.octi-dock .stage:after{width:96px;height:96px}.octi-dock .halo{width:114px;height:114px}.octi-dock .menu-toggle{width:56px;height:56px}.octi-dock .status{font-size:13px}}
-@media(max-height:500px) and (orientation:landscape){.octi-dock .stage{--octi-size:72px}.octi-dock .surface{padding-top:0!important}.octi-dock .stage,.octi-dock .extras{height:98px}.octi-dock .voice{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important}.octi-dock .wave,.octi-dock .stage:after{width:78px;height:78px}.octi-dock .halo{width:98px;height:98px}.octi-dock .commands{min-height:94px}.octi-dock .reel{height:84px}.octi-dock .reel-item{height:27px}.octi-dock .selected{transform:translateY(28px)}.octi-dock .below{transform:translateY(56px)}.octi-dock .reel:after{top:27px;height:28px}.octi-dock .extra.camera{top:-38px}.octi-dock .extra.recorder{top:8px}.octi-dock .extra.keyboard{top:54px}.octi-dock .extras.expanded .menu-toggle{transform:translate(-50%,81px) rotate(45deg) scale(.78)}.phone-layout .voice-area{min-height:132px}}
+@media(max-width:360px){.octi-dock .stage{--octi-size:92px}.octi-dock .dock{grid-template-columns:minmax(0,1fr) 124px 60px}.octi-dock .voice{width:92px!important;height:92px!important;min-width:92px!important;min-height:92px!important}.octi-dock .wave,.octi-dock .stage:after{width:96px;height:96px}.octi-dock .halo{width:114px;height:114px}.octi-dock .status{font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){.octi-dock .stage{--octi-size:72px}.octi-dock .surface{padding-top:0!important}.octi-dock .stage{height:98px}.octi-dock .voice{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important}.octi-dock .wave,.octi-dock .stage:after{width:78px;height:78px}.octi-dock .halo{width:98px;height:98px}.octi-dock .commands{min-height:94px}.octi-dock .reel{height:84px}.octi-dock .reel-item{height:27px}.octi-dock .selected{transform:translateY(28px)}.octi-dock .below{transform:translateY(56px)}.octi-dock .reel:after{top:27px;height:28px}.phone-layout .voice-area{min-height:132px}}
 @media(prefers-reduced-motion:reduce){.octi-dock *, .octi-dock *:before,.octi-dock *:after{animation:none!important;transition:none!important}.octi-dock .wave{opacity:.18}}
 
 /* 33.59: one command row, a real circular gap and a floating day-view dock. */
@@ -6283,25 +6281,25 @@ initializeEventCommands();
 .phone-layout .phone-system-bar{color:#fff}
 .phone-layout .phone-week-strip button.active{background:#2f75bd;color:#fff}
 /* 33.65: larger menu targets form an upper arc; expansion reserves room above the logo. */
-.octi-dock .extras{--menu-center-offset:104px}
+
 .octi-dock .surface:has(.extras.expanded){padding-top:98px!important}
-.octi-dock .extra,.octi-dock .extra.recorder{width:56px;height:56px;min-width:56px;min-height:56px}
-.octi-dock .extra svg{width:31px;height:31px}
-.octi-dock .extra.recorder svg{width:29px;height:29px}
-.octi-dock[data-channel=event] .extra.camera{left:calc(50% - var(--menu-center-offset) - 102px);top:-34px}
-.octi-dock[data-channel=event] .extra.recorder{left:calc(50% - var(--menu-center-offset) - 34px);top:-73px}
-.octi-dock[data-channel=event] .extra.keyboard{left:calc(50% - var(--menu-center-offset) + 34px);top:-73px}
-.octi-dock[data-channel=event] .extra.people{left:calc(50% - var(--menu-center-offset) + 102px);top:-34px}
-.octi-dock[data-channel=event] .extras.expanded .extra.people{transition-delay:.08s}
-.octi-dock[data-channel=event] .extras.expanded .extra.keyboard{transition-delay:.14s}
-.octi-dock[data-channel=event] .extras.expanded .extra.recorder{transition-delay:.21s}
-.octi-dock[data-channel=event] .extras.expanded .extra.camera{transition-delay:.28s}
-.octi-dock[data-channel=event] .extra.people svg{width:30px;height:30px}
-.octi-dock:not([data-channel=event]) .extra.camera{left:calc(50% - var(--menu-center-offset) - 68px);top:-43px}
-.octi-dock:not([data-channel=event]) .extra.recorder{left:calc(50% - var(--menu-center-offset));top:-73px}
-.octi-dock:not([data-channel=event]) .extra.keyboard{left:calc(50% - var(--menu-center-offset) + 68px);top:-43px}
-.octi-dock .extras.expanded .menu-toggle{transform:translateX(-50%) rotate(45deg)}
-@media(max-width:360px){.octi-dock .extras{--menu-center-offset:95px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:360px){}
 /* 33.64: ready audio uses a green caption and the full microphone halo. */
 .octi-dock .stage.ready{--wave:#55b973;--glow:#55b973}
 .octi-dock .surface:has(.ready) .status{color:#23763b}
@@ -6510,16 +6508,8 @@ initializeEventCommands();
 
 .phone-layout .octi-dock .status{ font-weight: 750; letter-spacing: -0.01em; }
 
-.phone-layout .octi-dock .dismiss{
-  z-index: 5;
-  background: rgba(255, 245, 245, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2px solid #cf334d;
-  color: #cf334d;
-  box-shadow: 0 3px 12px rgba(207, 51, 77, 0.2);
-}
-.phone-layout .octi-dock .dismiss[hidden]{ display: none; }
+
+
 
 .phone-layout .octi-dock .wave{ opacity: 0; animation: none; }
 .phone-layout .octi-dock .halo{ opacity: 0.2; animation: none; }
@@ -6656,20 +6646,20 @@ initializeEventCommands();
 @keyframes phone-today-form{0%{opacity:.12;transform:translateY(10px) scale(.12,.2);border-radius:58% 42% 36% 64%}34%{opacity:.8;transform:translateY(3px) scale(.62,.85);border-radius:62% 38% 48% 52%}62%{opacity:1;transform:translateY(-1px) scale(1.045,.96);border-radius:45% 55% 52% 48%}82%{transform:translateY(0) scale(.98,1.02);border-radius:52% 48% 47% 53%}100%{opacity:1;transform:translateY(0) scale(1);border-radius:48% 52% 50% 50%}}
 @media(prefers-reduced-motion:reduce){.phone-layout #todayBtn.today-enter .today-drop{animation:none}}
 /* 33.76: the discard droplet buds from the main bubble; its 44px target stays still. */
-.phone-layout .octi-dock .dismiss{right:-12px;bottom:-6px;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;font-size:0}
+
 .phone-layout .octi-dock .dismiss-orb{position:relative;display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border:1.5px solid #f1a6b7;border-radius:50%;background:radial-gradient(ellipse at 28% 18%,#ffffffef,transparent 48%),linear-gradient(145deg,#fff7faad,#f4c6d16b 65%,#eab1c280);box-shadow:inset 2px 2px 3px #fffffff2,inset -2px -3px 4px #b759763d,0 2px 7px #a9466629;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;animation:octi-cancel-form .9s cubic-bezier(.2,.7,.25,1) both,octi-cancel-bob 3.8s .9s ease-in-out infinite}
 .phone-layout .octi-dock .dismiss-orb:before{content:'';position:absolute;inset:3px;border:1px solid #ffffffa6;border-bottom-color:#dc92a8;border-radius:inherit;pointer-events:none}
 .phone-layout .octi-dock .dismiss-glyph{position:relative;z-index:1;display:block;font:500 30px/1 Arial,sans-serif;color:#cf334d;animation:octi-cancel-glyph .9s ease both}
-.phone-layout .octi-dock .dismiss:active .dismiss-orb{filter:brightness(.94)}
-.phone-layout .octi-dock .dismiss-flow{position:absolute;right:-24px;bottom:-18px;width:120px;height:120px;overflow:visible;z-index:2;pointer-events:none;animation:octi-cancel-flow .9s ease both}
-.phone-layout .octi-dock .dismiss-flow[hidden]{display:none}
+
+
+
 .phone-layout .octi-dock .dismiss-tip{transform-origin:86px 86px;animation:octi-cancel-bud .9s cubic-bezier(.2,.7,.25,1) both}
-@keyframes octi-cancel-form{0%{opacity:.15;transform:translate(var(--bud-x,-32px),var(--bud-y,-29px)) scale(.35);border-radius:65% 35% 45% 55%}38%{opacity:.8;transform:translate(calc(var(--bud-x,-32px) * .5),calc(var(--bud-y,-29px) * .5)) rotate(-35deg) scale(.72,1.16);border-radius:62% 38% 53% 47%}72%{opacity:1;transform:translate(-2px,-2px) rotate(-8deg) scale(1.08,.93);border-radius:47% 53% 48% 52%}100%{opacity:1;transform:translate(0,0) scale(1);border-radius:50%}}
-@keyframes octi-cancel-bud{0%{transform:translate(var(--bud-x,-32px),var(--bud-y,-29px)) scale(.6)}40%{transform:translate(calc(var(--bud-x,-32px) * .45),calc(var(--bud-y,-29px) * .45)) scale(.92,1.08)}75%{transform:translate(-2px,-2px) scale(1.03)}100%{transform:translate(0,0) scale(1)}}
+
+
 @keyframes octi-cancel-flow{0%,48%{opacity:.48}78%{opacity:.3}100%{opacity:0}}
 @keyframes octi-cancel-glyph{0%,55%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
 @keyframes octi-cancel-bob{0%,100%{transform:translateY(0);border-radius:50%}40%{transform:translateY(-1.7px) scale(1.015,.985);border-radius:49% 51% 48% 52%}72%{transform:translateY(.8px) scale(.99,1.01);border-radius:51% 49% 52% 48%}}
-@media(prefers-reduced-motion:reduce){.phone-layout .octi-dock .dismiss-flow{display:none!important}.phone-layout .octi-dock .dismiss-orb,.phone-layout .octi-dock .dismiss-glyph{animation:none}}
+@media(prefers-reduced-motion:reduce){.phone-layout .octi-dock .dismiss-orb,.phone-layout .octi-dock .dismiss-glyph{animation:none}}
 /* 33.134: approved blue motion, stable recorder target and quiet idle dock. */
 .octi-dock .water-float{animation:none!important}
 .octi-dock .water-float>.water-frost,.octi-dock .water-float>.octi-art,.octi-dock .water-float>.water-shell{display:none!important}
@@ -6688,15 +6678,15 @@ initializeEventCommands();
 @media(prefers-reduced-motion:reduce){.octi-dock .octi-listening-media{transition:none}}
 /* The recording is indicated by Okti itself; discard buds above the finger. */
 .octi-dock[data-mode=recording] .octi-copy{visibility:hidden;pointer-events:none}
-.octi-dock .stage>.dismiss,.phone-layout .octi-dock .stage>.dismiss{right:auto;bottom:auto;width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:transparent;box-shadow:none;padding:0;z-index:20;transform:translate(-50%,-50%);color:#267bc6}
-.octi-dock .stage>.dismiss .dismiss-orb{position:relative;display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border:1.5px solid #438fbd;border-top-color:#c4ecff;border-left-color:#9ad6f2;border-radius:50%;background:radial-gradient(ellipse at 27% 18%,#fffffff2,transparent 48%),linear-gradient(145deg,#e9f9ff85,#a6d8ed24 65%,#72badd55);box-shadow:inset 1px 2px 3px #ffffffd9,inset -1px -2px 3px #247eb32b,0 2px 6px #246a9f16;backdrop-filter:none;animation:none;pointer-events:none}
-.octi-dock .stage>.dismiss .dismiss-orb:before{display:none}
-.octi-dock .stage>.dismiss .dismiss-glyph{font:500 29px/1 Arial,sans-serif;color:transparent;background:linear-gradient(135deg,#0878cd,#3276c9 52%,#9561a4 78%,#d95165);background-clip:text;-webkit-background-clip:text;animation:none}
-.octi-dock .stage>.dismiss-flow,.phone-layout .octi-dock .stage>.dismiss-flow{position:absolute;right:auto;bottom:auto;width:260px;height:260px;overflow:visible;z-index:19;animation:none;pointer-events:none}
-.octi-dock .stage>.dismiss-flow .dismiss-tip{animation:none;transform:none}
-@media(prefers-reduced-motion:reduce){.phone-layout .octi-dock .stage>.dismiss-flow:not([hidden]){display:block!important}}
-.phone-layout .octi-dock .stage>.dismiss-flow:not([hidden]),.octi-dock .stage>.dismiss-flow{display:none!important}
-.octi-dock .stage>.dismiss-canvas{position:absolute;width:260px;height:260px;right:auto;bottom:auto;z-index:19;pointer-events:none}
+
+
+
+
+
+
+@media(prefers-reduced-motion:reduce){}
+
+
 /* 33.160: keep the artwork stable on touch, including Safari's native tap overlay. */
 .octi-dock .voice,.phone-layout .octi-dock .voice{
   -webkit-tap-highlight-color:transparent;
@@ -6712,55 +6702,52 @@ initializeEventCommands();
 .octi-dock:not(.memo-open):not(.memo-saved) .octi-copy{visibility:hidden;pointer-events:none}
 .octi-dock .octi-motion-media,.octi-dock .octi-listening-media{animation:octi-bubble-drift 7.4s ease-in-out infinite}
 @keyframes octi-bubble-drift{0%,100%{translate:0 0}28%{translate:1.8px -2.8px}57%{translate:-1.5px -1.2px}80%{translate:-.7px 1px}}
-.octi-dock .stage>.dismiss .dismiss-orb{border-color:#438fbd;border-top-color:#c4ecff;border-left-color:#9ad6f2;background:radial-gradient(ellipse at 27% 18%,#fffffff2,transparent 43%),radial-gradient(ellipse at 72% 85%,#eaf7ff99,transparent 40%),linear-gradient(145deg,#e9f9ff85,#a6d8ed24 65%,#72badd55);box-shadow:inset 1px 2px 3px #ffffffe8,inset -1px -2px 4px #247eb338,0 2px 6px #246a9f20;animation:octi-discard-flex 4.6s ease-in-out infinite}
-.octi-dock .stage>.dismiss .dismiss-orb:before{display:block;border-color:#ffffffb8;border-bottom-color:#80bedc}
-.octi-dock .stage>.dismiss .dismiss-glyph{color:transparent;background:linear-gradient(135deg,#0878cd 5%,#4875bc 42%,#a6548b 72%,#cd455e);background-clip:text;-webkit-background-clip:text;text-shadow:none;animation:none}
+
+
+
 .octi-discard-pop{position:fixed;z-index:1100;width:38px;height:38px;pointer-events:none}
 .octi-discard-pop .pop-ring{position:absolute;inset:0;border:1.5px solid #80bedc;border-radius:50%;box-shadow:inset 1px 1px 2px #fff,0 0 3px #fff;background:#a6d8ed25;animation:octi-discard-burst .42s ease-out both}
 .octi-discard-pop .pop-bead{position:absolute;left:16px;top:16px;width:5px;height:6px;border:1px solid #80bedc;border-radius:50%;background:radial-gradient(circle at 25% 20%,#fff,#a6d8ed80);animation:octi-discard-spray .52s ease-out both}
 @keyframes octi-discard-flex{0%,100%{transform:scale(1);border-radius:50%}40%{transform:scale(1.025,.975);border-radius:49% 51% 48% 52%}72%{transform:scale(.98,1.02);border-radius:51% 49% 52% 48%}}
 @keyframes octi-discard-burst{0%{transform:scale(1);opacity:1}25%{transform:scale(.87,1.08);opacity:1}72%{transform:scale(1.38);opacity:.55}100%{transform:scale(1.6);opacity:0}}
 @keyframes octi-discard-spray{0%,15%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media,.octi-dock .octi-listening-media,.octi-dock .stage>.dismiss .dismiss-orb{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media,.octi-dock .octi-listening-media{animation:none!important}}
 /* 33.162: the same blue action bubble flows upward to become recording cancel. */
-.octi-dock .extras,.octi-dock .menu-actions{pointer-events:none}
-.octi-dock .extras.expanded .extra{pointer-events:auto}
-.octi-dock .stage>.action-bubble,.phone-layout .octi-dock .stage>.action-bubble,#eventModal #eventFooter .octi-dock .stage>.action-bubble{position:absolute;left:calc(50% + 89px);top:50%;width:62px;height:62px;min-width:62px;min-height:62px;max-width:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translate(-50%,-50%);transition:none;filter:none;color:#2675ac;overflow:visible;z-index:25;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.octi-dock .action-bubble:before,.octi-dock .action-bubble:after{display:none!important}
-.octi-dock .action-bubble:disabled{opacity:1}
-.octi-dock .action-cancel-label{display:none}
-.octi-dock[data-channel="main"][data-action-state="cancel"] .action-bubble>.action-skin{display:none}
-.octi-dock[data-channel="main"][data-action-state="cancel"] .action-cancel-label{
- display:inline-block;padding:6px 8px;border:1px solid #d5e0e9;border-radius:20px;
- background:#f7fbff;color:#264763;font:650 12px/1.2 var(--okti-font),system-ui;white-space:nowrap;
-}
-.octi-dock .action-skin{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 32% 21%,#f8feffbb,#b5dbef66 35%,#5ea3d430 72%,#e5f6ffaa);box-shadow:0 4px 8px #356e9124,inset 0 0 7px #d6f2ff;pointer-events:none;transform-origin:center}
-.octi-dock .action-glass{position:absolute;inset:-3%;width:106%;height:106%;max-width:none;pointer-events:none;animation:octi-action-idle 5.4s ease-in-out infinite}
-.octi-dock .action-warm{position:absolute;inset:9%;border-radius:50%;opacity:var(--action-warm,0);background:radial-gradient(ellipse at 58% 65%,#ee748f80,#e97e962b 48%,transparent 76%);box-shadow:inset 0 0 12px #ec859a55,0 0 9px #c64f6829;filter:blur(2px)}
-.octi-dock .action-rotation{position:absolute;inset:0;display:grid;place-items:center;transform-origin:center}
-.octi-dock .action-mark{position:relative;display:block;width:32px;height:32px}
-.octi-dock .action-mark:before,.octi-dock .action-mark:after{content:'';position:absolute;left:50%;top:50%;width:32px;height:5px;border-radius:5px;background:linear-gradient(180deg,var(--action-top,#68c7ed),var(--action-bottom,#2675ac));box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #16496b38,0 1px 2px #35688330;transform:translate(-50%,-50%)}
-.octi-dock .action-mark:after{transform:translate(-50%,-50%) rotate(90deg)}
-.octi-dock[data-action-moving] .action-glass{animation:none}
-@keyframes octi-action-idle{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-1px) scale(1.015,.99)}70%{transform:translateY(.5px) scale(.992,1.01)}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @keyframes octi-bubble-drift{0%,100%{translate:0 0;rotate:-.6deg}28%{translate:2.5px -4px;rotate:1deg}57%{translate:-2px -1.5px;rotate:-.7deg}80%{translate:-1px 1.5px;rotate:.2deg}}
-@media(prefers-reduced-motion:reduce){.octi-dock .action-glass{animation:none!important}}
+@media(prefers-reduced-motion:reduce){}
 
 /* 33.164: sequential blue glass actions bud from the plus and then each other. */
-.octi-dock .bubble-menu{position:absolute;inset:0;z-index:27;pointer-events:none}
-.octi-dock .bubble-menu>.bubble-extra,#eventModal #eventFooter .octi-dock .bubble-menu>.bubble-extra{position:absolute;width:56px;height:56px;min-width:56px;min-height:56px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:#246b9b;opacity:0;visibility:hidden;transition:none;pointer-events:auto;z-index:2;transform:translate(-50%,-50%) scale(0);-webkit-tap-highlight-color:transparent}
-.octi-dock .bubble-menu>.bubble-extra:disabled{pointer-events:none}
-.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{position:absolute;inset:0;display:block;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#ffffffc9,#c5e6f372 50%,#7bb8d438);box-shadow:inset 0 1px 4px #fff,0 5px 9px #356e9120;pointer-events:none}
-.octi-dock .menu-bud-skin>img{position:absolute;inset:-3%;width:106%;height:106%;max-width:none}
-.octi-dock .bubble-menu .bubble-extra .menu-bud-symbol{position:absolute;inset:0;display:grid;place-items:center;color:#246b9b;filter:drop-shadow(0 1px 0 #ffffffb0)}
-.octi-dock .menu-bud-symbol>svg{display:block;width:35px!important;height:35px!important;margin:0;stroke-width:2.2}
-.octi-dock .menu-bud-neck{position:absolute;width:260px;height:260px;z-index:3;pointer-events:none}
-.octi-dock .menu-bud-neck[hidden]{display:none}
+
+
+
+
+
+
+
+
+
 
 /* 33.165: compositor-driven menu sign rotation; recorder flight keeps its own frames. */
-.octi-dock:not([data-action-moving]) .action-rotation{transition:transform .42s cubic-bezier(.22,.7,.25,1)}
-.octi-dock:not([data-action-moving]) .action-warm{transition:opacity .42s ease}
-@media(prefers-reduced-motion:reduce){.octi-dock .action-rotation,.octi-dock .action-warm{transition:none!important}}
+
+
+@media(prefers-reduced-motion:reduce){}
 
 /* 33.166: fade the opaque source canvas before it can form a pale disc around the glass bubble. */
 .octi-dock .octi-motion-media,.octi-dock .octi-listening-media{
@@ -6774,22 +6761,12 @@ initializeEventCommands();
   --okti-glass-light:radial-gradient(ellipse at 29% 18%,#fff 0 6%,#ffffffa6 9%,transparent 19%),radial-gradient(ellipse at 13% 37%,#ffffffc9 0 2%,transparent 8%),radial-gradient(ellipse at 78% 82%,#ffffffcf 0 2%,transparent 18%);
   --okti-glass-depth:7px 12px 6px -7px #ffffffed,10px 21px 14px -7px #52799330,15px 30px 23px -11px #6a91ab20,inset 1px 2px 3px #fffffff2,inset -2px -3px 4px #497a9b55,inset 0 0 4px #eefaff78;
 }
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{
-  border:0;
-  background:radial-gradient(ellipse at 23% 20%,#ffffffed 0%,transparent 28%),radial-gradient(ellipse at 79% 83%,#eee1fa99 0%,transparent 36%),radial-gradient(ellipse at 34% 26%,#f6fdffad 0%,#e5f4fbb0 39%,#afd4e7a3 75%,#eaf8ffc9 100%);
-  box-shadow:var(--okti-glass-depth);
-  backdrop-filter:blur(10px) saturate(1.05);
-  -webkit-backdrop-filter:blur(10px) saturate(1.05)
-}
+
 /* Keep the existing moving artwork as a quiet refractive texture, without its dark rim. */
-.octi-dock .action-glass,.octi-dock .menu-bud-skin>img{opacity:.24;filter:saturate(.8);mask-image:radial-gradient(circle,#000 60%,transparent 96%);-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 96%)}
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--okti-glass-light);
-  box-shadow:inset 0 1px 1px #fff,inset 1px 0 2px #ffffffa6,inset -1px -1px 2px #649cb96b
-}
-.octi-dock .action-mark:before,.octi-dock .action-mark:after{background:linear-gradient(180deg,var(--action-top,#6f879b),var(--action-bottom,#3b4c60));box-shadow:inset 0 1px 1px #ffffffa6,0 1px 2px #075b9029}
-.octi-dock .bubble-menu .bubble-extra .menu-bud-symbol{color:#3b4c60;filter:drop-shadow(0 1px 1px #ffffffd9)}
+
+
+
+
 /* Preserve the original mascot pixels; never multiply two animation frames. */
 .octi-dock .octi-motion-media,.octi-dock .octi-listening-media{
   isolation:isolate;
@@ -6819,17 +6796,17 @@ initializeEventCommands();
 .octi-dock .octi-motion-media.is-fallback .octi-motion-video{opacity:0}
 /* 33.179: cool clear water, refractive edge and shadows detached from the screen. */
 .octi-dock{--okti-clear-water:radial-gradient(ellipse at 29% 17%,#ffffffe0 0 2%,#ffffff60 5%,transparent 16%),radial-gradient(ellipse at 77% 86%,#e9faffb0 0 2%,transparent 17%),radial-gradient(circle at 50% 49%,transparent 0 73%,#7297ae12 80%,#214d7266 91%,#e9faffb8 95%,#52799778 98%,#e8f8ff66 100%),linear-gradient(135deg,#d9f3ff0d,#5d91b914 65%,#ebfaff1f)}
-.octi-dock .octi-motion-media,.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{background:radial-gradient(ellipse at 29% 17%,#ffffffe0 0 2%,#ffffff60 5%,transparent 16%),radial-gradient(ellipse at 77% 86%,#e9faffb0 0 2%,transparent 17%),radial-gradient(circle at 50% 49%,transparent 0 73%,#7297ae12 80%,#214d7266 91%,#e9faffb8 95%,#52799778 98%,#e8f8ff66 100%),linear-gradient(135deg,#d9f3ff0d,#5d91b914 65%,#ebfaff1f);border:0;backdrop-filter:blur(1px) saturate(1.15);-webkit-backdrop-filter:blur(1px) saturate(1.15);box-shadow:inset 1px 2px 2px #ffffffa6,inset -1px -2px 3px #2a527144}
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{box-shadow:12px 20px 13px -7px #1e3f5c52,18px 30px 22px -9px #304c6529,inset 1px 2px 2px #ffffffa6,inset -1px -2px 3px #2a527144;animation:okti-clear-flex 6.8s ease-in-out infinite}
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before,.octi-dock .octi-motion-media:after{background:radial-gradient(ellipse at 25% 17%,#ffffffed 0 2%,transparent 12%),radial-gradient(ellipse at 13% 35%,#ffffff8c 0 1%,transparent 6%),radial-gradient(ellipse at 81% 80%,#ffffff8c 0 1%,transparent 10%);box-shadow:none}
-.octi-dock .action-glass,.octi-dock .menu-bud-skin>img{opacity:.13}
+.octi-dock .octi-motion-media{background:radial-gradient(ellipse at 29% 17%,#ffffffe0 0 2%,#ffffff60 5%,transparent 16%),radial-gradient(ellipse at 77% 86%,#e9faffb0 0 2%,transparent 17%),radial-gradient(circle at 50% 49%,transparent 0 73%,#7297ae12 80%,#214d7266 91%,#e9faffb8 95%,#52799778 98%,#e8f8ff66 100%),linear-gradient(135deg,#d9f3ff0d,#5d91b914 65%,#ebfaff1f);border:0;backdrop-filter:blur(1px) saturate(1.15);-webkit-backdrop-filter:blur(1px) saturate(1.15);box-shadow:inset 1px 2px 2px #ffffffa6,inset -1px -2px 3px #2a527144}
+
+.octi-dock .octi-motion-media:after{background:radial-gradient(ellipse at 25% 17%,#ffffffed 0 2%,transparent 12%),radial-gradient(ellipse at 13% 35%,#ffffff8c 0 1%,transparent 6%),radial-gradient(ellipse at 81% 80%,#ffffff8c 0 1%,transparent 10%);box-shadow:none}
+
 .octi-dock .water-float:after{left:calc(50% + 24px);top:calc(50% + 43px);width:116px;height:72px;transform:translate(-50%,-50%) rotate(-20deg);background:radial-gradient(ellipse,#294d6b66 0%,#385e7b3b 34%,transparent 72%);filter:blur(8px);animation:okti-hover-shadow 7.4s ease-in-out infinite}
 .octi-dock .water-float:before{left:calc(50% + 17px);top:calc(50% + 57px);width:61px;height:14px;opacity:.8}
 .octi-dock .octi-motion-media,.octi-dock .octi-listening-media{animation:octi-bubble-drift 7.4s ease-in-out infinite,okti-clear-flex 7.4s ease-in-out infinite}
 @keyframes octi-bubble-drift{0%,100%{translate:0 0}28%{translate:2px -5px}57%{translate:-2px -2px}80%{translate:-1px 2px}}
 @keyframes okti-clear-flex{0%,100%{border-radius:49% 51% 50% 50% / 50% 48% 52% 50%}35%{border-radius:51% 49% 48% 52% / 48% 52% 48% 52%}70%{border-radius:48% 52% 51% 49% / 51% 49% 51% 49%}}
 @keyframes okti-hover-shadow{0%,100%{translate:0 0;scale:1;opacity:.9}28%{translate:1px 2px;scale:1.08;opacity:.72}57%{translate:-1px 1px;scale:1.04;opacity:.8}80%{translate:0 -1px;scale:.97;opacity:1}}
-@media(prefers-reduced-motion:reduce){.octi-dock .action-skin,.octi-dock .bubble-menu .menu-bud-skin,.octi-dock .water-float:after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.octi-dock .water-float:after{animation:none!important}}
 /* 33.180: the bubble is a clear liquid rim, not a frosted white disc. */
 .octi-dock .octi-motion-media{
   background:radial-gradient(ellipse at 50% 50%,transparent 0 65%,#83afc11a 70%,#e8fbff8f 78%,#31536e8f 86%,#dff8ffed 91%,#31536eb3 95%,#f4fdffe8 98%,transparent 100%);
@@ -6844,18 +6821,9 @@ initializeEventCommands();
   -webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 0 64%,#0005 70%,#000 80% 97%,transparent 100%);
   opacity:1
 }
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{
-  background:linear-gradient(transparent,transparent);
-  backdrop-filter:none;-webkit-backdrop-filter:none;
-  box-shadow:13px 22px 13px -8px #1e3f5c63,19px 31px 24px -11px #304c6538
-}
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{
-  inset:-1px;
-  background:conic-gradient(from 210deg,#456c835c,#e8fbffe8 8%,#ffffff3d 18%,transparent 31% 48%,#31536e70 62%,#b9e0eab8 73%,transparent 84%,#ffffffb8 94%,#456c835c);
-  mask-image:radial-gradient(circle,transparent 0 78%,#000 84% 96%,transparent 100%);
-  -webkit-mask-image:radial-gradient(circle,transparent 0 78%,#000 84% 96%,transparent 100%)
-}
-.octi-dock .action-glass,.octi-dock .menu-bud-skin>img{opacity:.035}
+
+
+
 .octi-dock .water-float:after{
   left:calc(50% + 32px);top:calc(50% + 63px);width:122px;height:46px;
   background:radial-gradient(ellipse,#203f596b 0%,#365b7545 38%,transparent 73%);
@@ -6876,14 +6844,8 @@ initializeEventCommands();
   animation:okti-liquid-surface 6.8s ease-in-out infinite;
   transform-origin:50% 52%
 }
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{
-  inset:-5%;
-  background:url('octi-liquid-rim-33-181.png?v=11c991032353a754') center/100% 100% no-repeat;
-  mask-image:none;-webkit-mask-image:none;
-  filter:drop-shadow(0 1px 1px #173e565c);
-  animation:okti-liquid-surface-small 6.2s ease-in-out infinite
-}
-.octi-dock .action-glass,.octi-dock .menu-bud-skin>img{opacity:0}
+
+
 .octi-dock .water-float:after{
   left:calc(50% + 29px);top:calc(50% + 59px);width:126px;height:48px;
   background:radial-gradient(ellipse at 50% 45%,#17374f75 0%,#31566f4d 38%,#567a8e20 58%,transparent 75%);
@@ -6905,7 +6867,7 @@ initializeEventCommands();
   42%{transform:rotate(1.2deg) scale(.985,1.025)}
   76%{transform:rotate(-.4deg) scale(1.015,.99)}
 }
-@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media:after,.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media:after{animation:none!important}}
 /* 33.182: surface tension keeps every free bubble perfectly smooth and circular. */
 .octi-dock .octi-motion-media,.octi-dock .octi-listening-media{
   border-radius:50%;
@@ -6921,15 +6883,8 @@ initializeEventCommands();
   filter:drop-shadow(0 1px 1px #173e5657);
   animation:okti-liquid-glint 7.6s ease-in-out infinite
 }
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{border-radius:50%}
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{
-  inset:-4%;
-  border-radius:50%;
-  clip-path:circle(48.5% at 50% 50%);
-  background:url('octi-liquid-sphere-33-182.png?v=1fd6f2ce699c660c') center/100% 100% no-repeat;
-  opacity:.72;
-  animation:okti-liquid-glint-small 7.1s ease-in-out infinite
-}
+
+
 @keyframes okti-liquid-glint{
   0%,100%{transform:rotate(-.3deg) scale(1)}
   48%{transform:rotate(.45deg) scale(1.006)}
@@ -6939,16 +6894,13 @@ initializeEventCommands();
   0%,100%{transform:rotate(-.6deg) scale(1)}
   52%{transform:rotate(.7deg) scale(1.008)}
 }
-@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media:after,.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.octi-dock .octi-motion-media:after{animation:none!important}}
 /* 33.184: Gemini-like steel-blue glass and a two-stage floating shadow. */
 .octi-dock .octi-motion-media:after{
   opacity:.62;
   filter:hue-rotate(34deg) saturate(.52) brightness(1.02) drop-shadow(0 1px 1px #414c6852)
 }
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{
-  opacity:.68;
-  filter:hue-rotate(34deg) saturate(.52) brightness(1.02) drop-shadow(0 1px 1px #414c6848)
-}
+
 .octi-dock .water-float:after{
   left:calc(50% + 35px);top:calc(50% + 63px);width:136px;height:58px;
   transform:translate(-50%,-50%) rotate(-17deg);
@@ -6963,9 +6915,7 @@ initializeEventCommands();
   background:radial-gradient(ellipse,#ffffffdb 0%,#e8ebf5a8 28%,#a9b1cb38 56%,transparent 77%);
   filter:blur(2.8px);opacity:.72
 }
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{
-  box-shadow:8px 13px 9px -5px #3c48615c,15px 25px 19px -8px #64708738
-}
+
 .phone-layout .phone-calendar-week-number{border-color:#d9f5ff;background:radial-gradient(circle at 30% 19%,#51d3f2 0,#168dd5 51%,#075eae 100%);box-shadow:inset 2px 2px 3px #ffffffa8,inset -2px -3px 5px #064b8770,0 4px 10px #075c9d42;text-shadow:0 1px 2px #06437680}
 .phone-layout .phone-week-strip button.active{background:linear-gradient(160deg,#24bce9,#157ad0);box-shadow:inset 0 1px 2px #bfeeff,0 4px 9px #176aa638}
 .phone-layout .phone-event{background-color:#e4f4fb!important;background-image:linear-gradient(145deg,#f6fcff,#dceff9)!important;border-color:#b7d8ea;border-left-color:#189ad4;box-shadow:inset 0 1px 2px #fff,0 3px 9px #236c9b20}
@@ -6998,9 +6948,9 @@ initializeEventCommands();
   filter:blur(.6px);opacity:.92;z-index:3
 }
 @keyframes okti-transmitted-shadow{0%,100%{translate:0 0;scale:1;opacity:.85}30%{translate:1px 2px;scale:1.035;opacity:.72}58%{translate:-1px 1px;scale:1.02;opacity:.8}82%{translate:0 -1px;scale:.99;opacity:.9}}
-.octi-dock .action-skin,.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{background:linear-gradient(145deg,#91c9ff0a,#b9b6f408);box-shadow:none}
-.octi-dock .action-skin:before,.octi-dock .bubble-menu .menu-bud-skin:before{inset:-3%;border-radius:50%;clip-path:circle(45% at 50% 50%);background:url('octi-glass-33-184.png?v=ffa5688726705d31') center/100% 100% no-repeat;opacity:.9;filter:none;animation:none;transform:none}
-.octi-dock .action-skin:after,.octi-dock .bubble-menu .menu-bud-skin:after{content:'';position:absolute;left:22%;top:78%;width:95%;height:40%;border-radius:50%;background:radial-gradient(ellipse closest-side,transparent 0 35%,#42638c40 65%,transparent 100%);filter:blur(2px);z-index:-1;pointer-events:none}
+
+
+
 @media(prefers-reduced-motion:reduce){.octi-dock .water-float:after{animation:none!important}}
 
 
@@ -7061,60 +7011,32 @@ initializeEventCommands();
 }
 
 /* 33.188: a continuous glass contour during sequential liquid budding. */
-.octi-dock .menu-bud-neck{z-index:1}
-.octi-dock .action-skin:before{opacity:calc(.9 * var(--bud-glass-alpha,1))}
-.octi-dock .bubble-menu .menu-bud-skin:before{opacity:calc(.9 * var(--bud-glass-alpha,1))}
-.octi-dock .bubble-menu .menu-bud-skin:after,.octi-dock .action-skin:after{opacity:var(--bud-glass-alpha,1)}
-.octi-dock .bubble-menu .bubble-extra .menu-bud-skin{background:linear-gradient(145deg,rgba(145,201,255,calc(.04 * var(--bud-glass-alpha,1))),rgba(185,182,244,calc(.03 * var(--bud-glass-alpha,1))))}
+
+
+
+
+
 
 
 /* 33.189: the travelling shadow belongs to the bud, never its material crossfade. */
 @property --bud-idle-x{syntax:'<length>';inherits:true;initial-value:0px}
 @property --bud-idle-y{syntax:'<length>';inherits:true;initial-value:0px}
 @property --bud-idle-swell{syntax:'<number>';inherits:true;initial-value:0}
-.octi-dock .bubble-menu>.bubble-extra{--bud-idle-x:0px;--bud-idle-y:0px;--bud-idle-swell:0}
-.octi-dock .bubble-menu>.bubble-extra[data-bud-idle]{animation:okti-bud-idle var(--bud-idle-duration,6s) ease-in-out infinite}
-.octi-dock .bubble-menu .menu-bud-skin{
-  translate:var(--bud-idle-x) var(--bud-idle-y);
-  rotate:calc(var(--bud-idle-swell) * .7deg);
-  scale:calc(1 + var(--bud-idle-swell) * .018) calc(1 - var(--bud-idle-swell) * .014)
-}
-.octi-dock .bubble-menu .menu-bud-skin:after{display:none}
-.octi-dock .menu-bud-shadow{
-  position:absolute;right:22%;top:78%;width:95%;height:40%;border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(ellipse closest-side,transparent 0 35%,#42638c46 65%,#52759e22 80%,transparent 100%);
-  translate:var(--bud-idle-x) calc(var(--bud-idle-y) * -.6);
-  scale:calc(1 + var(--bud-idle-swell) * .045);
-  filter:blur(2px);opacity:calc(.85 - var(--bud-idle-swell) * .1)
-}
-.octi-dock .menu-bud-shadow:before{
-  content:'';position:absolute;inset:18% 20%;border-radius:50%;
-  background:radial-gradient(ellipse,#fffffff0 0 10%,#f5fbff91 35%,transparent 75%);
-  filter:blur(.4px)
-}
-@keyframes okti-bud-idle{
-  0%,100%{--bud-idle-x:0px;--bud-idle-y:0px;--bud-idle-swell:0}
-  27%{--bud-idle-x:1.4px;--bud-idle-y:-2.8px;--bud-idle-swell:1}
-  59%{--bud-idle-x:-1.6px;--bud-idle-y:-1px;--bud-idle-swell:-.7}
-  81%{--bud-idle-x:-.5px;--bud-idle-y:1.3px;--bud-idle-swell:.3}
-}
-@media(prefers-reduced-motion:reduce){.octi-dock .bubble-menu>.bubble-extra[data-bud-idle]{animation:none!important}}
+
+
+
+
+
+
+
+@media(prefers-reduced-motion:reduce){}
 
 
 /* 33.190: the action shadow remains present while its glass forms the first bud. */
-.octi-dock .action-skin:after{display:none}
-.octi-dock .action-fixed-shadow{
-  position:absolute;right:22%;top:78%;width:95%;height:40%;border-radius:50%;pointer-events:none;z-index:-1;opacity:.85;
-  background:radial-gradient(ellipse closest-side,transparent 0 35%,#42638c46 65%,#52759e22 80%,transparent 100%);
-  filter:blur(2px)
-}
-.octi-dock:is([data-action-state="cancel"],[data-action-moving]) .action-fixed-shadow,
-.octi-dock .action-bubble[aria-expanded="true"] .action-fixed-shadow{display:none}
-.octi-dock .action-fixed-shadow:before,.octi-dock .menu-bud-shadow:before{
-  content:'';position:absolute;inset:-12% -4% 8% 12%;border-radius:50%;
-  background:radial-gradient(ellipse at 57% 40%,#fff 0 16%,#ffffffe6 30%,#f5fbff99 48%,transparent 78%);
-  filter:blur(.3px)
-}
+
+
+
+
 
 /* 33.168: a temporary travel cue moves between consecutive located events. */
 .phone-travel-animation{position:absolute;left:0;top:0;z-index:35;display:flex;align-items:center;gap:4px;width:max-content;color:#0877df;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 3px 4px #155f9f42);pointer-events:none;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:phone-travel-drive 14s cubic-bezier(.22,.72,.22,1) infinite}
@@ -7136,11 +7058,6 @@ function octiCurrentContext(){
  if(activeTask&&!$('eventModal').classList.contains('hidden'))return 'event';
  if(activeIdea&&!$('ideaModal').classList.contains('hidden'))return 'idea';
  return 'main';
-}
-function octiMediaAction(kind){
- const context=octiCurrentContext();
- if(context==='event'){return octiEventMedia(kind); }else if(context==='idea'){if(kind==='photo')$('entryCamera').click();else $('entryAddVoice').click();}
- else $(kind==='photo'?'createPhotoNote':'recordMemo').click();
 }
 // Event media stays on the event; it must never create a separate reminder/note.
 let octiEventRecording=null,octiEventUrls=[],octiEventMediaEpoch=0;
@@ -7436,7 +7353,7 @@ function openOktiTextComposer(){
     }
    };
   }
-  const hide=(restoreFocus=true)=>{stopOktiTerminalText(greeting);modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot')||document.querySelector('.octi-dock[data-channel=main] .menu-toggle'))?.focus({preventScroll:true});};
+  const hide=(restoreFocus=true)=>{stopOktiTerminalText(greeting);modal.classList.add('hidden');if(modal.parentElement!==document.body)document.body.append(modal);if(restoreFocus)(document.querySelector('.phone-bottom-bar .phone-add-slot'))?.focus({preventScroll:true});};
   const close=()=>{if(waiting){hide();finishWait(null);}else if(!sending)hide();};
   const viewport=()=>{modal.style.setProperty('--okti-text-height',(window.visualViewport?.height||window.innerHeight)+'px');modal.style.setProperty('--okti-text-top',(window.visualViewport?.offsetTop||0)+'px');};
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
@@ -7501,177 +7418,6 @@ function octiRibbonContour(width,height,cx,cy,radius){
  return {width:Math.max(width,cut(4),cut(height-4))+4,forms:[0,1,-.8,0].map(bend=>contour(0,bend)),innerForms:[0,1,-.8,0].map(bend=>contour(3,bend)),topShine:`M27 8 H${cut(8,3)-8}`,bottomShine:`M23 ${height-12} Q29 ${height-8} 41 ${height-8} H${cut(height-8,3)-8}`,arcStart:{x:cut(4),y:4},arcEnd:{x:cut(height-4),y:height-4}};
 }
 // Chained glass buds reuse the existing action buttons and their handlers.
-function octiMenuBuds(root,toggle,stage,menu,motion,channel){
- stage.append(menu);menu.classList.add('bubble-menu');
- const ordered=['keyboard','recorder','camera','people'].map(k=>menu.querySelector('.'+k)).filter(Boolean);
- const items=ordered.map((button,index)=>{
-  button.classList.add('bubble-extra');const icon=button.querySelector('svg');button.replaceChildren();
-  const skin=document.createElement('span');skin.className='menu-bud-skin';skin.setAttribute('aria-hidden','true');
-  const symbol=document.createElement('span');symbol.className='menu-bud-symbol';if(icon)symbol.append(icon);skin.append(symbol);const shadow=document.createElement('span');shadow.className='menu-bud-shadow';shadow.setAttribute('aria-hidden','true');button.style.setProperty('--bud-idle-duration',(5.8+index*.65)+'s');button.append(shadow,skin);
-  const canvas=document.createElement('canvas');canvas.className='menu-bud-neck';canvas.width=canvas.height=520;canvas.hidden=true;canvas.setAttribute('aria-hidden','true');menu.append(canvas);
-  return{button,skin,symbol,canvas,p:0,ctx:null,center:null};
- });
- let open=false,frame=0,elapsed=0,lastTime=0,starts=[],origin=null;
- const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
- function measure(){const box=stage.getBoundingClientRect(),plus=toggle.getBoundingClientRect();origin=plus.width?{x:plus.left+plus.width/2-box.left,y:plus.top+plus.height/2-box.top}:null;}
- function sourceSkin(index){return index?items[index-1].skin:toggle.querySelector('.action-skin');}
- function restoreSources(){for(let i=0;i<items.length;i++)sourceSkin(i)?.style.removeProperty('--bud-glass-alpha');}
- function draw(item,p,index){
-  item.p=p;if(!origin)return;
-  const points=items.length===4?[[-18,-70],[-79,-114],[-140,-102],[-186,-54]]:[[-18,-70],[-85,-108],[-154,-86]];
-  const end={x:origin.x+points[index][0],y:origin.y+points[index][1]},source=index?(items[index-1].center||{x:origin.x+points[index-1][0],y:origin.y+points[index-1][1]}):origin;
-  const dx=end.x-source.x,dy=end.y-source.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,sr=index?25:28;
-  const grow=smooth(p/.43),travel=smooth((p-.12)/.68),distance=(sr*.58)*(1-travel)+d*travel,r=25*grow;
-  // A slower pinch-off ends in one soft compression, not a nervous multi-bounce.
-  const fuse=smooth((p-.06)/.32)*(1-smooth((p-.6)/.16));
-  const settleU=Math.max(0,Math.min(1,(p-.69)/.31));
-  const compression=settleU?-Math.sin(Math.PI*settleU)*Math.pow(1-settleU,.55):0;
-  const arrival=settleU?Math.sin(Math.PI*settleU)*Math.pow(1-settleU,1.2):0;
-  const stretch=.18*fuse+.11*compression,tension=24*(1-smooth((p-.54)/.2))*Math.min(1,r/12);
-  const dist=distance+1.45*arrival,bx=130+ux*dist,by=130+uy*dist,angle=Math.atan2(dy,dx),cs=Math.cos(angle),sn=Math.sin(angle);
-  item.center={x:source.x+ux*dist,y:source.y+uy*dist};
-  const b=item.button;b.toggleAttribute('data-bud-idle',p>=.995&&!(items[index+1]?.p>0&&items[index+1]?.p<.995));b.style.left=item.center.x+'px';b.style.top=item.center.y+'px';b.style.opacity='1';b.style.visibility=p>0?'visible':'hidden';b.style.transform=`translate(-50%,-50%) scale(${grow})`;b.disabled=!open||p<.98;
-  item.skin.style.transform=`rotate(${angle}rad) translate(${2.4*fuse+.5*arrival}px,0) scale(${1+stretch},${1-.66*stretch}) rotate(${-angle}rad)`;
-  const sourceGlass=sourceSkin(index),sourceStretch=.14*fuse+.04*compression;
-  if(sourceGlass)sourceGlass.style.transform=`rotate(${angle}rad) translate(${3.2*fuse-.3*arrival}px,0) scale(${1+sourceStretch},${1-.68*sourceStretch}) rotate(${-angle}rad)`;
-  // The real glass skin grows with the bud; the canvas now draws only the liquid bridge underneath it.
-  const skinAlpha=smooth(p/.28),neckFade=smooth((p-.72)/.18);item.skin.style.setProperty('--bud-glass-alpha',String(skinAlpha));item.symbol.style.opacity=String(smooth((p-.28)/.32));
-  const c=item.canvas;c.style.left=(source.x-130)+'px';c.style.top=(source.y-130)+'px';c.hidden=p<=.002||p>=.995||r<.1||motion?.matches;
-  if(c.hidden)return;
-  if(!item.ctx)item.ctx=c.getContext('2d');const ctx=item.ctx;if(!ctx)return;
-  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,260,260);ctx.globalAlpha=1-neckFade;
-  const field=(x,y)=>{const a=Math.hypot(x-130,y-130)-sr,px=x-bx,py=y-by,along=(px*cs+py*sn)/(1+stretch),across=(-px*sn+py*cs)/(1-stretch),b=Math.hypot(along,across)-r,h=tension?Math.max(tension-Math.abs(a-b),0)/tension:0;return Math.min(a,b)-h*h*tension*.25;};
-  const saddle=(dist+sr-r)/2,ox=130+ux*saddle,oy=130+uy*saddle,connected=field(ox,oy)<-.03;
-  const path=new Path2D();
-  if(connected){
-   // Ray trace the entire fused surface from its interior saddle: no inner ring.
-   for(let i=0;i<144;i++){
-    const a=i*Math.PI*2/144,vx=Math.cos(a),vy=Math.sin(a);let lo=0,hi=2;
-    while(hi<210&&field(ox+vx*hi,oy+vy*hi)<0){lo=hi;hi+=3;}
-    for(let j=0;j<5;j++){const mid=(lo+hi)/2;if(field(ox+vx*mid,oy+vy*mid)<0)lo=mid;else hi=mid;}
-    const radius=(lo+hi)/2,x=ox+vx*radius,y=oy+vy*radius;if(i)path.lineTo(x,y);else path.moveTo(x,y);
-   }path.closePath();
-  }else{path.arc(130,130,sr,0,Math.PI*2);path.moveTo(bx+r*(1+stretch)*cs,by+r*(1+stretch)*sn);path.ellipse(bx,by,r*(1+stretch),r*(1-stretch),angle,0,Math.PI*2);}
-  // All shading is clipped to one surface, including the narrow liquid bridge.
-  ctx.save();ctx.clip(path);
-  const fill=ctx.createLinearGradient(100,90,bx+40,by+42);fill.addColorStop(0,'#e7f7ff42');fill.addColorStop(.48,'#75bff23d');fill.addColorStop(1,'#35c9f05c');ctx.fillStyle=fill;ctx.fillRect(0,0,260,260);
-  for(const [x,y,rad] of [[130,130,sr],[bx,by,r]]){
-   const light=ctx.createRadialGradient(x-rad*.38,y-rad*.55,0,x-rad*.38,y-rad*.55,rad*.66);light.addColorStop(0,'#ffffffef');light.addColorStop(.3,'#ffffffa0');light.addColorStop(1,'#ffffff00');
-   ctx.save();ctx.translate(x-rad*.38,y-rad*.55);ctx.rotate(-.65);ctx.scale(1,.44);ctx.translate(-x+rad*.38,-y+rad*.55);ctx.fillStyle=light;ctx.fillRect(x-rad*1.2,y-rad*1.4,rad*2.4,rad*2.8);ctx.restore();
-  }
-  ctx.restore();
-  const rim=ctx.createLinearGradient(105,94,bx+25,by+35);rim.addColorStop(0,'#78caffdf');rim.addColorStop(.2,'#fffffffa');rim.addColorStop(.46,'#4d9edbd9');rim.addColorStop(.76,'#34d5f7f2');rim.addColorStop(1,'#f8fdffff');
-  ctx.strokeStyle=rim;ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke(path);
-  ctx.save();ctx.clip(path);ctx.strokeStyle='#1d82c84f';ctx.lineWidth=3;ctx.stroke(path);ctx.strokeStyle='#ffffffc4';ctx.lineWidth=.55;ctx.stroke(path);ctx.restore();
- }
- function paint(){restoreSources();items.forEach((item,i)=>draw(item,item.p,i));}
- function finish(){cancelAnimationFrame(frame);frame=0;delete root.dataset.menuBudding;items.forEach(item=>item.p=open?1:0);paint();}
- function animate(now){
-  elapsed+=Math.min(48,Math.max(0,now-lastTime));lastTime=now;let done=true;
-  items.forEach((item,i)=>{const delay=open?i*700:(items.length-1-i)*360,duration=open?1120:920,t=Math.max(0,Math.min(1,(elapsed-delay)/duration));if(t<1)done=false;item.p=starts[i]+((open?1:0)-starts[i])*t;});paint();
-  if(done)finish();else frame=requestAnimationFrame(animate);
- }
- function update(next){measure();open=next;cancelAnimationFrame(frame);starts=items.map(item=>item.p);elapsed=0;lastTime=performance.now();if(motion?.matches||document.hidden||(!next&&plannerRecordings[channel]))finish();else{root.dataset.menuBudding='true';frame=requestAnimationFrame(animate);}}
- window.addEventListener('resize',()=>{measure();paint();});document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});motion?.addEventListener?.('change',()=>{if(motion.matches)finish();});measure();paint();return update;
-}
-
-// One existing action target changes presentation; recording logic remains authoritative.
-function octiActionBubble(root,toggle,stage,recorder,motion,setMenu,channel){
- stage.append(toggle);toggle.classList.add('action-bubble');
- toggle.innerHTML='<span class="action-fixed-shadow" aria-hidden="true"></span><span class="action-skin" aria-hidden="true"><span class="action-warm"></span><span class="action-rotation"><span class="action-mark"></span></span></span>';
- const isMain=channel==='main';
- if(isMain){
-  const caption=document.createElement('span');
-  caption.className='action-cancel-label';
-  caption.textContent='Anuluj';
-  caption.setAttribute('aria-hidden','true');
-  toggle.append(caption);
- }
- const skin=toggle.querySelector('.action-skin'),rotation=toggle.querySelector('.action-rotation');
- let target=false,amount=0,flow=0,frame=0,lastTime=0,elapsed=0,from=0,fromFlow=0,visible=true;
- const warmLayer=skin.querySelector('.action-warm'),warmMark=rotation.firstElementChild.cloneNode(true);
- warmMark.classList.add('action-travel-mark');rotation.append(warmMark);
- let runs=[],painted=false;
- function geometry(){
-  const circle=recorder.getBoundingClientRect(),box=stage.getBoundingClientRect();
-  return circle.width?{cx:circle.left+circle.width/2-box.left,cy:circle.top+circle.height/2-box.top,distance:circle.width/2+39}:null;
- }
- function shape(e,stretchFlow,g){
-  const angle=Math.atan2(89,63)*e,radius=g.distance*(1+(Math.hypot(63,89)/110-1)*e);
-  const warm=Math.max(0,Math.min(1,e)),size=1-.28*e,stretch=1+.34*stretchFlow,tilt=-angle*180/Math.PI;
-  return {x:radius*Math.cos(angle)+9*(1-warm),y:-radius*Math.sin(angle)-11*(1-warm),
-   skin:`rotate(${tilt}deg) scale(${size/stretch},${size*stretch}) rotate(${-tilt}deg)`,warm};
- }
- function paint(e,stretchFlow){
-  amount=e;flow=stretchFlow;const g=geometry();if(!g){painted=false;return}painted=true;
-  const form=shape(e,stretchFlow,g);
-  toggle.style.left=(g.cx+form.x)+'px';toggle.style.top=(g.cy+form.y)+'px';skin.style.transform=form.skin;
-  const menuOpen=root.querySelector('.extras').classList.contains('expanded'),tint=menuOpen?1:form.warm;
-  rotation.style.transform=`rotate(${45*(menuOpen?1:e)}deg)`;
-  const rgb=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*tint)).join(',');
-  skin.style.setProperty('--action-top',`rgb(${rgb([104,199,237],[242,147,164])})`);skin.style.setProperty('--action-bottom',`rgb(${rgb([38,117,172],[196,65,98])})`);skin.style.setProperty('--action-warm',String(tint));
- }
- function pose(p){
-  const stopAt=.72;let travel,arrival=0;
-  if(p<=stopAt){const u=p/stopAt,m=stopAt*.045*4*Math.PI/(1-stopAt);travel=(m-2)*u*u*u+(3-m)*u*u;}
-  else{const u=(p-stopAt)/(1-stopAt);arrival=Math.sin(u*Math.PI*4)*(1-u)*(1-u);travel=1+.045*arrival;}
-  const changing=(target?1:0)-from,bend=p<stopAt?Math.sin(Math.PI*p/stopAt)**2:.12*arrival;
-  return {amount:from+changing*travel,flow:bend*Math.min(1,Math.abs(changing))+fromFlow*(1-p)};
- }
- function stop(){
-  cancelAnimationFrame(frame);frame=0;
-  if(runs.length){
-   const current=pose(Math.min(1,(Number(runs[0].currentTime)||0)/1900));
-   amount=current.amount;flow=current.flow;
-   for(const run of runs){run.onfinish=null;run.cancel()}runs=[];
-  }
-  delete root.dataset.actionMoving;
- }
- function settle(){stop();paint(target?1:0,0);}
- function animate(now){
-  elapsed+=Math.min(48,Math.max(0,now-lastTime));lastTime=now;const p=Math.min(1,elapsed/1900),current=pose(p);
-  paint(current.amount,current.flow);
-  if(p<1&&visible&&!document.hidden)frame=requestAnimationFrame(animate);else settle();
- }
- function travel(){
-  const g=geometry();if(!g){settle();return}
-  if(typeof toggle.animate!=='function'){frame=requestAnimationFrame(animate);return}
-  toggle.style.left=g.cx+'px';toggle.style.top=g.cy+'px';
-  skin.style.setProperty('--action-top','rgb(104,199,237)');skin.style.setProperty('--action-bottom','rgb(38,117,172)');
-  const positions=[],shapes=[],angles=[],warmth=[];
-  for(let i=0;i<=64;i++){
-   const offset=i/64,current=pose(offset),form=shape(current.amount,current.flow,g);
-   positions.push({offset,transform:`translate(calc(-50% + ${form.x}px),calc(-50% + ${form.y}px))`});
-   shapes.push({offset,transform:form.skin});angles.push({offset,transform:`rotate(${45*current.amount}deg)`});warmth.push({offset,opacity:form.warm});
-  }
-  const timeline=document.timeline.currentTime;
-  for(const [node,keys] of [[toggle,positions],[skin,shapes],[rotation,angles],[warmLayer,warmth],[warmMark,warmth]]){
-   const run=node.animate(keys,{duration:1900,fill:'both'});
-   if(timeline!==null)run.startTime=timeline;runs.push(run);
-  }
-  runs[0].onfinish=settle;
- }
- function update(show,enabled,isVisible){
-  const wasVisible=visible;visible=isVisible;toggle.disabled=!enabled;root.dataset.actionState=show?'cancel':'menu';toggle.setAttribute('aria-label',show?'Skasuj nagranie':root.querySelector('.extras').classList.contains('expanded')?'Zwiń dodatkowe działania':'Dodatkowe działania');
-  if(show!==target){
-   stop();
-   target=show;setMenu(false);toggle.setAttribute('aria-expanded','false');
-   if(isMain||motion?.matches||!visible||document.hidden)settle();
-   else{
-    from=amount;fromFlow=flow;elapsed=0;lastTime=performance.now();
-    root.dataset.actionMoving='true';travel();
-   }
-  }
-  else if((!visible||document.hidden||motion?.matches)&&(frame||runs.length))settle();
-  else if(visible&&(!wasVisible||!painted)&&!frame&&!runs.length)paint(target?1:0,0);
- }
- toggle.onclick=()=>{const state=plannerRecordings[channel];if(state&&state.mode!=='sending'){cancelPlannerRecording(channel);update(false,true,visible);}else if(!state&&!voiceDialogues[channel]?.busy){setMenu(!root.querySelector('.extras').classList.contains('expanded'));paint(amount,flow);}};
- const refit=()=>{if(runs.length)settle();else if(visible)paint(amount,flow)};
- if(typeof ResizeObserver==='function'){const size=new ResizeObserver(refit);size.observe(stage);size.observe(recorder)}
- window.addEventListener('resize',refit);document.addEventListener('visibilitychange',()=>{if(document.hidden)settle();});motion?.addEventListener?.('change',()=>{if(motion.matches)settle();});
- requestAnimationFrame(()=>paint(0,0));return update;
-}
-
 // For Entries, Week and Month, paint only the small patch under the main button.
 // Read the browser's line breaks. Never clone a journal, its controls or attachments.
 function paintLensPatch(canvas,panel,lens){
@@ -8136,13 +7882,12 @@ function installVoiceHaptics(stage,button){
 }
 
 function initializeOctiDocks(){
- const icons={camera:entryIcon('camera'),recorder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><path d="M6 19l2-4h8l2 4M8 11h8"/></svg>',keyboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg>',people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-4 2.2-6 5.5-6s5.1 2 5.5 6M16 11a2.7 2.7 0 1 0 0-5.4M15 13c3.2 0 5 1.9 5.4 5.5"/><path d="M19 3v4M17 5h4"/></svg>'};
  const definitions=[['main','voice',document.querySelector('.voice-area')],['event','eventVoice',$('eventFooter')],['idea','ideaVoice',document.querySelector('.entry-footer')]];
  for(const [channel,buttonId,host] of definitions){
   const oldButton=$(buttonId),legacy=channel==='main'?oldButton.parentElement:channel==='event'?oldButton.closest('.event-communication-row'):oldButton.closest('.entry-edit-row');
   legacy.classList.add('octi-legacy');if(channel==='idea')document.querySelector('.entry-quick-actions').classList.add('octi-legacy');
   const root=document.createElement('div');root.className='octi-dock';root.dataset.channel=channel;root.dataset.mode='idle';
-  root.innerHTML='<div class="surface"><div class="dock"><div class="octi-copy"><button class="commands" type="button" aria-label="Naciśnij i mów"><span class="status" role="status" aria-hidden="true">Naciśnij i mów</span><span class="reel" aria-hidden="true"></span></button></div><div class="center"><div class="stage"></div></div><div class="extras"><div class="menu-actions"></div><button class="menu-toggle" type="button" aria-label="Dodatkowe działania" aria-expanded="false"></button></div><button class="dismiss" type="button" aria-label="Skasuj nagranie" hidden>×</button></div></div>';
+  root.innerHTML='<div class="surface"><div class="dock"><div class="octi-copy"><button class="commands" type="button" aria-label="Naciśnij i mów"><span class="status" role="status" aria-hidden="true">Naciśnij i mów</span><span class="reel" aria-hidden="true"></span></button></div><div class="center"><div class="stage"></div></div></div></div>';
   host.append(root);const stage=root.querySelector('.stage');oldButton.classList.add('voice');stage.append(oldButton);oldButton.addEventListener('click',event=>{if(entryRecording||memoSession||octiEventRecording){event.stopImmediatePropagation();toast('Najpierw zakończ nagrywanie notatki głosowej.');}},true);
   // Native vector glass keeps a sharp, shaped rim at every phone width.
   const commandSkin=document.createElementNS('http://www.w3.org/2000/svg','svg');commandSkin.classList.add('command-drop');commandSkin.setAttribute('viewBox','0 0 240 80');commandSkin.setAttribute('preserveAspectRatio','none');commandSkin.setAttribute('aria-hidden','true');commandSkin.setAttribute('focusable','false');
@@ -8171,21 +7916,11 @@ function initializeOctiDocks(){
   };
   motion?.addEventListener?.('change',syncRibbon);
   document.addEventListener('visibilitychange',syncRibbon);syncRibbon();
-  const toggle=root.querySelector('.menu-toggle'),extras=root.querySelector('.extras'),menu=root.querySelector('.menu-actions');menu.id='octi-menu-'+channel;toggle.setAttribute('aria-controls',menu.id);
-  let updateMenuBuds=()=>{};function setMenu(open){if(extras.classList.contains('expanded')===open)return;extras.classList.toggle('expanded',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Zwiń dodatkowe działania':'Dodatkowe działania');for(const button of menu.querySelectorAll('button'))button.disabled=!open;updateMenuBuds(open);}
-  toggle.onclick=()=>setMenu(!extras.classList.contains('expanded'));
-  const extraActions=[['keyboard',channel==='main'?'Napisz do Okti':'Edytuj ręcznie'],['recorder','Nagraj notatkę głosową'],['camera','Zrób zdjęcie']];if(channel==='event')extraActions.push(['people','Dodaj osoby']);
-  function runExtraAction(kind){
-   setMenu(false);
-   if(kind==='keyboard')octiManualAction();
-   else if(kind==='people')openEventPeoplePicker();
-   else if(kind==='camera'||kind==='recorder')octiMediaAction(kind==='camera'?'photo':'audio');
-  }
-  if(channel==='main')root.phoneDockAction=runExtraAction;
-  for(const [kind,label] of extraActions){const button=document.createElement('button');button.type='button';button.className='extra '+kind;button.disabled=true;button.setAttribute('aria-label',label);button.innerHTML=icons[kind];button.onclick=()=>runExtraAction(kind);menu.append(button);}
-  updateMenuBuds=octiMenuBuds(root,toggle,stage,menu,motion,channel);
-  root.querySelector('.dismiss').remove();
-  const updateActionBubble=octiActionBubble(root,toggle,stage,oldButton,motion,setMenu,channel);
+  const cancel=$(recordingUi[channel].cancel);
+  cancel.className='okti-record-cancel hidden';
+  cancel.setAttribute('aria-label','Anuluj nagranie');
+  cancel.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  stage.append(cancel);
   const hints=['Naciśnij i mów',...(channel==='main'?['Dodaj do kalendarza','Zrób listę','Nagraj notatkę','Wyszukaj']:['Zmień godzinę','Dodaj notatkę','Ustaw przypomnienie','Zmień nazwę'])];
   const reel=root.querySelector('.reel'),strip=root.querySelector('.commands');strip.onclick=()=>{if(!oldButton.disabled)oldButton.click()};let current=0,lastHint=Date.now(),hintDelay=2600,lastState=null;
   function renderHints(){
@@ -8208,12 +7943,12 @@ function initializeOctiDocks(){
   const tick=()=>{
    const state=plannerRecordings[channel],mode=state?.mode|| (voiceDialogues[channel]?.busy?'sending':'idle');
    if(mode==='recording'&&lastState!=='recording')startedAt=state.deadline-RECORDING_SECONDS*1000;
-   if(stage.classList.contains('recording')!==(mode==='recording'))stage.classList.toggle('recording',mode==='recording');if(stage.classList.contains('ready')!==(mode==='ready'))stage.classList.toggle('ready',mode==='ready');const showDismiss=!!state&&mode!=='sending';
+   if(stage.classList.contains('recording')!==(mode==='recording'))stage.classList.toggle('recording',mode==='recording');if(stage.classList.contains('ready')!==(mode==='ready'))stage.classList.toggle('ready',mode==='ready');
    const status=root.querySelector('.status');const statusText=mode==='recording'?'Nagrywam · '+entryTime(Math.max(0,(Date.now()-startedAt)/1000)):mode==='opening'?'Uruchamiam…':mode==='sending'?'Przetwarzam…':mode==='ready'?'Wyślij nagranie':'Naciśnij i mów';if(status.textContent!==statusText)status.textContent=statusText;
    if(lastState!==mode){root.dataset.mode=mode;status.setAttribute('aria-hidden',String(mode==='idle'));oldButton.setAttribute('aria-label',mode==='recording'?'Zatrzymaj i wyślij nagranie':mode==='ready'?'Wyślij nagranie':'Naciśnij i mów');oldButton.setAttribute('aria-pressed',String(mode==='recording'));oldButton.disabled=mode==='opening'||mode==='sending';if(hapticSwitch){hapticSwitch.disabled=oldButton.disabled;if(channel!=='main')hapticSwitch.checked=mode==='recording';}strip.disabled=oldButton.disabled;strip.setAttribute('aria-label',oldButton.getAttribute('aria-label'));lastState=mode;}
    const visible=channel==='main'?octiCurrentContext()==='main':octiCurrentContext()===channel;
    if(visible&&mode==='idle'&&!motion?.matches&&!document.hidden&&getComputedStyle(strip).visibility!=='hidden'&&Date.now()-lastHint>hintDelay){lastHint=Date.now();reel.firstElementChild?.classList.add('outgoing');current=(current+1)%hints.length;setTimeout(renderHints,250);}
-   updateActionBubble(showDismiss,mode!=='sending',visible);if(!visible)setMenu(false);
+
   };setInterval(tick,200);
  }
 }
@@ -8403,7 +8138,7 @@ body,.octi-dock{font-family:var(--okti-font)}
 #eventActionsMenu :is(button,#eventHistory,#eventConversationToggle){display:flex;align-items:center;gap:9px;width:100%;height:auto;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:10px;background:#eaf2fa;color:#405f85;font-family:var(--okti-font);font-size:14px;text-align:left;box-shadow:none}
 #eventActionsMenu svg{flex:none;width:20px;height:20px}
 #eventActionsMenu #actionDelete{color:#b42338;background:#fff0f2}
-#eventModal #eventFooter .octi-dock .menu-toggle{border:1px solid #4b6d93;background:#46668c;box-shadow:0 3px 9px #375b8224;color:#fff}
+
 #eventModal .octi-dock .command-frost{background:#f5faffae!important;backdrop-filter:blur(13px) saturate(1.03)!important;-webkit-backdrop-filter:blur(13px) saturate(1.03)!important}
 #eventModal .octi-dock .water-frost{background:#eaf5ff70!important}
 #eventModal .octi-dock .command-drop{--command-tint:#dfedfa;--command-edge:#9cbedb;opacity:.82}
@@ -8501,7 +8236,7 @@ html:has(body.phone-layout),body.phone-layout{background:#e4f0fb}
 .memo-open .commands{pointer-events:none}
 .memo-open .commands :is(.reel,.status){visibility:hidden}
 .phone-layout :is(#stopMemo,#cancelMemo,#memoHint){display:none!important}
-.memo-open .menu-toggle{visibility:hidden}
+
 .memo-tools header{display:flex;align-items:center;gap:7px;font-size:15px}
 .memo-tools header button{margin-left:auto;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #ffffffb8;border-radius:50%;background:linear-gradient(145deg,#ffffffa0,#cae6f366);box-shadow:inset 1px 1px 2px #fff;color:#466786;font-size:25px}
 .memo-tools-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#cd5561;box-shadow:0 0 0 4px #cd556115}
@@ -9099,7 +8834,7 @@ html:has(body.phone-layout),body.phone-layout{background:#f1f3f4}
  function hit(node){if(!node||!node.getClientRects().length)return 'niewidoczny';const r=node.getBoundingClientRect(),target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return (node.disabled?'disabled':node.closest('[inert]')?'inert':'aktywny')+' → '+label(target)}
  function render(){
   const modal=document.getElementById('eventModal'),state=plannerRecordings.event;
-  box.textContent='Diagnostyka 33.228\n'+events.join(' | ')+'\nStan: '+(state?.mode||'idle')+(voiceDialogues.event?.busy?' busy':'')+'\nOkti: '+hit(document.getElementById('eventVoice'))+'\nPlus: '+hit(modal.querySelector('.action-bubble'))+(error?'\nBłąd: '+error:'');
+  box.textContent='Diagnostyka 33.228\n'+events.join(' | ')+'\nStan: '+(state?.mode||'idle')+(voiceDialogues.event?.busy?' busy':'')+'\nOkti: '+hit(document.getElementById('eventVoice'))+'\nAnuluj: '+hit(document.getElementById('eventRecordCancel'))+(error?'\nBłąd: '+error:'');
  }
  // Wait until the touch/click sequence has finished; diagnostics must not
  // mutate page content between touchstart and Safari's synthesized click.
@@ -9552,7 +9287,7 @@ window.OktiCommunication=(()=>{
 #eventModal .event-header-top{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr);grid-template-rows:42px 1fr;min-height:0;padding:0;gap:14px;background:transparent!important}
 #eventModal #actionTitle{grid-row:2;align-self:end;display:block;overflow:visible;-webkit-line-clamp:unset;margin:0;padding:0;font-family:var(--okti-font);font-size:25px;font-weight:850;line-height:1.2;letter-spacing:-.6px;color:#fffdf7!important;text-shadow:0 2px 8px #061b2b80}
 #eventModal #eventHeaderActions{grid-row:1;justify-self:end;margin:0;gap:7px;align-self:start}
-/* One glass treatment owns all three controls. Never lock their transforms:
+/* Use the same glass treatment for the event header controls. Never lock their transforms:
    the delete thumb must follow the finger, including in WebKit. */
 #eventModal #eventHeaderActions button{position:relative;display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:11px;border:0;border-radius:14px;background:transparent;color:#fff;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate}
 #eventModal #eventHeaderActions button:before{content:'';position:absolute;inset:4px;z-index:-1;border:1px solid #ffffff35;border-radius:11px;background:#ffffff0d;box-shadow:inset 0 1px #ffffff26,0 2px 6px #101b2410;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
@@ -9889,7 +9624,7 @@ window.OktiEventMotion=(()=>{
  radial-gradient(ellipse 52% 23% at 58% 92%,rgba(90,187,205,.19),transparent 100%);
 }
 /* Both transmitted layers share the same optical axis, shear-free expansion and rebound. */
-.octi-dock .action-travel-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;--action-top:#f293a4;--action-bottom:#c44162}
+
 .octi-dock .octi-shadow-footprint{
  position:absolute;inset:0;z-index:2;pointer-events:none;
  transform-origin:calc(50% - var(--octi-size,100px) * .31) calc(50% + var(--octi-size,100px) * .625);
@@ -10215,7 +9950,22 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 }
 .phone-layout .app>.phone-top-settings{position:absolute;z-index:110;right:9px;top:max(37px,env(safe-area-inset-top,0px));width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;color:#183853;}
 .phone-top-settings>span{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#fbfdffbb;box-shadow:inset 0 0 0 1px #ffffffcc,0 2px 6px #183b5d26}
-.phone-layout .voice-area .octi-dock[data-channel=main][data-mode=idle] .menu-toggle{visibility:hidden!important;pointer-events:none!important}
+/* Discard is a separate control whose visibility is set by the recorder lifecycle. */
+.octi-dock .stage>.okti-record-cancel,#eventModal .octi-dock .stage>.okti-record-cancel{
+ position:absolute;z-index:25;left:calc(50% + var(--octi-size,100px) / 2 + 9px);top:50%;
+ width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:11px;
+ transform:translateY(-50%);border:1px solid #e8bbc1;border-radius:50%;
+ background:#fff5f6;color:#9e3046;box-shadow:0 2px 6px #63364b26;
+ display:grid;place-items:center;touch-action:manipulation;
+}
+.octi-dock .stage>.okti-record-cancel.hidden,#eventModal .octi-dock .stage>.okti-record-cancel.hidden{display:none}
+.octi-dock .okti-record-cancel svg{display:block;width:100%;height:100%}
+.octi-dock .okti-record-cancel:focus-visible{outline:2px solid #9e3046;outline-offset:3px}
+:is(#eventModal,#ideaModal)>.phone-bottom-bar{bottom:var(--phone-nav-bottom)}
+@media(max-width:600px){
+ #ideaModal:has(>.phone-bottom-bar){padding-bottom:calc(77px + var(--phone-nav-bottom))}
+ #ideaModal:has(>.phone-bottom-bar) .entry-sheet{max-height:calc(100dvh - 77px - var(--phone-nav-bottom))}
+}
 .phone-layout .app>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 69px + var(--reply-keyboard-inset,0px))}
 .phone-bottom-bar>.phone-add-slot{display:none}
 @media (max-height:500px){.phone-layout .app>.phone-top-settings{top:0}}
@@ -10523,8 +10273,11 @@ function open(value,focus=false,immediate=false){
  }
  if(!value&&focus)add.focus({preventScroll:true});
 }
+function recordingInProgress(){
+ return !!(memoSession||entryRecording||octiEventRecording||Object.values(plannerRecordings).some(Boolean)||Object.values(voiceDialogues).some(session=>session?.busy));
+}
 add.onclick=event=>{
- if(plannerRecordings.main||memoSession||voiceDialogues.main?.busy){open(false,false,true);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+ if(recordingInProgress()){open(false,false,true);toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
  open(!isOpen,event.detail===0);
 };
 for(const [index,[kind,label,icon]] of actions.entries()){
@@ -10533,12 +10286,31 @@ for(const [index,[kind,label,icon]] of actions.entries()){
  button.onclick=()=>{
   open(false,false,true);
   if(document.getElementById('phoneSettingsModal').open)phoneSettingsPanel?.close();
-  if(kind==='keyboard'){openOktiTextComposer();return;}
-  if(document.getElementById('ownerPaperDialog').open)exitOwnerPaper();
-  const root=document.querySelector('.octi-dock[data-channel=main]');root?.phoneDockAction(kind);
+  if(kind==='keyboard'){octiManualAction();return;}
+  if(recordingInProgress()){toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+  const context=octiCurrentContext();
+  if(context==='event')closeEventActions();
+  if(context==='idea')closeIdeaActions();
+  if(octiCurrentContext()!=='main')return;
+  if($('ownerPaperDialog').open)exitOwnerPaper();
+  $(kind==='camera'?'createPhotoNote':'recordMemo').click();
  };
  controls.push(button);sheet.append(button);
 }
+const detailSheets=[$('eventModal'),$('ideaModal')];
+let dockDetail=null;
+function fitDetailActions(){
+ const detail=detailSheets.find(node=>!node.classList.contains('hidden'))||null;
+ if(detail===dockDetail||(!dockDetail&&dock.parentElement!==app))return;
+ open(false,false,true);
+ const tabs=dock.querySelectorAll(':scope>button:not(.phone-add-slot)');
+ if(detail)detail.append(dock);else app.append(dock);
+ dockDetail=detail;
+ for(const tab of tabs)tab.inert=!!detail;
+ dock.oktiGlass?.sync();scheduleLayout();
+}
+const detailObserver=new MutationObserver(fitDetailActions);
+for(const detail of detailSheets)detailObserver.observe(detail,{attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver)new ResizeObserver(scheduleLayout).observe(dock);window.addEventListener('resize',scheduleLayout);document.fonts?.ready.then(scheduleLayout);
 motion.addEventListener?.('change',()=>{if(isOpen)open(true);else open(false,false,true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&isOpen)open(false,false,true);});

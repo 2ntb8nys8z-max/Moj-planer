@@ -20,7 +20,7 @@ async function tapEventHeader(page,id){
 }
 async function geometry(page){return page.evaluate(()=>{
  const rect=n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
- return {events:[...document.querySelectorAll('#taskList .phone-event,#taskList .phone-event-title,#taskList .entry-deadline-row')].map(n=>({id:n.dataset.eventId||n.className,rect:rect(n)})),dock:[...document.querySelectorAll('.voice-area .stage,.voice-area #voice,.voice-area .menu-toggle,.phone-bottom-bar,.phone-sky-header')].map(rect)};
+ return {events:[...document.querySelectorAll('#taskList .phone-event,#taskList .phone-event-title,#taskList .entry-deadline-row')].map(n=>({id:n.dataset.eventId||n.className,rect:rect(n)})),dock:[...document.querySelectorAll('.voice-area .stage,.voice-area #voice,.phone-bottom-bar,.phone-sky-header')].map(rect)};
 });}
 (async()=>{
  fs.mkdirSync(output,{recursive:true});const errors=[];
