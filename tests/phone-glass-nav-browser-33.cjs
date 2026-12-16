@@ -1,8 +1,8 @@
-const { chromium, devices } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const out=process.env.OKTI_DOCK_SCREENSHOTS;
 (async()=>{
-const browser=await chromium.launch({executablePath:process.env.PLANNER_CHROMIUM||'/usr/bin/chromium', args:['--no-sandbox']});
+const browser=process.env.PLANNER_BROWSER==='webkit'?await webkit.launch():await chromium.launch({executablePath:process.env.PLANNER_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
 for(const width of [320,390,430]){
 const page=await browser.newPage({...devices['iPhone 13'],defaultBrowserType:'chromium',viewport:{width,height:844},deviceScaleFactor:width===390?2:1,timezoneId:'Europe/Berlin',reducedMotion:'reduce'});
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
@@ -29,16 +29,15 @@ assert.deepEqual(await bar.locator('.phone-nav-icon .dock-glyph-body').evaluateA
 await page.evaluate(()=>window.scrollTo(0,350));
 assert.equal((await bar.boundingBox()).y,initial.y);
 await page.evaluate(()=>window.scrollTo(0,0));
-const oldBubble=await page.locator('.octi-dock[data-channel=main] .action-bubble').boundingBox();
+assert.equal(await page.locator('.octi-dock .menu-toggle,.octi-dock .action-bubble').count(),0);
 const newBubble=await add.boundingBox();
-assert.deepEqual([newBubble.width,newBubble.height],[oldBubble.width,oldBubble.height]);
+assert.deepEqual([newBubble.width,newBubble.height],[62,62]);
 for (const name of [/Dzień/i,/^Zadania$/, /^Zakupy/,/^Wpisy$/]) assert.equal(await bar.getByRole('button',{name}).count(),1,String(name));
 assert.deepEqual(await bar.locator('.phone-dock-label').evaluateAll(nodes=>nodes.map(el=>[el.clientWidth,el.clientHeight])),[[1,1],[1,1],[1,1],[1,1]]);
 const lens=bar.locator('.phone-nav-glass');assert.equal(await lens.count(),1);
 assert.deepEqual(await add.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).boxShadow,getComputedStyle(el,'::before').content]),['rgba(0, 0, 0, 0)','none','none']);
 const glyph=await add.locator('.phone-add-glyph').boundingBox();
-const oldGlyph=await page.locator('.octi-dock[data-channel=main] .action-mark:not(.action-travel-mark)').boundingBox();
-assert.deepEqual([glyph.width,glyph.height],[oldGlyph.width,oldGlyph.height]);
+assert.deepEqual([glyph.width,glyph.height],[32,32]);
 assert.ok(newBubble.x+newBubble.width<initial.x+initial.width);
 if(width===390&&out){
  await page.waitForTimeout(300);
@@ -93,6 +92,48 @@ assert.equal(await page.locator('#oktiTextInput').getAttribute('placeholder'),nu
 assert.deepEqual(await page.locator('#oktiTextInput').evaluate(el=>[getComputedStyle(el).borderTopWidth,getComputedStyle(el).backgroundColor]),['0px','rgba(0, 0, 0, 0)']);
 await page.keyboard.press('Escape');assert.equal(await page.locator('#oktiTextComposer').isVisible(),false);
 if(width===390){
+ if(process.env.OKTI_MOCK_BLOB_STORAGE==='1'){
+  // Headless Linux WebKit in the test runner can stall on IndexedDB blob writes.
+  // Route the actual controls through the note flow with byte storage stubbed.
+  await page.evaluate(()=>{
+   const blobs=new Map();
+   saveVoiceMemo=async(id,blob)=>{blobs.set(id,blob)};
+   loadVoiceMemo=async id=>blobs.get(id)||null;
+  });
+ }
+ await page.evaluate(()=>{
+  $('photoNoteLocation').checked=false;
+  window.photoRequests=0;$('photoNoteInput').addEventListener('click',event=>{window.photoRequests++;event.preventDefault()});
+  tasks[0].attachments=[{id:'old-audio',type:'audio',name:'Archiwalne nagranie'}];
+  openEventActions(tasks[0]);
+ });
+ await page.locator('#eventModal #actionPeople').tap();
+ await page.locator('#eventPeopleModal').waitFor();
+ await page.locator('#closeEventPeople').tap();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'actionPeople');
+ await page.locator('#eventModal #octiEventMedia audio').waitFor({state:'attached'});
+ const eventAdd=page.locator('#eventModal .phone-add-slot');
+ await eventAdd.tap();
+ await page.locator('#eventModal #phoneAddActions [data-action=camera]').tap();
+ assert.equal(await page.evaluate(()=>window.photoRequests),1);
+ assert.equal(await page.locator('#eventModal').isVisible(),false);
+ await page.locator('#photoNoteInput').setInputFiles({name:'proba.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==','base64')});
+ await page.locator('#ideaModal').waitFor();
+ assert.deepEqual(await page.evaluate(()=>({attachment:activeIdea.attachments[0].name,existing:tasks[0].attachments.map(item=>item.id)})),{attachment:'proba.png',existing:['old-audio']});
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
+  window.MediaRecorder=class{
+   static isTypeSupported(){return true}
+   start(){this.state='recording'}
+   stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock audio'],{type:'audio/mp4'})});this.onstop()}
+  };
+ });
+ await page.locator('#ideaModal .phone-add-slot').tap();
+ await page.locator('#ideaModal #phoneAddActions [data-action=recorder]').tap();
+ await page.waitForFunction(()=>memoSession?.mode==='recording');
+ await page.locator('#memoToolsSave').tap();
+ await page.waitForFunction(()=>ideas.some(note=>note.entryType==='voice'&&note.voiceMemoId));
+ assert.deepEqual(await page.evaluate(()=>tasks[0].attachments.map(item=>item.id)),['old-audio']);
  await page.emulateMedia({reducedMotion:'no-preference'});
  await add.tap();
  const actionButtons=page.locator('#phoneAddActions>button');

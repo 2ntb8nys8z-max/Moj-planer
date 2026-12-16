@@ -27,7 +27,7 @@ try{
  run(fs.readFileSync('sync-core.js','utf8'));
  for(const script of w.document.querySelectorAll('script'))if(!script.src)run(script.textContent);
  run(`plannerApiRequest=testApi;plannerAudioPayload=async()=>({base64:'YXVkaW8=',type:'audio/mp4'});showPlannerWeather=async()=>{};tasks=[{id:'one',title:'Pierwsze',date:'2026-11-06',time:'14:00',endTime:'15:00',notes:''},{id:'two',title:'Drugie',date:'2026-11-06',time:'16:00',endTime:'17:00',notes:''}];`);
- const voice=get('eventVoice'),toggle=w.document.querySelector('.octi-dock[data-channel=event] .action-bubble');
+ const voice=get('eventVoice'),toggle=get('eventRecordCancel');
  for(let i=0;i<2;i++){
   run(`openEventActions(tasks[${i}])`);await settle();
   const note=i?'Test kodu, który ma sprawdzić, co powoduje, że blokuje nam się oktopus po dodaniu notatki.':'Krótka notatka';
@@ -44,12 +44,12 @@ try{
   assert.equal(run('plannerRecordings.event'),null);
   assert.equal(run('octiEventRecording'),null);
   assert.equal(run('!!voiceDialogues.event?.busy'),false,'No stale busy state after save');
-  assert.equal(voice.disabled,false);assert.equal(toggle.disabled,false);
+  assert.equal(voice.disabled,false);assert.equal(toggle.classList.contains('hidden'),true);
   const panel=get('eventConversationPanel'),footer=get('eventFooter');
   assert.equal(panel.classList.contains('hidden'),false,'Saved note leaves its conversation visible');
   assert.ok(Number(w.getComputedStyle(footer).zIndex)>Number(w.getComputedStyle(panel).zIndex),'The animated conversation cannot take touch priority over the recorder');
   assert.equal(w.getComputedStyle(footer).pointerEvents,'none','Empty footer area still passes touches through');
-  toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'true');toggle.click();
+  
   voice.click();await settle();
   assert.equal(run('plannerRecordings.event.mode'),'recording','The same octopus starts the next recording without closing the event');
   assert.equal(get('eventRecordCancel').classList.contains('hidden'),false);
@@ -60,5 +60,5 @@ try{
   run("cancelPlannerRecording('event')");
  }
  assert.equal(audioCalls,2,'Both notes cross the actual Worker audio boundary');
- console.log('Event voice note regression: two events, short/long audio -> real Worker -> review -> persisted note -> idle state -> next octopus recording; plus/cancel/X and reopen passed (external providers mocked).');
+ console.log('Event voice note regression: two events, short/long audio -> real Worker -> review -> persisted note -> idle state -> next octopus recording; cancel/X and reopen passed (external providers mocked).');
 }finally{dom.window.close();globalThis.fetch=nativeFetch}

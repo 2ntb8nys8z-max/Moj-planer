@@ -34,7 +34,7 @@ try{
  for(const node of [header,main,panel,footer])assert.equal(node.parentElement,sheet,'header, main, conversation and communication footer are separate sheet regions');
  assert.equal(get('actionTitle').parentElement.className,'event-header-top','the event title uses the dedicated opaque top row');
  assert.equal(header.contains(get('actionTitle')),true);
- assert.equal(header.contains(get('closeEvent')),true);assert.equal(get('eventActionsMenu').contains(get('eventConversationToggle')),true,'collapsed conversation can reopen from the secondary actions menu');assert.equal(get('eventHeaderActions').querySelectorAll('button').length,2,'only more and close remain in the event header');
+ assert.equal(header.contains(get('closeEvent')),true);assert.equal(get('eventActionsMenu').contains(get('eventConversationToggle')),true,'collapsed conversation can reopen from the secondary actions menu');assert.equal(get('eventHeaderActions').querySelectorAll('button').length,3,'people, more and close remain in the event header');
  assert.equal(get('eventDate').textContent,'12 października 2026');
  assert.match(get('eventHeaderMeta').textContent,/12:00.*13:00/);
  for(const id of ['actionMeta','eventWeather','navigateBtn','eventEditBox','timerBox'])assert.equal(content.contains(get(id)),true,`${id} stays in the independently scrolling event content`);

@@ -27,12 +27,12 @@ try{
  run(fs.readFileSync('sync-core.js','utf8'));
  for(const script of w.document.querySelectorAll('script'))if(!script.src)run(script.textContent);
  run(`plannerApiRequest=testApi;plannerAudioPayload=async()=>({base64:'YXVkaW8=',type:'audio/mp4'});showPlannerWeather=async()=>{};tasks=[{id:'one',title:'Pierwsze',date:'2026-11-06',time:'14:00',endTime:'15:00',notes:'plac Konstytucji 5, Warszawa'},{id:'two',title:'Drugie',date:'2026-11-06',time:'16:00',endTime:'17:00'}];openEventActions(tasks[0]);`);
- const toggle=w.document.querySelector('.octi-dock[data-channel=event] .action-bubble');
- await record();assert.equal(get('eventVoice').disabled,true);assert.equal(toggle.disabled,true);
+ const toggle=get('eventRecordCancel');
+ await record();assert.equal(get('eventVoice').disabled,true);assert.equal(toggle.classList.contains('hidden'),true);
  run('oldState=plannerRecordings.event;closeEventActions();openEventActions(tasks[1])');await settle();
  assert.equal(run('plannerRecordings.event'),null,'Closing a sending event releases its recorder instead of stranding the next event');
- assert.equal(get('eventVoice').disabled,false);assert.equal(toggle.disabled,false,'The plus becomes usable again');
- toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'true');toggle.click();
+ assert.equal(get('eventVoice').disabled,false);assert.equal(toggle.classList.contains('hidden'),true,'Idle has no cancel control');
+ 
  await get('eventVoice').onclick();assert.equal(run('plannerRecordings.event.mode'),'recording');
  run('newState=plannerRecordings.event');
  await respond(0);
@@ -49,10 +49,10 @@ try{
 
  // Switching without closing has the same cleanup, including late failures.
  await record();run('openEventActions(tasks[0])');await settle();
- assert.equal(run('plannerRecordings.event'),null);assert.equal(toggle.disabled,false);
+ assert.equal(run('plannerRecordings.event'),null);assert.equal(toggle.classList.contains('hidden'),true);
  await get('eventVoice').onclick();run('newState=plannerRecordings.event');
  pending[3].reject(Error('Late network error'));await settle();
  assert.equal(run('plannerRecordings.event===newState'),true);assert.doesNotMatch(get('eventVoiceHint').textContent,/Late network error/);
  run("cancelPlannerRecording('event')");
- console.log('Event recorder recovery: close/reopen and switch release mic/plus; late success/error preserve new audio; real Worker audio -> follow-up -> event-only reminder passed (external providers mocked).');
+ console.log('Event recorder recovery: close/reopen and switch release mic/cancel; late success/error preserve new audio; real Worker audio -> follow-up -> event-only reminder passed (external providers mocked).');
 }finally{dom.window.close();globalThis.fetch=nativeFetch}

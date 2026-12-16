@@ -79,7 +79,7 @@ const events=[
    near(initial.nodes.eventHeader.top,0,`${prefix}: event header stays at the viewport top`);
    near(initial.nodes.eventHeader.left,0,`${prefix}: header starts at the left edge`);near(initial.nodes.eventHeader.right,width,`${prefix}: header spans the viewport`);
    near(initial.nodes.eventFooter.bottom,height,`${prefix}: footer stays at the viewport bottom`);near(initial.nodes.eventFooter.left,0,`${prefix}: footer starts at the left edge`);near(initial.nodes.eventFooter.right,width,`${prefix}: footer spans the viewport`);
-   assert.equal(await page.locator('#eventHeaderActions button').count(),2,`${prefix}: only more and close remain in the header`);
+   assert.equal(await page.locator('#eventHeaderActions button').count(),3,`${prefix}: people, more and close remain in the header`);
    assert.ok(initial.nodes.eventReminderBadge.height>=32,`${prefix}: the assigned reminder has a large readable detail badge`);
    assert.match(await page.locator('#eventHeaderMeta').textContent(),/12 października 2026.*12:00.*12:20/);
    assert.match(await page.locator('#eventReminderBadge').textContent(),/15/);
