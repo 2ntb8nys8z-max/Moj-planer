@@ -54,7 +54,7 @@ try {
       return board.height>100 && Math.abs(board.bottom-nav.top)<2 && nav.bottom<=innerHeight+1;
     });
   }
-  await bar.getByRole('button',{name:'Ustawienia'}).tap();
+  await page.locator('.phone-top-settings').tap();
   await page.locator('#phoneSettingsModal[open]').getByRole('button',{name:'Zamknij ustawienia'}).tap();
   await page.locator('#phoneShopping').tap();
   await page.locator('#ownerPaperDialog[open]').waitFor();
@@ -75,7 +75,10 @@ try {
   const note = board.locator('.note');
   await note.waitFor();
   assert.equal(await note.locator(':scope > .paper-tape').count(),1);
-  assert.equal(await note.locator(':scope > .note-glyph svg').count(),1);
+  assert.equal(await note.locator('.note-glyph, .task-mic').count(),0);
+  assert.equal(await note.locator('.minutes').isVisible(),false);
+  assert.equal(await note.locator('.paper-age').isVisible(),false);
+  assert.equal(await note.getAttribute('data-age-level'),'0');
   assert.equal(await note.locator('.minutes').evaluate(el=>getComputedStyle(el).fontVariantNumeric),'tabular-nums');
   const type = await note.locator('.title').evaluate(async el=>{
     const d=el.ownerDocument;
@@ -84,7 +87,7 @@ try {
       loaded:[...d.fonts].some(f=>f.family.includes('Okti Nunito')&&f.status==='loaded')};
   });
   assert.equal(type.family,calendarFont);
-  assert.equal(type.weight,'550');
+  assert.equal(type.weight,'650');
   assert.equal(type.loaded,true);
   await note.tap();
   assert.equal(await board.locator('#detail-title').evaluate(el=>getComputedStyle(el).fontFamily),calendarFont);
@@ -153,7 +156,7 @@ try {
   },{once:true}));
   async function checkCarry(){
     assert.equal(await note.locator('.peel-face .title, .peel-face .minutes').count(),0,'The bending paper never duplicates text across strips');
-    assert.equal(await note.locator(':scope > .title').isVisible(),true);
+    assert.equal(await note.locator('.paper-ink > .title').isVisible(),true);
     const sample=await note.evaluate(async el=>{
       const w=el.ownerDocument.defaultView;
       const p=el.probePointer, start=el.getBoundingClientRect();
@@ -358,7 +361,7 @@ try {
   const clockBefore = await clock();
   await setTime(epoch);
   await board.locator('.timer-button').tap();
-  assert.deepEqual(await clock(),{minutes:6,deadline:epoch+clockBefore.left,left:null});
+  assert.deepEqual(await clock(),{minutes:6,deadline:epoch+clockBefore.left,left:null,configured:true});
   await setTime(epoch+12345);
   await board.locator('.timer-button').tap();
   const paused = await clock();
@@ -486,34 +489,18 @@ try {
       return destination.stream;
     };
   });
-  const mic = first.locator('.task-mic');
+  assert.equal(await first.locator('.task-mic').count(),0);
   const key = await first.getAttribute('data-id');
-  for (const expanded of [false,true]) {
-    if (expanded) await first.locator('.note-open').tap();
-    const shortcut = expanded ? returned.locator('.detail-heading .task-mic') : mic;
-    await shortcut.tap();
-    try {
-      await next.waitForFunction(() => plannerRecordings.idea?.mode === 'recording',null,{timeout:5000});
-    } catch (error) {
-      console.error(await next.evaluate(() => ({
-        title:document.querySelector('#entryTitle').textContent, mode:plannerRecordings.idea?.mode,
-        hint:document.querySelector('#ideaVoiceHint').textContent, toast:document.querySelector('#toast').textContent,
-        recorder:typeof MediaRecorder, audio:window.testAudio?.state
-      })));
-      throw error;
-    }
-    assert.equal(await next.evaluate(() => JSON.stringify(plannerRecordings.idea.session.id)),key);
-    await next.locator('#closeIdea').tap();
-    await next.evaluate(() => window.testAudio.close());
-    if (expanded) {
-      await returned.locator('#task-detail[open]').waitFor();
-      await returned.locator('.detail-close').tap();
-    } else {
-      await mic.waitFor();
-      assert.equal(await mic.evaluate(el => el === document.activeElement),true);
-      assert.equal(await returned.locator('#task-detail[open]').count(),0);
-    }
-  }
+  await first.locator('.note-open').tap();
+  await returned.locator('.detail-heading .task-mic').tap();
+  await next.waitForFunction(() => plannerRecordings.idea?.mode === 'recording',null,{timeout:5000});
+  assert.equal(await next.evaluate(() => JSON.stringify(plannerRecordings.idea.session.id)),key);
+  await next.locator('#closeIdea').tap();
+  await next.evaluate(() => window.testAudio.close());
+  await returned.locator('#task-detail[open]').waitFor();
+  assert.equal(await next.locator('.phone-top-settings').isVisible(),false);
+  await returned.locator('.detail-close').tap();
+  await next.locator('.phone-top-settings').waitFor();
   await next.locator('#phoneCalendar').tap();
   await next.emulateMedia({reducedMotion:'no-preference'});
   const glass = next.locator('.octi-dock[data-channel="main"] .okti-static-glass');

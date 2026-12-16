@@ -222,6 +222,7 @@ const taskDetail = (() => {
     source.querySelector('.note-open').setAttribute('aria-expanded','false');
     document.documentElement.classList.remove('reading-task');
     dialog.close();
+    parent.oktiTaskBoard.paperDetail(false);
     taskClocks.hide();
     source.querySelector('.note-open').focus({preventScroll:true});
     source = null;
@@ -255,13 +256,15 @@ const taskDetail = (() => {
   });
   dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
   return {
-    open(note, task) {
+    open(note, task, focusMic = false) {
       if (source || dialog.open) return;
       source = note;
       renderTask(task);
       document.documentElement.classList.add('reading-task');
       dialog.showModal();
+      parent.oktiTaskBoard.paperDetail(true);
       scroll.scrollTop = 0;
+      if (focusMic) mic.focus({preventScroll:true});
       source.classList.add('detail-source');
       source.querySelector('.note-open').setAttribute('aria-expanded','true');
       if (!reduced.matches && paper.animate) play(false);
