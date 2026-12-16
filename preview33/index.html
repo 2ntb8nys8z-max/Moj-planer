@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.509</title>
+<title>Mój Planer — test integracji 33.510</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -318,7 +318,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.509</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.509</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.16.33.509-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.510</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.510</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.16.33.510-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -431,7 +431,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.16.33.509-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.16.33.510-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -731,7 +731,7 @@ function makeTaskPaper(iconKey, title='') {
 }
 const oktiTaskBoard = (() => {
   const dialog = $('taskBoardDialog');
-  let opener = null;
+  let opener = null, headerRestoreTimer;
   function item(key) {
     const idea = ideas.find(record => JSON.stringify(record.id) === key && isTaskPaper(record));
     if (!idea) throw Error('Tego zadania nie ma już na tablicy.');
@@ -745,13 +745,17 @@ const oktiTaskBoard = (() => {
       const place = typeof idea.location === 'string' ? idea.location : idea.location?.address;
       if (place) steps.push(place);
       return {id:JSON.stringify(idea.id), title:idea.title || idea.text, description:entryCopyBody(idea), steps,
-        done:!!idea.done, minutes:25, clock:paper.clock, position:validPosition(paper.position) ? paper.position : null,
+        done:!!idea.done, createdAt:idea.createdAt ?? null, minutes:25, clock:paper.clock,
+        timerDuration:validClock(paper.clock) && (paper.clock.configured === true || paper.clock.minutes !== 25 ||
+          paper.clock.deadline !== null || paper.clock.left !== null) ? paper.clock.minutes : null, position:validPosition(paper.position) ? paper.position : null,
         icon:Math.max(0,paperIcons.indexOf(paper.iconKey)),
         surface:Number.isInteger(paper.surface) && paper.surface >= 0 && paper.surface < 8 ? paper.surface : 0};
     });
   }
   function close() {
     if (!dialog.open) return;
+    clearTimeout(headerRestoreTimer);
+    dialog.removeAttribute('data-paper-detail');
     dialog.close();
     dialog.replaceChildren();
     dialog.dispatchEvent(new Event('taskboardchange'));
@@ -767,7 +771,7 @@ const oktiTaskBoard = (() => {
     const frame = document.createElement('iframe');
     frame.title = 'Tablica zadań Okti';
     const target = isTaskPaper(idea) ? '#' + encodeURIComponent(JSON.stringify(idea.id)) : '';
-    frame.src = 'task-board/index.html?v=33-505' + (focusMic ? '&focusMic=1' : '') + target;
+    frame.src = 'task-board/index.html?v=33-510' + (focusMic ? '&focusMic=1' : '') + target;
     dialog.replaceChildren(frame);
     if (dialog.parentElement.classList.contains('app')) dialog.show();
     else dialog.showModal();
@@ -787,11 +791,17 @@ const oktiTaskBoard = (() => {
     if (!valid) throw Error('Nieprawidłowe ustawienie kartki.');
     PlannerData.assertWritable();
     const idea = item(key), before = idea.taskPaper;
-    idea.taskPaper = {...before, version:1, [field]:{...value}};
+    idea.taskPaper = {...before, version:1, [field]:field === 'clock' ? {...value, configured:true} : {...value}};
     try { saveIdeas(); } catch (error) { idea.taskPaper = before; throw error; }
   }
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   return {open, close, list, savePaper,
+    paperDetail(open) {
+      clearTimeout(headerRestoreTimer);
+      if (open) dialog.setAttribute('data-paper-detail','');
+      // Keep the gear beneath the dismissed touch target until Safari delivers its click.
+      else headerRestoreTimer=setTimeout(()=>dialog.removeAttribute('data-paper-detail'),350);
+    },
     add(title, content) {
       if (!title.trim()) throw Error('Wpisz nazwę zadania.');
       const idea = addIdea({text:title.trim(), content, taskPaper:makeTaskPaper(null,title)});
@@ -10106,6 +10116,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
 .phone-layout:has(#ownerPaperDialog[open]) .app>:is(.phone-top-settings,.voice-area){visibility:hidden}
+.phone-layout .app:has(>#taskBoardDialog[open][data-paper-detail])>.phone-top-settings{visibility:hidden}
 
 /* Match the shopping dialog when the same dock returns to the app. */
 .phone-layout .app>.okti-glass-nav{bottom:var(--phone-nav-bottom)}

@@ -29,7 +29,8 @@ const taskClocks = (() => {
   function save(entry, state) {
     try {
       parent.oktiTaskBoard.savePaper(entry.task.id, 'clock', state);
-      entry.state = entry.task.clock = state;
+      entry.state = entry.task.clock = {...state, configured:true};
+      entry.task.timerDuration = state.minutes;
     } catch (error) { reportErrorToUser(error); }
     refresh();
   }
@@ -112,14 +113,18 @@ const taskClocks = (() => {
     for (const e of entries.values()) {
       const {ms, mode} = snapshot(e.state, now);
       const minutes = Math.ceil(ms / MINUTE);
-      const label = format(minutes);
-      setText(e.caption, label);
+      const visible = e.task.timerDuration != null;
+      e.caption.hidden = !visible;
+      setText(e.value, visible ? minutes ? spokenTime(minutes) : 'Czas minął' : '');
       const context = {idle:'',running:', odliczanie trwa',paused:', minutnik wstrzymany',done:', czas minął'};
       if (e.note.dataset.clock !== mode || e.lastMinute !== minutes) {
         e.note.dataset.clock = mode;
         e.lastMinute = minutes;
-        e.note.setAttribute('aria-label', e.task.title + ', ' + spokenTime(minutes) + context[mode]);
+
       }
+      const title = e.note.querySelector('.title').textContent;
+      const age = e.note.querySelector('.paper-age').textContent;
+      e.note.querySelector('.note-open').setAttribute('aria-label', [title, visible ? e.value.textContent + (mode==='done' ? '' : context[mode]) : '', age].filter(Boolean).join(', '));
       if (e === current) renderDial(minutes, mode, ms);
       if (mode === 'running') delay = Math.min(delay, ms % MINUTE || MINUTE);
     }
@@ -231,7 +236,7 @@ const taskClocks = (() => {
       entries.clear();
       tasks.forEach((task, i) => {
         const note = nodes[i];
-        const item = {task, note, caption:note.querySelector('.minutes'), state:fresh(task.minutes)};
+        const item = {task, note, caption:note.querySelector('.minutes'), value:note.querySelector('.minutes-value'), state:fresh(task.minutes)};
         item.state = read(item);
         entries.set(task.id, item);
       });

@@ -5,7 +5,7 @@ const compose = document.querySelector('#compose');
 const empty = document.querySelector('#empty');
 const api = parent.oktiTaskBoard;
 const cards = new Map();
-const rowOffsets = [0,.055,.12,.02,.08,.14];
+const rowOffsets = [0,.10,.03,.30,.08,.21];
 const columnOffsets = [0,-.018,.034,.014,-.027,.023];
 let completed = false;
 let drag = null;
@@ -13,6 +13,18 @@ let suppressClick = false;
 let topLayer = 1;
 let lastWidth = 0, lastHeight = 0;
 let lastDoneCount = 0;
+let midnight;
+
+function refreshPaperAges() {
+  clearTimeout(midnight);
+  const now = new Date();
+  for (const {note,task} of cards.values()) taskPaperCard.setAge(note,task,now);
+  taskClocks.refresh();
+  const tomorrow = new Date(now);
+  tomorrow.setHours(24,0,0,0);
+  midnight = setTimeout(refreshPaperAges,tomorrow-now+50);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && api) refreshPaperAges(); });
 
 function reportErrorToUser(error) {
   const target = document.querySelector('dialog[open] .error') || document.querySelector('#feedback');
@@ -37,7 +49,7 @@ function render() {
   document.querySelector('#todo').setAttribute('aria-pressed', String(!completed));
   document.querySelector('#done').setAttribute('aria-pressed', String(completed));
   taskClocks.attach(visible, [...cards.values()].map(card => card.note));
-  taskClocks.refresh();
+  refreshPaperAges();
   layout();
 }
 
@@ -166,7 +178,7 @@ function finish(cancelled) {
 }
 board.addEventListener('pointerdown', e => {
   const note = e.target.closest('.note');
-  if (!note || e.target.closest('.task-mic') || e.button !== 0 || !e.isPrimary || drag) return;
+  if (!note || e.button !== 0 || !e.isPrimary || drag) return;
   suppressClick = false;
   const card = cards.get(note.dataset.id);
   const g = {card,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,scroll:scrollY,frame:0};
@@ -215,11 +227,6 @@ board.addEventListener('contextmenu', e => e.preventDefault());
 board.addEventListener('click', e => {
   const note = e.target.closest('.note');
   if (!note) return;
-  if (e.target.closest('.task-mic')) {
-    try { api.editByVoice(note.dataset.id, false); }
-    catch (error) { reportErrorToUser(error); }
-    return;
-  }
   if (e.detail && suppressClick) return;
   taskDetail.open(note,cards.get(note.dataset.id).task);
 });
@@ -227,7 +234,7 @@ board.addEventListener('keydown', e => {
   const step = {ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   const note = e.target.closest('.note');
   if (e.key === 'Escape' && drag) { e.preventDefault(); finish(true); }
-  if (!step || !note || e.target.closest('.task-mic')) return;
+  if (!step || !note) return;
   e.preventDefault();
   const card = cards.get(note.dataset.id), bounds = geometry(card), start = place(card,card.position,bounds);
   topLayer++;
@@ -276,10 +283,7 @@ if (api) {
   render();
   const card = cards.get(key);
   if (card) {
-    if (new URLSearchParams(location.search).has('focusMic')) {
-      card.note.scrollIntoView({block:'nearest'});
-      card.note.querySelector('.task-mic').focus({preventScroll:true});
-    } else taskDetail.open(card.note,card.task);
+    taskDetail.open(card.note,card.task,new URLSearchParams(location.search).has('focusMic'));
   }
 }
 else { empty.hidden = false; empty.textContent = 'Otwórz tablicę w aplikacji Okti.'; }

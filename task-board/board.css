@@ -71,7 +71,7 @@
   background:var(--mic-face,#fffaf0);box-shadow:0 1px 3px #33251147;
 }
 .task-mic:active svg {transform:translateY(2px) scale(.87);box-shadow:inset 0 1px 3px #33251155}
-.note > .task-mic {position:absolute;z-index:3;top:3px;right:4px;color:var(--note-ink)}
+
 .detail-heading > .task-mic {margin-left:auto;color:var(--accent)}
 .note-open:focus-visible { outline: 2px solid #245d9c; outline-offset: 3px; }
 .note.lift {
@@ -90,7 +90,7 @@
 .adhesive .note.peeling::before { opacity: var(--contact, 1); transition: none; transform: none; }
 .note.peeling::after {visibility:hidden;}
 /* The same pigment grades only the photographed paper at rest and in the hand. */
-.peel-face {z-index:0; filter:var(--pigment);}
+.peel-face {z-index:0; filter:var(--pigment) var(--paper-aging,brightness(1));}
 .peel-face, .peel-shadow, .peel-panel, .paper-cast, .paper-strip {
   position: absolute;
   inset: 0;
@@ -423,7 +423,7 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 :is(.note,.detail-compact)[data-index="6"] {--sheet-width:160px; --sheet-aspect:1.035; --note-ink:#263119; --note-secondary:#414b26; --pigment:saturate(1.42); --tape-tilt:-2deg;}
 :is(.note,.detail-compact)[data-index="7"] {--sheet-width:168px; --width-adjust:2px; --sheet-aspect:1.09; --note-ink:#39261b; --note-secondary:#523a29; --pigment:saturate(1.46); --tape-tilt:1.5deg;}
 .paper-tape {
-  position:absolute; z-index:2; width:39%; height:clamp(15px,4.2vw,19px); left:31%; top:-7px;
+  position:absolute; z-index:2; width:39%; height:clamp(15px,4.2vw,19px); left:var(--tape-left,31%); top:-7px;
   rotate:var(--tape-tilt,-2deg); pointer-events:none; filter:drop-shadow(.5px 1px 1px #584e302e);
 }
 .paper-tape::before {
@@ -433,14 +433,59 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
     repeating-linear-gradient(3deg,#fffbe811 0 1px,transparent 1px 3px),#b4aa8059;
   box-shadow:inset 0 1px 1px #fffbea55,inset 0 -1px 1px #82775526;
 }
-.note > :is(.note-glyph,.title,.minutes),.detail-compact > :is(.note-glyph,.title,.minutes) {position:relative;z-index:1;pointer-events:none}
-.note-glyph {display:block;flex:none;width:22px;height:22px;margin-bottom:6px;color:var(--note-secondary)}
-.note-glyph svg {display:block;width:100%;height:100%}
-.note .title,.detail-compact .title {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(15px,4.3vw,18px);font-weight:550;line-height:1.18;letter-spacing:normal;color:var(--note-ink)}
-.minutes {flex:none;margin-top:auto;margin-bottom:var(--clock-lift,0px);font-size:13px;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--note-secondary)}
-/* Keep the clock on the face even where these two lower-left corners turn over. */
-:is(.note,.detail-compact):is([data-index="2"],[data-index="6"]) > .minutes {margin-inline-start:15%;}
-.detail-compact {padding:clamp(14px,4vw,18px) clamp(12px,3.8vw,16px) 12px;}
+.paper-effects {position:absolute;width:0;height:0;pointer-events:none}
+.paper-ink,.paper-light {position:absolute;inset:0;pointer-events:none}
+.paper-wash {
+ position:absolute;inset:0;pointer-events:none;
+ background:rgb(248 231 204 / var(--paper-wash,0));
+ -webkit-mask:var(--surface) center / 100% 100% no-repeat;
+ mask:var(--surface) center / 100% 100% no-repeat;
+}
+.paper-ink {
+ z-index:1;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;
+ padding:clamp(24px,8vw,42px) clamp(10px,4vw,16px) 12px;
+ filter:var(--paper-bend,none);opacity:var(--ink-opacity,1);
+}
+.paper-ink .title {
+ align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+ overflow:hidden;overflow-wrap:anywhere;font-size:clamp(15px,4.3vw,19px);
+ font-weight:650;line-height:1.16;color:var(--note-ink);
+}
+.paper-meta {display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.15;
+ font-size:clamp(11px,3.55vw,13px);font-variant-numeric:tabular-nums;color:var(--note-secondary);
+}
+.minutes {display:flex;align-items:center;gap:3px;margin:0;font:inherit}
+.minutes[hidden],.paper-age[hidden] {display:none}
+.minutes svg {width:14px;height:14px;flex:none}
+.paper-age {margin-inline-start:auto;white-space:nowrap}
+:is(.note,.detail-compact):is([data-index="0"],[data-index="3"],[data-index="5"],[data-index="7"]) .paper-age {translate:0 -7px}
+:is(.note,.detail-compact):is([data-index="2"],[data-index="6"]) .paper-meta {padding-inline-start:8%}
+.paper-light {
+ z-index:1;
+ background:var(--paper-folds,none) center / 100% 100% no-repeat;
+ -webkit-mask:var(--surface) center / 100% 100% no-repeat;
+ mask:var(--surface) center / 100% 100% no-repeat;
+}
+:is(.note,.detail-compact)[data-age-level="1"] {--paper-aging:saturate(.88) sepia(.08)}
+:is(.note,.detail-compact)[data-age-level="2"] {--paper-aging:saturate(.72) sepia(.16);--ink-opacity:.86}
+:is(.note,.detail-compact)[data-age-level="3"] {--paper-aging:saturate(.55) sepia(.23);--ink-opacity:.78}
+.note[data-age-level]::after {
+ filter:var(--pigment) var(--paper-aging,brightness(1)) drop-shadow(.4px 1.2px .8px #392a1d6b);
+}
+.note[data-age-level][data-stacked]::after {
+ filter:var(--pigment) var(--paper-aging,brightness(1)) drop-shadow(.5px 1.2px .8px #3325187a) drop-shadow(2px 5px 3.5px #4b321f61);
+}
+.note[data-age-level].lift::after {
+ filter:var(--pigment) var(--paper-aging,brightness(1)) drop-shadow(3px 10px 6px #48311e62);
+}
+.note[data-age-level="3"]:not(.peeling)::after,.note[data-age-level="3"] .paper-light {
+ clip-path:polygon(0 3%,4% 1%,13% .6%,19% 1.1%,28% .2%,39% .7%,50% 0,68% .6%,79% 0,93% 1%,99% 3%,100% 8%,99.5% 22%,100% 37%,99.4% 54%,100% 72%,99.3% 89%,97% 97%,88% 100%,74% 99.3%,61% 100%,48% 99.4%,36% 100%,21% 99.3%,10% 100%,3% 97%,0 92%,.5% 81%,0 65%,.6% 52%,0 37%,.5% 20%);
+}
+:is(.note,.detail-compact)[data-age-level="3"] .paper-tape::before {
+ clip-path:polygon(2% 12%,18% 5%,32% 11%,49% 2%,72% 5%,88% 0,97% 11%,100% 88%,83% 97%,66% 91%,51% 99%,32% 92%,18% 100%,1% 83%);
+ background:linear-gradient(116deg,transparent 28%,#fff5ce62 29%,#79603a47 33%,transparent 38%,transparent 63%,#fff4cd7d 64%,#8d643454 69%,transparent 73%),#b4aa8059;
+}
+
 #detail-title,.detail-description,.detail-steps {overflow-wrap:anywhere}
 #compose {width:min(370px,92vw);max-height:90dvh;border:1px solid #c5c4b6;background:#fffcf1;border-radius:8px;box-shadow:0 12px 52px #332b2733;padding:22px}
 #compose::backdrop {background:#2d302b60}
