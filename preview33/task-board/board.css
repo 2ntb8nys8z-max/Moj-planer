@@ -445,6 +445,7 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
   --pigment:brightness(1);
 }
 .note[data-age-level]::before {inset:-8%; mask-image:none;}
+.note[data-age-level="2"][data-alternate-paper] {--sheet-aspect:1.102;}
 .note[data-age-level]:not(.lift)::after {
   filter:var(--pigment) drop-shadow(.4px .7px .65px #4b321f38);
 }

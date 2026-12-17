@@ -49,6 +49,8 @@ try {
   const worn = cards.nth(3);
   await worn.waitFor();
   assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.dataset.ageLevel)),['1','2','3','4','2','3','3','4','1']);
+  assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.hasAttribute('data-alternate-paper'))),
+    [false,true,false,false,false,false,false,false,false]);
   assert.deepEqual(await cards.locator('.paper-age').allTextContents(),['','2 dni','5 dni','11 dni','3 dni','4 dni','7 dni','8 dni','']);
   assert.equal(await cards.first().locator('.paper-age').isVisible(),false);
   assert.equal(await cards.nth(1).locator('.minutes').isVisible(),false);
@@ -69,7 +71,7 @@ try {
     }));
   });
   assert.deepEqual(papers.map(art=>art.match(/sheet-[\w-]+\.webp/)[0]),
-    ['sheet-fresh.webp','sheet-light.webp','sheet-medium.webp','sheet-peach-worn.webp']);
+    ['sheet-fresh.webp','sheet-light-alternate.webp','sheet-medium.webp','sheet-peach-worn.webp']);
   const paper = papers[3];
   const box = await worn.boundingBox();
   if (process.env.OKTI_PAPER_SCREENSHOT) {
@@ -105,6 +107,24 @@ try {
     await page.waitForTimeout(650);
     await page.screenshot({path:process.env.OKTI_DEMO_SCREENSHOT});
   }
+  await page.goto(origin+prefix+'podglad-karteczki.html?poziom=2');
+  await sample.getByRole('heading',{name:'Kartki 1–3 dni'}).waitFor();
+  const pink = sample.locator('.note');
+  assert.deepEqual(await pink.evaluateAll(notes=>notes.map(note=>note.hasAttribute('data-alternate-paper'))),[true,false]);
+  const pinkB = pink.first(), pinkA = pink.last();
+  const pinkArt = note => note.evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
+  assert.match(await pinkArt(pinkB),/sheet-light-alternate\.webp/);
+  assert.match(await pinkArt(pinkA),/sheet-light\.webp/);
+  const pinkBox = await pinkB.boundingBox();
+  await page.mouse.move(pinkBox.x+pinkBox.width/2,pinkBox.y+pinkBox.height/2);
+  await page.mouse.down();
+  const pinkStrip = pinkB.locator('.paper-strip').first();
+  await pinkStrip.waitFor({state:'attached'});
+  assert.match(await pinkStrip.evaluate(el=>getComputedStyle(el).backgroundImage),/sheet-light-alternate\.webp/);
+  await page.mouse.move(pinkBox.x+pinkBox.width/2+12,pinkBox.y+pinkBox.height/2+10);
+  await page.mouse.up();
+  await pinkStrip.waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
   console.log('Four paper ages: cutoffs, assets, timer, accessible labels, drag and public demo verified.');
 } finally {
   await browser.close();

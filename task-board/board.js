@@ -26,8 +26,11 @@ function render() {
   const visible = all.filter(task => task.done === completed);
   cards.clear();
   board.replaceChildren();
+  let useLightVariantB = true;
   visible.forEach((task, i) => {
-    const card = {task, note:taskPaperCard.create(task), index:i, position:task.position};
+    const note = taskPaperCard.create(task, useLightVariantB);
+    if (note.dataset.ageLevel === '2') useLightVariantB = !useLightVariantB;
+    const card = {task, note, index:i, position:task.position};
     cards.set(task.id, card);
     board.append(card.note);
   });

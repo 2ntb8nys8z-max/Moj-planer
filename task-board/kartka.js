@@ -8,6 +8,7 @@ const taskPaperCard = (() => {
     {index:4, angle:1.45, surface:'sheet-medium.webp?v=33-513', shade:'shade-medium.webp?v=33-513'},
     {index:2, angle:-.8, surface:'sheet-peach-worn.webp?v=33-511', shade:'corner-shadow-crumpled.webp?v=33-511'}
   ];
+  const lightVariantB = {...faces[1], surface:'sheet-light-alternate.webp?v=33-514', shade:'shade-light-alternate.webp?v=33-514'};
 
   function daysSince(createdAt) {
     if (!createdAt) return 0;
@@ -23,14 +24,16 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task) {
+  function create(task, useLightVariantB) {
     const days = daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
-    const {index, angle, surface, shade} = faces[level - 1];
+    const alternate = level === 2 && useLightVariantB;
+    const {index, angle, surface, shade} = alternate ? lightVariantB : faces[level - 1];
     const note = template.content.firstElementChild.cloneNode(true);
     note.dataset.id = task.id;
     note.dataset.index = String(index);
     note.dataset.ageLevel = String(level);
+    note.toggleAttribute('data-alternate-paper', alternate);
     note.toggleAttribute('data-completed', task.done);
     note.style.setProperty('--angle', angle + 'deg');
     note.style.setProperty('--surface', 'url(' + surface + ')');
@@ -48,6 +51,7 @@ const taskPaperCard = (() => {
     target.dataset.index = source.dataset.index;
     target.dataset.clock = source.dataset.clock;
     target.dataset.ageLevel = source.dataset.ageLevel;
+    target.toggleAttribute('data-alternate-paper', source.hasAttribute('data-alternate-paper'));
     target.replaceChildren(...Array.from(source.children)
       .filter(el => el.hasAttribute('data-paper-part'))
       .map(el => el.cloneNode(true)));

@@ -13,15 +13,17 @@
 <body>
   <script>
     'use strict';
-    const samples = [
+    const lightOnly = new URLSearchParams(location.search).get('poziom') === '2';
+    const tasks = lightOnly ? [[2, 'Oddzwonić'], [2, 'Iść do lekarza']] : [
       [0, 'Ćwiczenia 15 minut'],
       [2, 'Iść do lekarza'],
       [5, 'Popracować nad Okti'],
       [11, 'Zakupy dla dzieciaków']
-    ].map(([age, title]) => {
+    ];
+    const samples = tasks.map(([age, title], index) => {
       const created = new Date();
       created.setDate(created.getDate() - age);
-      return {id:String(age), title, description:'Przykład do obejrzenia i przesunięcia.',
+      return {id:String(index), title, description:'Przykład do obejrzenia i przesunięcia.',
         steps:[], done:false, createdAt:created.toISOString(), minutes:25,
         clock:{minutes:25, deadline:null, left:null, configured:age >= 5}, position:null, icon:0, surface:2};
     });
@@ -34,17 +36,17 @@
       close() {location.assign('./#zadania');}
     };
     const frame = document.createElement('iframe');
-    frame.title = 'Cztery kartki Okti';
+    frame.title = lightOnly ? 'Różowe kartki Okti' : 'Cztery kartki Okti';
     frame.addEventListener('load', () => {
       const page = frame.contentDocument;
       if (!page.querySelector('#board')) return;
-      page.querySelector('h1').textContent = 'Cztery kartki';
+      page.querySelector('h1').textContent = lightOnly ? 'Kartki 1–3 dni' : 'Cztery kartki';
       page.querySelector('#hint').textContent = 'Przytrzymaj kartkę, żeby ją odkleić i przesunąć.';
       for (const element of page.querySelectorAll('#add, nav, .task-finish, .detail-heading .task-mic')) {
         element.style.display = 'none';
       }
     });
-    frame.src = 'task-board/index.html?v=33-513';
+    frame.src = 'task-board/index.html?v=33-514';
     document.body.append(frame);
   </script>
 </body>
