@@ -163,7 +163,7 @@ const taskDetail = (() => {
       'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15'
     ];
     dialog.querySelector('.detail-icon path').setAttribute('d', symbols[task.icon] || symbols[0]);
-    paper.dataset.tone = ['plum','blue','honey','sage','honey','plum','sage','honey'][task.surface] || 'honey';
+    paper.dataset.tone = ['plum','blue','honey','sage','honey','plum','sage','honey'][source.dataset.index] || 'honey';
     dialog.querySelector('#detail-title').textContent = task.title;
     taskClocks.show(task);
     const description = dialog.querySelector('.detail-description');

@@ -24,43 +24,53 @@ try {
   await permissions.dismissInitialPermissions(page);
   await page.evaluate(() => {
     const samples = [
-      ['zakupy dla dzieciaków','2026-03-19',1,true],
-      ['na granicy wieku','2026-03-23',2],
-      ['inna kartka','2026-03-19',1],
-      ['bez ustawionego czasu','2026-03-22',2],
-      ['starsze wykonane','2026-03-15',2,false,true]
+      ['ćwiczenia 15 minut','2026-03-30',0],
+      ['iść do lekarza','2026-03-28T15:00:00+01:00',0],
+      ['popracować nad Okti','2026-03-25',0,true],
+      ['zakupy dla dzieciaków','2026-03-19',0,true],
+      ['ostatni dzień drugiego poziomu','2026-03-27',0],
+      ['pierwszy dzień trzeciego poziomu','2026-03-26',0],
+      ['ostatni dzień trzeciego poziomu','2026-03-23',0],
+      ['pierwszy dzień czwartego poziomu','2026-03-22',0],
+      ['starsze wykonane','2026-03-15',0,false,true],
+      ['dane bez daty',undefined,0]
     ];
     for (const [title,createdAt,surface,configured,done] of samples) {
       const taskPaper = makeTaskPaper(null,title);
       taskPaper.surface = surface;
       if (configured) taskPaper.clock.configured = true;
-      addIdea({text:title,createdAt,taskPaper,done});
+      const record = addIdea({text:title,createdAt,taskPaper,done});
+      if (!createdAt) delete record.createdAt;
     }
   });
   await page.locator('#phoneTasks').tap();
   const board = page.frameLocator('#taskBoardDialog iframe');
   const cards = board.locator('.note');
-  const worn = cards.first();
+  const worn = cards.nth(3);
   await worn.waitFor();
-  assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.hasAttribute('data-worn'))),[true,false,false,false]);
-  assert.equal(await worn.locator('.paper-age').textContent(),'11 dni');
+  assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.dataset.ageLevel)),['1','2','3','4','2','3','3','4','1']);
+  assert.deepEqual(await cards.locator('.paper-age').allTextContents(),['','2 dni','5 dni','11 dni','3 dni','4 dni','7 dni','8 dni','']);
+  assert.equal(await cards.first().locator('.paper-age').isVisible(),false);
+  assert.equal(await cards.nth(1).locator('.minutes').isVisible(),false);
   assert.equal(await worn.locator('.minutes-value').textContent(),'25 min');
-  assert.equal(await cards.last().locator('.minutes').textContent(),'00:25');
-  assert.equal(await cards.nth(1).locator('.minutes').textContent(),'00:25');
   assert.equal(await worn.locator('.note-open').getAttribute('aria-label'),'Zakupy dla dzieciaków, 25 min, 11 dni');
-  const paper = await worn.evaluate(async note => {
+  const papers = await cards.evaluateAll(async notes => {
     await document.fonts.ready;
-    const art = getComputedStyle(note,'::after').backgroundImage;
-    const shadow = getComputedStyle(note,'::before').backgroundImage;
-    const ink = getComputedStyle(note.querySelector('.worn-ink')).maskImage;
-    await Promise.all([art,shadow,ink].map(async layer => {
-      const image = new Image();
-      image.src = new URL(layer.slice(5,-2),document.baseURI).href;
-      await image.decode();
+    return Promise.all(notes.slice(0,4).map(async note => {
+      const art = getComputedStyle(note,'::after').backgroundImage;
+      const shadow = getComputedStyle(note,'::before').backgroundImage;
+      const ink = getComputedStyle(note.querySelector('.worn-ink')).maskImage;
+      await Promise.all([art,shadow,ink].filter(layer=>layer!=='none').map(async layer => {
+        const image = new Image();
+        image.src = new URL(layer.slice(5,-2),document.baseURI).href;
+        await image.decode();
+      }));
+      return art;
     }));
-    return art;
   });
-  assert.match(paper,/sheet-peach-worn\.webp/);
+  assert.deepEqual(papers.map(art=>art.match(/sheet-[\w-]+\.webp/)[0]),
+    ['sheet-fresh.webp','sheet-light.webp','sheet-medium.webp','sheet-peach-worn.webp']);
+  const paper = papers[3];
   const box = await worn.boundingBox();
   if (process.env.OKTI_PAPER_SCREENSHOT) {
     await page.waitForTimeout(600);
@@ -76,23 +86,26 @@ try {
   await page.mouse.up();
   await strip.waitFor({state:'detached'});
   await board.getByRole('button',{name:'Wykonane',exact:true}).tap();
-  await board.getByText('starsze wykonane',{exact:true}).waitFor();
-  assert.equal(await board.locator('.note[data-worn]').count(),0);
-  await board.getByRole('button',{name:'Do zrobienia',exact:true}).tap();
-  assert.equal(await board.locator('.note[data-worn]').count(),1);
-  await board.getByRole('button',{name:'Wróć do Okti'}).tap();
-  await page.evaluate(() => {
-    ideas = [];
-    const taskPaper = makeTaskPaper(null,'Dzisiaj');
-    addIdea({text:'Dzisiaj',taskPaper});
-  });
-  await page.locator('#phoneTasks').tap();
-  await board.locator('.note[data-worn]').waitFor();
-  assert.equal(await board.locator('.note[data-worn]').count(),1);
-  assert.equal(await board.locator('.paper-age').isVisible(),false);
-  assert.equal(await board.locator('.minutes').isVisible(),false);
+  await board.getByText('Starsze wykonane',{exact:true}).waitFor();
+  assert.equal(await board.locator('.note').getAttribute('data-age-level'),'4');
+  await page.goto(origin+prefix+'podglad-karteczki.html');
+  const sample = page.frameLocator('iframe');
+  await sample.getByRole('heading',{name:'Cztery kartki'}).waitFor();
+  assert.deepEqual(await sample.locator('.note').evaluateAll(notes=>notes.map(note=>note.dataset.ageLevel)),['1','2','3','4']);
   assert.deepEqual(errors,[]);
-  console.log('Exactly one worn paper: oldest active task, fresh fallback, timer, ink and drag verified.');
+  if (process.env.OKTI_DEMO_SCREENSHOT) {
+    await sample.locator('.note').evaluateAll(async notes => {
+      await document.fonts.ready;
+      await Promise.all(notes.map(async note => {
+        const image = new Image();
+        image.src = new URL(getComputedStyle(note,'::after').backgroundImage.slice(5,-2),document.baseURI).href;
+        await image.decode();
+      }));
+    });
+    await page.waitForTimeout(650);
+    await page.screenshot({path:process.env.OKTI_DEMO_SCREENSHOT});
+  }
+  console.log('Four paper ages: cutoffs, assets, timer, accessible labels, drag and public demo verified.');
 } finally {
   await browser.close();
 }

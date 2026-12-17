@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.17.33.512-test",
+  "version": "2026.12.17.33.513-test",
   "source": "integration/conversation33/index.html",
-  "frontendBuildId": "47a11002f314b73b",
+  "frontendBuildId": "1e7ff68af7c3ca40",
   "workerVersion": "2026.12.04.33.71-test",
   "workerBuildId": "8edf9d8fdbb1edcf",
   "protocolVersion": 2

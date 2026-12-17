@@ -22,20 +22,12 @@ function reportErrorToUser(error) {
 function render() {
   finish(true);
   const all = api.list();
-  const active = all.filter(task => !task.done);
-  lastDoneCount = all.length - active.length;
-  const candidates = active.length ? active : all;
-  const created = task => task.createdAt ? Date.parse(task.createdAt) : NaN;
-  const oldest = candidates.reduce((choice,task) => {
-    if (!choice) return task;
-    const date = created(task), previous = created(choice);
-    return Number.isFinite(date) && (!Number.isFinite(previous) || date < previous) ? task : choice;
-  }, null);
+  lastDoneCount = all.filter(task => task.done).length;
   const visible = all.filter(task => task.done === completed);
   cards.clear();
   board.replaceChildren();
   visible.forEach((task, i) => {
-    const card = {task, note:taskPaperCard.create(task, task === oldest), index:i, position:task.position};
+    const card = {task, note:taskPaperCard.create(task), index:i, position:task.position};
     cards.set(task.id, card);
     board.append(card.note);
   });
