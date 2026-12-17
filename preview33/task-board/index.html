@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=33-505">
+  <link rel="stylesheet" href="board.css?v=33-511">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -18,6 +18,19 @@
       </svg></span>
       <span class="title" data-paper-part></span>
       <span class="minutes" data-paper-part></span>
+    </div>
+  </template>
+  <template id="task-worn-paper-card">
+    <div class="note" data-worn>
+      <button class="note-open" type="button" aria-haspopup="dialog" aria-controls="task-detail" aria-expanded="false"></button>
+      <span class="paper-tape" data-paper-part aria-hidden="true"></span>
+      <div class="worn-ink" data-paper-part>
+        <span class="title"></span>
+        <div class="worn-meta">
+          <span class="minutes" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M10 3h4m-2 0v4m0 7 2-2"/></svg><span class="minutes-value"></span></span>
+          <span class="paper-age"></span>
+        </div>
+      </div>
     </div>
   </template>
   <template id="task-mic-control">
@@ -113,9 +126,9 @@
       </article>
     </div>
   </dialog>
-  <script src="kartka.js?v=5e0fcf48e1"></script>
+  <script src="kartka.js?v=33-511"></script>
   <script src="odklejanie.js?v=b361d27bf8"></script>
-  <script src="minutnik.js?v=83ec5ae521"></script>
+  <script src="minutnik.js?v=33-511"></script>
   <script src="celebration.js?v=audit-33-440"></script>
   <script src="szczegoly.js?v=0308c8d1f6"></script>
   <script src="board.js?v=e83b29154c"></script>

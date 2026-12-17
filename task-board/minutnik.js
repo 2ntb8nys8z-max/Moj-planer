@@ -28,8 +28,9 @@ const taskClocks = (() => {
   }
   function save(entry, state) {
     try {
-      parent.oktiTaskBoard.savePaper(entry.task.id, 'clock', state);
-      entry.state = entry.task.clock = state;
+      const saved = entry.value ? {...state, configured:true} : state;
+      parent.oktiTaskBoard.savePaper(entry.task.id, 'clock', saved);
+      entry.state = entry.task.clock = saved;
     } catch (error) { reportErrorToUser(error); }
     refresh();
   }
@@ -112,9 +113,16 @@ const taskClocks = (() => {
     for (const e of entries.values()) {
       const {ms, mode} = snapshot(e.state, now);
       const minutes = Math.ceil(ms / MINUTE);
-      const label = format(minutes);
-      setText(e.caption, label);
       const context = {idle:'',running:', odliczanie trwa',paused:', minutnik wstrzymany',done:', czas minął'};
+      if (e.value) {
+        const visible = e.state.configured || e.state.minutes !== e.task.minutes || mode !== 'idle';
+        e.caption.hidden = !visible;
+        const label = minutes ? spokenTime(minutes) : 'Czas minął';
+        setText(e.value, visible ? label : '');
+        const title = e.note.querySelector('.title').textContent;
+        const age = e.note.querySelector('.paper-age').textContent;
+        e.note.querySelector('.note-open').setAttribute('aria-label', [title, visible ? label + (minutes ? context[mode] : '') : '', age].filter(Boolean).join(', '));
+      } else setText(e.caption, format(minutes));
       if (e.note.dataset.clock !== mode || e.lastMinute !== minutes) {
         e.note.dataset.clock = mode;
         e.lastMinute = minutes;
@@ -231,7 +239,7 @@ const taskClocks = (() => {
       entries.clear();
       tasks.forEach((task, i) => {
         const note = nodes[i];
-        const item = {task, note, caption:note.querySelector('.minutes'), state:fresh(task.minutes)};
+        const item = {task, note, caption:note.querySelector('.minutes'), value:note.querySelector('.minutes-value'), state:fresh(task.minutes)};
         item.state = read(item);
         entries.set(task.id, item);
       });

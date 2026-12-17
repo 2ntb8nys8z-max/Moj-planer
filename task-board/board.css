@@ -441,6 +441,27 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 /* Keep the clock on the face even where these two lower-left corners turn over. */
 :is(.note,.detail-compact):is([data-index="2"],[data-index="6"]) > .minutes {margin-inline-start:15%;}
 .detail-compact {padding:clamp(14px,4vw,18px) clamp(12px,3.8vw,16px) 12px;}
+:is(.note,.detail-compact)[data-worn] {
+  --pigment:brightness(1); --note-ink:#49443f; --note-secondary:#504841;
+}
+.note[data-worn]::before {inset:-8%; mask-image:none;}
+.note[data-worn]:not(.lift)::after {
+  filter:var(--pigment) drop-shadow(.4px .7px .65px #4b321f38);
+}
+[data-worn] .paper-tape::before {
+  clip-path:polygon(2% 12%,18% 5%,32% 11%,49% 2%,72% 5%,88% 0,97% 11%,100% 88%,83% 97%,66% 91%,51% 99%,32% 92%,18% 100%,1% 83%);
+  background:linear-gradient(116deg,transparent 28%,#fff5ce62 29%,#79603a47 33%,transparent 38%,transparent 63%,#fff4cd7d 64%,#8d643454 69%,transparent 73%),#b4aa8059;
+}
+.worn-ink {
+  position:absolute; inset:0; z-index:1; pointer-events:none; display:grid;
+  grid-template-rows:minmax(0,1fr) auto; gap:4px; padding:clamp(24px,8vw,42px) clamp(10px,4vw,16px) 12px;
+  opacity:.78; mask:url(ink-wear-peach.webp?v=33-511) center / 112% 112% no-repeat;
+}
+.worn-ink .title {align-self:start; font-weight:650;}
+.worn-meta {display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:clamp(11px,3.55vw,13px); color:var(--note-secondary); line-height:1.15;}
+.worn-meta .minutes {display:flex; align-items:center; gap:3px; margin:0; font:inherit;}
+.worn-meta .minutes[hidden] {display:none;}
+.worn-meta .paper-age {margin-inline-start:auto; white-space:nowrap;}
 #detail-title,.detail-description,.detail-steps {overflow-wrap:anywhere}
 #compose {width:min(370px,92vw);max-height:90dvh;border:1px solid #c5c4b6;background:#fffcf1;border-radius:8px;box-shadow:0 12px 52px #332b2733;padding:22px}
 #compose::backdrop {background:#2d302b60}
