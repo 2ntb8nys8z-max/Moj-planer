@@ -27,8 +27,10 @@ function render() {
   cards.clear();
   board.replaceChildren();
   let useLightVariantB = true;
+  let freshIndex = 0;
   visible.forEach((task, i) => {
-    const note = taskPaperCard.create(task, useLightVariantB);
+    const note = taskPaperCard.create(task, useLightVariantB, freshIndex);
+    if (note.dataset.ageLevel === '1') freshIndex++;
     if (note.dataset.ageLevel === '2') useLightVariantB = !useLightVariantB;
     const card = {task, note, index:i, position:task.position};
     cards.set(task.id, card);

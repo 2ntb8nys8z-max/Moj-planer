@@ -71,7 +71,7 @@ try {
     }));
   });
   assert.deepEqual(papers.map(art=>art.match(/sheet-[\w-]+\.webp/)[0]),
-    ['sheet-fresh.webp','sheet-light-alternate.webp','sheet-medium.webp','sheet-peach-worn.webp']);
+    ['sheet-fresh-photo-a.webp','sheet-light-alternate.webp','sheet-medium.webp','sheet-peach-worn.webp']);
   const paper = papers[3];
   const box = await worn.boundingBox();
   if (process.env.OKTI_PAPER_SCREENSHOT) {
@@ -124,6 +124,17 @@ try {
   await page.mouse.move(pinkBox.x+pinkBox.width/2+12,pinkBox.y+pinkBox.height/2+10);
   await page.mouse.up();
   await pinkStrip.waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
+  await page.goto(origin+prefix+'podglad-karteczki.html?poziom=1');
+  await sample.getByRole('heading',{name:'Świeże kartki'}).waitFor();
+  const fresh = sample.locator('.note');
+  assert.equal(await fresh.count(),3);
+  assert.equal(await fresh.locator('.paper-age:visible').count(),0);
+  for (const [index, variant] of ['a','b','e'].entries()) {
+    assert.ok((await pinkArt(fresh.nth(index))).includes('sheet-fresh-photo-' + variant + '.webp'));
+    const shadow = await fresh.nth(index).evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    assert.ok(shadow.includes('shade-fresh-photo-' + variant + '.webp'));
+  }
   assert.deepEqual(errors,[]);
   console.log('Four paper ages: cutoffs, assets, timer, accessible labels, drag and public demo verified.');
 } finally {

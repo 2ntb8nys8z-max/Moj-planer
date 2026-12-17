@@ -3,12 +3,18 @@
 const taskPaperCard = (() => {
   const template = document.querySelector('#task-paper-card');
   const faces = [
-    {index:6, angle:1.1, surface:'sheet-fresh.webp?v=33-513', shade:'shade-fresh.webp?v=33-513'},
+    {index:6, angle:1.1},
     {index:5, angle:-.6, surface:'sheet-light.webp?v=33-513', shade:'shade-light.webp?v=33-513'},
     {index:4, angle:1.45, surface:'sheet-medium.webp?v=33-513', shade:'shade-medium.webp?v=33-513'},
     {index:2, angle:-.8, surface:'sheet-peach-worn.webp?v=33-511', shade:'corner-shadow-crumpled.webp?v=33-511'}
   ];
   const lightVariantB = {...faces[1], surface:'sheet-light-alternate.webp?v=33-514', shade:'shade-light-alternate.webp?v=33-514'};
+
+  const freshFaces = ['a', 'b', 'e'].map(variant => ({
+    ...faces[0],
+    surface: 'sheet-fresh-photo-' + variant + '.webp',
+    shade: 'shade-fresh-photo-' + variant + '.webp'
+  }));
 
   function daysSince(createdAt) {
     if (!createdAt) return 0;
@@ -24,11 +30,12 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task, useLightVariantB) {
+  function create(task, useLightVariantB, freshIndex) {
     const days = daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
     const alternate = level === 2 && useLightVariantB;
-    const {index, angle, surface, shade} = alternate ? lightVariantB : faces[level - 1];
+    const face = level === 1 ? freshFaces[freshIndex % freshFaces.length] : faces[level - 1];
+    const {index, angle, surface, shade} = alternate ? lightVariantB : face;
     const note = template.content.firstElementChild.cloneNode(true);
     note.dataset.id = task.id;
     note.dataset.index = String(index);
