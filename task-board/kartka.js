@@ -13,7 +13,7 @@ const taskPaperCard = (() => {
   const freshFaces = ['a', 'b', 'e'].map(variant => ({
     ...faces[0],
     surface: 'sheet-fresh-photo-' + variant + '.webp',
-    shade: 'shade-fresh-photo-' + variant + '.webp'
+    shade: 'shade-fresh-photo-' + variant + '.webp?v=33-516'
   }));
 
   function daysSince(createdAt) {
