@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6e9">
+  <title>Przykładowa kartka · Okti</title>
+  <style>
+    html, body {margin:0; height:100%; background:#faf6e9}
+    iframe {display:block; width:100%; height:100dvh; border:0}
+  </style>
+</head>
+<body>
+  <script>
+    'use strict';
+    const created = new Date();
+    created.setDate(created.getDate() - 11);
+    const example = {
+      id:'przykladowa-kartka', title:'Zakupy dla dzieciaków',
+      description:'Przykład do obejrzenia i przesunięcia.', steps:[], done:false,
+      createdAt:created.toISOString(), minutes:25,
+      clock:{minutes:25, deadline:null, left:null, configured:true},
+      position:{x:.5,row:.06,z:0}, icon:0, surface:2
+    };
+    window.oktiTaskBoard = {
+      list:() => [example],
+      savePaper(id, field, value) {
+        if (id === example.id && (field === 'position' || field === 'clock')) example[field] = value;
+      },
+      close() {location.assign('./#zadania');}
+    };
+    const frame = document.createElement('iframe');
+    frame.title = 'Przykładowa kartka Okti';
+    frame.addEventListener('load', () => {
+      const page = frame.contentDocument;
+      if (!page.querySelector('#board')) return;
+      page.querySelector('h1').textContent = 'Przykładowa kartka';
+      page.querySelector('#hint').textContent = 'Przytrzymaj kartkę, żeby ją odkleić i przesunąć.';
+      for (const element of page.querySelectorAll('#add, nav, .task-finish, .detail-heading .task-mic')) {
+        element.style.display = 'none';
+      }
+    });
+    frame.src = 'task-board/index.html?v=33-511';
+    document.body.append(frame);
+  </script>
+</body>
+</html>
