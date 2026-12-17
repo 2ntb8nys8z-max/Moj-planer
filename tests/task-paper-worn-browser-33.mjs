@@ -137,6 +137,55 @@ try {
     const shadow = await note.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
     assert.ok(shadow.includes('shade-' + variant + '.webp'));
   }
+  async function checkInkFollowsPaper(note, grip, markCount) {
+    assert.equal(await note.locator('.worn-ink [data-paper-mark]:not([hidden])').count(),markCount);
+    const box=await note.boundingBox();
+    const x=box.x+box.width*grip, y=box.y+box.height*.52;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await note.locator('.paper-strip').first().waitFor({state:'attached'});
+    const inkError=()=>note.evaluate(el=>{
+      const strips=[...el.querySelectorAll('.paper-strip')];
+      const dx=Math.sin(parseFloat(el.style.getPropertyValue('--peel-direction')));
+      const dy=Math.sqrt(1-dx*dx);
+      const origin=Math.min(0,dx*el.offsetWidth);
+      const length=Math.abs(dx)*el.offsetWidth+dy*el.offsetHeight;
+      return Math.max(...[...el.querySelectorAll('.worn-ink [data-paper-mark]:not([hidden])')].map(mark=>{
+        let left=0, top=0;
+        for(let child=mark;child!==el;child=child.offsetParent){
+          left+=child.offsetLeft;
+          top+=child.offsetTop;
+        }
+        const midX=mark.offsetWidth/2, midY=mark.offsetHeight/2;
+        const band=Math.max(0,Math.min(strips.length-1,Math.floor(strips.length*
+          ((left+midX)*dx+(top+midY)*dy-origin)/length)));
+        const strip=new DOMMatrix(strips[band].style.transform);
+        const panel=new DOMMatrix(strips[band].parentElement.style.transform.replace('translateZ(0) ',''));
+        const ink=new DOMMatrix(mark.style.transform);
+        return Math.max(...[new DOMPoint(0,0), new DOMPoint(midX,midY)].map(point=>{
+          const onPaper=new DOMPoint(point.x+left,point.y+top).matrixTransform(strip).matrixTransform(panel);
+          const onInk=point.matrixTransform(ink);
+          return Math.hypot(onPaper.x-onInk.x-left,onPaper.y-onInk.y-top);
+        }));
+      }));
+    });
+    try {
+      await page.waitForTimeout(260);
+      assert.ok(await inkError()<.02,'Ink follows the paper during lift');
+      await page.mouse.move(x+18,y+12,{steps:5});
+      await page.waitForTimeout(480);
+      assert.ok(await inkError()<.02,'Ink follows the paper during carry');
+      await page.mouse.up();
+      await page.waitForTimeout(130);
+      assert.ok(await inkError()<.02,'Ink follows the paper during re-stick');
+      await note.locator('.paper-strip').first().waitFor({state:'detached'});
+      assert.equal(await note.locator('[data-paper-mark][style*="transform:"]').count(),0);
+    } finally { await page.mouse.up(); }
+  }
+  await checkInkFollowsPaper(fresh.first(),.3,1);
+  await page.goto(origin+prefix+'podglad-karteczki.html');
+  await sample.getByRole('heading',{name:'Cztery kartki'}).waitFor();
+  await checkInkFollowsPaper(sample.locator('.note[data-age-level="4"]'),.7,3);
   assert.deepEqual(errors,[]);
   console.log('Four paper ages: cutoffs, assets, timer, accessible labels, drag and public demo verified.');
 } finally {

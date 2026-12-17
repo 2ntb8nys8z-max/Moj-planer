@@ -22,14 +22,17 @@ const paperPeel = (() => {
     shadow.className = 'peel-shadow';
     face.setAttribute('aria-hidden', 'true');
     shadow.setAttribute('aria-hidden', 'true');
-    const pixelRatio = window.devicePixelRatio || 1;
-    const marks = [...note.querySelectorAll(':scope > [data-paper-part]')].map(el => {
-      const centreX = el.offsetLeft + el.offsetWidth/2, centreY = el.offsetTop + el.offsetHeight/2;
+    const marks = [...note.querySelectorAll('[data-paper-mark]:not([hidden])')].map(el => {
+      let left = 0, top = 0;
+      for (let box = el; box && box !== note; box = box.offsetParent) {
+        left += box.offsetLeft;
+        top += box.offsetTop;
+      }
+      const centreX = left + el.offsetWidth/2, centreY = top + el.offsetHeight/2;
       const band = clamp01((centreX*dx + centreY*dy - origin)/length) * sliceCount;
-      const index = Math.min(sliceCount-1, Math.floor(band));
-      return {el,index,fraction:band-index};
+      return {el, left, top, band:Math.min(sliceCount-1, Math.floor(band))};
     });
-    const bands = [], panels = [];
+    const bands = [], panels = [], bandTransforms = [], panelTransforms = [];
     for (let i = 0; i < sliceCount; i++) {
       const start = length * i / sliceCount, end = length * (i + 1) / sliceCount;
       const around = width + height;
@@ -56,7 +59,7 @@ const paperPeel = (() => {
     const points = Array.from({length:sliceCount+1}, (_,i)=>({distance:length*i/sliceCount}));
     const edges=points.filter((_,i)=>i%slicesPerPanel===0);
     const spring = () => ({offset:0,velocity:0,tip:0});
-    return {note, face, shadow, cast, dx, dy, origin, length, width, height, bands, points, panels, edges, marks, pixelRatio,
+    return {note, face, shadow, cast, dx, dy, origin, length, width, height, bands, points, panels, edges, marks, bandTransforms, panelTransforms,
       horizontal:spring(), vertical:spring(), amount:0, bend:.96, frame:0, transition:null};
   }
 
@@ -101,21 +104,16 @@ const paperPeel = (() => {
     s.anchorX = a.faceX + (b.faceX-a.faceX)*s.gripMix;
     s.anchorY = a.faceY + (b.faceY-a.faceY)*s.gripMix;
 
-    for (const mark of s.marks) {
-      const lo=s.points[mark.index], hi=s.points[mark.index+1];
-      mark.x=lo.faceX+(hi.faceX-lo.faceX)*mark.fraction-s.anchorX;
-      mark.y=lo.faceY+(hi.faceY-lo.faceY)*mark.fraction-s.anchorY;
-      mark.normal=s.origin+lo.distance+(hi.distance-lo.distance)*mark.fraction+dx*mark.x+dy*mark.y;
-    }
-
     for (let i=0;i<s.bands.length;i++) {
-      const band=s.bands[i], a=s.points[i], b=s.points[i+1];
-      band.style.transform=matrix(s,s.origin+a.distance,b.distance-a.distance,
+      const a=s.points[i], b=s.points[i+1];
+      const transform=matrix(s,s.origin+a.distance,b.distance-a.distance,
         a.faceX-s.anchorX,a.faceY-s.anchorY,b.faceX-s.anchorX,b.faceY-s.anchorY);
+      s.bandTransforms[i]=transform;
+      s.bands[i].style.transform=transform.toString();
     }
     const first=s.points[0], last=s.points[s.points.length-1];
     s.cast.style.transform=matrix(s,s.origin,length,first.shadowX-s.anchorX,first.shadowY-s.anchorY,
-      last.shadowX-s.anchorX,last.shadowY-s.anchorY);
+      last.shadowX-s.anchorX,last.shadowY-s.anchorY).toString();
     for (const p of s.edges) {
       p.normal=s.origin+p.distance+dx*(p.faceX-s.anchorX)+dy*(p.faceY-s.anchorY);
     }
@@ -152,27 +150,24 @@ const paperPeel = (() => {
     const gripY=lo.flexY+(hi.flexY-lo.flexY)*fraction;
     for (let i=0;i<s.panels.length;i++) {
       const a=s.edges[i], b=s.edges[i+1];
-      s.panels[i].style.transform='translateZ(0) '+matrix(s,a.normal,b.normal-a.normal,
+      const transform=matrix(s,a.normal,b.normal-a.normal,
         a.flexX-gripX,a.flexY-gripY,b.flexX-gripX,b.flexY-gripY);
+      s.panelTransforms[i]=transform;
+      s.panels[i].style.transform='translateZ(0) '+transform;
     }
-    // Follow the same flexible panel using translation only. Keep real text on device pixels.
-    for (const mark of s.marks) {
-      const panel=Math.floor(mark.index/slicesPerPanel);
-      const a=s.edges[panel], b=s.edges[panel+1];
-      const mix=clamp01((mark.normal-a.normal)/(b.normal-a.normal));
-      const x=Math.round((mark.x+a.flexX+(b.flexX-a.flexX)*mix-gripX)*s.pixelRatio);
-      const y=Math.round((mark.y+a.flexY+(b.flexY-a.flexY)*mix-gripY)*s.pixelRatio);
-      if (x!==mark.lastX || y!==mark.lastY) {
-        mark.el.style.translate=x/s.pixelRatio+'px '+y/s.pixelRatio+'px';
-        mark.lastX=x;
-        mark.lastY=y;
-      }
+    // Keep each native label on the same pair of transforms as the paper under it.
+    for (const {el,left,top,band} of s.marks) {
+      const panel=s.panelTransforms[Math.floor(band/slicesPerPanel)];
+      const transform=panel.multiply(s.bandTransforms[band]).translateSelf(left,top);
+      transform.e-=left;
+      transform.f-=top;
+      el.style.transform=transform.toString();
     }
   }
 
   function matrix(s, at, span, ax, ay, bx, by) {
     const sx=(bx-ax)/span, sy=(by-ay)/span;
-    return 'matrix('+[1+sx*s.dx,sy*s.dx,sx*s.dy,1+sy*s.dy,ax-sx*at,ay-sy*at].join(',')+')';
+    return new DOMMatrix([1+sx*s.dx,sy*s.dx,sx*s.dy,1+sy*s.dy,ax-sx*at,ay-sy*at]);
   }
 
   function advance(axis, dt) {
@@ -192,7 +187,7 @@ const paperPeel = (() => {
   function clear(s) {
     cancelAnimationFrame(s.frame);
     s.face.remove(); s.shadow.remove();
-    for (const {el} of s.marks) el.style.removeProperty('translate');
+    for (const {el} of s.marks) el.style.removeProperty('transform');
     s.note.classList.remove('peeling','carried');
     states.delete(s.note);
   }
