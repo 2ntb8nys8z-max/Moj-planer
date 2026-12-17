@@ -24,16 +24,17 @@ try {
   await permissions.dismissInitialPermissions(page);
   await page.evaluate(() => {
     const samples = [
-      ['zakupy dla dzieciaków','2026-03-19',2,true],
+      ['zakupy dla dzieciaków','2026-03-19',1,true],
       ['na granicy wieku','2026-03-23',2],
       ['inna kartka','2026-03-19',1],
-      ['bez ustawionego czasu','2026-03-22',2]
+      ['bez ustawionego czasu','2026-03-22',2],
+      ['starsze wykonane','2026-03-15',2,false,true]
     ];
-    for (const [title,createdAt,surface,configured] of samples) {
+    for (const [title,createdAt,surface,configured,done] of samples) {
       const taskPaper = makeTaskPaper(null,title);
       taskPaper.surface = surface;
       if (configured) taskPaper.clock.configured = true;
-      addIdea({text:title,createdAt,taskPaper});
+      addIdea({text:title,createdAt,taskPaper,done});
     }
   });
   await page.locator('#phoneTasks').tap();
@@ -41,10 +42,10 @@ try {
   const cards = board.locator('.note');
   const worn = cards.first();
   await worn.waitFor();
-  assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.hasAttribute('data-worn'))),[true,false,false,true]);
+  assert.deepEqual(await cards.evaluateAll(notes=>notes.map(note=>note.hasAttribute('data-worn'))),[true,false,false,false]);
   assert.equal(await worn.locator('.paper-age').textContent(),'11 dni');
   assert.equal(await worn.locator('.minutes-value').textContent(),'25 min');
-  assert.equal(await cards.last().locator('.minutes').isVisible(),false);
+  assert.equal(await cards.last().locator('.minutes').textContent(),'00:25');
   assert.equal(await cards.nth(1).locator('.minutes').textContent(),'00:25');
   assert.equal(await worn.locator('.note-open').getAttribute('aria-label'),'Zakupy dla dzieciaków, 25 min, 11 dni');
   const paper = await worn.evaluate(async note => {
@@ -74,8 +75,24 @@ try {
   await page.mouse.move(box.x+box.width/2+15,box.y+box.height/2+12);
   await page.mouse.up();
   await strip.waitFor({state:'detached'});
+  await board.getByRole('button',{name:'Wykonane',exact:true}).tap();
+  await board.getByText('starsze wykonane',{exact:true}).waitFor();
+  assert.equal(await board.locator('.note[data-worn]').count(),0);
+  await board.getByRole('button',{name:'Do zrobienia',exact:true}).tap();
+  assert.equal(await board.locator('.note[data-worn]').count(),1);
+  await board.getByRole('button',{name:'Wróć do Okti'}).tap();
+  await page.evaluate(() => {
+    ideas = [];
+    const taskPaper = makeTaskPaper(null,'Dzisiaj');
+    addIdea({text:'Dzisiaj',taskPaper});
+  });
+  await page.locator('#phoneTasks').tap();
+  await board.locator('.note[data-worn]').waitFor();
+  assert.equal(await board.locator('.note[data-worn]').count(),1);
+  assert.equal(await board.locator('.paper-age').isVisible(),false);
+  assert.equal(await board.locator('.minutes').isVisible(),false);
   assert.deepEqual(errors,[]);
-  console.log('Single worn paper: age and colour gates, timer, ink, assets and drag verified.');
+  console.log('Exactly one worn paper: oldest active task, fresh fallback, timer, ink and drag verified.');
 } finally {
   await browser.close();
 }

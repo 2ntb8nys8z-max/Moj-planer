@@ -19,10 +19,8 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task) {
-    const variant = task.surface;
-    const days = variant === 2 ? daysSince(task.createdAt) : 0;
-    const worn = days > 7;
+  function create(task, worn) {
+    const variant = worn ? 2 : task.surface;
     const note = (worn ? wornTemplate : template).content.firstElementChild.cloneNode(true);
     note.dataset.id = task.id;
     note.dataset.index = String(variant);
@@ -33,7 +31,11 @@ const taskPaperCard = (() => {
     note.style.setProperty('--cast-position', (variant%4)*100/3+'% '+Math.floor(variant/4)*100+'%');
     note.querySelector('.title').textContent = worn ? task.title.replace(/\p{L}/u, letter => letter.toLocaleUpperCase('pl-PL')) : task.title;
     note.querySelector('.note-open').setAttribute('aria-label', task.title);
-    if (worn) note.querySelector('.paper-age').textContent = days + ' dni';
+    if (worn) {
+      const days = daysSince(task.createdAt), age = note.querySelector('.paper-age');
+      age.hidden = days === 0;
+      age.textContent = days ? days + (days === 1 ? ' dzień' : ' dni') : '';
+    }
     else {
       const mic = microphone();
       mic.setAttribute('aria-label', 'Edytuj głosem: ' + task.title);
