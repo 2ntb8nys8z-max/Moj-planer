@@ -441,12 +441,12 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 /* Keep the clock on the face even where these two lower-left corners turn over. */
 :is(.note,.detail-compact):is([data-index="2"],[data-index="6"]) > .minutes {margin-inline-start:15%;}
 .detail-compact {padding:clamp(14px,4vw,18px) clamp(12px,3.8vw,16px) 12px;}
-:is(.note,.detail-compact)[data-age-level] {
+:is(.note,.detail-compact)[data-age-level]:not([data-age-level="1"]) {
   --pigment:brightness(1);
 }
-.note[data-age-level]::before {inset:-8%; mask-image:none;}
+.note[data-age-level]:not([data-age-level="1"])::before {inset:-8%; mask-image:none;}
 .note[data-age-level="2"][data-alternate-paper] {--sheet-aspect:1.102;}
-.note[data-age-level]:not(.lift)::after {
+.note[data-age-level]:not([data-age-level="1"]):not(.lift)::after {
   filter:var(--pigment) drop-shadow(.4px .7px .65px #4b321f38);
 }
 [data-age-level="4"] .paper-tape::before {

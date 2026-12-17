@@ -71,7 +71,7 @@ try {
     }));
   });
   assert.deepEqual(papers.map(art=>art.match(/sheet-[\w-]+\.webp/)[0]),
-    ['sheet-fresh-photo-a.webp','sheet-light-alternate.webp','sheet-medium.webp','sheet-peach-worn.webp']);
+    ['sheet-0.webp','sheet-light-alternate.webp','sheet-medium.webp','sheet-peach-worn.webp']);
   const paper = papers[3];
   const box = await worn.boundingBox();
   if (process.env.OKTI_PAPER_SCREENSHOT) {
@@ -130,10 +130,12 @@ try {
   const fresh = sample.locator('.note');
   assert.equal(await fresh.count(),3);
   assert.equal(await fresh.locator('.paper-age:visible').count(),0);
-  for (const [index, variant] of ['a','b','e'].entries()) {
-    assert.ok((await pinkArt(fresh.nth(index))).includes('sheet-fresh-photo-' + variant + '.webp'));
-    const shadow = await fresh.nth(index).evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
-    assert.ok(shadow.includes('shade-fresh-photo-' + variant + '.webp'));
+  for (const [index, variant] of [3,4,2].entries()) {
+    const note = fresh.nth(index);
+    assert.equal(await note.getAttribute('data-index'),String(variant));
+    assert.ok((await pinkArt(note)).includes('sheet-' + variant + '.webp'));
+    const shadow = await note.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    assert.ok(shadow.includes('shade-' + variant + '.webp'));
   }
   assert.deepEqual(errors,[]);
   console.log('Four paper ages: cutoffs, assets, timer, accessible labels, drag and public demo verified.');
