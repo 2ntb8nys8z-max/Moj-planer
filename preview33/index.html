@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.528</title>
+<title>Mój Planer — test integracji 33.529</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -243,7 +243,7 @@ body.okti-weather-open{overflow:hidden}
 #taskBoardDialog iframe,#ownerPaperDialog iframe{display:block;width:100%;height:100%;border:0}
 #ownerPaperDialog iframe:not([data-paper-ready]){opacity:0}
 #ownerPaperDialog iframe[data-paper-warming]:not([data-paper-ready]){opacity:.001}
-.phone-layout .app[data-phone-section="tasks"] > :not(#taskBoardDialog):not(.phone-bottom-bar):not(.phone-top-settings){display:none!important}
+.phone-layout .app[data-phone-section="tasks"] > :not(#taskBoardDialog):not(.phone-bottom-bar):not(.phone-top-settings):not(.okti-compact-active){display:none!important}
 .phone-layout .app > #taskBoardDialog[open]{z-index:1;background:#faf6e9}
 .phone-layout .app > #taskBoardDialog iframe{height:calc(100% - var(--board-nav-space,0px))}
 
@@ -318,7 +318,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.528</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.528</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.18.33.528-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.529</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.529</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.18.33.529-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -431,7 +431,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.18.33.528-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.18.33.529-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -4135,6 +4135,7 @@ function exitOwnerPaper(){
     dock.oktiGlass?.freeze();document.querySelector('.app').append(dock);
     dock.oktiGlass?.sync();
   }
+  dialog.dispatchEvent(new Event('okti-owner-before-close'));
   if(dialog.open)dialog.close();
   dialog.replaceChildren();
   if(ownerPaperFocus?.isConnected)ownerPaperFocus.focus({preventScroll:true});
@@ -9092,7 +9093,7 @@ window.OktiCommunication=(()=>{
   }catch(_){finish('Nie udało się uruchomić czytania. Dotknij głośnika, aby spróbować ponownie.')}
  }
  function restore(){for(const [n,inert] of suspended)n.inert=inert;suspended=[]}
- function close(hideSource=false){cancelKeyPress();stopSpeech();shade.hidden=true;shade.classList.remove('is-created-event','is-leaving');restore();if(hideSource&&current?.channel){$(current.channel+'Conversation')?.classList.add('hidden');$(current.channel+'Clarification')?.classList.add('hidden');if(current.channel==='main')$('mainConversationTools')?.classList.add('hidden');if(current.channel==='event')$('eventConversationPanel')?.classList.add('hidden')}const focus=returnFocus;current=null;if(focus?.isConnected&&!focus.closest('[inert]'))focus.focus({preventScroll:true})}
+ function close(hideSource=false){cancelKeyPress();stopSpeech();shade.hidden=true;shade.classList.remove('is-created-event','is-leaving');restore();if(shade.parentElement!==document.body)document.body.append(shade);if(hideSource&&current?.channel){$(current.channel+'Conversation')?.classList.add('hidden');$(current.channel+'Clarification')?.classList.add('hidden');if(current.channel==='main')$('mainConversationTools')?.classList.add('hidden');if(current.channel==='event')$('eventConversationPanel')?.classList.add('hidden')}const focus=returnFocus;current=null;if(focus?.isConnected&&!focus.closest('[inert]'))focus.focus({preventScroll:true})}
  async function dismiss(state,run){
   if(current!==state||state.leaving)return;
   state.leaving=true;stopSpeech();
@@ -9188,7 +9189,10 @@ window.OktiCommunication=(()=>{
   // keep its original question in the session history for subsequent turns.
   if(hours)state.question=/^en(?:-|$)/i.test(document.documentElement.lang)?'Choose the time':'Wybierz godzinę';
   if(shade.hidden)returnFocus=document.activeElement;
-  for(const n of [document.querySelector('.app'),$('eventModal'),$('ideaModal')])if(n){suspended.push([n,n.inert]);n.inert=true}
+  const owner=$('ownerPaperDialog'),host=owner.open?owner:document.body;
+  if(shade.parentElement!==host)host.append(shade);
+  const covered=owner.open?[...owner.children].filter(n=>n!==shade):[];
+  for(const n of [document.querySelector('.app'),$('eventModal'),$('ideaModal'),...covered])if(n){suspended.push([n,n.inert]);n.inert=true}
   card.replaceChildren();card.classList.remove('is-typing');card.classList.toggle('is-schedule',!!state.scheduleIssues);card.classList.toggle('is-hour-choice',!!hours);shade.classList.remove('is-created-event','is-leaving');shade.hidden=false;
   if(state.motion==='created-event'){void card.offsetWidth;shade.classList.add('is-created-event')}
   const header=node('div','okti-decision-header');header.append(node('span','',state.title||'OCTI'));
@@ -10111,6 +10115,52 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 }
 .phone-layout:has(#ownerPaperDialog[open]) .app>:is(.phone-top-settings,.voice-area){visibility:hidden}
 
+/* 33.529: temporarily fly the existing glass appearance between the Okti and +.
+   The copy has no microphone or event handlers. Only the original recorder is functional. */
+.okti-nav-flight.octi-dock{
+ position:fixed;left:0;top:0;width:136px;height:138px;z-index:2147483640;padding:0;
+ pointer-events:none;display:block;transform-origin:center;overflow:visible;margin:0;
+}
+.okti-nav-flight.octi-dock .stage{
+ width:136px;height:138px;--octi-size:100px;--okti-cap-lift:1;overflow:visible;display:block
+}
+.okti-nav-flight.octi-dock .stage>*{transition:none!important}
+.okti-nav-flight.octi-dock .stage .okti-static-glass{filter:none}
+.okti-nav-flight.octi-dock .stage::before,.okti-nav-flight.octi-dock .stage::after{display:none!important}
+.phone-layout .voice-area.okti-nav-motion-hidden{visibility:hidden!important;pointer-events:none!important}
+.phone-layout .app[data-phone-section="tasks"]>.voice-area.okti-compact-active{display:flex!important}
+.phone-layout #ownerPaperDialog>.voice-area.okti-compact-active{
+ position:absolute;bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px));z-index:130
+}
+.phone-add-sheet>button[data-action=voice]{background:transparent;border:0;box-shadow:none}
+.phone-add-sheet>button[data-action=voice]::before{display:none}
+.phone-add-sheet>button[data-action=voice]>.okti-nav-mini.octi-dock{
+ display:block;position:absolute;left:50%;top:50%;width:136px;height:138px;margin:0;padding:0;
+ pointer-events:none;transform:translate(-50%,-50%) scale(.47);overflow:visible
+}
+.okti-nav-mini.octi-dock .stage{width:136px;height:138px;--octi-size:100px;--okti-cap-lift:1;display:block;overflow:visible}
+.okti-nav-mini.octi-dock .stage::before,.okti-nav-mini.octi-dock .stage::after{display:none}
+.phone-layout .okti-glass-nav>.phone-add-slot.okti-arrival-glint .phone-add-glyph{
+ animation:okti-arrival-glyph .74s linear both
+}
+.phone-layout .okti-glass-nav>.phone-add-slot.okti-arrival-glint .phone-add-glyph::before,
+.phone-layout .okti-glass-nav>.phone-add-slot.okti-arrival-glint .phone-add-glyph::after{
+ animation:okti-arrival-white .74s linear both
+}
+.phone-layout .okti-glass-nav>.phone-add-slot.okti-arrival-glint::after{
+ content:'';position:absolute;inset:-8px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#ffffff8c,#a3e6ff47 32%,#7cdcff1f 48%,transparent 73%);
+ mix-blend-mode:screen;animation:okti-arrival-halo .74s linear both
+}
+@keyframes okti-arrival-glyph{
+ 0%,100%{filter:none}19%{filter:drop-shadow(0 0 7px #22b4ffbf) drop-shadow(0 0 15px #58c7ff80)}
+}
+@keyframes okti-arrival-white{0%,100%{background-color:#348db9}19%{background-color:#eafaff}}
+@keyframes okti-arrival-halo{0%,100%{opacity:0}19%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .okti-nav-flight{display:none!important}
+ .phone-layout .okti-glass-nav>.phone-add-slot.okti-arrival-glint *{animation:none!important}
+}
 /* Match the shopping dialog when the same dock returns to the app. */
 .phone-layout .app>.okti-glass-nav{bottom:var(--phone-nav-bottom)}
 @media(max-width:600px){
@@ -10196,19 +10246,102 @@ const sheet=document.createElement('div');sheet.id='phoneAddActions';sheet.class
 const actions=[
  ['keyboard','Klawiatura','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 16h8"/>'],
  ['camera','Aparat','<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>'],
- ['recorder','Dyktafon','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><circle cx="16" cy="11" r="2.2"/><path d="M10.2 11h3.6M7 16h2m6 0h2"/>']
+ ['recorder','Dyktafon','<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><circle cx="16" cy="11" r="2.2"/><path d="M10.2 11h3.6M7 16h2m6 0h2"/>'],
+ ['voice','Oktopus – polecenie głosowe','']
 ];
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const flightDuration=680,flightStagger=340;
 let isOpen=false,timers=[],flights=[],layoutFrame=0;
 const center=app.querySelector('.octi-dock[data-channel=main]>.surface>.dock>.center');
-const controls=[];
+const allControls=[],controls=[];
+const voiceArea=app.querySelector(':scope>.voice-area'),mainDock=voiceArea?.querySelector('.octi-dock[data-channel=main]'),mainStage=mainDock?.querySelector('.stage');
+const owner=$('ownerPaperDialog'),board=$('taskBoardDialog');
+const homeMarker=document.createComment('main-voice-home');voiceArea.before(homeMarker);
+const compactView=()=>board.open||owner.open;
+const centerOf=el=>{const r=el?.getBoundingClientRect();return r?.width&&r?.height?{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}:null};
+let compact=false,origin=centerOf(mainStage),flight=null,glintTimer=0,compactVoice=false;
+function makeGlass(kind){
+ const root=document.createElement('div');root.className='octi-dock okti-nav-'+kind;root.setAttribute('aria-hidden','true');
+ const stage=document.createElement('div');stage.className='stage';
+ for(const cls of ['okti-glass-optics','okti-glass-rim','okti-static-glass']){
+  const layer=mainStage?.querySelector('.'+cls);if(layer)stage.append(layer.cloneNode(true));
+ }
+ root.append(stage);return root;
+}
+function clearGlint(){clearTimeout(glintTimer);glintTimer=0;add.classList.remove('okti-arrival-glint')}
+function flashPlus(){
+ clearGlint();if(motion.matches||isOpen||!compact)return;
+ add.classList.add('okti-arrival-glint');glintTimer=setTimeout(clearGlint,760);
+}
+function removeFlight(){
+ if(flight){flight.animation.onfinish=null;flight.animation.cancel();flight.node.remove();flight=null;}
+ voiceArea.classList.remove('okti-nav-motion-hidden');
+}
+function moveGlass(intoPlus){
+ const end=centerOf(add);const stageCenter=centerOf(mainStage);
+ if(!intoPlus&&stageCenter)origin=stageCenter;
+ removeFlight();clearGlint();
+ if(!origin||!end||motion.matches||document.hidden||typeof add.animate!=='function')return;
+ const root=makeGlass('flight');
+ const host=owner.open?owner:document.body;host.append(root);
+ const smooth=p=>p*p*(3-2*p),mix=(a,b,t)=>a+(b-a)*t,frames=[];
+ const scale0=origin.w/136;
+ for(let f=0;f<=40;f++){
+  const t=f/40,v=intoPlus?smooth(t):1-smooth(t);
+  const x=mix(origin.x,end.x,v)-8*Math.sin(v*Math.PI),y=mix(origin.y,end.y,v)-22*Math.sin(v*Math.PI);
+  const scale=scale0*mix(1,.13,smooth(v*.85+v*v*.15)),squash=1-.18*Math.sin(v*Math.PI*1.1)*v;
+  const fade=Math.max(0,Math.min(1,(v-.83)/.17));
+  frames.push({offset:t,transform:`translate(${x-68}px,${y-69}px) scale(${scale},${scale*squash})`,opacity:1-smooth(fade)});
+ }
+ // Wait 500 ms after the section switches, then travel for one second.
+ const animation=root.animate(frames,{duration:1000,delay:intoPlus?500:0,fill:'both',easing:'linear'});
+ flight={node:root,animation,intoPlus};
+ if(!intoPlus)voiceArea.classList.add('okti-nav-motion-hidden');
+ animation.onfinish=()=>{if(flight?.animation!==animation)return;removeFlight();if(intoPlus)flashPlus()};
+}
+function restoreVoiceHome(){
+ if(voiceArea.parentElement!==app)homeMarker.after(voiceArea);
+}
+function syncVoice(){
+ const live=!!(plannerRecordings.main||voiceDialogues.main?.busy);
+ if(compact&&(compactVoice||live)){
+  if(live){compactVoice=true;const host=owner.open?owner:app;if(voiceArea.parentElement!==host){if(host===app)restoreVoiceHome();else host.append(voiceArea);}
+   voiceArea.classList.add('okti-compact-active');return;}
+ }
+ compactVoice=false;voiceArea.classList.remove('okti-compact-active');restoreVoiceHome();
+}
+function startCompactVoice(){
+ if(recordingInProgress()){toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
+ removeFlight();clearGlint();compactVoice=true;
+ if(owner.open)owner.append(voiceArea);
+ voiceArea.classList.add('okti-compact-active');
+ // The original button handles permissions, cancellation, stopping and sending.
+ $('voice').click();
+ setTimeout(syncVoice,250);
+}
+function updateActionSet(){
+ const next=allControls.filter(button=>compact?['keyboard','voice'].includes(button.dataset.action):button.dataset.action!=='voice');
+ if(next.length===controls.length&&next.every((b,i)=>b===controls[i]))return;
+ if(controls.length)open(false,false,true);
+ controls.splice(0,controls.length,...next);sheet.replaceChildren(...controls);measureActions();
+}
+function syncContext(){
+ const next=compactView(),changed=next!==compact;
+ const ownerChanged=flight&&flight.node.parentElement!==(owner.open?owner:document.body);
+ // A rapid section change must never strand a copy in a closed dialog.
+ if(ownerChanged)removeFlight();
+ if(changed){
+  compact=next;updateActionSet();syncVoice();
+  if(!plannerRecordings.main&&!voiceDialogues.main?.busy)moveGlass(compact);
+  else removeFlight();
+ }else{syncVoice();if(!compact&&!flight){const current=centerOf(mainStage);if(current)origin=current;}}
+}
 sheet.setAttribute('aria-hidden','true');sheet.inert=true;
 function measureActions(){
  const size=56,gap=18,x=add.offsetLeft+add.offsetWidth/2,y=add.offsetTop+add.offsetHeight/2;
  dock.style.setProperty('--phone-actions-x',x+'px');dock.style.setProperty('--phone-actions-y',y+'px');
  controls.forEach((button,index)=>button.style.setProperty('--phone-action-lift',(y+16+size/2+index*(size+gap))+'px'));
- if((!isOpen&&sheet.hidden)||dock.parentElement!==app){center?.style.removeProperty('--phone-actions-shift');return;}
+ if(compact||(!isOpen&&sheet.hidden)||dock.parentElement!==app){center?.style.removeProperty('--phone-actions-shift');return;}
  if(!isOpen)return;
  // Reserve a 12 px gap only when the actual Okti hit disc intersects this column.
  const disc=center?.querySelector('.okti-hit-disc'),stage=center?.querySelector('.stage');
@@ -10216,7 +10349,7 @@ function measureActions(){
  const nav=dock.getBoundingClientRect(),box=disc.getBoundingClientRect(),stageBox=stage.getBoundingClientRect();
  if(!box.width)return;
  const current=new DOMMatrix(getComputedStyle(center).transform).m41;
- const left=nav.left+dock.clientLeft+x-size/2,top=nav.top+dock.clientTop-16-3*size-2*gap,bottom=nav.top+dock.clientTop-16;
+ const left=nav.left+dock.clientLeft+x-size/2,top=nav.top+dock.clientTop-16-controls.length*size-(controls.length-1)*gap,bottom=nav.top+dock.clientTop-16;
  const overlaps=box.bottom>top&&box.top<bottom;
  const shift=overlaps?Math.max(0,box.right-current+12-left):0;
  const room=Math.max(0,stageBox.left-current-app.getBoundingClientRect().left);
@@ -10261,7 +10394,7 @@ function flyActions(value,starts,finish){
  flights[flights.length-1].onfinish=finish;
 }
 function open(value,focus=false,immediate=false){
- const starts=currentPoses();clearTimers();stopFlights();isOpen=value;
+ const starts=currentPoses();clearTimers();stopFlights();isOpen=value;if(value){clearGlint();if(flight?.intoPlus)removeFlight();}
  add.setAttribute('aria-expanded',String(value));sheet.setAttribute('aria-hidden',String(!value));sheet.inert=!value;
  if(value){sheet.hidden=false;measureActions();}
  sheet.dataset.open=String(value);for(const button of controls)button.disabled=true;
@@ -10289,10 +10422,12 @@ add.onclick=event=>{
 for(const [index,[kind,label,icon]] of actions.entries()){
  const button=document.createElement('button');button.type='button';button.disabled=true;button.dataset.action=kind;
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="dock-glyph-depth">'+icon+'</g><g class="dock-glyph-body">'+icon+'</g><g class="dock-glyph-light">'+icon+'</g></svg><span class="phone-action-label">'+label+'</span>';
+ if(kind==='voice'){button.querySelector('svg').replaceWith(makeGlass('mini'));}
  button.onclick=()=>{
   open(false,false,true);
   if(document.getElementById('phoneSettingsModal').open)phoneSettingsPanel?.close();
   if(kind==='keyboard'){octiManualAction();return;}
+  if(kind==='voice'){startCompactVoice();return;}
   if(recordingInProgress()){toast('Najpierw zakończ bieżące nagranie lub poczekaj na odpowiedź.');return;}
   const context=octiCurrentContext();
   if(context==='event')closeEventActions();
@@ -10301,8 +10436,24 @@ for(const [index,[kind,label,icon]] of actions.entries()){
   if($('ownerPaperDialog').open)exitOwnerPaper();
   $(kind==='camera'?'createPhotoNote':'recordMemo').click();
  };
- controls.push(button);sheet.append(button);
+ allControls.push(button);
 }
+updateActionSet();
+// Observe the authoritative native dialogs, including programmatic transitions.
+const sectionObserver=new MutationObserver(syncContext);
+sectionObserver.observe(app,{attributes:true,attributeFilter:['data-phone-section']});
+sectionObserver.observe(owner,{attributes:true,attributeFilter:['open']});
+mainDock&&new MutationObserver(syncVoice).observe(mainDock,{attributes:true,attributeFilter:['data-mode']});
+owner.addEventListener('okti-owner-before-close',()=>{
+ if(flight?.node.parentElement===owner)removeFlight();
+ if($('oktiDecision')?.parentElement===owner)OktiCommunication.close(true);
+ restoreVoiceHome();
+});
+document.addEventListener('pointerdown',()=>{if(!compact&&!flight){const current=centerOf(mainStage);if(current)origin=current;}},true);
+window.addEventListener('resize',()=>{removeFlight();clearGlint();syncContext()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){removeFlight();clearGlint();}});
+board.addEventListener('taskboardchange',syncContext);
+syncContext();
 const detailSheets=[$('eventModal'),$('ideaModal')];
 let dockDetail=null;
 function fitDetailActions(){
@@ -10318,7 +10469,7 @@ function fitDetailActions(){
 const detailObserver=new MutationObserver(fitDetailActions);
 for(const detail of detailSheets)detailObserver.observe(detail,{attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver)new ResizeObserver(scheduleLayout).observe(dock);window.addEventListener('resize',scheduleLayout);document.fonts?.ready.then(scheduleLayout);
-motion.addEventListener?.('change',()=>{if(isOpen)open(true);else open(false,false,true);});
+motion.addEventListener?.('change',()=>{removeFlight();clearGlint();if(isOpen)open(true);else open(false,false,true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&isOpen)open(false,false,true);});
 document.addEventListener('pointerdown',e=>{if(isOpen&&!sheet.contains(e.target)&&!add.contains(e.target))open(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen){e.preventDefault();open(false,true);}});
