@@ -1,7 +1,7 @@
 'use strict';
 
 const taskClocks = (() => {
-  const MINUTE = 60000, LIMIT = 1440;
+  const SECOND = 1000, MINUTE = 60000, LIMIT = 1440;
   const entries = new Map();
   const ring = document.querySelector('.timer-ring');
   const button = document.querySelector('.timer-button');
@@ -14,28 +14,38 @@ const taskClocks = (() => {
   const notice = document.querySelector('.timer-notice');
   let current = null, turn = null, tick;
 
-  const wholeMinutes = n => Math.max(1, Math.min(LIMIT, Math.round(n)));
+  const hoursPart = digits.querySelector('.hours');
+  const minutesPart = digits.querySelector('.minutes-part');
+  const secondsPart = digits.querySelector('.seconds');
+  const duration = state => state.seconds === undefined ? state.minutes * MINUTE : state.seconds * SECOND;
+  const configured = (entry, mode) => Boolean(entry.state.configured) ||
+    entry.state.minutes !== entry.task.minutes || mode !== 'idle';
+  // The first 60 ticks represent seconds. Tick 61 is two minutes.
+  const toTicks = seconds => seconds <= 60 ? seconds : 59 + Math.ceil(seconds / 60);
+  const fromTicks = ticks => ticks <= 60 ? ticks : (ticks - 59) * 60;
+  const maxTicks = toTicks(LIMIT * 60);
   const fresh = minutes => ({minutes, deadline: null, left: null});
   function read(entry) {
     try {
       const s = entry.task.clock;
       if (s && Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes <= LIMIT &&
+          (s.seconds === undefined || (s.minutes === 1 && Number.isInteger(s.seconds) && s.seconds > 0 && s.seconds < 60)) &&
           (s.deadline === null || (Number.isFinite(s.deadline) && s.deadline > 0)) &&
-          (s.left === null || (Number.isFinite(s.left) && s.left >= 0 && s.left <= s.minutes * MINUTE)) &&
+          (s.left === null || (Number.isFinite(s.left) && s.left >= 0 && s.left <= duration(s))) &&
           (s.deadline === null || s.left === null)) return s;
       return fresh(entry.task.minutes);
     } catch { return entry.state; }
   }
   function save(entry, state) {
     try {
-      const saved = entry.value ? {...state, configured:true} : state;
+      const saved = {...state, configured:true};
       parent.oktiTaskBoard.savePaper(entry.task.id, 'clock', saved);
       entry.state = entry.task.clock = saved;
     } catch (error) { reportErrorToUser(error); }
     refresh();
   }
   function snapshot(s, now) {
-    const total = s.minutes * MINUTE;
+    const total = duration(s);
     if (s.deadline !== null) {
       const ms = Math.max(0, Math.min(total, s.deadline - now));
       return {ms, mode: ms ? 'running' : 'done'};
@@ -43,14 +53,29 @@ const taskClocks = (() => {
     if (s.left !== null) return {ms: s.left, mode: s.left ? 'paused' : 'done'};
     return {ms: total, mode: 'idle'};
   }
-  function format(minutes) {
-    const hours = Math.floor(minutes / 60);
-    return String(hours).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+  const pad = number => String(number).padStart(2, '0');
+  function spokenTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    return [hours && hours + ' godz.', minutes && minutes + ' min', seconds % 60 && seconds % 60 + ' sek'].filter(Boolean).join(' ') || '0 sek';
   }
-  function spokenTime(minutes) {
-    const hours = Math.floor(minutes / 60), remainder = minutes % 60;
-    if (!hours) return remainder + ' min';
-    return hours + ' godz.' + (remainder ? ' ' + remainder + ' min' : '');
+  function compactTime(seconds) {
+    if (seconds < 60) return spokenTime(seconds);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    if (seconds % 60 === 0 && !hours) return minutes + ' min';
+    const prefix = hours ? hours + ':' + pad(minutes) : String(minutes);
+    return prefix + ':' + pad(seconds % 60);
+  }
+  function showDigits(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const format = hours ? 'hours' : minutes ? 'minutes' : 'seconds';
+    if (digits.dataset.format !== format) digits.dataset.format = format;
+    if (hours) setText(hoursPart, String(hours));
+    if (hours || minutes) setText(minutesPart, hours ? pad(minutes) : String(minutes));
+    setText(secondsPart, seconds >= 60 ? pad(seconds % 60) : String(seconds));
+    digits.setAttribute('aria-label', spokenTime(seconds));
   }
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
 
@@ -68,7 +93,7 @@ const taskClocks = (() => {
     glint.style.transform = 'rotate(' + (elapsed % orbitDuration) * -360 / orbitDuration + 'deg)';
   }
   function renderOrbit(state, mode, remainingMs) {
-    const total = state.minutes * MINUTE;
+    const total = duration(state);
     if (mode !== 'running' || reducedMotion.matches || document.hidden) {
       stopOrbit();
       paintOrbit(reducedMotion.matches ? 0 : total - remainingMs);
@@ -86,19 +111,19 @@ const taskClocks = (() => {
     draw();
   }
   function renderDial(remaining, mode, remainingMs) {
-    const minutes = turn ? turn.minutes : remaining;
-    const inTurn = minutes % 60;
-    const sweep = inTurn === 0 && minutes > 0 ? 360 : inTurn * 6;
+    const displayed = configured(current, mode) ? remaining : 0;
+    const seconds = turn ? fromTicks(turn.ticks) : displayed;
+    const units = seconds < 60 ? seconds : seconds / 60;
+    const sweep = seconds ? (units % 60 || 60) * 6 : 0;
     ring.parentElement.style.setProperty('--sweep', sweep + 'deg');
-    ring.setAttribute('aria-valuenow', String(Math.max(1, minutes)));
-    ring.setAttribute('aria-valuetext', minutes ? spokenTime(minutes) : 'Czas minął');
-    digits.setAttribute('aria-label', spokenTime(minutes));
-    setText(digits, format(minutes));
+    ring.setAttribute('aria-valuenow', String(seconds));
+    ring.setAttribute('aria-valuetext', mode === 'done' && !turn ? 'Czas minął' : spokenTime(seconds));
+    showDigits(seconds);
     const dial = ring.parentElement;
     const finished = current.task.done;
     dial.dataset.mode = finished ? 'finished' : mode;
     renderOrbit(current.state, dial.dataset.mode, remainingMs);
-    button.disabled = finished;
+    button.disabled = finished || (!seconds && mode !== 'done');
     button.checked = !finished && mode === 'running';
     ring.tabIndex = finished ? -1 : 0;
     ring.setAttribute('aria-disabled', String(finished));
@@ -112,24 +137,23 @@ const taskClocks = (() => {
     let delay = Infinity;
     for (const e of entries.values()) {
       const {ms, mode} = snapshot(e.state, now);
-      const minutes = Math.ceil(ms / MINUTE);
+      const seconds = Math.ceil(ms / SECOND);
       const context = {idle:'',running:', odliczanie trwa',paused:', minutnik wstrzymany',done:', czas minął'};
-      if (e.value) {
-        const visible = e.state.configured || e.state.minutes !== e.task.minutes || mode !== 'idle';
+      const visible = configured(e, mode);
+      const label = seconds ? spokenTime(seconds) : 'Czas minął';
+      if (e.note.dataset.clock !== mode || e.lastSecond !== seconds || e.caption.hidden === visible) {
         e.caption.hidden = !visible;
-        const label = minutes ? spokenTime(minutes) : 'Czas minął';
-        setText(e.value, visible ? label : '');
+        setText(e.value, visible && seconds ? compactTime(seconds) : visible ? label : '');
         const title = e.note.querySelector('.title').textContent;
         const age = e.note.querySelector('.paper-age').textContent;
-        e.note.querySelector('.note-open').setAttribute('aria-label', [title, visible ? label + (minutes ? context[mode] : '') : '', age].filter(Boolean).join(', '));
-      } else setText(e.caption, format(minutes));
-      if (e.note.dataset.clock !== mode || e.lastMinute !== minutes) {
+        const description = [title, visible ? label + (seconds ? context[mode] : '') : '', age].filter(Boolean).join(', ');
+        e.note.querySelector('.note-open').setAttribute('aria-label', description);
+        e.note.setAttribute('aria-label', description);
         e.note.dataset.clock = mode;
-        e.lastMinute = minutes;
-        e.note.setAttribute('aria-label', e.task.title + ', ' + spokenTime(minutes) + context[mode]);
+        e.lastSecond = seconds;
       }
-      if (e === current) renderDial(minutes, mode, ms);
-      if (mode === 'running') delay = Math.min(delay, ms % MINUTE || MINUTE);
+      if (e === current) renderDial(seconds, mode, ms);
+      if (mode === 'running') delay = Math.min(delay, ms % SECOND || SECOND);
     }
     // The timestamp, rather than the number of callbacks, measures elapsed time.
     if (Number.isFinite(delay) && !document.hidden) tick = setTimeout(refresh, delay + 8);
@@ -160,14 +184,16 @@ const taskClocks = (() => {
     const s = current.state, now = Date.now();
     const {ms, mode} = snapshot(s, now);
     if (mode === 'running') save(current, {...s, deadline: null, left: ms});
-    else save(current, {...s, deadline: now + (mode === 'done' ? s.minutes * MINUTE : ms), left: null});
+    else save(current, {...s, deadline: now + (mode === 'done' ? duration(s) : ms), left: null});
   });
-  function applyMinutes(minutes) {
+  function applyTicks(ticks) {
     const s = current.state, now = Date.now();
     const {mode} = snapshot(s, now);
-    const next = fresh(minutes);
-    if (mode === 'running') next.deadline = now + minutes * MINUTE;
-    if (mode === 'paused') next.left = minutes * MINUTE;
+    const seconds = fromTicks(ticks);
+    const next = fresh(Math.ceil(seconds / 60));
+    if (seconds < 60) next.seconds = seconds;
+    if (mode === 'running') next.deadline = now + duration(next);
+    if (mode === 'paused') next.left = duration(next);
     save(current, next);
   }
 
@@ -184,33 +210,32 @@ const taskClocks = (() => {
     const angle = angleAt(e, center);
     if (angle === null) return;
     const {ms, mode} = snapshot(current.state, Date.now());
-    const initial = Math.ceil(ms / MINUTE);
-    const nearby = distance(angle, initial % 60);
-    const base = mode === 'done' ? 0 : Math.floor((initial - 1) / 60) * 60;
-    // Grab the existing handle without a jump, or pick a new point on the dial.
-    const raw = Math.abs(nearby) <= 2 ? initial + nearby :
-      base + (angle >= 59.5 || angle < .5 ? 60 : angle);
+    const seconds = configured(current, mode) ? Math.ceil(ms / SECOND) : 0;
+    const initial = toTicks(seconds);
+    const nearby = distance(angle, seconds < 60 ? seconds : seconds / 60 % 60);
+    const base = seconds < 60 ? 0 : 59 + Math.floor((seconds - 1) / 3600) * 60;
+    const raw = Math.abs(nearby) <= 2 ? initial : base + (angle < .5 ? 60 : angle);
     e.preventDefault();
     ring.focus({preventScroll:true});
     ring.setPointerCapture(e.pointerId);
-    turn = {id:e.pointerId, center, last:angle, raw, initial, minutes:wholeMinutes(raw)};
+    turn = {id:e.pointerId, center, last:angle, raw, initial, ticks:Math.max(0, Math.round(raw))};
     refresh();
   });
   function followPointer(e) {
     if (!turn || turn.id !== e.pointerId) return;
     const angle = angleAt(e, turn.center);
     if (angle === null) return;
-    turn.raw = Math.max(1, Math.min(LIMIT, turn.raw + distance(angle, turn.last)));
+    turn.raw = Math.max(0, Math.min(maxTicks, turn.raw + distance(angle, turn.last)));
     turn.last = angle;
-    turn.minutes = wholeMinutes(turn.raw);
+    turn.ticks = Math.round(turn.raw);
     refresh();
   }
   function endTurn(commit) {
     if (!turn) return;
-    const {id, minutes, initial} = turn;
+    const {id, ticks, initial} = turn;
     turn = null;
     if (ring.hasPointerCapture(id)) ring.releasePointerCapture(id);
-    if (commit && current && minutes !== initial) applyMinutes(minutes);
+    if (commit && current && ticks && ticks !== initial) applyTicks(ticks);
     else refresh();
   }
   ring.addEventListener('pointermove', followPointer);
@@ -224,12 +249,13 @@ const taskClocks = (() => {
   }
   ring.addEventListener('keydown', e => {
     if (!current || current.task.done || turn) return;
-    const value = Math.ceil(snapshot(current.state, Date.now()).ms / MINUTE);
+    const {ms, mode} = snapshot(current.state, Date.now());
+    const value = configured(current, mode) ? toTicks(Math.ceil(ms / SECOND)) : 0;
     const values = {ArrowRight:value+1, ArrowUp:value+1, ArrowLeft:value-1, ArrowDown:value-1,
-                    PageUp:value+5, PageDown:value-5, Home:1, End:LIMIT};
+                    PageUp:value+5, PageDown:value-5, Home:1, End:maxTicks};
     if (!Object.hasOwn(values,e.key)) return;
     e.preventDefault();
-    applyMinutes(wholeMinutes(values[e.key]));
+    applyTicks(Math.max(1, Math.min(maxTicks, values[e.key])));
   });
 
   document.addEventListener('visibilitychange', () => { orbitDeadline = null; refresh(); });
@@ -244,7 +270,14 @@ const taskClocks = (() => {
         entries.set(task.id, item);
       });
     },
-    show(task) { endTurn(false); current = entries.get(task.id); current.state = read(current); refresh(); },
+    show(task) {
+      endTurn(false);
+      digits.classList.remove('animated');
+      current = entries.get(task.id);
+      current.state = read(current);
+      refresh();
+      requestAnimationFrame(() => digits.classList.add('animated'));
+    },
     hide() { clearPress(); endTurn(false); stopOrbit(); current = null; },
     refresh
   };

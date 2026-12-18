@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=33-518">
+  <link rel="stylesheet" href="board.css?v=33-520">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -68,7 +68,7 @@
             </div>
             <div class="detail-timer">
               <div class="timer-dial">
-                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw minuty" aria-valuemin="1" aria-valuemax="1440" aria-describedby="timer-hint"></div>
+                <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw czas" aria-valuemin="0" aria-valuemax="86400" aria-describedby="timer-hint"></div>
                 <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
                 <div class="timer-mechanism">
                   <svg class="timer-glint" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
@@ -85,13 +85,18 @@
                   </svg>
                   <span class="timer-hand" aria-hidden="true"></span>
                   <div class="timer-face">
-                    <span class="timer-unit" aria-hidden="true">godz. : min</span>
-                    <span class="timer-value" id="timer-readout" role="timer" aria-live="off"></span>
+                    <span class="timer-value" id="timer-readout" role="timer" aria-live="off">
+                      <span class="time-part hours" data-unit="godz."></span>
+                      <span class="time-part hour-colon">:</span>
+                      <span class="time-part minutes-part" data-unit="min"></span>
+                      <span class="time-part minute-colon">:</span>
+                      <span class="time-part seconds" data-unit="sek"></span>
+                    </span>
                     <span class="timer-action" aria-hidden="true"></span>
                   </div>
                 </div>
               </div>
-              <p id="timer-hint" class="visually-hidden">Przesuń palcem po obwodzie, żeby ustawić minuty.</p>
+              <p id="timer-hint" class="visually-hidden">Pierwszy obrót ustawia sekundy. Każdy kolejny obrót dodaje 60 minut.</p>
               <span class="timer-notice" role="status"></span>
             </div>
             <p class="detail-description"></p>
@@ -116,7 +121,7 @@
   </dialog>
   <script src="kartka.js?v=33-519"></script>
   <script src="odklejanie.js?v=33-518"></script>
-  <script src="minutnik.js?v=33-511"></script>
+  <script src="minutnik.js?v=33-520"></script>
   <script src="celebration.js?v=audit-33-440"></script>
   <script src="szczegoly.js?v=33-513"></script>
   <script src="board.js?v=33-517"></script>

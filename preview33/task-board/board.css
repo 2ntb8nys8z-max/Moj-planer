@@ -272,9 +272,41 @@ html.reading-task { overflow: hidden; }
   .timer-dial:is(.pressing,.tap-depth) .timer-face {transform:none;}
   .timer-face,.timer-glint {transition:none;}
 }
-.timer-value,.timer-unit,.timer-action {position:absolute; left:50%; transform:translate(-50%,-50%); white-space:nowrap;}
-.timer-value {top:36.4%; font-size:clamp(26px,14.4cqw,44px); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1;}
-.timer-unit {top:54.3%; font-size:clamp(11px,5.3cqw,16px); line-height:1;}
+.timer-value,.timer-action {position:absolute; left:50%; transform:translate(-50%,-50%); white-space:nowrap;}
+.timer-value {
+  top:36%; width:100%; font-weight:700; font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em; line-height:1; font-size:16cqw;
+}
+.time-part {position:absolute; left:50%; transform:translate(-50%,-50%); opacity:0;}
+.time-part::after {
+  content:attr(data-unit); position:absolute; left:50%; top:calc(50% + 11.4cqw);
+  transform:translate(-50%,-50%); font-size:4.7cqw; font-weight:600; letter-spacing:0;
+}
+.time-part.seconds {opacity:1;}
+.hours {left:14%;}
+.hour-colon {left:20%;}
+.minutes-part {left:26%;}
+.minute-colon {left:36%;}
+.timer-value[data-format="minutes"] {font-size:13.6cqw;}
+.timer-value[data-format="minutes"] .minutes-part {left:33%; opacity:1;}
+.timer-value[data-format="minutes"] .minute-colon {left:50%; opacity:1;}
+.timer-value[data-format="minutes"] .seconds {left:67%;}
+.timer-value[data-format="hours"] {font-size:10.4cqw;}
+.timer-value[data-format="hours"] .time-part {opacity:1;}
+.timer-value[data-format="hours"] .hours {left:19%;}
+.timer-value[data-format="hours"] .hour-colon {left:34.5%;}
+.timer-value[data-format="hours"] .minutes-part {left:50%;}
+.timer-value[data-format="hours"] .minute-colon {left:65.5%;}
+.timer-value[data-format="hours"] .seconds {left:81%;}
+.timer-value[data-format="hours"] .time-part::after {font-size:4.2cqw;}
+@media (prefers-reduced-motion:no-preference) {
+  .timer-value.animated {transition:font-size .74s ease-in-out;}
+  .animated .time-part {transition:left .74s ease-in-out, opacity .22s ease;}
+  .animated[data-format="minutes"] .minutes-part,
+  .animated[data-format="hours"] .hours {transition-delay:0s,.18s;}
+  .animated[data-format="minutes"] .minute-colon,
+  .animated[data-format="hours"] .hour-colon {transition-delay:0s,.43s;}
+}
 .timer-action {top:76.5%; width:13%; height:12%; font-size:0; color:var(--face-icon);}
 .timer-action::before {content:''; display:block; height:100%; width:100%; background:currentColor; clip-path:polygon(24% 4%,91% 50%,24% 96%);}
 .timer-dial[data-mode=running] .timer-action::before {clip-path:polygon(12% 0,38% 0,38% 100%,12% 100%,12% 0,63% 0,88% 0,88% 100%,63% 100%,63% 0);}
@@ -320,8 +352,8 @@ html.reading-task { overflow: hidden; }
   transition:transform 150ms cubic-bezier(.22,.7,.25,1),box-shadow 150ms,filter 150ms;
 }
 .detail-paper .timer-dial:is(.pressing,.tap-depth) .timer-face {
-  transform:translateY(clamp(5px,2.4cqw,7px)) scale(.964);
-  box-shadow:inset 0 5px 8px -4px #51462e57;
+  transform:translateY(clamp(2.5px,1.2cqw,3.5px)) scale(.982);
+  box-shadow:inset 0 3px 5px -2px #51462e3d;
   transition-duration:42ms;
 }
 .detail-paper .timer-action {
