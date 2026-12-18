@@ -135,6 +135,10 @@ try {
   })) {
     const fill = await timerPaper.evaluate((el, tone) => {
       el.dataset.tone = tone;
+      const surface = getComputedStyle(el,'::before');
+      if (surface.backgroundColor !== 'rgb(255, 252, 244)' || surface.backgroundImage !== 'none') {
+        throw new Error(tone + ': opened paper must match the cream timer face');
+      }
       return getComputedStyle(el.querySelector('.timer-mechanism'), '::before').backgroundImage;
     }, tone);
     assert.ok(fill.includes('rgb(' + rgb + ')'), tone + ' timer: ' + fill);
