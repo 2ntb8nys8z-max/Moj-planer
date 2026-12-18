@@ -294,15 +294,18 @@ html.reading-task { overflow: hidden; }
 .timer-value[data-format="minutes"] .seconds {left:67%;}
 .timer-value[data-format="hours"] {font-size:10.4cqw;}
 .timer-value[data-format="hours"] .time-part {opacity:1;}
-.timer-value[data-format="hours"] .hours {left:19%;}
-.timer-value[data-format="hours"] .hour-colon {left:34.5%;}
+/* Keep the hour's right edge near the colon, so a single digit doesn't
+   leave an empty digit slot; a second digit can grow naturally to the left. */
+.timer-value[data-format="hours"] .hours {left:32.5%; transform:translate(-100%,-50%);}
+.timer-value[data-format="hours"] .hour-colon {left:37%;}
 .timer-value[data-format="hours"] .minutes-part {left:50%;}
-.timer-value[data-format="hours"] .minute-colon {left:65.5%;}
-.timer-value[data-format="hours"] .seconds {left:81%;}
+.timer-value[data-format="hours"] .minute-colon {left:63%;}
+.timer-value[data-format="hours"] .seconds {left:76%;}
 .timer-value[data-format="hours"] .time-part::after {font-size:4.2cqw;}
 @media (prefers-reduced-motion:no-preference) {
   .timer-value.animated {transition:font-size .74s ease-in-out;}
   .animated .time-part {transition:left .74s ease-in-out, opacity .22s ease;}
+  .animated .hours {transition:left .74s ease-in-out, opacity .22s ease, transform .74s ease-in-out;}
   .animated[data-format="minutes"] .minutes-part,
   .animated[data-format="hours"] .hours {transition-delay:0s,.18s;}
   .animated[data-format="minutes"] .minute-colon,

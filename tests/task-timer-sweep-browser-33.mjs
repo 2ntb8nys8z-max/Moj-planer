@@ -76,6 +76,30 @@ try {
  // A full-scale jump must not spin the dial either.
  await crossing('Home',360,6,1);
  await crossing('End',6,360,86400);
+ // Measure the actual rendered readout for both one- and two-digit hours.
+ const readout=board.locator('.timer-value');
+ const checkHours=async(expected)=>{
+  await readout.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
+  const measured=await readout.evaluate(el=>{
+   const parts=[...el.querySelectorAll('.time-part')];
+   return {format:el.dataset.format,text:parts.map(p=>p.textContent).join(''),
+    font:parseFloat(getComputedStyle(el).fontSize),
+    width:el.getBoundingClientRect().width,
+    boxes:parts.map(p=>{const r=p.getBoundingClientRect();return {left:r.left,right:r.right};})};
+  });
+  assert.equal(measured.format,'hours');assert.equal(measured.text,expected);
+  const gaps=measured.boxes.slice(1).map((r,i)=>(r.left-measured.boxes[i].right)/measured.font);
+  console.log('Compact hours readout',expected,'gaps in em',gaps.map(g=>g.toFixed(2)).join(', '));
+  assert.ok(gaps.every(g=>g>=-.015&&g<.28),'tight spaces between digits and colons without overlap');
+  const span=measured.boxes.at(-1).right-measured.boxes[0].left;
+  assert.ok(span<measured.width*.86,'readout fits comfortably on timer face');
+ };
+ await checkHours('24:00:00');
+ await ring.press('Home');
+ for(let i=0;i<23;i++)await ring.press('PageUp');
+ for(let i=0;i<3;i++)await ring.press('ArrowRight');
+ assert.equal(await value(),'3600');await checkHours('1:00:00');
+
  // A scale change must use the same reveal even when the angular gap is small.
  await ring.press('Home');for(let i=0;i<12;i++)await ring.press('PageUp');
  assert.equal(await value(),'120');await settle(12);
