@@ -72,7 +72,6 @@
 }
 .task-mic:active svg {transform:translateY(2px) scale(.87);box-shadow:inset 0 1px 3px #33251155}
 .note > .task-mic {position:absolute;z-index:3;top:3px;right:4px;color:var(--note-ink)}
-.detail-heading > .task-mic {margin-left:auto;color:var(--accent)}
 .note-open:focus-visible { outline: 2px solid #245d9c; outline-offset: 3px; }
 .note.lift {
   cursor: grabbing;

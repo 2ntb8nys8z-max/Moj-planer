@@ -22,6 +22,9 @@ try {
  await page.locator('#phoneTasks').tap();
  const board=page.frameLocator('#taskBoardDialog iframe'),ring=board.locator('.timer-ring'),dial=board.locator('.timer-dial');
  await board.locator('.note-open').first().tap();await ring.waitFor();
+ assert.equal(await board.locator('.detail-heading .task-mic, .note .task-mic').count(),0,'no microphone control on paper or detail');
+ assert.equal(await board.locator('.detail-close').isVisible(),true);
+ assert.equal(await board.locator('#entry').isVisible(),true);
  const visual=()=>dial.evaluate(el=>parseFloat(el.style.getPropertyValue('--visual-sweep')));
  const value=()=>ring.getAttribute('aria-valuenow');
  const target=()=>dial.evaluate(el=>parseFloat(el.style.getPropertyValue('--sweep')));

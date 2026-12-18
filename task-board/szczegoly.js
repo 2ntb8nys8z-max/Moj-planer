@@ -134,13 +134,6 @@ const taskDetail = (() => {
     blockPointerClick = false;
   });
 
-  const mic = taskPaperCard.microphone();
-  dialog.querySelector('.detail-heading').append(mic);
-  mic.onclick = () => {
-    try { parent.oktiTaskBoard.editByVoice(activeId, true); }
-    catch (error) { reportErrorToUser(error); }
-  };
-
   dialog.querySelector('#entry').onclick = () => {
     try { parent.oktiTaskBoard.openEntry(activeId); }
     catch (error) { reportErrorToUser(error); }

@@ -466,7 +466,8 @@ try {
   await next.locator('#phoneTasks').tap();
   assert.equal(await first.getAttribute('data-stacked'),'');
   assert.ok(await first.evaluate(el=>Number(el.style.zIndex))>await second.evaluate(el=>Number(el.style.zIndex)));
-  // The two native buttons share a sheet without nesting one inside the other.
+  // The card and detail no longer expose a microphone shortcut. Voice editing
+  // remains available in the entry; exercise the retained API and return path.
   // Provide a local audio track to exercise the recorder without using a device.
   await next.evaluate(() => {
     // Linux WebKit may have audio input without the MediaRecorder interface.
@@ -486,12 +487,12 @@ try {
       return destination.stream;
     };
   });
-  const mic = first.locator('.task-mic');
+  assert.equal(await first.locator('.task-mic').count(),0);
   const key = await first.getAttribute('data-id');
   for (const expanded of [false,true]) {
     if (expanded) await first.locator('.note-open').tap();
-    const shortcut = expanded ? returned.locator('.detail-heading .task-mic') : mic;
-    await shortcut.tap();
+    if (expanded) assert.equal(await returned.locator('.detail-heading .task-mic').count(),0);
+    await next.evaluate(({key,expanded})=>oktiTaskBoard.editByVoice(key,expanded),{key,expanded});
     try {
       await next.waitForFunction(() => plannerRecordings.idea?.mode === 'recording',null,{timeout:5000});
     } catch (error) {
@@ -509,8 +510,9 @@ try {
       await returned.locator('#task-detail[open]').waitFor();
       await returned.locator('.detail-close').tap();
     } else {
-      await mic.waitFor();
-      assert.equal(await mic.evaluate(el => el === document.activeElement),true);
+      const cardButton=first.locator('.note-open');
+      await cardButton.waitFor();
+      assert.equal(await cardButton.evaluate(el => el === document.activeElement),true);
       assert.equal(await returned.locator('#task-detail[open]').count(),0);
     }
   }
