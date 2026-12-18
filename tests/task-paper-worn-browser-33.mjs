@@ -107,6 +107,19 @@ try {
   await page.mouse.up();
   assert.equal(await ring.getAttribute('aria-valuenow'),'30');
   await start.click();
+  // Check all four palettes while the ring is half full.
+  const timerPaper = board.locator('.detail-paper');
+  const originalTone = await timerPaper.getAttribute('data-tone');
+  for (const [tone, rgb] of Object.entries({
+    blue:'140, 175, 210', plum:'203, 142, 159', honey:'215, 173, 96', sage:'81, 155, 116'
+  })) {
+    const fill = await timerPaper.evaluate((el, tone) => {
+      el.dataset.tone = tone;
+      return getComputedStyle(el.querySelector('.timer-mechanism'), '::before').backgroundImage;
+    }, tone);
+    assert.ok(fill.includes('rgb(' + rgb + ')'), tone + ' timer: ' + fill);
+  }
+  await timerPaper.evaluate((el, tone) => { el.dataset.tone = tone; }, originalTone);
   const epoch = Date.parse('2026-03-30T12:00:00+02:00');
   await page.clock.setFixedTime(new Date(epoch + 1250));
   await start.click();

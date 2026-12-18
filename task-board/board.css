@@ -159,7 +159,7 @@ html.reading-task { overflow: hidden; }
 .detail-paper {
   --paper:#fbf4e3; --paper-light:#fffcf3; --accent:#7a5326; --rail:#eee4ca;
   --face-ink:#392f20; --face-icon:#875b25; --cap-inset:20%;
-  --dial-start:#e5c27b; --dial-middle:#d7ad60; --dial-end:#b78038;
+  --dial-fill:#d7ad60;
   --well-start:#68502d; --well-end:#82613a;
   position:relative; display:flex; flex-direction:column; min-height:0;
   isolation:isolate; transform-origin:center; color:#352e27;
@@ -167,21 +167,21 @@ html.reading-task { overflow: hidden; }
 .detail-paper[data-tone="sage"] {
   --paper:#f8f3e5; --paper-light:#fffcf3; --accent:#3f6245; --rail:#e8e5d4;
   --face-ink:#2c2a22; --face-icon:#427c50;
-  --dial-start:#509a68; --dial-middle:#4a9164; --dial-end:#38714f;
+  --dial-fill:#519B74;
   --well-start:#334f3a; --well-end:#4a6249;
   color:#342f25;
 }
 .detail-paper[data-tone="blue"] {
   --paper:#eef3f8; --paper-light:#fafcff; --accent:#365b83; --rail:#dee9f3;
   --face-ink:#22364d; --face-icon:#416b98;
-  --dial-start:#a6c5e1; --dial-middle:#8cafd2; --dial-end:#6085b3;
+  --dial-fill:#8cafd2;
   --well-start:#394f6a; --well-end:#4a6382;
   color:#273547;
 }
 .detail-paper[data-tone="plum"] {
   --paper:#faf0f2; --paper-light:#fff9fb; --accent:#7c4658; --rail:#efdee4;
   --face-ink:#442a35; --face-icon:#8e5368;
-  --dial-start:#dda6b5; --dial-middle:#cb8e9f; --dial-end:#a96980;
+  --dial-fill:#cb8e9f;
   --well-start:#62404d; --well-end:#7a5261;
   color:#3e3036;
 }
@@ -314,7 +314,7 @@ html.reading-task { overflow: hidden; }
 /* A fixed, softly lit rim sits in front of the cap during its travel.
    The cavity behind it makes the cap look recessed, not merely scaled. */
 .detail-paper .timer-mechanism::before {
-  background:conic-gradient(#519B74 0deg var(--sweep),#eee6d0 var(--sweep) 360deg);
+  background:conic-gradient(var(--dial-fill) 0deg var(--sweep),var(--rail) var(--sweep) 360deg);
   --rail-mask:radial-gradient(closest-side,transparent calc(59.3% - .5px),
     #000 calc(59.3% + .5px),#000 calc(98% - .5px),transparent calc(98% + .5px));
   z-index:2;
