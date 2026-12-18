@@ -123,6 +123,14 @@ try {
   const epoch = Date.parse('2026-03-30T12:00:00+02:00');
   await page.clock.setFixedTime(new Date(epoch + 1250));
   await start.click();
+  await page.waitForTimeout(550);
+  const pauseFace = board.locator('.timer-face');
+  assert.equal(await board.locator('.timer-glint').evaluate(el=>getComputedStyle(el).opacity),'0');
+  assert.equal(await pauseFace.evaluate(el=>getComputedStyle(el,'::before').opacity),'1');
+  assert.equal(await pauseFace.evaluate(el=>getComputedStyle(el,'::after').animationName),'timer-pause-sheen');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await pauseFace.evaluate(el=>getComputedStyle(el,'::after').animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const savedClock = () => page.evaluate(()=>oktiTaskBoard.list()[0].clock);
   assert.equal((await savedClock()).left,28750);
   await page.evaluate(()=>oktiTaskBoard.close());

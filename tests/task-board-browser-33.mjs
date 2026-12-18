@@ -263,9 +263,10 @@ try {
   const glint=board.locator('.timer-glint');
   const angle=()=>glint.evaluate(el=>getComputedStyle(el).transform);
   const position=await angle();
-  await page.waitForTimeout(210);
+  await page.waitForTimeout(500);
   assert.equal(await angle(),position,'The light stays exactly where it paused');
-  assert.equal(await glint.evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await glint.evaluate(el=>getComputedStyle(el).opacity),'0');
+  assert.equal(await board.locator('.timer-face').evaluate(el=>getComputedStyle(el,'::before').opacity),'1');
   const phase=()=>glint.evaluate(el=>parseFloat(el.style.transform.slice(7)));
   const pausedAngle=await phase();
   await board.locator('.timer-button').tap();
