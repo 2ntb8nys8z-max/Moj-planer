@@ -110,6 +110,23 @@ try {
   // Check all four palettes while the ring is half full.
   const timerPaper = board.locator('.detail-paper');
   const originalTone = await timerPaper.getAttribute('data-tone');
+  const comet = board.locator('.timer-glint');
+  const sceneLight = () => timerPaper.evaluate(el=>getComputedStyle(el).getPropertyValue('--timer-scene-light').trim());
+  const faceFilter = () => board.locator('.timer-face').evaluate(el=>getComputedStyle(el).filter);
+  await page.waitForTimeout(950);
+  assert.equal(await sceneLight(), '.85');
+  assert.equal(await faceFilter(), 'brightness(0.85)');
+  const image = await comet.evaluate(async el=>{
+    const css = getComputedStyle(el);
+    const img = new Image();
+    img.src = css.backgroundImage.slice(5,-2);
+    await img.decode();
+    return {path:img.src,width:img.naturalWidth,filter:css.filter};
+  });
+  assert.match(image.path,/timer-comet-33-526\.png$/);
+  assert.equal(image.width,720);
+  assert.equal(image.filter,'none');
+
   for (const [tone, rgb] of Object.entries({
     blue:'140, 175, 210', plum:'203, 142, 159', honey:'215, 173, 96', sage:'81, 155, 116'
   })) {
@@ -125,6 +142,20 @@ try {
   await start.click();
   const savedClock = () => page.evaluate(()=>oktiTaskBoard.list()[0].clock);
   assert.equal((await savedClock()).left,28750);
+  await page.waitForTimeout(250);
+  const phase = await comet.evaluate(el=>el.style.transform);
+  assert.equal(phase,'rotate(-75deg)');
+  await page.waitForTimeout(180);
+  assert.equal(await comet.evaluate(el=>el.style.transform),phase);
+  assert.equal(await sceneLight(),'.85');
+  assert.equal(await comet.evaluate(el=>getComputedStyle(el).opacity),'1');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForTimeout(900);
+  assert.equal(await sceneLight(),'1');
+  assert.equal(await faceFilter(),'brightness(1)');
+  assert.equal(await comet.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+
   await page.evaluate(()=>oktiTaskBoard.close());
   await page.locator('#phoneTasks').tap();
   await cards.first().locator('.note-open').click();
@@ -145,7 +176,16 @@ try {
   assert.equal(await board.locator('.hours').textContent(),'1');
   assert.equal(await board.locator('.minutes-part').textContent(),'00');
   assert.equal(await board.locator('.seconds').textContent(),'00');
+  await ring.press('Home');
+  await start.click();
+  await page.clock.setFixedTime(new Date(epoch + 4250));
+  await page.waitForTimeout(2100);
+  assert.equal(await board.locator('.timer-dial').getAttribute('data-mode'),'done');
+  assert.equal(await sceneLight(),'1');
+  assert.equal(await faceFilter(),'brightness(1)');
+  assert.equal(await comet.evaluate(el=>getComputedStyle(el).opacity),'0');
   assert.deepEqual(errors,[]);
+
   await page.goto(origin+prefix+'podglad-karteczki.html');
   const sample = page.frameLocator('iframe');
   await sample.getByRole('heading',{name:'Cztery kartki'}).waitFor();

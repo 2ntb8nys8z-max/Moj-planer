@@ -338,12 +338,30 @@ html.reading-task { overflow: hidden; }
   background:conic-gradient(var(--well-start) 0deg,var(--well-end) var(--sweep),#84795a var(--sweep),#776b50 360deg);
   box-shadow:inset 0 3px 6px #28241959;
 }
-.timer-glint{position:absolute;inset:0;z-index:4;mask:radial-gradient(closest-side,transparent 60%,#000 64%,#000 95%,transparent 98%);
-background:conic-gradient(from -31deg,transparent 0deg,#fffff120 15deg,#fffff382 28deg,#fffffb94 31deg,#fffff353 35deg,#ffffff10 49deg,transparent 62deg);
+.timer-glint {
+  z-index:4;
+  background:url(timer-comet-33-526.png) center/100% 100% no-repeat;
 }
-.timer-glint:before,.timer-glint:after{content:'';position:absolute;inset:0}
-.timer-glint:before{background:radial-gradient(ellipse 20% 5% at 50% 10%,#ffffffdd 0%,#fffff986 22%,#ffffef33 55%,transparent 100%);mask:radial-gradient(closest-side,transparent 73%,#000 79%,#000 82%,transparent 87%)}
-.timer-glint:after{background:conic-gradient(from -24deg,transparent,#ffffffba 24deg,transparent 48deg);mask:radial-gradient(closest-side,transparent 90%,#000 92%,transparent 94%)}
+/* Dim the paper and the track independently of the light, so the white
+   comet retains its full brightness. Keep the existing layout and hit areas. */
+#task-detail { --timer-scene-dim:0; --timer-scene-light:1; }
+@media (prefers-reduced-motion:no-preference) {
+  #task-detail:has(.timer-dial:is([data-mode=running],[data-mode=paused])) {
+    --timer-scene-dim:.15; --timer-scene-light:.85;
+  }
+}
+.detail-veil::after {
+  content:''; position:absolute; inset:0; background:#000; pointer-events:none;
+  opacity:var(--timer-scene-dim); transition:opacity .85s ease-in-out;
+}
+.detail-paper::before,
+.detail-paper :is(.detail-heading,.detail-description,.detail-steps,.task-finish,.detail-close,.timer-notice),
+.detail-paper .timer-mechanism::before,
+.detail-paper .timer-mechanism::after,
+.detail-paper .timer-hand {
+  filter:brightness(var(--timer-scene-light));
+  transition:filter .85s ease-in-out;
+}
 @media (prefers-reduced-motion: reduce) { .timer-glint {visibility:hidden;} }
 .detail-paper .timer-hand {z-index:3;}
 .detail-paper .timer-hand::after {opacity:0;}
@@ -354,12 +372,14 @@ background:conic-gradient(from -31deg,transparent 0deg,#fffff120 15deg,#fffff382
   z-index:1;
   background:radial-gradient(ellipse at 51% 60%,#fffcf4 52%,#f8f2e3 81%,#eee5d1 100%);
   box-shadow:inset 0 1px 2px #fff,0 3px 4px -2px #60502c37;
-  transition:transform 150ms cubic-bezier(.22,.7,.25,1),box-shadow 150ms,filter 150ms;
+  filter:brightness(var(--timer-scene-light));
+  transition:transform 150ms cubic-bezier(.22,.7,.25,1),box-shadow 150ms,filter .85s ease-in-out;
 }
 .detail-paper .timer-dial:is(.pressing,.tap-depth) .timer-face {
   transform:translateY(clamp(2.5px,1.2cqw,3.5px)) scale(.982);
   box-shadow:inset 0 3px 5px -2px #51462e3d;
-  transition-duration:42ms;
+  filter:brightness(calc(.95 * var(--timer-scene-light)));
+  transition-duration:42ms,42ms,42ms;
 }
 .detail-paper .timer-action {
   display:grid; place-items:center; width:19%; height:auto; aspect-ratio:1;
