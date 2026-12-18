@@ -7,7 +7,7 @@ const taskPaperCard = (() => {
     {index:4, angle:1.45, surface:'sheet-medium.webp?v=33-513', shade:'shade-medium.webp?v=33-513'},
     {index:2, angle:-.8, surface:'sheet-peach-worn.webp?v=33-511', shade:'corner-shadow-crumpled.webp?v=33-511'}
   ];
-  const lightVariantB = {...agedFaces[0], surface:'sheet-light-alternate.webp?v=33-514', shade:'shade-light-alternate.webp?v=33-514'};
+  const lightVariantB = {...agedFaces[0], surface:'sheet-light-alternate.webp?v=33-519', shade:'shade-light-alternate.webp?v=33-514'};
 
   const originalFaces = [-1.25, 1.15, -.8, -1.5, 1.45, -.6, 1.1, -.95].map((angle, index) => ({
     index,
