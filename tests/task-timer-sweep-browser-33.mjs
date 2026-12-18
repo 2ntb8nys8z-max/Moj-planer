@@ -226,6 +226,53 @@ try {
  assert.ok(running.some(f=>f.fade>0&&f.fade<1),'running crossing fades smoothly');
  assert.equal((await saved()).deadline,deadline,'visual transition does not modify running deadline');
  await center.tap();
+ // Reset by dragging down to zero and letting go: idle, paused, and running
+ // clocks all use the existing unconfigured state, not "Czas minął".
+ const zeroTouch=await page.context().newCDPSession(page);
+ const zeroAt=(type,degrees)=>zeroTouch.send('Input.dispatchTouchEvent',{
+  type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{...point(degrees),id:2}]
+ });
+ const resetGesture=async(degrees,cancel=false)=>{
+  await zeroAt('touchStart',degrees);
+  await zeroAt('touchMove',0);
+  await waitValue(0);
+  await zeroAt(cancel?'touchCancel':'touchEnd',0);
+ };
+ const assertCleared=async()=>{
+  await waitValue(0);await settle(0);
+  const c=await saved();
+  assert.equal(c.configured,false);
+  assert.equal(c.deadline,null);assert.equal(c.left,null);
+  assert.equal(c.seconds,undefined);
+  assert.equal(await dial.getAttribute('data-mode'),'idle');
+  assert.equal(await center.isDisabled(),true);
+  assert.equal(await board.locator('.timer-notice').innerText(),'');
+  assert.equal(await board.locator('.note .minutes').first().isVisible(),false);
+ };
+ // The clock is paused from the running-transition test above.
+ await ring.press('Home');await ring.press('PageUp');assert.equal(await value(),'6');await settle(36);
+ assert.equal(await dial.getAttribute('data-mode'),'paused');
+ await resetGesture(36);await assertCleared();
+ // Idle reset, then cancellation should keep the prior setting.
+ await ring.press('Home');await ring.press('PageUp');assert.equal(await value(),'6');await settle(36);
+ await resetGesture(36,true);await waitValue(6);await settle(36);
+ assert.equal((await saved()).seconds,6);
+ await resetGesture(36);await assertCleared();
+ // Zero remains after closing and reopening the card.
+ await board.locator('.detail-close').tap();await board.locator('.note-open').first().tap();await assertCleared();
+ // Running reset cancels the real deadline, with no expiry notice.
+ await ring.press('Home');await ring.press('PageUp');await settle(36);
+ await center.tap();assert.ok((await saved()).deadline>Date.now());
+ await resetGesture(36);await assertCleared();
+ await page.waitForTimeout(1100);await assertCleared();
+ // Keyboard can reach the same zero state; users can start configuring again.
+ await ring.press('ArrowRight');assert.equal(await value(),'1');assert.equal(await center.isDisabled(),false);
+ await ring.press('ArrowLeft');await assertCleared();
+ await zeroTouch.detach();
+ // Reload the app from persistent storage and reopen the same task.
+ await page.reload();await permissions.dismissInitialPermissions(page);
+ await page.locator('#phoneTasks').tap();
+ await board.locator('.note-open').first().tap();await assertCleared();
  assert.deepEqual(errors,[]);
  console.log('Smooth timer sweep: continuous finger angle, both unit/lap boundaries, accurate persisted time, reversal, reopen and reduced motion passed.');
 }finally{await browser.close();}

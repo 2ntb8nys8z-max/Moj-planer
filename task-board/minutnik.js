@@ -128,9 +128,9 @@ const taskClocks = (() => {
       return fresh(entry.task.minutes);
     } catch { return entry.state; }
   }
-  function save(entry, state) {
+  function save(entry, state, isConfigured = true) {
     try {
-      const saved = {...state, configured:true};
+      const saved = {...state, configured:isConfigured};
       parent.oktiTaskBoard.savePaper(entry.task.id, 'clock', saved);
       entry.state = entry.task.clock = saved;
     } catch (error) { reportErrorToUser(error); }
@@ -257,6 +257,12 @@ const taskClocks = (() => {
     else save(current, {...s, deadline: now + (mode === 'done' ? duration(s) : ms), left: null});
   });
   function applyTicks(ticks) {
+    // Zero is a valid user selection, not an expired countdown. Restore
+    // the existing unconfigured clock shape (no stored deadline or pause).
+    if (ticks === 0) {
+      save(current, fresh(current.task.minutes), false);
+      return;
+    }
     const s = current.state, now = Date.now();
     const {mode} = snapshot(s, now);
     const seconds = fromTicks(ticks);
@@ -305,7 +311,7 @@ const taskClocks = (() => {
     const {id, ticks, initial} = turn;
     turn = null;
     if (ring.hasPointerCapture(id)) ring.releasePointerCapture(id);
-    if (commit && current && ticks && ticks !== initial) applyTicks(ticks);
+    if (commit && current && ticks !== initial) applyTicks(ticks);
     else refresh();
   }
   ring.addEventListener('pointermove', followPointer);
@@ -325,7 +331,7 @@ const taskClocks = (() => {
                     PageUp:value+5, PageDown:value-5, Home:1, End:maxTicks};
     if (!Object.hasOwn(values,e.key)) return;
     e.preventDefault();
-    applyTicks(Math.max(1, Math.min(maxTicks, values[e.key])));
+    applyTicks(Math.max(0, Math.min(maxTicks, values[e.key])));
   });
 
   document.addEventListener('visibilitychange', () => { resetSweep(); comet.reset(); refresh(); });
