@@ -232,7 +232,7 @@ html.reading-task { overflow: hidden; }
 .timer-ring {inset:0; cursor:grab; touch-action:none;}
 .timer-ring:active {cursor:grabbing;}
 .timer-ring[aria-disabled=true] {cursor:default;}
-.timer-hand {position:absolute; inset:0; transform:rotate(var(--sweep)); pointer-events:none;}
+.timer-hand {position:absolute; inset:0; transform:rotate(var(--visual-sweep,var(--sweep))); pointer-events:none;}
 .timer-hand::after {
   content:''; position:absolute; left:50%; top:7.3%; translate:-50% -50%;
   width:7.6%; aspect-ratio:1; border-radius:50%;
@@ -325,7 +325,7 @@ html.reading-task { overflow: hidden; }
     radial-gradient(circle 48cqw at 50% 43%,transparent 88%,#fff5cf22 103%,#fff4d245 115%),
     radial-gradient(closest-side,transparent 58%,#fff5d81f 69%,#fff8dc31 78%,transparent 91%),
     radial-gradient(ellipse at 68% 28%,#fffed128,transparent 58%),
-    conic-gradient(var(--dial-fill) 0deg var(--sweep),var(--rail) var(--sweep) 360deg);
+    conic-gradient(var(--dial-fill) 0deg var(--visual-sweep,var(--sweep)),var(--rail) var(--visual-sweep,var(--sweep)) 360deg);
   --rail-mask:radial-gradient(closest-side,transparent calc(59.3% - .5px),
     #000 calc(59.3% + .5px),#000 calc(98% - .5px),transparent calc(98% + .5px));
   z-index:2;
@@ -335,7 +335,7 @@ html.reading-task { overflow: hidden; }
 }
 .detail-paper .timer-mechanism::after {
   content:''; position:absolute; inset:19.8%; border-radius:50%;
-  background:conic-gradient(var(--well-start) 0deg,var(--well-end) var(--sweep),#84795a var(--sweep),#776b50 360deg);
+  background:conic-gradient(var(--well-start) 0deg,var(--well-end) var(--visual-sweep,var(--sweep)),#84795a var(--visual-sweep,var(--sweep)),#776b50 360deg);
   box-shadow:inset 0 3px 6px #28241959;
 }
 .timer-glint {

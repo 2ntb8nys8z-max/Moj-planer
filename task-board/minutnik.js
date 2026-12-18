@@ -12,6 +12,58 @@ const taskClocks = (() => {
   const action = document.querySelector('.timer-action');
   const notice = document.querySelector('.timer-notice');
   let current = null, turn = null, tick;
+  // Logical sweep and displayed sweep are separate. No animation may delay
+  // the saved duration, accessibility value, or deadline-based countdown.
+  const dial = ring.parentElement;
+  let sweepFrame = 0, sweepTarget = null, sweepShown = 0, sweepAt = null, sweepWrap = null;
+  const boundSweep = value => Math.max(0, Math.min(360, value));
+  function paintSweep(value) {
+    sweepShown = boundSweep(value);
+    dial.style.setProperty('--visual-sweep', Number(sweepShown.toFixed(3)) + 'deg');
+  }
+  function resetSweep() {
+    cancelAnimationFrame(sweepFrame);
+    sweepFrame = 0; sweepTarget = null; sweepAt = null; sweepWrap = null;
+    dial.style.removeProperty('--visual-sweep');
+  }
+  function sweepStep(now) {
+    sweepFrame = 0;
+    if (sweepTarget === null) return;
+    if (sweepWrap) {
+      // The seconds/minutes (or full minute lap) boundary really resets the
+      // filled sector: animate the complete fill/drain, not the shortest arc.
+      const p = Math.max(0, Math.min(1, (now - sweepWrap.at) / 250));
+      const eased = p * p * (3 - 2 * p);
+      paintSweep(sweepWrap.from + (sweepTarget - sweepWrap.from) * eased);
+      if (p === 1) sweepWrap = null;
+    } else {
+      const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
+      // Short tracking lag lets the ring follow sub-tick finger movement.
+      paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
+    }
+    sweepAt = now;
+    if (!sweepWrap && Math.abs(sweepTarget - sweepShown) < .15) {
+      paintSweep(sweepTarget); sweepAt = null;
+    } else sweepFrame = requestAnimationFrame(sweepStep);
+  }
+  function aimSweep(value) {
+    const next = boundSweep(value);
+    if (sweepTarget === null || reducedMotion.matches || document.hidden) {
+      resetSweep(); sweepTarget = next; paintSweep(next); return;
+    }
+    if (next === sweepTarget) return;
+    if (Math.abs(next - sweepTarget) > 180) sweepWrap = {from:sweepShown, at:performance.now()};
+    sweepTarget = next;
+    if (!sweepFrame) sweepFrame = requestAnimationFrame(sweepStep);
+  }
+  function pointerSweep(turn) {
+    // Match the rounded value's unit/lap, but retain the fractional angle
+    // inside it. Thus the digits remain exact while the ring moves freely.
+    if (turn.ticks < 60) return boundSweep(turn.raw * 6);
+    const minutes = turn.ticks - 59;
+    const lap = Math.floor((minutes - 1) / 60) * 60;
+    return boundSweep((turn.raw - 59 - lap) * 6);
+  }
 
   const hoursPart = digits.querySelector('.hours');
   const minutesPart = digits.querySelector('.minutes-part');
@@ -93,6 +145,7 @@ const taskClocks = (() => {
     const units = seconds < 60 ? seconds : seconds / 60;
     const sweep = seconds ? (units % 60 || 60) * 6 : 0;
     ring.parentElement.style.setProperty('--sweep', sweep + 'deg');
+    aimSweep(turn ? pointerSweep(turn) : sweep);
     ring.setAttribute('aria-valuenow', String(seconds));
     ring.setAttribute('aria-valuetext', mode === 'done' && !turn ? 'Czas minął' : spokenTime(seconds));
     showDigits(seconds);
@@ -135,7 +188,6 @@ const taskClocks = (() => {
     // The timestamp, rather than the number of callbacks, measures elapsed time.
     if (Number.isFinite(delay) && !document.hidden) tick = setTimeout(refresh, delay + 8);
   }
-  const dial = ring.parentElement;
   let rebound;
   function clearPress() {
     clearTimeout(rebound);
@@ -235,8 +287,8 @@ const taskClocks = (() => {
     applyTicks(Math.max(1, Math.min(maxTicks, values[e.key])));
   });
 
-  document.addEventListener('visibilitychange', () => { comet.reset(); refresh(); });
-  reducedMotion.addEventListener('change', () => { comet.reset(); refresh(); });
+  document.addEventListener('visibilitychange', () => { resetSweep(); comet.reset(); refresh(); });
+  reducedMotion.addEventListener('change', () => { resetSweep(); comet.reset(); refresh(); });
   return {
     attach(tasks, nodes) {
       entries.clear();
@@ -252,10 +304,11 @@ const taskClocks = (() => {
       digits.classList.remove('animated');
       current = entries.get(task.id);
       current.state = read(current);
+      resetSweep();
       refresh();
       requestAnimationFrame(() => digits.classList.add('animated'));
     },
-    hide() { clearPress(); endTurn(false); comet.reset(); current = null; },
+    hide() { clearPress(); endTurn(false); resetSweep(); comet.reset(); current = null; },
     refresh
   };
 })();
