@@ -27,7 +27,7 @@
       created.setDate(created.getDate() - age);
       return {id:String(index), title, description:'Przykład do obejrzenia i przesunięcia.',
         steps:[], done:false, createdAt:created.toISOString(), minutes:25,
-        clock:{minutes:25, deadline:null, left:null, configured:age >= 5}, position:null, icon:0, surface:[3,4,2,1,5,6,0,7][index]};
+        clock:{minutes:25, deadline:null, left:null, configured:age >= 5}, position:null, icon:0, surface:(freshOnly ? [3,4,2] : lightOnly ? [5,5] : [3,5,4,2])[index]};
     });
     window.oktiTaskBoard = {
       list:() => samples,
@@ -48,7 +48,7 @@
         element.style.display = 'none';
       }
     });
-    frame.src = 'task-board/index.html?v=33-537';
+    frame.src = 'task-board/index.html?v=33-538';
     document.body.append(frame);
   </script>
 </body>

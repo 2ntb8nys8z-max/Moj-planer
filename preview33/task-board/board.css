@@ -499,16 +499,16 @@ nav {display:flex;gap:7px} nav button {min-height:34px;padding:5px 12px}
 nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#1f3a26}
 #board {position:relative;margin:7px 14px 0;isolation:isolate;-webkit-touch-callout:none}
 .note:not(.lift) {transition:transform .24s ease}
-:is(.note,.detail-compact)[data-index="0"] {--sheet-width:162px; --note-ink:#322338; --note-secondary:#432e49; --pigment:saturate(1.58); --tape-tilt:-3deg;}
-:is(.note,.detail-compact)[data-index="1"] {--width-adjust:-2px; --sheet-width:160px; --sheet-aspect:1.04; --note-ink:#172f40; --clock-lift:6px; --note-secondary:#223e51; --pigment:saturate(1.43); --tape-tilt:2deg;}
-:is(.note,.detail-compact)[data-index="2"] {--sheet-width:166px; --sheet-aspect:1.085; --note-ink:#3a241c; --note-secondary:#543425; --pigment:hue-rotate(-11deg) saturate(1.57); --tape-tilt:-2deg;}
-:is(.note,.detail-compact)[data-index="3"] {
+:is(.note,.detail-compact)[data-index="0"] {--wear-tint:hue-rotate(-121.46deg) saturate(0.7806) brightness(1.3094); --sheet-width:162px; --note-ink:#322338; --note-secondary:#432e49; --pigment:saturate(1.58); --tape-tilt:-3deg;}
+:is(.note,.detail-compact)[data-index="1"] {--wear-tint:hue-rotate(164.65deg) saturate(1.1709) brightness(1.3638); --width-adjust:-2px; --sheet-width:160px; --sheet-aspect:1.04; --note-ink:#172f40; --clock-lift:6px; --note-secondary:#223e51; --pigment:saturate(1.43); --tape-tilt:2deg;}
+:is(.note,.detail-compact)[data-index="2"] {--wear-tint:hue-rotate(-27.24deg) saturate(1.5173) brightness(1.3962); --sheet-width:166px; --sheet-aspect:1.085; --note-ink:#3a241c; --note-secondary:#543425; --pigment:hue-rotate(-11deg) saturate(1.57); --tape-tilt:-2deg;}
+:is(.note,.detail-compact)[data-index="3"] {--wear-tint:hue-rotate(72.73deg) saturate(0.7812) brightness(1.4805);
   --sheet-width:165px; --sheet-aspect:1.035; --note-ink:#21301d; --note-secondary:#374b30; --pigment:saturate(1.64) hue-rotate(-8deg); --tape-tilt:-3deg;
 }
-:is(.note,.detail-compact)[data-index="4"] {--sheet-width:168px; --width-adjust:1px; --sheet-aspect:1.08; --note-ink:#392b10; --note-secondary:#554017; --pigment:saturate(1.40) hue-rotate(-3deg); --tape-tilt:2deg;}
-:is(.note,.detail-compact)[data-index="5"] {--sheet-width:162px; --width-adjust:-3px; --sheet-aspect:1.05; --note-ink:#3c222d; --note-secondary:#563341; --pigment:saturate(1.56); --tape-tilt:2.5deg;}
-:is(.note,.detail-compact)[data-index="6"] {--sheet-width:160px; --sheet-aspect:1.035; --note-ink:#263119; --note-secondary:#414b26; --pigment:saturate(1.42); --tape-tilt:-2deg;}
-:is(.note,.detail-compact)[data-index="7"] {--sheet-width:168px; --width-adjust:2px; --sheet-aspect:1.09; --note-ink:#39261b; --note-secondary:#523a29; --pigment:saturate(1.46); --tape-tilt:1.5deg;}
+:is(.note,.detail-compact)[data-index="4"] {--wear-tint:hue-rotate(8.90deg) saturate(1.8735) brightness(1.5427); --sheet-width:168px; --width-adjust:1px; --sheet-aspect:1.08; --note-ink:#392b10; --note-secondary:#554017; --pigment:saturate(1.40) hue-rotate(-3deg); --tape-tilt:2deg;}
+:is(.note,.detail-compact)[data-index="5"] {--wear-tint:hue-rotate(-52.76deg) saturate(1.2496) brightness(1.3741); --sheet-width:162px; --width-adjust:-3px; --sheet-aspect:1.05; --note-ink:#3c222d; --note-secondary:#563341; --pigment:saturate(1.56); --tape-tilt:2.5deg;}
+:is(.note,.detail-compact)[data-index="6"] {--wear-tint:hue-rotate(31.10deg) saturate(1.2420) brightness(1.4822); --sheet-width:160px; --sheet-aspect:1.035; --note-ink:#263119; --note-secondary:#414b26; --pigment:saturate(1.42); --tape-tilt:-2deg;}
+:is(.note,.detail-compact)[data-index="7"] {--wear-tint:hue-rotate(-28.64deg) saturate(1.0891) brightness(1.4341); --sheet-width:168px; --width-adjust:2px; --sheet-aspect:1.09; --note-ink:#39261b; --note-secondary:#523a29; --pigment:saturate(1.46); --tape-tilt:1.5deg;}
 .paper-tape {
   position:absolute; z-index:2; width:39%; height:clamp(15px,4.2vw,19px); left:31%; top:-7px;
   rotate:var(--tape-tilt,-2deg); pointer-events:none; filter:drop-shadow(.5px 1px 1px #584e302e);
@@ -529,10 +529,23 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 :is(.note,.detail-compact):is([data-index="2"],[data-index="6"]) > .minutes {margin-inline-start:15%;}
 .detail-compact {padding:clamp(14px,4vw,18px) clamp(12px,3.8vw,16px) 12px;}
 :is(.note,.detail-compact)[data-age-level]:not([data-age-level="1"]) {
-  --pigment:brightness(1);
+  /* Neutralize only the colour of the wear photograph, normalize its
+     midtone, and grade it to the saved fresh-paper palette. Creases,
+     highlights and the transparent outline remain in the photograph. */
+  --pigment:grayscale(1) brightness(var(--wear-lightness)) sepia(1) var(--wear-tint);
+}
+/* Preserve the worn artwork's original proportions and shadow geometry. */
+:is(.note,.detail-compact)[data-age-level="2"] {
+  --wear-lightness:.6423; --sheet-width:162px; --width-adjust:-3px; --sheet-aspect:1.05; --tape-tilt:2.5deg;
+}
+:is(.note,.detail-compact)[data-age-level="2"][data-alternate-paper] {--wear-lightness:.5855; --sheet-aspect:1.102;}
+:is(.note,.detail-compact)[data-age-level="3"] {
+  --wear-lightness:.5249; --sheet-width:168px; --width-adjust:1px; --sheet-aspect:1.08; --tape-tilt:2deg;
+}
+:is(.note,.detail-compact)[data-age-level="4"] {
+  --wear-lightness:.5859; --sheet-width:166px; --width-adjust:0px; --sheet-aspect:1.085; --tape-tilt:-2deg;
 }
 .note[data-age-level]:not([data-age-level="1"])::before {inset:-8%; mask-image:none;}
-.note[data-age-level="2"][data-alternate-paper] {--sheet-aspect:1.102;}
 .note[data-age-level]:not([data-age-level="1"]):not(.lift)::after {
   filter:var(--pigment) drop-shadow(.4px .7px .65px #4b321f38);
 }

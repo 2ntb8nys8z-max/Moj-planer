@@ -34,8 +34,12 @@ const taskPaperCard = (() => {
     const days = daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
     const alternate = level === 2 && useLightVariantB;
-    const face = level === 1 ? (originalFaces[task.surface] ?? originalFaces[0]) : agedFaces[level - 2];
-    const {index, angle, surface, shade} = alternate ? lightVariantB : face;
+    // The saved surface is the paper's permanent colour. Age selects only
+    // the photographed wear and matching physical shadow.
+    const original = originalFaces[task.surface] ?? originalFaces[0];
+    const face = alternate ? lightVariantB : level === 1 ? original : agedFaces[level - 2];
+    const {angle, surface, shade} = face;
+    const index = original.index, wearIndex = face.index;
     const note = template.content.firstElementChild.cloneNode(true);
     note.dataset.id = task.id;
     note.dataset.index = String(index);
@@ -45,7 +49,7 @@ const taskPaperCard = (() => {
     note.style.setProperty('--angle', angle + 'deg');
     note.style.setProperty('--surface', 'url(' + surface + ')');
     note.style.setProperty('--shade', 'url(' + shade + ')');
-    note.style.setProperty('--cast-position', (index%4)*100/3+'% '+Math.floor(index/4)*100+'%');
+    note.style.setProperty('--cast-position', (wearIndex%4)*100/3+'% '+Math.floor(wearIndex/4)*100+'%');
     note.querySelector('.title').textContent = task.title.replace(/\p{L}/u, letter => letter.toLocaleUpperCase('pl-PL'));
     note.querySelector('.note-open').setAttribute('aria-label', task.title);
     const age = note.querySelector('.paper-age');
