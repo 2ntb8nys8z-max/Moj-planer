@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=33-520">
+  <link rel="stylesheet" href="board.css?v=33-521">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -71,18 +71,7 @@
                 <div class="timer-ring" role="slider" tabindex="0" aria-label="Ustaw czas" aria-valuemin="0" aria-valuemax="86400" aria-describedby="timer-hint"></div>
                 <input class="timer-button" type="checkbox" switch role="switch" aria-label="Odliczanie" aria-describedby="timer-readout">
                 <div class="timer-mechanism">
-                  <svg class="timer-glint" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
-                    <defs>
-                      <linearGradient id="orbit-light" gradientUnits="userSpaceOnUse" x1="13" y1="110" x2="141" y2="7">
-                        <stop stop-color="var(--accent)" stop-opacity="0"/>
-                        <stop offset=".38" stop-color="var(--accent)" stop-opacity=".55"/>
-                        <stop offset=".76" stop-color="var(--accent)"/>
-                        <stop offset=".94" stop-color="var(--paper-light)"/>
-                        <stop offset="1" stop-color="#fffdf3"/>
-                      </linearGradient>
-                    </defs>
-                    <path transform="translate(280 0) scale(-1 1)" fill="url(#orbit-light)" d="M8.2 112.6C22 49 81 3 139.5 2.8C145 2.8 145 11.6 139.5 11.6C83.8 11.5 27 52.3 8.2 112.6Z"/>
-                  </svg>
+                  <span class="timer-glint" aria-hidden="true"></span>
                   <span class="timer-hand" aria-hidden="true"></span>
                   <div class="timer-face">
                     <span class="timer-value" id="timer-readout" role="timer" aria-live="off">
@@ -121,7 +110,7 @@
   </dialog>
   <script src="kartka.js?v=33-519"></script>
   <script src="odklejanie.js?v=33-518"></script>
-  <script src="minutnik.js?v=33-520"></script>
+  <script src="minutnik.js?v=33-521"></script>
   <script src="celebration.js?v=audit-33-440"></script>
   <script src="szczegoly.js?v=33-513"></script>
   <script src="board.js?v=33-517"></script>
