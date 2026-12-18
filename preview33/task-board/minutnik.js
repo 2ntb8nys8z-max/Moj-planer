@@ -15,9 +15,10 @@ const taskClocks = (() => {
   // Logical sweep and displayed sweep are separate. No animation may delay
   // the saved duration, accessibility value, or deadline-based countdown.
   const dial = ring.parentElement;
-  let sweepFrame = 0, sweepTarget = null, sweepShown = 0, sweepAt = null, sweepWrap = null;
-  let sweepSeconds = null, sweepReveal = null;
+  let sweepFrame = 0, sweepTarget = null, sweepShown = 0, sweepAt = null;
+  let sweepReveal = null, sweepBand = null;
   const boundSweep = value => Math.max(0, Math.min(360, value));
+  const REVEAL_MS = 160;
   function paintSweep(value) {
     sweepShown = boundSweep(value);
     dial.style.setProperty('--visual-sweep', Number(sweepShown.toFixed(3)) + 'deg');
@@ -29,61 +30,56 @@ const taskClocks = (() => {
   }
   function resetSweep() {
     cancelAnimationFrame(sweepFrame);
-    sweepFrame = 0; sweepTarget = null; sweepAt = null; sweepWrap = null;
-    sweepSeconds = null; clearReveal();
+    sweepFrame = 0; sweepTarget = null; sweepAt = null; sweepBand = null;
+    clearReveal();
     dial.style.removeProperty('--visual-sweep');
+  }
+  function beginReveal(next) {
+    // At every scale/lap discontinuity crossfade in place instead of
+    // interpolating a long arc in the opposite direction. If the gesture
+    // immediately reverses, swap the layers at their current opacity.
+    let from = sweepShown, initial = 0;
+    if (sweepReveal) {
+      if (Math.abs(next - sweepReveal.from) < 180) {
+        initial = 1 - sweepReveal.progress;
+      } else if (sweepReveal.progress < .5) {
+        from = sweepReveal.from;
+      }
+    }
+    sweepReveal = {from, initial, progress:initial, at:performance.now()};
+    dial.style.setProperty('--reveal-from', from + 'deg');
+    dial.style.setProperty('--sweep-reveal', String(initial));
+    paintSweep(next);
   }
   function sweepStep(now) {
     sweepFrame = 0;
     if (sweepTarget === null) return;
     if (sweepReveal) {
-      // Changing back to seconds reveals the new sector in place. Never
-      // sweep clockwise across the dial against a decreasing finger gesture.
-      const p = Math.max(0, Math.min(1, (now - sweepReveal.at) / 160));
+      const p = Math.max(0, Math.min(1, (now - sweepReveal.at) / (REVEAL_MS * (1 - sweepReveal.initial) || 1)));
       const eased = p * p * (3 - 2 * p);
-      dial.style.setProperty('--sweep-reveal', String(eased));
-      const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
-      paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
+      sweepReveal.progress = sweepReveal.initial + (1 - sweepReveal.initial) * eased;
+      dial.style.setProperty('--sweep-reveal', String(sweepReveal.progress));
       if (p === 1) clearReveal();
-    } else if (sweepWrap) {
-      // The seconds/minutes (or full minute lap) boundary really resets the
-      // filled sector: animate the complete fill/drain, not the shortest arc.
-      const p = Math.max(0, Math.min(1, (now - sweepWrap.at) / 250));
-      const eased = p * p * (3 - 2 * p);
-      paintSweep(sweepWrap.from + (sweepTarget - sweepWrap.from) * eased);
-      if (p === 1) sweepWrap = null;
-    } else {
-      const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
-      // Short tracking lag lets the ring follow sub-tick finger movement.
-      paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
     }
+    const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
+    // Short tracking lag lets the ring follow sub-tick finger movement.
+    paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
     sweepAt = now;
-    if (!sweepWrap && !sweepReveal && Math.abs(sweepTarget - sweepShown) < .15) {
+    if (!sweepReveal && Math.abs(sweepTarget - sweepShown) < .15) {
       paintSweep(sweepTarget); sweepAt = null;
     } else sweepFrame = requestAnimationFrame(sweepStep);
   }
-  function aimSweep(value, seconds, mode) {
+  function aimSweep(value, seconds) {
     const next = boundSweep(value);
-    const previousSeconds = sweepSeconds;
-    sweepSeconds = seconds;
+    // Seconds occupy their own scale; each full hour is a separate minute lap.
+    const band = seconds < 60 ? -1 : Math.floor((seconds - 1) / 3600);
+    const previousBand = sweepBand;
+    sweepBand = band;
     if (sweepTarget === null || reducedMotion.matches || document.hidden) {
-      resetSweep(); sweepSeconds = seconds; sweepTarget = next; paintSweep(next); return;
+      resetSweep(); sweepBand = band; sweepTarget = next; paintSweep(next); return;
     }
     if (next === sweepTarget) return;
-    if (Math.abs(next - sweepTarget) > 180) {
-      if (previousSeconds >= 60 && seconds > 0 && seconds < 60 && (turn || mode !== 'running')) {
-        const from = sweepShown;
-        clearReveal();
-        sweepWrap = null;
-        sweepReveal = {at:performance.now()};
-        dial.style.setProperty('--reveal-from', from + 'deg');
-        dial.style.setProperty('--sweep-reveal', '0');
-        paintSweep(next);
-      } else {
-        clearReveal();
-        sweepWrap = {from:sweepShown, at:performance.now()};
-      }
-    }
+    if (band !== previousBand || Math.abs(next - sweepTarget) >= 180 || Math.abs(next - sweepShown) >= 180) beginReveal(next);
     sweepTarget = next;
     if (!sweepFrame) sweepFrame = requestAnimationFrame(sweepStep);
   }
@@ -176,7 +172,7 @@ const taskClocks = (() => {
     const units = seconds < 60 ? seconds : seconds / 60;
     const sweep = seconds ? (units % 60 || 60) * 6 : 0;
     ring.parentElement.style.setProperty('--sweep', sweep + 'deg');
-    aimSweep(turn ? pointerSweep(turn) : sweep, seconds, mode);
+    aimSweep(turn ? pointerSweep(turn) : sweep, seconds);
     ring.setAttribute('aria-valuenow', String(seconds));
     ring.setAttribute('aria-valuetext', mode === 'done' && !turn ? 'Czas minął' : spokenTime(seconds));
     showDigits(seconds);

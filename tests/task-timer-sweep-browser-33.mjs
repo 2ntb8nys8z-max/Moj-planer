@@ -28,7 +28,7 @@ try {
  const saved=()=>page.evaluate(()=>oktiTaskBoard.list()[0].clock);
  const settle=async expected=>{await dial.evaluate((el,v)=>new Promise((resolve,reject)=>{
   const deadline=performance.now()+1500;
-  const step=()=>{if(Math.abs(parseFloat(el.style.getPropertyValue('--visual-sweep'))-v)<.001)return resolve();
+  const step=()=>{if(Math.abs(parseFloat(el.style.getPropertyValue('--visual-sweep'))-v)<.001&&!el.style.getPropertyValue('--sweep-reveal'))return resolve();
    if(performance.now()>deadline)return reject(Error('sweep did not settle'));
    requestAnimationFrame(step);
   };step();
@@ -37,48 +37,49 @@ try {
  await ring.press('PageDown');assert.equal(await value(),'60');await settle(6);
  // Sample actual animation frames rather than asserting only the final value.
  const crossing=async(key,from,to,seconds)=>{
-  const samples=await ring.evaluate((el,{key,from,to})=>new Promise(resolve=>{
-   const dial=el.parentElement,read=()=>parseFloat(dial.style.getPropertyValue('--visual-sweep'));
+  await settle(from);
+  const revealed=await ring.evaluate((el,key)=>new Promise(resolve=>{
+   const dial=el.parentElement,hand=dial.querySelector('.timer-hand'),old=dial.querySelector('.timer-hand-outgoing');
+   const read=()=>({angle:parseFloat(dial.style.getPropertyValue('--visual-sweep')),
+    from:parseFloat(dial.style.getPropertyValue('--reveal-from')),
+    incoming:Number(getComputedStyle(hand).opacity),outgoing:Number(getComputedStyle(old).opacity),
+    gradient:getComputedStyle(hand.parentElement,'::before').backgroundImage});
    el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
-   const frames=[{time:0,value:read()}],begin=performance.now();
-   const step=now=>{frames.push({time:now-begin,value:read()});if(now-begin<420)requestAnimationFrame(step);else resolve(frames)};requestAnimationFrame(step);
-  }),{key,from,to});
+   const frames=[read()],begin=performance.now();
+   const next=now=>{frames.push(read());if(now-begin<260)requestAnimationFrame(next);else resolve(frames);};
+   requestAnimationFrame(next);
+  }),key);
   assert.equal(await value(),String(seconds));assert.equal(await target(),to);
-  assert.ok(Math.abs(samples[0].value-from)<.5,'the visual arc never jumps at the boundary');
-  assert.ok(samples.filter(f=>f.value>Math.min(from,to)+10&&f.value<Math.max(from,to)-10).length>=4,'several intermediate values render');
-  assert.ok(samples.every((f,i)=>!i||(to>from?f.value>=samples[i-1].value:f.value<=samples[i-1].value)),'motion is monotonic');
-  assert.equal(samples.at(-1).value,to);
-  assert.ok(samples.find(f=>f.value===to).time>=200,'long reset takes about 250 ms');
-  console.log(key,from,'→',to, samples.length,'frames');
+  assert.ok(revealed.every(f=>f.angle===to),'sector appears at destination, never sweeps around');
+  assert.equal(revealed[0].from,from);
+  assert.equal(revealed[0].incoming,0);assert.equal(revealed[0].outgoing,1);
+  assert.ok(revealed.filter(f=>f.incoming>.05&&f.incoming<.95).length>=3,'several cross-faded frames');
+  assert.ok(revealed.every(f=>Math.abs(f.incoming+f.outgoing-1)<.01&&f.gradient.includes('conic-gradient')),'both layers fade and rail retains gradient');
+  assert.equal(revealed.at(-1).incoming,1);assert.equal(revealed.at(-1).outgoing,0);
+  assert.ok(revealed.slice(0,-1).every((f,i)=>f.incoming<=revealed[i+1].incoming),'fade is monotonic');
+  console.log(key,from,'→',to,revealed.length,'cross-faded frames, no full lap');
  };
- const revealed=await ring.evaluate(el=>new Promise(resolve=>{
-  const dial=el.parentElement,hand=dial.querySelector('.timer-hand'),old=dial.querySelector('.timer-hand-outgoing');
-  const read=()=>({angle:parseFloat(dial.style.getPropertyValue('--visual-sweep')),
-   from:parseFloat(dial.style.getPropertyValue('--reveal-from')),
-   incoming:Number(getComputedStyle(hand).opacity),outgoing:Number(getComputedStyle(old).opacity),
-   gradient:getComputedStyle(hand.parentElement,'::before').backgroundImage});
-  el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
-  const frames=[read()],begin=performance.now();
-  const next=now=>{frames.push(read());if(now-begin<260)requestAnimationFrame(next);else resolve(frames);};
-  requestAnimationFrame(next);
- }));
- assert.equal(await value(),'59');assert.equal(await target(),354);
- assert.ok(revealed.every(f=>f.angle===354),'new sector appears at destination, never sweeps in reverse');
- assert.equal(revealed[0].from,6);
- assert.equal(revealed[0].incoming,0);assert.equal(revealed[0].outgoing,1);
- assert.ok(revealed.filter(f=>f.incoming>.05&&f.incoming<.95).length>=3,'several cross-faded frames');
- assert.ok(revealed.every(f=>Math.abs(f.incoming+f.outgoing-1)<.01&&f.gradient.includes('conic-gradient')),'both marker layers fade and rail retains gradient');
- assert.equal(revealed.at(-1).incoming,1);assert.equal(revealed.at(-1).outgoing,0);
- console.log('Minutes to seconds crossfade:',revealed.length,'frames, no reverse sweep');
+ await crossing('ArrowLeft',6,354,59);
  assert.equal((await saved()).seconds,59);
  await crossing('ArrowRight',354,6,60);
  assert.equal((await saved()).minutes,1);assert.equal((await saved()).seconds,undefined);
- // Full minute lap also drains/fills naturally.
+ // Check full minute laps in both directions, including subsequent hours.
  for(let i=0;i<11;i++)await ring.press('PageUp');
  for(let i=0;i<4;i++)await ring.press('ArrowRight');
  assert.equal(await value(),'3600');await settle(360);
  await crossing('ArrowRight',360,6,3660);
  await crossing('ArrowLeft',6,360,3600);
+ for(let i=0;i<12;i++)await ring.press('PageUp');
+ assert.equal(await value(),'7200');await settle(360);
+ await crossing('ArrowRight',360,6,7260);
+ await crossing('ArrowLeft',6,360,7200);
+ // A full-scale jump must not spin the dial either.
+ await crossing('Home',360,6,1);
+ await crossing('End',6,360,86400);
+ // A scale change must use the same reveal even when the angular gap is small.
+ await ring.press('Home');for(let i=0;i<12;i++)await ring.press('PageUp');
+ assert.equal(await value(),'120');await settle(12);
+ await crossing('Home',12,6,1);
  // Continuous sub-second pointer movement must shift the ring even while
  // the saved duration and integer display remain unchanged.
  await ring.press('Home');
@@ -104,14 +105,86 @@ try {
  await page.mouse.move(p56.x,p56.y,{steps:5});await page.waitForTimeout(100);
  assert.equal(await value(),'56');assert.ok(await visual()<350&&await visual()>330,'sector follows the decreasing gesture');
  await page.mouse.up();await settle(336);assert.equal((await saved()).seconds,56);
+ const start56=point(336),forward=point(6);
+ await page.mouse.move(start56.x,start56.y);await page.mouse.down();
+ await page.mouse.move(forward.x,forward.y,{steps:10});
+ assert.ok(Number(await value())>=60,'forward pointer crosses into minutes');
+ assert.ok(await visual()<35,'forward sector appears near right side instead of tracing the full circle');
+ await page.mouse.up();
+ // Native touch events in the iPhone viewport, across an hour boundary
+ // in both directions within one continuous gesture.
+ await ring.press('Home');for(let i=0;i<23;i++)await ring.press('PageUp');
+ for(let i=0;i<2;i++)await ring.press('ArrowRight');
+ assert.equal(await value(),'3540');await settle(354);
+ const touch=await page.context().newCDPSession(page);
+ const touchAt=(type,degrees)=>touch.send('Input.dispatchTouchEvent',{
+  type,touchPoints:type==='touchEnd'?[]:[{...point(degrees),id:1}]
+ });
+ const waitValue=expected=>ring.evaluate((el,expected)=>new Promise((resolve,reject)=>{
+  const deadline=performance.now()+800;
+  const check=()=>{
+   if(el.getAttribute('aria-valuenow')===String(expected))return resolve();
+   if(performance.now()>deadline)return reject(Error('Touch value '+el.getAttribute('aria-valuenow')+' expected '+expected));
+   requestAnimationFrame(check);
+  };check();
+ }),expected);
+ await touchAt('touchStart',354);
+ await touchAt('touchMove',0);await waitValue(3600);
+ await touchAt('touchMove',6);await waitValue(3660);
+ assert.equal(await value(),'3660');assert.ok(await visual()<30);
+ await page.waitForTimeout(70);
+ await touchAt('touchMove',0);await waitValue(3600);
+ assert.equal(await value(),'3600');assert.ok(await visual()>330);
+ await touchAt('touchMove',348);await waitValue(3480);
+ assert.equal(await value(),'3480');assert.ok(await visual()>330);
+ await touchAt('touchEnd',0);
+ await settle(348);assert.equal((await saved()).minutes,58);
+ await touch.detach();
  // Rapid reversal and closing must not leave an animation from one task on another.
  await ring.press('Home');for(let i=0;i<11;i++)await ring.press('PageUp');for(let i=0;i<3;i++)await ring.press('ArrowRight');
  assert.equal(await value(),'59');await settle(354);
- await ring.press('ArrowRight');await ring.press('ArrowLeft');await settle(354);
+ const reverse=await ring.evaluate(el=>new Promise(resolve=>{
+  const dial=el.parentElement, read=()=>Number(dial.style.getPropertyValue('--sweep-reveal')||1);
+  const press=key=>el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+  press('ArrowRight');
+  const begin=performance.now();
+  function frame(now){
+   if(now-begin<65)return requestAnimationFrame(frame);
+   const before=read();press('ArrowLeft');
+   const after=read(),angle=parseFloat(dial.style.getPropertyValue('--visual-sweep'));
+   resolve({before,after,angle});
+  }
+  requestAnimationFrame(frame);
+ }));
+ assert.ok(reverse.before>0&&reverse.before<1,'reversal during fade');
+ assert.ok(Math.abs(reverse.after+reverse.before-1)<.001,'reverse retains current blend, no flash');
+ assert.equal(reverse.angle,354);await settle(354);
  await board.locator('.detail-close').tap();await board.locator('.note-open').first().tap();
  assert.equal(await value(),'59');assert.equal(await visual(),354);
  await page.emulateMedia({reducedMotion:'reduce'});await ring.press('ArrowRight');
  assert.equal(await value(),'60');assert.equal(await visual(),6);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const center=board.locator('.timer-button');
+ await center.tap();
+ const deadline=(await saved()).deadline;
+ assert.ok(deadline>Date.now(),'deadline has been saved');
+ const running=await ring.evaluate(el=>new Promise((resolve,reject)=>{
+  const dial=el.parentElement,frames=[],start=performance.now();
+  function sample(now){
+   if(el.getAttribute('aria-valuenow')==='59'){
+    frames.push({angle:parseFloat(dial.style.getPropertyValue('--visual-sweep')),
+     fade:Number(dial.style.getPropertyValue('--sweep-reveal')||1)});
+    if(frames.length>4&&frames.at(-1).fade===1)return resolve(frames);
+   }
+   if(now-start>2500)return reject(Error('running seconds crossing did not finish'));
+   requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+ }));
+ assert.ok(running.every(f=>f.angle===354),'running crossing uses the same no-spin reveal');
+ assert.ok(running.some(f=>f.fade>0&&f.fade<1),'running crossing fades smoothly');
+ assert.equal((await saved()).deadline,deadline,'visual transition does not modify running deadline');
+ await center.tap();
  assert.deepEqual(errors,[]);
  console.log('Smooth timer sweep: continuous finger angle, both unit/lap boundaries, accurate persisted time, reversal, reopen and reduced motion passed.');
 }finally{await browser.close();}
