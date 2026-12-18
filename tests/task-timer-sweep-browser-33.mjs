@@ -51,7 +51,25 @@ try {
   assert.ok(samples.find(f=>f.value===to).time>=200,'long reset takes about 250 ms');
   console.log(key,from,'→',to, samples.length,'frames');
  };
- await crossing('ArrowLeft',6,354,59);
+ const revealed=await ring.evaluate(el=>new Promise(resolve=>{
+  const dial=el.parentElement,hand=dial.querySelector('.timer-hand'),old=dial.querySelector('.timer-hand-outgoing');
+  const read=()=>({angle:parseFloat(dial.style.getPropertyValue('--visual-sweep')),
+   from:parseFloat(dial.style.getPropertyValue('--reveal-from')),
+   incoming:Number(getComputedStyle(hand).opacity),outgoing:Number(getComputedStyle(old).opacity),
+   gradient:getComputedStyle(hand.parentElement,'::before').backgroundImage});
+  el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+  const frames=[read()],begin=performance.now();
+  const next=now=>{frames.push(read());if(now-begin<260)requestAnimationFrame(next);else resolve(frames);};
+  requestAnimationFrame(next);
+ }));
+ assert.equal(await value(),'59');assert.equal(await target(),354);
+ assert.ok(revealed.every(f=>f.angle===354),'new sector appears at destination, never sweeps in reverse');
+ assert.equal(revealed[0].from,6);
+ assert.equal(revealed[0].incoming,0);assert.equal(revealed[0].outgoing,1);
+ assert.ok(revealed.filter(f=>f.incoming>.05&&f.incoming<.95).length>=3,'several cross-faded frames');
+ assert.ok(revealed.every(f=>Math.abs(f.incoming+f.outgoing-1)<.01&&f.gradient.includes('conic-gradient')),'both marker layers fade and rail retains gradient');
+ assert.equal(revealed.at(-1).incoming,1);assert.equal(revealed.at(-1).outgoing,0);
+ console.log('Minutes to seconds crossfade:',revealed.length,'frames, no reverse sweep');
  assert.equal((await saved()).seconds,59);
  await crossing('ArrowRight',354,6,60);
  assert.equal((await saved()).minutes,1);assert.equal((await saved()).seconds,undefined);
@@ -73,6 +91,19 @@ try {
  await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:5});
  await page.waitForTimeout(140);assert.equal(await value(),'30');assert.ok(await visual()>180.5&&await visual()<183.1,'fractional travel visible even before another second is selected');
  await page.mouse.up();await settle(180);assert.equal((await saved()).seconds,30);
+ // The reported physical gesture: turn counter-clockwise from six minutes
+ // across the one-minute boundary, then keep reducing seconds.
+ await ring.press('Home');for(let i=0;i<13;i++)await ring.press('PageUp');
+ assert.equal(await value(),'420');
+ await ring.press('ArrowLeft');assert.equal(await value(),'360');await settle(36);
+ const p6=point(36),p59=point(0),p56=point(342);
+ await page.mouse.move(p6.x,p6.y);await page.mouse.down();
+ await page.mouse.move(p59.x,p59.y,{steps:10});
+ assert.equal(await value(),'59');
+ assert.ok(await visual()>330,'sector appears at the seconds end, not at the minute start');
+ await page.mouse.move(p56.x,p56.y,{steps:5});await page.waitForTimeout(100);
+ assert.equal(await value(),'56');assert.ok(await visual()<350&&await visual()>330,'sector follows the decreasing gesture');
+ await page.mouse.up();await settle(336);assert.equal((await saved()).seconds,56);
  // Rapid reversal and closing must not leave an animation from one task on another.
  await ring.press('Home');for(let i=0;i<11;i++)await ring.press('PageUp');for(let i=0;i<3;i++)await ring.press('ArrowRight');
  assert.equal(await value(),'59');await settle(354);

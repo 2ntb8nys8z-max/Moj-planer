@@ -232,8 +232,9 @@ html.reading-task { overflow: hidden; }
 .timer-ring {inset:0; cursor:grab; touch-action:none;}
 .timer-ring:active {cursor:grabbing;}
 .timer-ring[aria-disabled=true] {cursor:default;}
-.timer-hand {position:absolute; inset:0; transform:rotate(var(--visual-sweep,var(--sweep))); pointer-events:none;}
-.timer-hand::after {
+:is(.timer-hand,.timer-hand-outgoing) {position:absolute; inset:0; transform:rotate(var(--visual-sweep,var(--sweep))); pointer-events:none; opacity:var(--sweep-reveal,1);}
+.timer-hand-outgoing {transform:rotate(var(--reveal-from,0deg)); opacity:calc(1 - var(--sweep-reveal,1));}
+:is(.timer-hand,.timer-hand-outgoing)::after {
   content:''; position:absolute; left:50%; top:7.3%; translate:-50% -50%;
   width:7.6%; aspect-ratio:1; border-radius:50%;
   background:linear-gradient(155deg,#fffdfa 3%,#f6efe3 64%,#ddd5c8);
@@ -267,7 +268,7 @@ html.reading-task { overflow: hidden; }
 .timer-button:disabled {cursor:default;}
 .timer-button:focus-visible ~ .timer-mechanism .timer-value {text-decoration:underline; text-underline-offset:.12em;}
 .timer-ring:focus {outline:none;}
-.timer-ring:focus-visible ~ .timer-mechanism .timer-hand::after {outline:2px solid var(--accent); outline-offset:2px;}
+.timer-ring:focus-visible ~ .timer-mechanism :is(.timer-hand,.timer-hand-outgoing)::after {outline:2px solid var(--accent); outline-offset:2px;}
 @media(prefers-reduced-motion:reduce) {
   .timer-dial:is(.pressing,.tap-depth) .timer-face {transform:none;}
   .timer-face,.timer-glint {transition:none;}
@@ -325,7 +326,9 @@ html.reading-task { overflow: hidden; }
     radial-gradient(circle 48cqw at 50% 43%,transparent 88%,#fff5cf22 103%,#fff4d245 115%),
     radial-gradient(closest-side,transparent 58%,#fff5d81f 69%,#fff8dc31 78%,transparent 91%),
     radial-gradient(ellipse at 68% 28%,#fffed128,transparent 58%),
-    conic-gradient(var(--dial-fill) 0deg var(--visual-sweep,var(--sweep)),var(--rail) var(--visual-sweep,var(--sweep)) 360deg);
+    conic-gradient(color-mix(in srgb,var(--dial-fill) calc(var(--sweep-reveal,1) * 100%),transparent) 0deg var(--visual-sweep,var(--sweep)),
+      color-mix(in srgb,var(--rail) calc(var(--sweep-reveal,1) * 100%),transparent) var(--visual-sweep,var(--sweep)) 360deg),
+    conic-gradient(var(--dial-fill) 0deg var(--reveal-from,0deg),var(--rail) var(--reveal-from,0deg) 360deg);
   --rail-mask:radial-gradient(closest-side,transparent calc(59.3% - .5px),
     #000 calc(59.3% + .5px),#000 calc(98% - .5px),transparent calc(98% + .5px));
   z-index:2;
@@ -335,7 +338,12 @@ html.reading-task { overflow: hidden; }
 }
 .detail-paper .timer-mechanism::after {
   content:''; position:absolute; inset:19.8%; border-radius:50%;
-  background:conic-gradient(var(--well-start) 0deg,var(--well-end) var(--visual-sweep,var(--sweep)),#84795a var(--visual-sweep,var(--sweep)),#776b50 360deg);
+  background:
+    conic-gradient(color-mix(in srgb,var(--well-start) calc(var(--sweep-reveal,1) * 100%),transparent) 0deg,
+      color-mix(in srgb,var(--well-end) calc(var(--sweep-reveal,1) * 100%),transparent) var(--visual-sweep,var(--sweep)),
+      color-mix(in srgb,#84795a calc(var(--sweep-reveal,1) * 100%),transparent) var(--visual-sweep,var(--sweep)),
+      color-mix(in srgb,#776b50 calc(var(--sweep-reveal,1) * 100%),transparent) 360deg),
+    conic-gradient(var(--well-start) 0deg,var(--well-end) var(--reveal-from,0deg),#84795a var(--reveal-from,0deg),#776b50 360deg);
   box-shadow:inset 0 3px 6px #28241959;
 }
 .timer-glint {
@@ -375,13 +383,13 @@ html.reading-task { overflow: hidden; }
 .detail-paper :is(.detail-heading,.detail-description,.detail-steps,.task-finish,.detail-close,.timer-notice),
 .detail-paper .timer-mechanism::before,
 .detail-paper .timer-mechanism::after,
-.detail-paper .timer-hand {
+.detail-paper :is(.timer-hand,.timer-hand-outgoing) {
   filter:brightness(var(--timer-scene-light));
 }
 @media (prefers-reduced-motion: reduce) { #task-detail {transition:none;} .timer-glint {visibility:hidden;} }
-.detail-paper .timer-hand {z-index:3;}
-.detail-paper .timer-hand::after {opacity:0;}
-.detail-paper .timer-ring:is(:focus-visible,:active) ~ .timer-mechanism .timer-hand::after {
+.detail-paper :is(.timer-hand,.timer-hand-outgoing) {z-index:3;}
+.detail-paper :is(.timer-hand,.timer-hand-outgoing)::after {opacity:0;}
+.detail-paper .timer-ring:is(:focus-visible,:active) ~ .timer-mechanism :is(.timer-hand,.timer-hand-outgoing)::after {
   opacity:1;
 }
 .detail-paper .timer-face {
