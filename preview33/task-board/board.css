@@ -283,8 +283,12 @@ html.reading-task { overflow: hidden; }
   transform:translate(-50%,-50%); font-size:4.7cqw; font-weight:600; letter-spacing:0;
 }
 .time-part.seconds {opacity:1;}
-.hours {left:14%;}
-.hour-colon {left:20%;}
+/* The hour group is anchored at its final position even while hidden.
+   A second digit grows leftward; the colon and right edge never travel. */
+.hours {left:32.5%; transform:translate(-100%,-50%);}
+.hour-colon {left:37%;}
+.hours,.hour-colon {font-size:10.4cqw;}
+.hours::after {font-size:4.2cqw;}
 .minutes-part {left:26%;}
 .minute-colon {left:36%;}
 .timer-value[data-format="minutes"] {font-size:13.6cqw;}
@@ -293,10 +297,6 @@ html.reading-task { overflow: hidden; }
 .timer-value[data-format="minutes"] .seconds {left:67%;}
 .timer-value[data-format="hours"] {font-size:10.4cqw;}
 .timer-value[data-format="hours"] .time-part {opacity:1;}
-/* Keep the hour's right edge near the colon, so a single digit doesn't
-   leave an empty digit slot; a second digit can grow naturally to the left. */
-.timer-value[data-format="hours"] .hours {left:32.5%; transform:translate(-100%,-50%);}
-.timer-value[data-format="hours"] .hour-colon {left:37%;}
 .timer-value[data-format="hours"] .minutes-part {left:50%;}
 .timer-value[data-format="hours"] .minute-colon {left:63%;}
 .timer-value[data-format="hours"] .seconds {left:76%;}
@@ -304,11 +304,14 @@ html.reading-task { overflow: hidden; }
 @media (prefers-reduced-motion:no-preference) {
   .timer-value.animated {transition:font-size .74s ease-in-out;}
   .animated .time-part {transition:left .74s ease-in-out, opacity .22s ease;}
-  .animated .hours {transition:left .74s ease-in-out, opacity .22s ease, transform .74s ease-in-out;}
-  .animated[data-format="minutes"] .minutes-part,
-  .animated[data-format="hours"] .hours {transition-delay:0s,.18s;}
-  .animated[data-format="minutes"] .minute-colon,
-  .animated[data-format="hours"] .hour-colon {transition-delay:0s,.43s;}
+  .timer-value.animated[data-format="hours"] {transition-duration:.42s;}
+  .animated[data-format="hours"] .time-part {transition-duration:.42s,.22s;}
+  /* Move the existing readout out of the way first, then reveal both
+     hour glyphs together. On the way back they fade before it closes in. */
+  .animated :is(.hours,.hour-colon) {transition:opacity .12s ease-out;}
+  .animated[data-format="hours"] :is(.hours,.hour-colon) {transition:opacity .16s ease-out .36s;}
+  .animated[data-format="minutes"] .minutes-part {transition-delay:0s,.18s;}
+  .animated[data-format="minutes"] .minute-colon {transition-delay:0s,.43s;}
 }
 .timer-action {top:76.5%; width:13%; height:12%; font-size:0; color:var(--face-icon);}
 .timer-action::before {content:''; display:block; height:100%; width:100%; background:currentColor; clip-path:polygon(24% 4%,91% 50%,24% 96%);}

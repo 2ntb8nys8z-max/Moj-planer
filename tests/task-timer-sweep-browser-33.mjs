@@ -102,6 +102,53 @@ try {
  for(let i=0;i<23;i++)await ring.press('PageUp');
  for(let i=0;i<3;i++)await ring.press('ArrowRight');
  assert.equal(await value(),'3600');await checkHours('1:00:00');
+ // At the minute/hour boundary the new hour and colon must reveal together
+ // in their final position, without jumping into the still-moving minutes.
+ const readoutFrames=async(keys)=>{
+  await readout.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
+  return ring.evaluate((el,keys)=>new Promise(resolve=>{
+   const display=el.parentElement.querySelector('.timer-value');
+   const parts=[...display.querySelectorAll('.time-part')];
+   const start=performance.now(),frames=[];
+   let next=0;
+   const press=key=>el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+   function sample(now){
+    const t=now-start;
+    while(next<keys.length&&t>=keys[next][0])press(keys[next++][1]);
+    const d=display.getBoundingClientRect();
+    const boxes=parts.map(p=>{const b=p.getBoundingClientRect();return {
+     left:(b.left-d.left)/d.width,right:(b.right-d.left)/d.width,
+     width:b.width/d.width,opacity:Number(getComputedStyle(p).opacity)
+    };});
+    frames.push({t,boxes});
+    if(t<keys.at(-1)[0]+900)requestAnimationFrame(sample);else resolve(frames);
+   }
+   requestAnimationFrame(sample);
+  }),keys);
+ };
+ const checkHourFrames=frames=>{
+  const visible=frames.filter(f=>f.boxes[0].opacity>.05);
+  assert.ok(visible.length>4,'hour has multiple visible animation frames');
+  for(const {boxes:[hour,colon,minutes]} of visible){
+   assert.ok(Math.abs(hour.right-.325)<.003,'hour right edge remains anchored');
+   assert.ok(Math.abs((colon.left+colon.right)/2-.37)<.003,'hour colon remains anchored');
+   assert.ok(Math.abs(hour.opacity-colon.opacity)<.02,'hour and colon fade together');
+   assert.ok(hour.right<=colon.left+.002&&colon.right<=minutes.left+.003,'visible hour group never overlaps minutes');
+  }
+  assert.ok(frames.some(f=>f.boxes[0].opacity>.05&&f.boxes[0].opacity<.95),'hour fades, rather than popping in');
+ };
+ const backwards=await readoutFrames([[35,'ArrowLeft']]);
+ assert.equal(await value(),'3540');checkHourFrames(backwards);
+ assert.equal(backwards.at(-1).boxes[0].opacity,0);
+ const forwards=await readoutFrames([[35,'ArrowRight']]);
+ assert.equal(await value(),'3600');checkHourFrames(forwards);
+ assert.equal(forwards.at(-1).boxes[0].opacity,1);
+ // Reverse again while positions and opacity are in flight.
+ const interrupted=await readoutFrames([[35,'ArrowLeft'],[125,'ArrowRight'],[510,'ArrowLeft'],[605,'ArrowRight']]);
+ assert.equal(await value(),'3600');checkHourFrames(interrupted);
+ assert.equal(interrupted.at(-1).boxes[0].opacity,1);
+ console.log('Hour digits: stable anchor, synchronized fade, no overlaps, fast reversal passed.');
+
 
  // A scale change must use the same reveal even when the angular gap is small.
  await ring.press('Home');for(let i=0;i<12;i++)await ring.press('PageUp');
