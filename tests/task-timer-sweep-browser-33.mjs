@@ -88,6 +88,47 @@ try {
  assert.equal(await value(),'30');await settle(180);
  const box=await ring.boundingBox(),cx=box.x+box.width/2,cy=box.y+box.height/2,r=box.width*.42;
  const point=degrees=>({x:cx+Math.sin(degrees*Math.PI/180)*r,y:cy-Math.cos(degrees*Math.PI/180)*r});
+ // Fast touch jumps within a single scale should travel the visible arc,
+ // even when the angular difference is greater than 180 degrees.
+ const tapSweep=async(from,to,seconds)=>{
+  await settle(from);
+  await ring.evaluate(el=>{
+   const dial=el.parentElement,hand=dial.querySelector('.timer-hand');
+   el._fastTapFrames=new Promise(resolve=>{
+    el.addEventListener('pointerdown',()=>{
+     const start=performance.now(),frames=[];
+     const read=()=>frames.push({angle:parseFloat(dial.style.getPropertyValue('--visual-sweep')),
+      fade:hand.style.opacity||getComputedStyle(hand).opacity,elapsed:performance.now()-start});
+     read();
+     const sample=now=>{read();if(now-start<250)requestAnimationFrame(sample);else resolve(frames);};
+     requestAnimationFrame(sample);
+    },{once:true,capture:true});
+   });
+  });
+  const dest=point(to);
+  await page.touchscreen.tap(dest.x,dest.y);
+  const frames=await ring.evaluate(el=>el._fastTapFrames);
+  assert.equal(await value(),String(seconds));assert.equal(await target(),to);
+  assert.equal(frames[0].angle,from);
+  assert.ok(frames.every(f=>Number(f.fade)===1),'same-scale motion stays visible, no crossfade');
+  const lo=Math.min(from,to),hi=Math.max(from,to);
+  assert.ok(frames.filter(f=>f.angle>lo+10&&f.angle<hi-10).length>=4,'several intermediate positions are rendered');
+  assert.ok(frames.every((f,i)=>!i||(to>from?f.angle>=frames[i-1].angle:f.angle<=frames[i-1].angle)),'motion follows direction, no reverse spin');
+  assert.equal(frames.at(-1).angle,to);
+  const arrival=frames.find(f=>f.angle===to);
+  assert.ok(arrival.elapsed>=90&&arrival.elapsed<=220,'fast but visible travel');
+  console.log('Fast touch',from,'→',to,'in',Math.round(arrival.elapsed),'ms, no fade');
+ };
+ await ring.press('Home');for(let i=0;i<4;i++)await ring.press('ArrowRight');
+ assert.equal(await value(),'5');await tapSweep(30,228,38);assert.equal((await saved()).seconds,38);
+ await tapSweep(228,30,5);assert.equal((await saved()).seconds,5);
+ // Also in minute scale, not a special case for seconds.
+ for(let i=0;i<11;i++)await ring.press('PageUp');for(let i=0;i<4;i++)await ring.press('ArrowRight');
+ assert.equal(await value(),'300');await tapSweep(30,228,2280);assert.equal((await saved()).minutes,38);
+ await tapSweep(228,30,300);assert.equal((await saved()).minutes,5);
+ await ring.press('Home');for(let i=0;i<5;i++)await ring.press('PageUp');
+ for(let i=0;i<4;i++)await ring.press('ArrowRight');
+ assert.equal(await value(),'30');await settle(180);
  const start=point(180),end=point(182);
  await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:5});
  await page.waitForTimeout(140);assert.equal(await value(),'30');assert.ok(await visual()>180.5&&await visual()<183.1,'fractional travel visible even before another second is selected');

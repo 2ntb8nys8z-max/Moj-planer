@@ -16,9 +16,9 @@ const taskClocks = (() => {
   // the saved duration, accessibility value, or deadline-based countdown.
   const dial = ring.parentElement;
   let sweepFrame = 0, sweepTarget = null, sweepShown = 0, sweepAt = null;
-  let sweepReveal = null, sweepBand = null;
+  let sweepReveal = null, sweepBand = null, sweepGlide = null;
   const boundSweep = value => Math.max(0, Math.min(360, value));
-  const REVEAL_MS = 160;
+  const REVEAL_MS = 160, GLIDE_MS = 140;
   function paintSweep(value) {
     sweepShown = boundSweep(value);
     dial.style.setProperty('--visual-sweep', Number(sweepShown.toFixed(3)) + 'deg');
@@ -30,7 +30,7 @@ const taskClocks = (() => {
   }
   function resetSweep() {
     cancelAnimationFrame(sweepFrame);
-    sweepFrame = 0; sweepTarget = null; sweepAt = null; sweepBand = null;
+    sweepFrame = 0; sweepTarget = null; sweepAt = null; sweepBand = null; sweepGlide = null;
     clearReveal();
     dial.style.removeProperty('--visual-sweep');
   }
@@ -38,6 +38,7 @@ const taskClocks = (() => {
     // At every scale/lap discontinuity crossfade in place instead of
     // interpolating a long arc in the opposite direction. If the gesture
     // immediately reverses, swap the layers at their current opacity.
+    sweepGlide = null;
     let from = sweepShown, initial = 0;
     if (sweepReveal) {
       if (Math.abs(next - sweepReveal.from) < 180) {
@@ -61,11 +62,20 @@ const taskClocks = (() => {
       dial.style.setProperty('--sweep-reveal', String(sweepReveal.progress));
       if (p === 1) clearReveal();
     }
-    const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
-    // Short tracking lag lets the ring follow sub-tick finger movement.
-    paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
+    if (sweepGlide) {
+      // A large jump within one scale still needs visible angular travel,
+      // not a crossfade. A short eased glide covers the actual arc.
+      const p = Math.max(0, Math.min(1, (now - sweepGlide.at) / GLIDE_MS));
+      const eased = p * p * (3 - 2 * p);
+      paintSweep(sweepGlide.from + (sweepTarget - sweepGlide.from) * eased);
+      if (p === 1) sweepGlide = null;
+    } else {
+      const dt = sweepAt === null ? 16.7 : Math.min(40, Math.max(0, now - sweepAt));
+      // Short tracking lag lets the ring follow sub-tick finger movement.
+      paintSweep(sweepShown + (sweepTarget - sweepShown) * (1 - Math.exp(-dt / 25)));
+    }
     sweepAt = now;
-    if (!sweepReveal && Math.abs(sweepTarget - sweepShown) < .15) {
+    if (!sweepReveal && !sweepGlide && Math.abs(sweepTarget - sweepShown) < .15) {
       paintSweep(sweepTarget); sweepAt = null;
     } else sweepFrame = requestAnimationFrame(sweepStep);
   }
@@ -79,7 +89,11 @@ const taskClocks = (() => {
       resetSweep(); sweepBand = band; sweepTarget = next; paintSweep(next); return;
     }
     if (next === sweepTarget) return;
-    if (band !== previousBand || Math.abs(next - sweepTarget) >= 180 || Math.abs(next - sweepShown) >= 180) beginReveal(next);
+    if (band !== previousBand) beginReveal(next);
+    else if (Math.abs(next - sweepTarget) >= 60) {
+      // Retarget from the currently visible angle, including a fast reversal.
+      sweepGlide = {from:sweepShown, at:performance.now()};
+    }
     sweepTarget = next;
     if (!sweepFrame) sweepFrame = requestAnimationFrame(sweepStep);
   }
