@@ -314,7 +314,18 @@ html.reading-task { overflow: hidden; }
 /* A fixed, softly lit rim sits in front of the cap during its travel.
    The cavity behind it makes the cap look recessed, not merely scaled. */
 .detail-paper .timer-mechanism::before {
-  background:conic-gradient(var(--dial-fill) 0deg var(--sweep),var(--rail) var(--sweep) 360deg);
+  background:
+    url(timer-groove-lower-rim.svg?v=2) center/100% 100% no-repeat,
+    var(--cap-cast,radial-gradient(circle closest-side at 51% 52%,#483a2820 59%,transparent 66.7%)),
+    /* An inset channel: the outer wall shades the upper trough, the
+       inner wall shades it opposite, and the lower wall catches light. */
+    radial-gradient(closest-side, transparent 93.5%, #fbf7e681 96.6%, #e8dfc68a 98%,transparent 99%),
+    radial-gradient(circle 48cqw at 49% 58%,transparent 95%,#52452a11 104%,#51412826 117%),
+    radial-gradient(circle 39cqw at 51% 54%,#43391f1d 69%,#55472a19 79%,transparent 96%),
+    radial-gradient(circle 48cqw at 50% 43%,transparent 88%,#fff5cf22 103%,#fff4d245 115%),
+    radial-gradient(closest-side,transparent 58%,#fff5d81f 69%,#fff8dc31 78%,transparent 91%),
+    radial-gradient(ellipse at 68% 28%,#fffed128,transparent 58%),
+    conic-gradient(var(--dial-fill) 0deg var(--sweep),var(--rail) var(--sweep) 360deg);
   --rail-mask:radial-gradient(closest-side,transparent calc(59.3% - .5px),
     #000 calc(59.3% + .5px),#000 calc(98% - .5px),transparent calc(98% + .5px));
   z-index:2;
