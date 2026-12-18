@@ -113,8 +113,11 @@ try {
   const comet = board.locator('.timer-glint');
   const sceneLight = () => timerPaper.evaluate(el=>getComputedStyle(el).getPropertyValue('--timer-scene-light').trim());
   const faceFilter = () => board.locator('.timer-face').evaluate(el=>getComputedStyle(el).filter);
-  await page.waitForTimeout(950);
-  assert.equal(await sceneLight(), '.85');
+  await page.waitForTimeout(450);
+  const midLight = Number(await sceneLight());
+  assert.ok(midLight > .85 && midLight < 1, 'Gradual dimming: ' + midLight);
+  await page.waitForTimeout(1350);
+  assert.equal(Number(await sceneLight()), .85);
   assert.equal(await faceFilter(), 'brightness(0.85)');
   const image = await comet.evaluate(async el=>{
     const css = getComputedStyle(el);
@@ -145,10 +148,30 @@ try {
   await page.waitForTimeout(250);
   const phase = await comet.evaluate(el=>el.style.transform);
   assert.equal(phase,'rotate(-75deg)');
+  const progress = () => comet.evaluate(el=>({phase:el.style.transform,tail:Number(el.dataset.tail),growth:Number(el.dataset.growth)}));
+  const catching = await progress();
+  assert.ok(catching.tail > 0 && catching.tail < 1);
+  assert.ok(catching.growth > 0 && catching.growth < 1);
+  await page.waitForTimeout(850);
+  assert.deepEqual(await progress(), {phase,tail:0,growth:1});
+  const pauseFrame = () => comet.locator('canvas').evaluate(canvas=>canvas.toDataURL());
+  const firstFrame = await pauseFrame();
   await page.waitForTimeout(180);
+  assert.notEqual(await pauseFrame(), firstFrame, 'Paused light shimmers without rotating');
   assert.equal(await comet.evaluate(el=>el.style.transform),phase);
-  assert.equal(await sceneLight(),'.85');
+  assert.equal(Number(await sceneLight()),.85);
   assert.equal(await comet.evaluate(el=>getComputedStyle(el).opacity),'1');
+  await start.click();
+  await page.clock.setFixedTime(new Date(epoch + 1550));
+  await page.waitForTimeout(320);
+  const restarting = await progress();
+  assert.ok(restarting.tail > 0 && restarting.tail < 1);
+  assert.notEqual(restarting.phase, phase);
+  // A second pause before full acceleration must not jump to the full tail.
+  await start.click();
+  await page.waitForTimeout(40);
+  assert.ok((await progress()).tail < restarting.tail + .025);
+  await page.clock.setFixedTime(new Date(epoch + 1250));
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForTimeout(900);
   assert.equal(await sceneLight(),'1');
@@ -179,7 +202,7 @@ try {
   await ring.press('Home');
   await start.click();
   await page.clock.setFixedTime(new Date(epoch + 4250));
-  await page.waitForTimeout(2100);
+  await page.waitForTimeout(3000);
   assert.equal(await board.locator('.timer-dial').getAttribute('data-mode'),'done');
   assert.equal(await sceneLight(),'1');
   assert.equal(await faceFilter(),'brightness(1)');

@@ -7,8 +7,7 @@ const taskClocks = (() => {
   const button = document.querySelector('.timer-button');
   const glint = document.querySelector('.timer-glint');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const orbitDuration = 6000;
-  let orbitFrame, orbitDeadline;
+  const comet = createTimerComet(glint, reducedMotion);
   const digits = document.querySelector('.timer-value');
   const action = document.querySelector('.timer-action');
   const notice = document.querySelector('.timer-notice');
@@ -85,30 +84,8 @@ const taskClocks = (() => {
     paused: ['Wznów', 'Wznów odliczanie'],
     done: ['Od nowa', 'Uruchom minutnik od nowa']
   };
-  function stopOrbit() {
-    cancelAnimationFrame(orbitFrame);
-    orbitFrame = null;
-  }
-  function paintOrbit(elapsed) {
-    glint.style.transform = 'rotate(' + (elapsed % orbitDuration) * -360 / orbitDuration + 'deg)';
-  }
   function renderOrbit(state, mode, remainingMs) {
-    const total = duration(state);
-    if (mode !== 'running' || reducedMotion.matches || document.hidden) {
-      stopOrbit();
-      paintOrbit(reducedMotion.matches ? 0 : total - remainingMs);
-      return;
-    }
-    if (orbitFrame && orbitDeadline === state.deadline) return;
-    stopOrbit();
-    orbitDeadline = state.deadline;
-    // The stored clock fixes the angle at pause and supplies the same origin after reopening.
-    function draw() {
-      const remaining = Math.max(0, Math.min(total, state.deadline - Date.now()));
-      paintOrbit(total - remaining);
-      orbitFrame = remaining ? requestAnimationFrame(draw) : null;
-    }
-    draw();
+    comet.update(mode, duration(state), remainingMs, state.deadline);
   }
   function renderDial(remaining, mode, remainingMs) {
     const displayed = configured(current, mode) ? remaining : 0;
@@ -258,8 +235,8 @@ const taskClocks = (() => {
     applyTicks(Math.max(1, Math.min(maxTicks, values[e.key])));
   });
 
-  document.addEventListener('visibilitychange', () => { orbitDeadline = null; refresh(); });
-  reducedMotion.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', () => { comet.reset(); refresh(); });
+  reducedMotion.addEventListener('change', () => { comet.reset(); refresh(); });
   return {
     attach(tasks, nodes) {
       entries.clear();
@@ -278,7 +255,7 @@ const taskClocks = (() => {
       refresh();
       requestAnimationFrame(() => digits.classList.add('animated'));
     },
-    hide() { clearPress(); endTurn(false); stopOrbit(); current = null; },
+    hide() { clearPress(); endTurn(false); comet.reset(); current = null; },
     refresh
   };
 })();
