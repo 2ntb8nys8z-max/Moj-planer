@@ -26,10 +26,9 @@ function render() {
   const visible = all.filter(task => task.done === completed);
   cards.clear();
   board.replaceChildren();
-  let lightIndex = 0;
+  const wearCounts = {};
   visible.forEach((task, i) => {
-    const note = taskPaperCard.create(task, lightIndex);
-    if (note.dataset.ageLevel === '2') lightIndex++;
+    const note = taskPaperCard.create(task, wearCounts);
     const card = {task, note, index:i, position:task.position};
     cards.set(task.id, card);
     board.append(card.note);

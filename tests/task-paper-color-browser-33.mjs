@@ -70,12 +70,17 @@ try {
         const diff=c.rgb.map((v,i)=>Math.abs(v-original.rgb[i]));
         console.log('Age',days,'colour',c.index,'RGB',c.rgb,'original',original.rgb,'delta',diff);
         assert.ok(Math.max(...diff)<=10,'aged paper retains original base colour: '+JSON.stringify(c));
-        assert.match(c.art,level===2?/sheet-light(?:-alternate|-d|-f)?\.webp/:level===3?/sheet-medium\.webp/:/sheet-peach-worn\.webp/);
+        assert.match(c.art,level===2?/sheet-light(?:-alternate|-d|-f)?\.webp/:level===3?/sheet-medium(?:-[bdf])?\.webp/:/sheet-(?:peach-worn|worn-[bdf])\.webp/);
       }
     }
     if(level===1)palette=colors;
     if(process.env.OKTI_COLOR_SCREENSHOTS){
       await page.screenshot({path:process.env.OKTI_COLOR_SCREENSHOTS+'-'+level+'.png'});
+    }
+    if(level>=3){
+      const first=level===3?'medium':'peach-worn', group=level===3?'medium':'worn';
+      const cycle=[first,group+'-b',group+'-d',group+'-f'];
+      assert.deepEqual(colors.map(c=>c.art.match(/sheet-([a-z-]+)[.]webp/)[1]),[...cycle,...cycle]);
     }
     if(level===2){
       const cycle=['sheet-light-alternate.webp','sheet-light.webp','sheet-light-d.webp','sheet-light-f.webp'];

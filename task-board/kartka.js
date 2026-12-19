@@ -15,6 +15,16 @@ const taskPaperCard = (() => {
     {angle:.65, surface:'sheet-light-f.webp?v=33-539', shade:'shade-light-f.webp?v=33-539'}
   ];
 
+  function extraWear(name, angle) {
+    return {angle, surface:'sheet-'+name+'.webp?v=33-540',
+      shade:'shade-'+name+'.webp?v=33-540', ink:'ink-'+name+'.webp?v=33-540'};
+  }
+  const wearByLevel = {
+    2: lightFaces,
+    3: [agedFaces[1], extraWear('medium-b',-.9), extraWear('medium-d',.6), extraWear('medium-f',-1.3)],
+    4: [agedFaces[2], extraWear('worn-b',1.2), extraWear('worn-d',-1.35), extraWear('worn-f',.5)]
+  };
+
   const originalFaces = [-1.25, 1.15, -.8, -1.5, 1.45, -.6, 1.1, -.95].map((angle, index) => ({
     index,
     angle,
@@ -36,17 +46,24 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task, lightIndex = 0) {
+  function create(task, counts = {}) {
     const days = daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
 
     // The saved surface is the paper's permanent colour. Age selects only
     // the photographed wear and matching physical shadow.
     const original = originalFaces[task.surface] ?? originalFaces[0];
-    const face = level === 1 ? original : level === 2 ? lightFaces[lightIndex % lightFaces.length] : agedFaces[level - 2];
+    const choices = wearByLevel[level];
+    let face = original;
+    if (choices) {
+      const used = counts[level] || 0;
+      face = choices[used % choices.length];
+      counts[level] = used + 1;
+    }
     const {angle, surface, shade} = face;
     const index = original.index, wearIndex = face.index;
     const note = template.content.firstElementChild.cloneNode(true);
+    if (face.ink) note.style.setProperty('--wear-mask', 'url(' + face.ink + ')');
     note.dataset.id = task.id;
     note.dataset.index = String(index);
     note.dataset.ageLevel = String(level);
@@ -65,6 +82,7 @@ const taskPaperCard = (() => {
   }
 
   function copyFace(source, target) {
+    target.style.setProperty('--wear-mask', source.style.getPropertyValue('--wear-mask'));
     target.dataset.index = source.dataset.index;
     target.dataset.clock = source.dataset.clock;
     target.dataset.ageLevel = source.dataset.ageLevel;

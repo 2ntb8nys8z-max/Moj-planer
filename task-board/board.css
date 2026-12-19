@@ -557,9 +557,9 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
   position:absolute; inset:0; z-index:1; pointer-events:none; display:grid;
   grid-template-rows:minmax(0,1fr) auto; gap:4px; padding:clamp(24px,8vw,42px) clamp(10px,4vw,16px) 12px;
 }
-[data-age-level="3"] .worn-ink {opacity:.91; mask:url(ink-wear-medium.webp?v=33-513) center / 100% 100% no-repeat;}
+[data-age-level="3"] .worn-ink {opacity:.91; mask:var(--wear-mask,url(ink-wear-medium.webp?v=33-513)) center / 100% 100% no-repeat;}
 :is(.note,.detail-compact)[data-age-level="4"] {--note-ink:#49443f; --note-secondary:#504841;}
-[data-age-level="4"] .worn-ink {opacity:.78; mask:url(ink-wear-peach.webp?v=33-511) center / 112% 112% no-repeat;}
+[data-age-level="4"] .worn-ink {opacity:.78; mask:var(--wear-mask,url(ink-wear-peach.webp?v=33-511)) center / 112% 112% no-repeat;}
 .worn-ink .title {place-self:start; max-width:100%; font-weight:650;}
 .worn-meta {display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:clamp(11px,3.55vw,13px); color:var(--note-secondary); line-height:1.15;}
 .worn-meta .minutes {display:flex; align-items:center; gap:3px; margin:0; font:inherit;}
