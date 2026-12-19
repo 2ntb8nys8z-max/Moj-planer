@@ -70,14 +70,18 @@ try {
         const diff=c.rgb.map((v,i)=>Math.abs(v-original.rgb[i]));
         console.log('Age',days,'colour',c.index,'RGB',c.rgb,'original',original.rgb,'delta',diff);
         assert.ok(Math.max(...diff)<=10,'aged paper retains original base colour: '+JSON.stringify(c));
-        assert.match(c.art,level===2?/sheet-light(?:-alternate)?\.webp/:level===3?/sheet-medium\.webp/:/sheet-peach-worn\.webp/);
+        assert.match(c.art,level===2?/sheet-light(?:-alternate|-d|-f)?\.webp/:level===3?/sheet-medium\.webp/:/sheet-peach-worn\.webp/);
       }
     }
     if(level===1)palette=colors;
     if(process.env.OKTI_COLOR_SCREENSHOTS){
       await page.screenshot({path:process.env.OKTI_COLOR_SCREENSHOTS+'-'+level+'.png'});
     }
-    if(level===2)assert.equal(await notes.locator('xpath=self::*[@data-alternate-paper]').count(),4);
+    if(level===2){
+      const cycle=['sheet-light-alternate.webp','sheet-light.webp','sheet-light-d.webp','sheet-light-f.webp'];
+      assert.deepEqual(colors.map(c=>c.art.match(/sheet-light[^?]*[.]webp/)[0]),[...cycle,...cycle]);
+      assert.equal(await notes.locator('xpath=self::*[@data-alternate-paper]').count(),6);
+    }
     // The timer theme also comes from the permanent colour, not the wear image.
     const selected=notes.first(),index=Number(await selected.getAttribute('data-index'));
     await selected.locator('.note-open').tap();

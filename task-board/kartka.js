@@ -9,6 +9,12 @@ const taskPaperCard = (() => {
   ];
   const lightVariantB = {...agedFaces[0], surface:'sheet-light-alternate.webp?v=33-519', shade:'shade-light-alternate.webp?v=33-514'};
 
+  const lightFaces = [
+    lightVariantB, agedFaces[0],
+    {angle:-1.1, surface:'sheet-light-d.webp?v=33-539', shade:'shade-light-d.webp?v=33-539'},
+    {angle:.65, surface:'sheet-light-f.webp?v=33-539', shade:'shade-light-f.webp?v=33-539'}
+  ];
+
   const originalFaces = [-1.25, 1.15, -.8, -1.5, 1.45, -.6, 1.1, -.95].map((angle, index) => ({
     index,
     angle,
@@ -30,21 +36,21 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task, useLightVariantB) {
+  function create(task, lightIndex = 0) {
     const days = daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
-    const alternate = level === 2 && useLightVariantB;
+
     // The saved surface is the paper's permanent colour. Age selects only
     // the photographed wear and matching physical shadow.
     const original = originalFaces[task.surface] ?? originalFaces[0];
-    const face = alternate ? lightVariantB : level === 1 ? original : agedFaces[level - 2];
+    const face = level === 1 ? original : level === 2 ? lightFaces[lightIndex % lightFaces.length] : agedFaces[level - 2];
     const {angle, surface, shade} = face;
     const index = original.index, wearIndex = face.index;
     const note = template.content.firstElementChild.cloneNode(true);
     note.dataset.id = task.id;
     note.dataset.index = String(index);
     note.dataset.ageLevel = String(level);
-    note.toggleAttribute('data-alternate-paper', alternate);
+    note.toggleAttribute('data-alternate-paper', level === 2 && face !== agedFaces[0]);
     note.toggleAttribute('data-completed', task.done);
     note.style.setProperty('--angle', angle + 'deg');
     note.style.setProperty('--surface', 'url(' + surface + ')');
