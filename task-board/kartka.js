@@ -47,23 +47,26 @@ const taskPaperCard = (() => {
   }
 
   function create(task, counts = {}) {
-    const days = daysSince(task.createdAt);
+    const frozen = task.done && task.finishedPaper;
+    const days = frozen ? frozen.days : daysSince(task.createdAt);
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
 
     // The saved surface is the paper's permanent colour. Age selects only
     // the photographed wear and matching physical shadow.
     const original = originalFaces[task.surface] ?? originalFaces[0];
     const choices = wearByLevel[level];
-    let face = original;
+    let face = original, variant = 0;
     if (choices) {
       const used = counts[level] || 0;
-      face = choices[used % choices.length];
+      variant = frozen ? frozen.variant : used % choices.length;
+      face = choices[variant] || choices[0];
       counts[level] = used + 1;
     }
     const {angle, surface, shade} = face;
     const index = original.index, wearIndex = face.index;
     const note = template.content.firstElementChild.cloneNode(true);
     if (face.ink) note.style.setProperty('--wear-mask', 'url(' + face.ink + ')');
+    note.dataset.variant = String(variant);
     note.dataset.id = task.id;
     note.dataset.index = String(index);
     note.dataset.ageLevel = String(level);
@@ -76,8 +79,12 @@ const taskPaperCard = (() => {
     note.querySelector('.title').textContent = task.title.replace(/\p{L}/u, letter => letter.toLocaleUpperCase('pl-PL'));
     note.querySelector('.note-open').setAttribute('aria-label', task.title);
     const age = note.querySelector('.paper-age');
-    age.hidden = days === 0;
+    age.hidden = !task.done && days === 0;
     age.textContent = days ? days + (days === 1 ? ' dzień' : ' dni') : '';
+    if (task.done) {
+      age.textContent = !frozen?.known ? 'Zrobione' : days === 0 ? 'Zrobione tego samego dnia'
+        : days === 1 ? 'Zrobione po 1 dniu' : 'Zrobione po ' + days + ' dniach';
+    }
     return note;
   }
 

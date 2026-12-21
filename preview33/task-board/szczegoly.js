@@ -47,7 +47,7 @@ const taskDetail = (() => {
     if (!activeTask || closing) return;
     const done = !activeTask.done;
     try {
-      const clock = parent.oktiTaskBoard.complete(activeTask.id, done);
+      const clock = parent.oktiTaskBoard.complete(activeTask.id, done, Number(source.dataset.variant));
       if (clock) activeTask.clock = clock;
     } catch (error) { finishTouch.removeAttribute('switch'); reportErrorToUser(error); return; }
     if (done) taskCelebration.fire();

@@ -583,3 +583,8 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 #first-note span {display:block;font-size:26px;font-weight:400;margin-bottom:5px}
 
 #paper-field {position:relative;display:flow-root;overflow-x:clip}
+
+:is(.note[data-completed],.detail-compact) .worn-meta {flex-wrap:wrap;}
+:is(.note[data-completed],.detail-compact) .worn-meta .paper-age {
+  white-space:normal; text-align:right; line-height:1.15;
+}
