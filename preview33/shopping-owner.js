@@ -4,7 +4,7 @@ const data = window.parent.ownerPaperData;
 const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="1.4" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="tick" pathLength="1" stroke-width="2.7" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg>';
 let lists=[], active=0, busy=false, refreshing=false, changeVersion=0, toastTimer;
 const card=()=>lists[active];
-let noteCloseTimer, boughtCloseTimer, renderedListId, purchaseMode='empty';
+let noteCloseTimer, renderedListId, purchaseMode='empty';
 let bulkCardId=null,bulkPurchasedWasOpen=false;const bulkChosen=new Set();
 const purchasedSection=$('finished'), purchasedHeading=$('boughtLabel');
 let purchasedMotion=null,purchasedTarget=purchasedSection.open;
@@ -22,7 +22,7 @@ function setPurchasedOpen(open,animate=true){
     content.inert=!open;
   };
   if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!content.animate||purchasedSection.hidden){
-    purchasedSection.open=open;clean();scheduleBoughtClose();return;
+    purchasedSection.open=open;clean();return;
   }
   purchasedSection.open=true;
   content.style.overflow='hidden';
@@ -35,7 +35,7 @@ function setPurchasedOpen(open,animate=true){
   motion.finished.then(()=>{
     if(purchasedMotion!==motion)return;
     purchasedSection.open=open;
-    motion.cancel();purchasedMotion=null;clean();scheduleBoughtClose();
+    motion.cancel();purchasedMotion=null;clean();
   }).catch(()=>{});
 }
 function syncPurchaseMode(c){
@@ -49,18 +49,7 @@ function syncPurchaseMode(c){
   if(mode==='complete')purchasedHeading.setAttribute('aria-disabled','true');
   else purchasedHeading.removeAttribute('aria-disabled');
   setPurchasedOpen(mode!=='empty',sameList);
-  scheduleBoughtClose();
 }
-function scheduleBoughtClose(){
-  clearTimeout(boughtCloseTimer);
-  if(bulkCardId||purchaseMode!=='mixed'||!purchasedTarget||purchasedMotion)return;
-  boughtCloseTimer=setTimeout(()=>{
-    // Don't leave keyboard focus inside content that's about to disappear.
-    if($('bought').contains(document.activeElement))purchasedHeading.focus({preventScroll:true});
-    setPurchasedOpen(false);
-  },5000);
-}
-purchasedSection.addEventListener('toggle',scheduleBoughtClose);
 purchasedHeading.addEventListener('click',event=>{
   event.preventDefault();
   if(purchaseMode!=='complete')setPurchasedOpen(!purchasedTarget);
