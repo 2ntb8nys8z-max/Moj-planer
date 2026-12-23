@@ -2,7 +2,7 @@
 const $ = id=>document.getElementById(id);
 const data = window.parent.ownerPaperData;
 const box='<svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="1.4" d="M4 5.4 21.8 5l.3 18-18.6.5Z"/><path class="tick" pathLength="1" stroke-width="2.7" d="M6.8 14.6Q9 15.6 12.3 20.2Q15.3 14.8 18.7 10.7T25.2 4.1"/></svg>';
-let lists=[], active=0, busy=false, refreshing=false, changeVersion=0, toastTimer;
+let lists=[], active=0, busy=false, changeVersion=0, toastTimer;
 const card=()=>lists[active];
 let noteCloseTimer, renderedListId, purchaseMode='empty';
 let bulkCardId=null,bulkPurchasedWasOpen=false;const bulkChosen=new Set();
@@ -600,7 +600,7 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
   layers();
   content.scrollTop = 0;
   window.scrollTo(0,0);
-  if (!animate) return;
+  if (!animate) {if(card().shared)refresh();return;}
   deck.inert = true;
   const target = sheet.style.transform;
   if (reducedMotion.matches) {
@@ -617,7 +617,8 @@ function select(index, placingNew=false, direction=1, swipeSpeed=null) {
     motion.push(...makePageTurn(previous,startingPose,duration,direction,{curl,swipe:swipeSpeed !== null}));
     if (swipeSpeed !== null) playPaperFlight(duration);
   }
-  whenSettled(number);
+  const landed=whenSettled(number);
+  if(card().shared)refresh(landed);
 }
 
 let swipe = null;
@@ -901,13 +902,19 @@ function confirmArchive(c){
   }));
   action('Wróć do kartki',close);
 }
-async function refresh(){
-  if(refreshing||busy||!card()||document.hidden||motion.length||deck.inert||swipe||$('panel').open)return;
+const refreshing=new Set();
+async function refresh(landing){
+  if(busy||!card()||refreshing.has(card().id)||document.hidden||(!landing&&(motion.length||deck.inert||swipe))||$('panel').open)return;
   const before=JSON.stringify(lists,(key,value)=>key==='tilt'?undefined:value);
   const id=card().id,version=changeVersion;
-  refreshing=true;
+  refreshing.add(id);
   try{
     if(card().shared&&!card().legacy&&!card().archived)await data.refresh(id);
+    // Fetch during the flight, but never replace a checkbox under a finger.
+    if(landing)await landing;
+    while(swipe&&version===changeVersion&&card()?.id===id&&!document.hidden)
+      await new Promise(resolve=>setTimeout(resolve,50));
+    if(version!==changeVersion||card()?.id!==id)return;
     const fresh=await data.list();
     if(version===changeVersion&&!busy&&!swipe&&!motion.length&&!deck.inert&&!$('panel').open&&card().id===id&&JSON.stringify(fresh)!==before){
       const old=card().members||[];
@@ -916,7 +923,7 @@ async function refresh(){
       if(joined)notice(joined.nick+' dołącza do zakupów.');
     }
   }catch{if(card()?.shared)notice('Brak połączenia. Spróbuję ponownie.');}
-  finally{refreshing=false;}
+  finally{refreshing.delete(id);}
 }
 window.addEventListener('legacy-shopping-updated',()=>{if(card()?.legacy)refresh();});
 $('editTitle').onchange=e=>{
@@ -1013,8 +1020,8 @@ async function start(){
     const landed=arrive();
     sheet.focus({preventScroll:true});
     setInterval(refresh,4000);
+    if(card().shared)refresh(landed);
     await landed;
-    if(card().shared)refresh();
   } catch {
     if(window.frameElement)window.frameElement.dataset.paperReady='';
     deck.hidden=true;
