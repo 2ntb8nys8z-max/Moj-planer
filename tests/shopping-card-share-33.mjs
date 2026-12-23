@@ -31,7 +31,14 @@ try {
   const mark=await call('mark',{actor:guest,keys:[row],done:true,revision:first.revision});
   assert.equal(mark.rows[0].by,'Zośka');
   assert.equal(mark.rows[0].authorName,'Robert');
-  await call('edit',{change:{type:'mark',id:row,done:false}},owner,403);
+  assert.equal((await call('owner-read',{},owner)).rows[0].canUndo,true);
+  const reopened=await call('edit',{change:{type:'mark',id:row,done:false}},owner);
+  assert.equal(reopened.rows[0].done,false);
+  assert.equal(reopened.rows[0].by,'');
+  const bought=await call('edit',{change:{type:'mark',id:row,done:true}},owner);
+  await call('mark',{actor:guest,keys:[row],done:false,revision:bought.revision},undefined,403);
+  const available=await call('edit',{change:{type:'mark',id:row,done:false}},owner);
+  await call('mark',{actor:guest,keys:[row],done:true,revision:available.revision});
   const revoked=await call('revoke',{member:members[0].id},owner);
   assert.equal(revoked.remaining,2);
   assert.equal(revoked.active,0);

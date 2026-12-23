@@ -29,9 +29,9 @@ function countSeats(state) {
 function ownerView(state,revision) {
   return {revision,completion:shoppingCompletion(state),archived:!!state.archived,generation:state.generation||0,title:state.title, ...countSeats(state),
     members:Object.entries(state.invites).map(([id,s])=>({id,nick:state.participants[s.actor],revoked:state.archived ? !!s.revokedBeforeArchive : !!s.revoked})),
-    rows:state.rows.map(({key,text,done,by,buyer})=>({
+    rows:state.rows.map(({key,text,done,by})=>({
       id:key,text,done,by,authorName:state.participants[state.authors?.[key]] ?? SHOP_OWNER_NAME,
-      canUndo:!done||buyer==='owner'
+      canUndo:true
     }))};
 }
 async function limitRequest(db, request, action) {
@@ -69,7 +69,6 @@ function edit(state,body) {
   if(op?.type==='mark' && typeof op.id==='string' && typeof op.done==='boolean'){
     const row=state.rows.find(row=>row.key===op.id);
     if(!row)fail('Produkt został usunięty.',409);
-    if(!op.done && row.done && row.buyer!=='owner')fail('Możesz przywrócić tylko swoje zakupy.',403);
     if(row.done!==op.done)Object.assign(row,{done:op.done,by:op.done?SHOP_OWNER_NAME:'',buyer:op.done?'owner':null});
     return;
   }
