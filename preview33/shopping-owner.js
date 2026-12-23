@@ -134,6 +134,32 @@ function moveNeighbors(previous, destination, duration) {
   return Promise.all(animations);
 }
 
+// Repaint replaces every input. Queue identities and desired states, never old DOM nodes.
+const marks=[];
+async function queueMark(c,item,check){
+  if(card()?.id!==c.id || (busy&&!marks.length)){check.checked=item.done;return;}
+  if(marks.some(m=>m.list===c.id&&m.id===item.id&&m.from===item.done)){
+    check.checked=!item.done;
+    return;
+  }
+  marks.push({list:c.id,id:item.id,from:item.done});
+  if(marks.length>1)return;
+  try{
+    while(marks.length){
+      const op=marks[0],current=card();
+      if(current?.id===op.list&&!current.archived&&!current.loading){
+        const fresh=current.items.find(i=>i.id===op.id);
+        const row=[...$(op.from?'bought':'rows').querySelectorAll('.row')].find(el=>el.dataset.rowId===op.id);
+        if(row&&fresh&&fresh.done===op.from&&(!op.from||fresh.canUndo!==false)){
+          const input=row.querySelector('input');
+          input.checked=!op.from;
+          if(!await run(()=>markItem(current,fresh,row)))input.checked=op.from;
+        }
+      }
+      marks.shift();
+    }
+  }finally{marks.length=0;}
+}
 async function markItem(c,item,row){
   const restoring=item.done;
   if(!restoring&&c.items.filter(item=>!item.done).length===1)finale?.prime();
@@ -240,11 +266,10 @@ function paintList(c,field,interactive){
       };
       row.onclick=e=>{if(!e.target.closest('.product-check')&&!busy)check.click();};
     }else if(interactive){
-      check.onclick=e=>{if(busy)e.preventDefault();};
-      check.onchange=async e=>{
+      check.onclick=e=>{if(busy&&!marks.length)e.preventDefault();};
+      check.onchange=e=>{
         pulse(10,e);
-        const saved=await run(()=>markItem(c,item,row));
-        if(!saved)check.checked=item.done;
+        queueMark(c,item,check);
       };
     }
     square.append(check);
@@ -620,7 +645,7 @@ function startSwipe(source,id,point,event) {
   if (event.target.closest('.paper-bin,.people-note,.owner-bulk-bin,.owner-bulk-panel')) return;
   if (event.target.closest('input:not(.paper-action-touch),textarea,select,[contenteditable="true"]')) return;
   if (swipe) clearSwipe();
-  swipe = {source,id,x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
+  swipe = {source,id,onCheck:!!event.target.closest('.product-check'),x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
     scrollTop:$('paperContent').scrollTop,threshold:(window.visualViewport?.width || window.innerWidth)/2};
   const row=event.target.closest('.paper-product');
   if(row && !bulkCardId && !busy && !event.target.closest('.product-check')){
@@ -686,14 +711,14 @@ function turnBySwipe(direction,speed) {
 }
 
 function finishSwipe(point,event) {
-  const {x,y,time,held} = swipe;
+  const {x,y,time,held,onCheck} = swipe;
   const dx = point.clientX - x;
   const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
   const ready = readyToTurn(distance,dy,event.timeStamp);
   clearSwipe();
-  if (Math.max(distance,dy) > 8 || elapsed >= 350 || held) suppressTap = true;
+  if (Math.max(distance,dy) > 8 || (!onCheck && elapsed >= 350) || held) suppressTap = true;
   if (distance <= dy) return;
   if (!sheet.classList.contains('turnable')) {
     if (distance > 45) notice('Masz jedną otwartą listę zakupów.');
