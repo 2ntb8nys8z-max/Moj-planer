@@ -315,10 +315,13 @@ body.okti-weather-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#oktiTextComposer.is-glass-preview .okti-terminal-block-cursor::after{animation:none}}
 
 </style>
+<link rel="stylesheet" href="task-board/calendar.css?v=33-547">
+<script src="task-board/kartka.js?v=33-547"></script>
+<script src="task-board/calendar.js?v=33-547"></script>
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.23.33.546-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.24.33.547-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -429,7 +432,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.23.33.546-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.24.33.547-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -744,6 +747,79 @@ const oktiTaskBoard = (() => {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(createdAt) ? start.getTime() : day(start);
     return Math.max(0, (day(end) - from) / 86400000);
   }
+  function scheduleOf(idea) {
+    const plan=idea.taskPaper?.schedule;
+    return plan && isValidPlannerDate(plan.date) && isValidPlannerTime(plan.time,false) ? plan : null;
+  }
+  function paperAge(idea, now=new Date()) {
+    const plan=scheduleOf(idea);
+    const held=plan?.age ?? idea.taskPaper?.ageAnchor;
+    if (!held || !Number.isSafeInteger(held.days) || !Number.isFinite(held.from)) return ageAt(idea.createdAt, now);
+    return held.days + ageAt(new Date(held.from), now);
+  }
+  function schedule(key, slot, drag=false) {
+    const idea=item(key), old=scheduleOf(idea);
+    if(idea.done)throw Error('To zadanie jest już zakończone.');
+    if(slot && (!isValidPlannerDate(slot.date)||!isValidPlannerTime(slot.time,false)))throw Error('Wybierz dzień i godzinę.');
+    const when=slot && new Date(slot.date+'T'+slot.time+':00');
+    if(slot && (iso(when)!==slot.date || when.getHours()*60+when.getMinutes()!==phoneMinutes(slot.time)))throw Error('Ta godzina nie istnieje w wybranym dniu.');
+    const now=new Date(), days=paperAge(idea,now) ?? 0;
+    const x=Number.isFinite(slot?.x)?Math.max(0,Math.min(1,slot.x)):(old?.x ?? .89);
+    const same=old && slot && old.date===slot.date && old.time===slot.time;
+    PlannerData.assertWritable();
+    entryLocalUpdate(idea, entry=>{
+      const paper={...entry.taskPaper,version:1};
+      if(slot){
+        paper.schedule={date:slot.date,time:slot.time,x,age:same && old.age ? old.age : {days,from:Math.max(+now,+when)}};
+        delete paper.ageAnchor;
+      }else{
+        delete paper.schedule;
+        paper.ageAnchor={days,from:+now};
+      }
+      entry.taskPaper=paper;
+    },slot?'Kartka w kalendarzu · '+slot.date+' '+slot.time:'Odpięto kartkę z kalendarza.');
+    if(drag)return;
+    const fromCalendar=!!calendarDialog;
+    closeCalendar();
+    if(!slot){
+      renderDay();
+      if(!fromCalendar){close();open(idea);}
+      return;
+    }
+    close();
+    selected=new Date(slot.date+'T12:00:00');
+    monthCursor=new Date(selected.getFullYear(),selected.getMonth(),1);
+    $('date').value=slot.date;
+    showView('day');
+    window.OktiCalendarPaper?.reveal(key);
+  }
+  let calendarDialog=null;
+  function closeCalendar(){
+    if(!calendarDialog)return;
+    const modal=calendarDialog; calendarDialog=null;
+    modal.close();modal.remove();
+  }
+  function inspect(key, button){
+    if(calendarDialog)return;
+    item(key);
+    const modal=document.createElement('dialog'), frame=document.createElement('iframe');
+    modal.id='calendarPaperDetail';
+    modal.setAttribute('aria-label','Kartka zadania');
+    const rect=button.getBoundingClientRect();
+    modal.dataset.x=rect.left+rect.width/2; modal.dataset.y=rect.top+rect.height/2;
+    frame.title='Kartka z minutnikiem';
+    frame.src='task-board/index.html?v=33-547&calendar=1#'+encodeURIComponent(key);
+    const escape=document.createElement('button');
+    escape.type='button';escape.textContent='Wróć do kalendarza';escape.onclick=closeCalendar;
+    modal.append(escape,frame);document.body.append(modal);
+    frame.addEventListener('load',()=>{
+      if(calendarDialog!==modal)return;
+      if(frame.contentDocument?.querySelector('#task-detail[open]'))escape.remove();
+      else{closeCalendar();toast('Nie udało się otworzyć kartki. Spróbuj ponownie.');}
+    },{once:true});
+    modal.addEventListener('cancel',e=>{e.preventDefault();closeCalendar();});
+    calendarDialog=modal;modal.showModal();
+  }
   function ageGroup(days) {
     return !days ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
   }
@@ -753,7 +829,7 @@ const oktiTaskBoard = (() => {
       if (!idea.done || idea.taskPaper.finishedPaper) continue;
       const last = Array.isArray(idea.history) && idea.history.findLast(h => h?.summary === finishedSummary);
       const known = !!last?.at && Number.isFinite(Date.parse(last.at));
-      const days = ageAt(idea.createdAt, known ? new Date(last.at) : new Date());
+      const days = paperAge(idea, known ? new Date(last.at) : new Date());
       const level = ageGroup(days), variant = counts[level] || 0;
       counts[level] = (variant + 1) % 4;
       changed.push([idea, idea.taskPaper]);
@@ -767,14 +843,18 @@ const oktiTaskBoard = (() => {
     }
   }
   function list() {
+    const counts={};
     return ideas.filter(isTaskPaper).slice().reverse().map(idea => {
       const paper = idea.taskPaper, steps = [];
+      const ageDays=paperAge(idea),group=ageGroup(ageDays);
+      const wearVariant=(counts[group] || 0)%4;
+      if(!idea.done)counts[group]=wearVariant+1;
       if (idea.deadline) steps.push('Termin: ' + [idea.deadline.date,idea.deadline.time].filter(Boolean).join(' '));
       if (idea.alarm) steps.push('Przypomnienie: ' + [idea.alarm.date,idea.alarm.time || idea.alarm.startTime].filter(Boolean).join(' '));
       const place = typeof idea.location === 'string' ? idea.location : idea.location?.address;
       if (place) steps.push(place);
       return {id:JSON.stringify(idea.id), title:idea.title || idea.text, description:entryCopyBody(idea), steps,
-        done:!!idea.done, finishedPaper:idea.done ? paper.finishedPaper : undefined, createdAt:idea.createdAt ?? null, minutes:25, clock:paper.clock, position:validPosition(paper.position) ? paper.position : null,
+        schedule:scheduleOf(idea), ageDays, wearVariant, done:!!idea.done, finishedPaper:idea.done ? paper.finishedPaper : undefined, createdAt:idea.createdAt ?? null, minutes:25, clock:paper.clock, position:validPosition(paper.position) ? paper.position : null,
         icon:Math.max(0,paperIcons.indexOf(paper.iconKey)),
         surface:Number.isInteger(paper.surface) && paper.surface >= 0 && paper.surface < 8 ? paper.surface : 0};
     });
@@ -797,7 +877,7 @@ const oktiTaskBoard = (() => {
     const frame = document.createElement('iframe');
     frame.title = 'Tablica zadań Okti';
     const target = isTaskPaper(idea) ? '#' + encodeURIComponent(JSON.stringify(idea.id)) : '';
-    frame.src = 'task-board/index.html?v=33-541' + (focusMic ? '&focusMic=1' : '') + target;
+    frame.src = 'task-board/index.html?v=33-547' + (focusMic ? '&focusMic=1' : '') + target;
     dialog.replaceChildren(frame);
     if (dialog.parentElement.classList.contains('app')) dialog.show();
     else dialog.showModal();
@@ -825,7 +905,7 @@ const oktiTaskBoard = (() => {
     try { saveIdeas(); } catch (error) { idea.taskPaper = before; throw error; }
   }
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-  return {open, close, list, savePaper,
+  return {open, close, list, savePaper, schedule, inspect, closeCalendar,
     add(title, content) {
       if (!title.trim()) throw Error('Wpisz nazwę zadania.');
       const idea = addIdea({text:title.trim(), content, taskPaper:makeTaskPaper(null,title)});
@@ -836,10 +916,10 @@ const oktiTaskBoard = (() => {
       if (idea.done === done) return idea.taskPaper.clock;
       entryLocalUpdate(idea, entry => {
         if (done) {
-          const days = ageAt(entry.createdAt);
+          const days = paperAge(entry);
           let variant = visibleVariant;
           if (!Number.isInteger(variant) || variant < 0 || variant > 3) {
-            const peers = ideas.filter(i => isTaskPaper(i) && !i.done && ageGroup(ageAt(i.createdAt)) === ageGroup(days));
+            const peers = ideas.filter(i => isTaskPaper(i) && !i.done && ageGroup(paperAge(i)) === ageGroup(days));
             variant = peers.reverse().indexOf(idea) % 4;
           }
           entry.taskPaper.finishedPaper = {days:days ?? 0, variant, known:days !== null};
@@ -854,9 +934,10 @@ const oktiTaskBoard = (() => {
           entry.taskPaper = {...entry.taskPaper, clock:{...clock,deadline:null,left}};
         }
       }, done ? finishedSummary : 'Przywrócono zadanie do zrobienia.');
+      if(scheduleOf(idea))renderDay();
       return idea.taskPaper.clock;
     },
-    openEntry(key) { const idea = item(key); close(); openIdeaActions(idea); },
+    openEntry(key) { const idea = item(key); closeCalendar(); close(); openIdeaActions(idea); },
     editByVoice(key, fromDetail) {
       const idea = item(key);
       close();
@@ -5930,13 +6011,15 @@ function initializePhoneSkin(){
  if($('ideasView').classList.contains('hidden'))renderPhoneDateNavigation(selected,date=>{selected=date;$('date').value=iso(selected);renderDay()});updatePhoneToday('day');
  const list=$('taskList');list.replaceChildren();const date=iso(selected);plannerPrepareCalendarArtwork(tasks.filter(task=>task.date===date));for(const task of tasks.filter(t=>t.date===date&&!t.time)){const b=entryButton('Całodniowe · '+task.title,()=>openEventActions(task),'entry-deadline-row');b.dataset.eventId=task.id;b.dataset.eventPalette=plannerEventPalette(task);plannerDecorateCalendarEvent(b,task);list.append(b)}
  const events=phoneEventLayout(phoneTravelDemoTasks(tasks,date),date),alarms=phoneReminderRefs(date),deadlines=ideas.filter(i=>i.deadline&&i.deadline.date===date&&isValidPlannerTime(i.deadline.time,false));
- const points=[...alarms.map(i=>phoneMinutes(i.alarm.time||i.alarm.startTime)),...deadlines.map(i=>phoneMinutes(i.deadline.time))],values=[...events.flatMap(e=>[e.start,e.end]),...points];const from=Math.min(480,values.length?Math.floor(Math.min(...values)/60)*60:480),to=Math.min(1440,Math.max(1320,values.length?Math.ceil(Math.max(...values)/60)*60:1320));const axis=phoneTimeAxis(events,points,from,to),position=phoneReminderEditor?(minute=>minute*1.15):axis.y;
+ const papers=window.OktiCalendarPaper && !phoneReminderEditor && ideas.some(i=>i.taskPaper?.schedule?.date===date && !i.done) ? oktiTaskBoard.list().filter(t=>!t.done && t.schedule?.date===date) : [];
+ const points=[...papers.map(t=>phoneMinutes(t.schedule.time)),...alarms.map(i=>phoneMinutes(i.alarm.time||i.alarm.startTime)),...deadlines.map(i=>phoneMinutes(i.deadline.time))],values=[...events.flatMap(e=>[e.start,e.end]),...points];const from=Math.min(480,values.length?Math.floor(Math.min(...values)/60)*60:480),to=Math.min(1440,Math.max(1320,values.length?Math.ceil(Math.max(...values)/60)*60:1320));const axis=phoneTimeAxis(events,points,from,to),position=phoneReminderEditor?(minute=>minute*1.15):axis.y;
  const scroll=document.createElement('div');scroll.className='phone-timeline-scroll';const timeline=document.createElement('div');timeline.className='phone-timeline';timeline.style.height=position(phoneReminderEditor?1440:to)+'px';scroll.append(timeline);list.append(scroll);
  const hourLabels=new Map();for(let minute=phoneReminderEditor?0:from;minute<=(phoneReminderEditor?1440:to);minute+=60){if(!phoneReminderEditor&&axis.compressed.some(span=>minute>span.start&&minute<span.end))continue;const hour=document.createElement('div');hour.className='phone-hour';hour.dataset.minute=String(minute);hour.style.top=position(minute)+'px';hour.innerHTML='<span>'+String(Math.floor(minute/60)).padStart(2,'0')+':00</span>';timeline.append(hour);hourLabels.set(minute,hour.querySelector('span'))}
  if(phoneShowFreeTime())for(const gap of axis.gaps){const block=document.createElement('div');block.className='phone-free-time';block.style.top=(position(gap.start)+4)+'px';const duration=gap.end-gap.start,h=Math.floor(duration/60),m=duration%60;block.innerHTML='<strong>Wolny czas · '+(h?h+' godz. ':'')+(m?m+' min':'')+'</strong><span>'+phoneClock(gap.start)+'–'+phoneClock(gap.end)+'</span>';timeline.append(block)}
  for(const e of events){const geometry=phoneEventGeometry(e),eventHeight=Math.max(phoneEventMinimumHeight(e),position(e.end)-position(e.start)-2),mode=phoneEventTextMode(e,eventHeight),left=phoneTrackPosition(geometry.start,geometry.startInset),width=phoneTrackWidth(geometry.start,geometry.end,4,geometry.startInset,geometry.endInset),stack=e.stack||0,layered=stack>0||e.lane>0,location=plannerLocation(e.task);const b=entryButton(e.task.title,()=>openEventActions(e.task),'phone-event'+(layered?' layered':'')+(e.task.done?' done':''));b.dataset.eventId=e.task.id;b.dataset.eventPalette=plannerEventPalette(e.task);plannerDecorateCalendarEvent(b,e.task);b.dataset.lane=String(e.lane);b.dataset.lanes=String(e.lanes);b.dataset.stack=String(stack);b.dataset.textMode=mode;b.style.left=left;b.style.width=width;b.style.right='auto';b.style.top=position(e.start)+'px';b.style.height=eventHeight+'px';b.style.zIndex=String(10+stack*2);b.setAttribute('aria-label',e.task.title+' · '+phoneClock(e.start)+'–'+phoneClock(e.end)+(location?' · Lokalizacja: '+location:'')+' · '+syncLabel(e.task));timeline.append(b);const title=document.createElement('span');title.className='phone-event-title '+(e.lanes>1?'narrow ':'')+(e.lanes>=4?'crowded ':'')+mode+(layered?' layered':'')+(e.task.done?' done':'');title.style.left=left;title.style.width=width;title.style.right='auto';title.style.top=position(e.start)+'px';const metrics=phoneEventCardMetrics(e),textHeight=Math.min(eventHeight,metrics.rows?metrics.height:metrics.header);b.dataset.cardLayout=title.dataset.cardLayout=metrics.rows?'rows':'stacked';let textTop=position(e.start);for(const overlay of events.filter(other=>other.anchor===e)){const overlayTop=position(overlay.start),overlayBottom=overlayTop+Math.max(phoneEventMinimumHeight(overlay),position(overlay.end)-overlayTop-2);if(textTop+textHeight<=overlayTop)break;if(textTop<overlayBottom)textTop=overlayBottom+2}title.style.top=Math.min(textTop,position(e.start)+eventHeight-textHeight)+'px';title.style.height=textHeight+'px';title.style.maxHeight=textHeight+'px';title.style.zIndex=String(11+stack*2);const text=document.createElement('span');text.className='phone-event-title-text';text.textContent=e.task.title;const time=document.createElement('small');time.className='phone-event-time';if(location){const locationIcon=document.createElement('span');locationIcon.className='phone-event-location-icon';locationIcon.innerHTML=entryIcon('location');time.append(locationIcon)}const range=document.createElement('span');range.className='phone-event-time-range';range.append(document.createTextNode(phoneClock(e.start)+'–'),document.createElement('wbr'),document.createTextNode(phoneClock(e.end)));if(eventReminderMinutes(e.task.reminder)!==null){const bell=document.createElement('span');bell.className='phone-event-reminder-icon';bell.innerHTML=entryIcon('bell');bell.setAttribute('aria-label','Przypomnienie wydarzenia');time.insertBefore(bell,time.firstChild)}time.append(range);if(metrics.rows){title.style.setProperty('--card-title-lines',metrics.lines);title.dataset.hasTravel=String(!!e.hasTravel);text.style.height=(metrics.lines*20)+'px';time.style.height=time.style.minHeight=metrics.meta+'px';}title.append(text,time);timeline.append(title);b.style.setProperty('--calendar-copy-end',(parseFloat(title.style.top)-position(e.start)+textHeight)+'px');phoneFitEventTitle(title);if(mode==='single-line')requestAnimationFrame(()=>phonePrepareTitleMarquee(title))}
  phoneRenderTravelAnimation(timeline,events,position);
  const groups=new Map();for(const i of alarms){const time=i.alarm.time||i.alarm.startTime;if(!groups.has(time))groups.set(time,[]);groups.get(time).push(i)}for(const [time,group] of groups){const minute=phoneMinutes(time),top=position(minute);hourLabels.get(minute)?.classList.add('phone-reminder-hour-hidden');const b=entryButton('',()=>openReminder(group,b),'phone-reminder-axis-label');b.dataset.reminderKeys=JSON.stringify(group.map(phoneReminderKey));b.style.top=top+'px';const value=document.createElement('span');value.className='phone-reminder-time';value.textContent=time;const bell=document.createElement('span');bell.className='phone-reminder-corner-bell';bell.innerHTML=entryIcon('bell');if(group.length>1){const count=document.createElement('span');count.className='phone-reminder-count';count.textContent=group.length;bell.append(count)}b.append(value,bell);b.setAttribute('aria-label',time+' · '+group.map(i=>i.alarm.message||i.title||i.text).join(', '));timeline.append(b)}
+ if(papers.length)window.OktiCalendarPaper.render({timeline,papers,position,from,to,hourLabels,alarms,api:oktiTaskBoard,redraw:()=>renderDay(),notify:toast});
  if(deadlines.length){const box=document.createElement('div');box.className='phone-deadlines';for(const i of deadlines)box.append(entryDeadlineButton(i));list.append(box)}
  paintCreatedEventCue();
  window.renderPlannerRouteControls?.();

@@ -4,6 +4,8 @@ const board = document.querySelector('#board');
 const compose = document.querySelector('#compose');
 const empty = document.querySelector('#empty');
 const api = parent.oktiTaskBoard;
+const calendarMode=!!api && new URLSearchParams(location.search).has('calendar');
+if(calendarMode)document.documentElement.classList.add('calendar-mode');
 const cards = new Map();
 const rowOffsets = [0,.055,.12,.02,.08,.14];
 const columnOffsets = [0,-.018,.034,.014,-.027,.023];
@@ -254,6 +256,7 @@ compose.querySelector('form').onsubmit = e => {
   } catch (error) { reportErrorToUser(error); }
 };
 window.addEventListener('task-detail-closed', () => {
+  if(calendarMode){api.closeCalendar();return;}
   if (api.list().filter(task => task.done).length !== lastDoneCount) {
     render();
     document.querySelector(completed ? '#done' : '#todo').focus({preventScroll:true});
@@ -277,6 +280,7 @@ if (api) {
   completed = api.list().find(task => task.id === key)?.done === true;
   render();
   const card = cards.get(key);
+  if(!card && calendarMode)api.closeCalendar();
   if (card) {
     if (new URLSearchParams(location.search).has('focusMic')) {
       card.note.scrollIntoView({block:'nearest'});

@@ -562,7 +562,7 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 [data-age-level="4"] .worn-ink {opacity:.78; mask:var(--wear-mask,url(ink-wear-peach.webp?v=33-511)) center / 112% 112% no-repeat;}
 .worn-ink .title {place-self:start; max-width:100%; font-weight:650;}
 .worn-meta {display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:clamp(11px,3.55vw,13px); color:var(--note-secondary); line-height:1.15;}
-.worn-meta .minutes {display:flex; align-items:center; gap:3px; margin:0; font:inherit;}
+.worn-meta .minutes {display:flex; align-items:center; gap:3px; margin:0; font:inherit; font-variant-numeric:tabular-nums;}
 .worn-meta .minutes[hidden] {display:none;}
 .worn-meta .paper-age {margin-inline-start:auto; white-space:nowrap;}
 #detail-title,.detail-description,.detail-steps {overflow-wrap:anywhere}
@@ -588,3 +588,19 @@ nav button[aria-pressed="true"] {background:#c9dcbd;border-color:#577451;color:#
 :is(.note[data-completed],.detail-compact) .worn-meta .paper-age {
   white-space:normal; text-align:right; line-height:1.15;
 }
+
+/* When launched from the timeline, show only the existing detail dialog. */
+html.calendar-mode,.calendar-mode body {background:transparent;overflow:hidden}
+.calendar-mode main {visibility:hidden}
+.calendar-mode .detail-compact .worn-ink {font-size:0}
+.calendar-mode .detail-compact .title {font-size:11px}
+.calendar-mode .detail-compact .worn-meta {display:none}
+.paper-plan {margin-top:12px;color:var(--accent)}
+.paper-plan button {background:transparent;border:0;min-height:42px;font-size:14px;font-weight:700}
+#plan-toggle {width:100%;border-radius:16px;background:color-mix(in srgb,var(--rail) 52%,transparent)}
+#plan-toggle::before {content:"";display:inline-block;width:13px;height:12px;vertical-align:-2px;border:1.5px solid;border-radius:3px;box-shadow:inset 0 3px currentColor;margin-right:8px}
+#plan-form:not([hidden]) {display:grid;grid-template-columns:1.24fr 1fr;gap:8px;margin:9px 0}
+#plan-form label {min-width:0;font-size:13px}
+#plan-form input {display:block;width:100%;min-width:0;min-height:42px;margin:4px 0;padding:4px;border-radius:10px;border:1px solid var(--rail);background:white;font-size:16px;box-sizing:border-box}
+#plan-save {grid-column:2;background:var(--accent);color:white;border-radius:22px}
+.detail-paper .paper-plan + .task-finish {margin-top:12px}

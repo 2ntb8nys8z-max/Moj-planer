@@ -46,9 +46,9 @@ const taskPaperCard = (() => {
     return document.querySelector('#task-mic-control').content.firstElementChild.cloneNode(true);
   }
 
-  function create(task, counts = {}) {
+  function faceFor(task, counts = {}) {
     const frozen = task.done && task.finishedPaper;
-    const days = frozen ? frozen.days : daysSince(task.createdAt);
+    const days = frozen ? frozen.days : (task.ageDays ?? daysSince(task.createdAt));
     const level = days === 0 ? 1 : days <= 3 ? 2 : days <= 7 ? 3 : 4;
 
     // The saved surface is the paper's permanent colour. Age selects only
@@ -58,10 +58,14 @@ const taskPaperCard = (() => {
     let face = original, variant = 0;
     if (choices) {
       const used = counts[level] || 0;
-      variant = frozen ? frozen.variant : used % choices.length;
+      variant = frozen ? frozen.variant : (task.wearVariant ?? used % choices.length);
       face = choices[variant] || choices[0];
       counts[level] = used + 1;
     }
+    return {frozen,days,level,face,variant,original,alternate:level===2 && face!==agedFaces[0]};
+  }
+  function create(task,counts={}){
+    const {frozen,days,level,face,variant,original,alternate}=faceFor(task,counts);
     const {angle, surface, shade} = face;
     const index = original.index, wearIndex = face.index;
     const note = template.content.firstElementChild.cloneNode(true);
@@ -70,7 +74,7 @@ const taskPaperCard = (() => {
     note.dataset.id = task.id;
     note.dataset.index = String(index);
     note.dataset.ageLevel = String(level);
-    note.toggleAttribute('data-alternate-paper', level === 2 && face !== agedFaces[0]);
+    note.toggleAttribute('data-alternate-paper', alternate);
     note.toggleAttribute('data-completed', task.done);
     note.style.setProperty('--angle', angle + 'deg');
     note.style.setProperty('--surface', 'url(' + surface + ')');
@@ -99,5 +103,5 @@ const taskPaperCard = (() => {
       .map(el => el.cloneNode(true)));
   }
 
-  return {create, copyFace, microphone};
+  return {create, copyFace, microphone, faceFor};
 })();

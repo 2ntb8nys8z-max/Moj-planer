@@ -35,7 +35,33 @@ const taskDetail = (() => {
     if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
   }
 
+  const plan=dialog.querySelector('.paper-plan'), toggle=dialog.querySelector('#plan-toggle');
+  const form=dialog.querySelector('#plan-form'), date=dialog.querySelector('#plan-date'), time=dialog.querySelector('#plan-time');
+  const remove=dialog.querySelector('#plan-remove');
+  function planState(){
+    const slot=activeTask.schedule;
+    plan.hidden=activeTask.done;
+    form.hidden=true;toggle.setAttribute('aria-expanded','false');
+    toggle.textContent=slot?'W kalendarzu · '+slot.date.split('-').reverse().join('.')+' · '+slot.time:'Zaplanuj w kalendarzu';
+    remove.hidden=!slot;
+    const now=new Date(Math.ceil((Date.now()+60000)/300000)*300000);
+    const pad=n=>String(n).padStart(2,'0');
+    date.value=slot?.date || [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-');
+    time.value=slot?.time || pad(now.getHours())+':'+pad(now.getMinutes());
+  }
+  toggle.onclick=()=>{
+    form.hidden=!form.hidden;toggle.setAttribute('aria-expanded',String(!form.hidden));
+    if(!form.hidden)form.scrollIntoView({block:'nearest'});
+  };
+  function pin(slot){
+    if(!activeTask || closing)return;
+    try{parent.oktiTaskBoard.schedule(activeTask.id,slot);}
+    catch(error){reportErrorToUser(error);}
+  }
+  form.onsubmit=e=>{e.preventDefault();pin({date:date.value,time:time.value});};
+  remove.onclick=()=>pin(null);
   function showCompletion() {
+    planState();
     const done = activeTask.done;
     finishTrack.setAttribute('aria-pressed', String(done));
     finishTrack.setAttribute('aria-label', done ? 'Zakończone. Przywróć zadanie' : 'Zakończ zadanie');
@@ -181,6 +207,11 @@ const taskDetail = (() => {
     compact.style.width = w + 'px';
     compact.style.height = h + 'px';
     compact.style.transform = 'scale(' + full.width / w + ',' + full.height / h + ')';
+    const modal=window.frameElement?.closest('#calendarPaperDetail');
+    if(modal){
+      const x=Number(modal.dataset.x)-full.x-full.width/2, y=Number(modal.dataset.y)-full.y-full.height/2;
+      return 'translate('+x+'px,'+y+'px) rotate(5deg) scale('+34/full.width+','+32/full.height+')';
+    }
     const dx = small.x + small.width / 2 - full.x - full.width / 2;
     const dy = small.y + small.height / 2 - full.y - full.height / 2;
     return 'translate(' + dx + 'px,' + dy + 'px) rotate(' +
