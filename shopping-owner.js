@@ -640,6 +640,9 @@ function cancelSwipe(){
   clearSwipe();
 }
 
+// Within a check square allow a small shift of the fingertip without
+// starting a page turn. Once outside this radius, never convert a drag back to a tap.
+const checkSlop=16;
 function startSwipe(source,id,point,event) {
   if (!card() || card().archived || $('panel').open) return;
   if (event.target.closest('.paper-bin,.people-note,.owner-bulk-bin,.owner-bulk-panel')) return;
@@ -647,6 +650,10 @@ function startSwipe(source,id,point,event) {
   if (swipe) clearSwipe();
   swipe = {source,id,onCheck:!!event.target.closest('.product-check'),x:point.clientX,y:point.clientY,time:event.timeStamp,horizontal:false,farthest:0,
     scrollTop:$('paperContent').scrollTop,threshold:(window.visualViewport?.width || window.innerWidth)/2};
+  if(swipe.onCheck){
+    const input=event.target.closest('.product-check').querySelector('input');
+    if(input&&!input.disabled&&!bulkCardId&&!deck.inert)swipe.check=input;
+  }
   const row=event.target.closest('.paper-product');
   if(row && !bulkCardId && !busy && !event.target.closest('.product-check')){
     swipe.holdTimer=setTimeout(()=>{
@@ -671,6 +678,11 @@ function trackSwipe(point,time) {
   const dx = point.clientX - swipe.x;
   const distance = Math.abs(dx);
   const dy = Math.abs(point.clientY - swipe.y);
+  if(swipe.check){
+    if(Math.hypot(distance,dy)<=checkSlop && Math.abs($('paperContent').scrollTop-swipe.scrollTop)<=5)return;
+    swipe.check=null;
+    suppressTap=true;
+  }
   if (Math.max(distance,dy)>8){clearTimeout(swipe.holdTimer);if(!busy)hideProductBin();}
   if (!swipe.horizontal) {
     if (Math.abs($('paperContent').scrollTop-swipe.scrollTop)>5 && dy>distance) {
@@ -716,6 +728,18 @@ function finishSwipe(point,event) {
   const dy = Math.abs(point.clientY - y);
   const distance = Math.abs(dx);
   const elapsed = event.timeStamp - time;
+  if(swipe.check && Math.hypot(distance,dy)<=checkSlop &&
+      Math.abs($('paperContent').scrollTop-swipe.scrollTop)<=5){
+    const input=swipe.check;
+    clearSwipe();
+    if(event.type==='touchend' && event.cancelable && !suppressTap){
+      // A native switch may treat a short sideways movement as a drag.
+      // Route this gesture through exactly one checkbox activation.
+      event.preventDefault();
+      if(input.isConnected&&!input.disabled&&!deck.inert)input.click();
+    }
+    return;
+  }
   const ready = readyToTurn(distance,dy,event.timeStamp);
   clearSwipe();
   if (Math.max(distance,dy) > 8 || (!onCheck && elapsed >= 350) || held) suppressTap = true;

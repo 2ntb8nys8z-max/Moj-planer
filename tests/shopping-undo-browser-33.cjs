@@ -37,6 +37,22 @@ const path=require('node:path');
   const paper=page.frameLocator('#ownerPaperDialog iframe');
   await paper.locator('#bought .name').first().waitFor();
   assert.deepEqual(await paper.locator('#bought .name').allTextContents(),['Ser']);
-  console.log('Rapid restore, duplicate, long press and reload passed');
+  const client=await page.context().newCDPSession(page);
+  async function gesture(name,dx,dy){
+    const box=await paper.getByRole('checkbox',{name,exact:true}).boundingBox();
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    const touch=(type,points)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+    await touch('touchStart',[{x,y}]);
+    await touch('touchMove',[{x:x+dx,y:y+dy}]);
+    await touch('touchEnd',[]);
+  }
+  await paper.locator('#deck:not([inert])').waitFor();
+  await gesture('Ser',32,0);
+  await page.waitForTimeout(600);
+  assert.deepEqual(await paper.locator('#bought .name').allTextContents(),['Ser']);
+  await gesture('Ser',10,1);
+  await paper.locator('#rows').getByText('Ser',{exact:true}).waitFor();
+  assert.equal(await paper.locator('#bought .row').count(),0);
+  console.log('Rapid restore, duplicate, long press, reload and touch drift passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
