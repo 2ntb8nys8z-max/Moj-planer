@@ -9,11 +9,11 @@
 .cal-paper.moving::before{background:var(--edge)}
 .phone-timeline .cal-paper button{position:absolute;top:0;left:var(--x);transform:translate(-50%,-50%);width:46px;height:46px;min-height:0;min-width:0;display:grid;place-items:center;pointer-events:auto;cursor:grab;touch-action:none;padding:0;margin:0;background:transparent;box-shadow:none;border:0;border-radius:9px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .cal-paper button:focus-visible{outline:2px solid var(--ink)}
-.cal-paper i{position:relative;width:35px;height:33px;pointer-events:none;transform:rotate(5deg);filter:drop-shadow(1px 2px 1.4px #47340052);transition:transform .19s ease-out,filter .19s}
+.cal-paper i{position:relative;width:35px;height:33px;pointer-events:none;transform:rotate(5deg);filter:drop-shadow(1px 2px 1.4px #47340052);transition:transform .16s ease-out,filter .16s ease-out,transform-origin .16s ease-out}
 .cal-paper i::before{content:"";position:absolute;inset:0;background:var(--sheet) center/100% 100% no-repeat;filter:var(--pigment)}
 .cal-paper i::after{content:"";position:absolute;background:#cbbb8b88;width:13px;height:4px;top:-2px;left:11px;transform:rotate(-3deg)}
 .cal-paper i span{position:absolute;top:6px;left:3px;width:145px;transform-origin:top left;transform:scale(.195);color:#322b20;font:650 15px/1.16 var(--okti-font,system-ui);text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.cal-paper.moving i{transform:scale(1.15) rotate(-4deg);filter:drop-shadow(3px 8px 4px #47340048)}
+.cal-paper.moving i{transform:translateY(-9px) scale(2.2) rotate(-5deg);filter:drop-shadow(1.5px 4px 2px #47340047);transition-property:transform,filter}
 .phone-timeline .cal-paper.moving button{cursor:grabbing;will-change:transform;transition:none!important}
 .phone-hour .cal-paper-covered{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.cal-paper i{transition:none}}

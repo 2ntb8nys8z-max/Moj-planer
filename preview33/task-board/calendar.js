@@ -84,9 +84,26 @@ window.OktiCalendarPaper = (() => {
       const r={row,button,time,task,minute:minutes(slot.time),fraction:Number.isFinite(slot.x)?clamp(slot.x,0,1):.89};
       rows.push(r);
       let drag=null,block=false;
+      // Grow the 35 x 33 sheet inward at the edges without moving the
+      // pointer target or time guide. Measure the viewport once per lift.
+      function liftOrigin(x,y){
+        const scaleDelta=2.2-1;
+        const dy=clamp(clamp(y,drag.top,drag.bottom)-y,-40,40);
+        // Allow for the rotated corners when the vertical pivot shifts.
+        const margin=44+Math.abs(dy)*.17;
+        const dx=clamp(x,48+margin,drag.width-margin)-x;
+        if(drag.shiftX===dx && drag.shiftY===dy)return;
+        drag.shiftX=dx;drag.shiftY=dy;
+        paper.style.transformOrigin=dx||dy?(17.5-dx/scaleDelta)+'px '+(16.5-dy/scaleDelta)+'px':'';
+      }
       function raise(){
         if(!drag||drag.held)return;
         block=drag.held=r.drag=true;
+        const view=timeline.closest('#taskList').getBoundingClientRect();
+        const top=timeline.getBoundingClientRect().top;
+        drag.top=view.top-top+57;
+        drag.bottom=view.bottom-top-36;
+        liftOrigin(drag.center,drag.origin);
         row.classList.add('moving');
         updateHours();
       }
@@ -98,6 +115,7 @@ window.OktiCalendarPaper = (() => {
         const x=clamp(center+dx,79,width-24);
         const horizontal=Math.abs(dy)<Math.max(1,Math.min(8,Math.abs(dx)*.16));
         const y=clamp(origin+dy,position(from),position(Math.min(to,1439)));
+        liftOrigin(x,y);
         const raw=invert(y,position,from,to);
         if(horizontal)r.minute=minute;
         else if(Math.abs(raw-r.minute)>=3.4)r.minute=clamp(Math.round(raw/5)*5,from,Math.min(1435,to));
@@ -127,6 +145,7 @@ window.OktiCalendarPaper = (() => {
         if(!state.held)return;
         const before=button.getBoundingClientRect();
         row.classList.remove('moving');
+        paper.style.transformOrigin='';
         row.style.transform=button.style.transform='';
         const changed=state.minute!==r.minute||Math.abs(state.fraction-r.fraction)>.00001;
         if(cancel||!timeline.isConnected||!changed){

@@ -88,6 +88,33 @@ try {
     const title=page.locator('.phone-event-title-text').first();
     const area=await title.boundingBox();
     const start=await center(paper);
+    // A stationary hold lifts just the sheet. Keep the time anchor under
+    // the finger even when the enlarged paper has to grow inward.
+    const sheet=paper.locator('i');
+    const settle=()=>sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    const resting=await sheet.boundingBox();
+    await touch('touchStart',start.x,start.y);
+    await page.locator('.cal-paper.moving').waitFor({state:'attached'});
+    await settle();
+    const lifted=await sheet.boundingBox();
+    assert.ok(lifted.width>resting.width*2 && lifted.width<resting.width*2.4);
+    assert.ok(lifted.y+lifted.height/2<start.y-5);
+    assert.deepEqual(await center(paper),start);
+    const timeline=await page.locator('#taskList .phone-timeline').boundingBox();
+    await touch('touchMove',timeline.x+timeline.width-2,start.y);
+    await page.waitForFunction(()=>document.querySelector('.cal-paper.moving i').style.transformOrigin);
+    const edge=await sheet.boundingBox();
+    assert.ok(edge.x+edge.width<=timeline.x+timeline.width);
+    const view=await page.locator('#taskList').boundingBox();
+    await touch('touchMove',timeline.x+timeline.width-2,view.y+2);
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+    const corner=await sheet.boundingBox();
+    assert.ok(corner.y>=view.y && corner.x+corner.width<=timeline.x+timeline.width);
+    await touch('touchCancel');
+    await settle();
+    assert.deepEqual(await sheet.boundingBox(),resting);
+    assert.deepEqual((await read()).schedule,moved.schedule);
+    assert.equal(await page.locator('#calendarPaperDetail').count(),0);
     const target={x:area.x+28,y:area.y+area.height/2};
     assert.ok(start.x-target.x>55);
     await page.evaluate(()=>{window.originalPaper=document.querySelector('.cal-paper button')});
