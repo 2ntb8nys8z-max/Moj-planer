@@ -38,6 +38,15 @@ try {
   const hour=page.locator('#taskList .phone-hour[data-minute="1140"] span');
   const paper=page.locator('#taskList .cal-paper').filter({hasText:'Zielona'});
   await paper.waitFor({state:'attached'});
+  const checkGuide=async()=>{
+    const guide=await paper.evaluate(row=>{
+      const style=getComputedStyle(row,'::before');
+      return {left:style.left,right:style.right,height:style.height,opacity:style.opacity};
+    });
+    assert.deepEqual(guide,{left:'56px',right:'0px',height:'1px',opacity:'0.69'},'the thin line spans the event, including its title');
+  };
+  if(process.env.OKTI_VISUAL)await page.screenshot({path:'/tmp/guide-'+process.env.OKTI_VISUAL+'.png',scale:'css'});
+  await checkGuide();
   const otherHour=page.locator('#taskList .phone-hour[data-minute="1320"] span');
   assert.equal(await hour.isVisible(),true,'18:45 leaves 19:00 readable');
   assert.equal(await otherHour.isVisible(),true,'22:10 leaves 22:00 visible even with overlapping text');
@@ -54,6 +63,7 @@ try {
     await page.mouse.move(x,target);
     await frame();
     assert.equal(await paper.evaluate(el=>el.classList.contains('moving')),true);
+    await checkGuide();
     if(stamp)assert.equal(await paper.locator('time').textContent(),stamp);
     assert.equal(await hour.isVisible(),visible,'only a matching time replaces the hour during a drag');
     assert.equal(await otherHour.isVisible(),true);
@@ -66,6 +76,7 @@ try {
   assert.equal(await hour.isVisible(),true,'19:00 returns before release');
   await page.mouse.up();
   assert.equal(await paper.locator('time').textContent(),'18:45');
+  await checkGuide();
   await page.reload();await permissions.dismissInitialPermissions(page);
   await paper.waitFor({state:'attached'});
   assert.equal(await hour.isVisible(),true);

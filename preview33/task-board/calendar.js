@@ -52,21 +52,9 @@ window.OktiCalendarPaper = (() => {
       if(active)return;
       const width=timeline.clientWidth || 320;
       const left=79,right=width-24,occupied=[];
-      const blocks=Array.from(timeline.querySelectorAll('.phone-event-title')).map(el=>{
-        const top=parseFloat(el.style.top),bottom=top+el.offsetHeight;
-        let edge=el.offsetLeft;
-        const range=document.createRange();range.selectNodeContents(el);
-        const origin=timeline.getBoundingClientRect().left;
-        for(const rect of range.getClientRects())edge=Math.max(edge,rect.right-origin);
-        return {top,bottom,edge:Math.min(edge,el.offsetLeft+el.offsetWidth)};
-      });
       for(const r of rows){
         const y=position(r.minute);
         let x=left+r.fraction*(right-left);
-        let gap=56;
-        for(const b of blocks){
-          if(y>=b.top && y<=b.bottom)gap=Math.max(gap,b.edge+4);
-        }
         const nearby=occupied.filter(p=>Math.abs(p.y-y)<44);
         const free=v=>nearby.every(p=>Math.abs(p.x-v)>=44);
         if(!free(x)){
@@ -76,7 +64,6 @@ window.OktiCalendarPaper = (() => {
           }
         }
         r.row.style.top=y+'px';
-        r.row.style.setProperty('--gap',gap+'px');
         r.row.style.setProperty('--x',x+'px');
         r.time.textContent=label(r.minute);
         r.button.setAttribute('aria-label',r.task.title+', '+r.time.textContent+'. Otwórz kartkę z minutnikiem');
