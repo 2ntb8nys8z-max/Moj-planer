@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
-  <link rel="stylesheet" href="board.css?v=33-547">
+  <link rel="stylesheet" href="board.css?v=33-548">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -92,7 +92,10 @@
             <p class="detail-description"></p>
             <ul class="detail-steps"></ul>
             <div class="paper-plan">
-              <button type="button" id="plan-toggle" aria-expanded="false" aria-controls="plan-form">Zaplanuj w kalendarzu</button>
+              <div class="plan-row">
+                <button type="button" id="talk-paper" aria-label="Oktopus · zaplanuj tę kartkę głosem"><img src="../okti-glass-symbol.svg?v=6a87dcaac4397b41" alt=""></button>
+                <button type="button" id="plan-toggle" aria-expanded="false" aria-controls="plan-form">Zaplanuj w kalendarzu</button>
+              </div>
               <form id="plan-form" hidden>
                 <label>Data<input type="date" id="plan-date" required></label>
                 <label>Godzina<input type="time" id="plan-time" required></label>
@@ -123,7 +126,7 @@
   <script src="timer-comet.js?v=33-527"></script>
   <script src="minutnik.js?v=33-547"></script>
   <script src="celebration.js?v=audit-33-440"></script>
-  <script src="szczegoly.js?v=33-547"></script>
+  <script src="szczegoly.js?v=33-548"></script>
   <script src="board.js?v=33-547"></script>
 </body>
 </html>

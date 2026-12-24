@@ -1,0 +1,29 @@
+#paperConversation {
+  margin:auto; padding:0; width:min(354px,92vw); max-height:90dvh; overflow-y:auto;
+  border:1px solid #fff; border-radius:26px; background:linear-gradient(145deg,#fffef7,#f3f8f3);
+  color:#193e46; box-shadow:0 16px 55px #18364840; text-align:center;
+}
+#paperConversation::backdrop {background:#123a4a55; backdrop-filter:blur(5px)}
+#paperConversation>section {display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 18px 14px;overflow-wrap:anywhere}
+#paperConversation section [hidden],#paperConversation section :is(p,strong,div):empty {display:none!important}
+#paperConversation section button {min-width:44px;min-height:44px;background:transparent;color:inherit;border:0;border-radius:24px;font:inherit;padding:6px 12px;box-shadow:none}
+#paperConversation section button:disabled {opacity:.55}
+#paperConversation [data-ui=close] {position:absolute;top:2px;right:4px;font-size:26px}
+#paperConversation small {color:#356655;letter-spacing:.04em}
+#paperConversation h2 {margin:0;font-size:23px;line-height:1.15;max-height:19dvh;overflow:auto}
+#paperConversation p {margin:0;font-size:17px;line-height:1.35}
+#paperConversation [data-ui=heard] {color:#526a72;font-size:15px;max-height:12dvh;overflow:auto}
+#paperConversation [data-ui=slot] {color:#155a45;font-size:17px}
+#paperConversation [data-ui=actions] {display:flex;gap:12px}
+#paperConversation :is([data-ui=actions],form) button {background:#19553f;color:white;font-weight:600;padding-inline:20px}
+#paperConversation [data-ui=mic] {width:72px;height:72px;padding:5px;border-radius:50%;background:linear-gradient(#fff,#c8eef7);box-shadow:0 3px 10px #16495836,inset 0 0 5px #61b7ca}
+#paperConversation [data-ui=mic] img {width:100%;height:100%;display:block}
+
+#paperConversation form {display:flex;width:100%;gap:8px}
+#paperConversation input {min-width:0;flex:1;margin:0;font-size:16px;border:1px solid #abc8bd;padding:9px 14px;border-radius:24px;background:white;color:#193e46}
+#paperConversation form button {font-size:22px;padding:0}
+#paperConversation [data-ui=other] {font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#paperConversation [data-ui=mic] img {border-radius:50%;clip-path:circle(49%)}
+#paperConversation [data-ui=mic]::before,#paperConversation [data-ui=mic]::after {display:none}
+#paperConversation section button[data-ui=mic] {border-radius:50%!important;overflow:hidden;clip-path:circle(49%)}
+#paperConversation[data-mode=recording] section button[data-ui=mic] {outline:0;box-shadow:inset 0 0 0 4px #bc463d}

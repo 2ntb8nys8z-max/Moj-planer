@@ -38,6 +38,10 @@ const taskDetail = (() => {
   const plan=dialog.querySelector('.paper-plan'), toggle=dialog.querySelector('#plan-toggle');
   const form=dialog.querySelector('#plan-form'), date=dialog.querySelector('#plan-date'), time=dialog.querySelector('#plan-time');
   const remove=dialog.querySelector('#plan-remove');
+  window.oktiOpenPaperKey=()=>dialog.open && !closing && activeTask && !activeTask.done ? activeTask.id : null;
+  dialog.querySelector('#talk-paper').onclick=()=>{
+    if(!parent.OktiPaperVoice?.open('voice'))reportErrorToUser(Error('Otwórz ponownie kartkę lub odśwież Okti.'));
+  };
   function planState(){
     const slot=activeTask.schedule;
     plan.hidden=activeTask.done;
