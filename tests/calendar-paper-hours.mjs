@@ -40,18 +40,23 @@ try {
   await paper.waitFor({state:'attached'});
   const otherHour=page.locator('#taskList .phone-hour[data-minute="1320"] span');
   assert.equal(await hour.isVisible(),true,'18:45 leaves 19:00 readable');
-  assert.equal(await otherHour.isVisible(),false,'the second marker covers 22:00');
+  assert.equal(await otherHour.isVisible(),true,'22:10 leaves 22:00 visible even with overlapping text');
   const box=await paper.locator('button').boundingBox();
   const x=box.x+box.width/2,y=box.y+box.height/2;
   const line=await hour.evaluate(el=>el.parentElement.getBoundingClientRect().top);
   const frame=()=>page.evaluate(()=>new Promise(requestAnimationFrame));
   await page.mouse.move(x,y);await page.mouse.down();
-  for(const [target,visible] of [[line,false],[line+25,true],[line,false],[y,true],[line,false]]){
+  const step=(line-y)/3;
+  for(const [target,visible,stamp] of [
+    [line-step,true,'18:55'],[line,false,'19:00'],[line+step,true,'19:05'],
+    [line+25,true],[line,false,'19:00'],[line-step,true,'18:55'],[y,true,'18:45'],[line,false,'19:00']
+  ]){
     await page.mouse.move(x,target);
     await frame();
     assert.equal(await paper.evaluate(el=>el.classList.contains('moving')),true);
-    assert.equal(await hour.isVisible(),visible,'hour updates in the same frame as the moving marker');
-    assert.equal(await otherHour.isVisible(),false);
+    if(stamp)assert.equal(await paper.locator('time').textContent(),stamp);
+    assert.equal(await hour.isVisible(),visible,'only a matching time replaces the hour during a drag');
+    assert.equal(await otherHour.isVisible(),true);
   }
   await page.mouse.up();
   assert.equal(await hour.isVisible(),false);
@@ -64,7 +69,17 @@ try {
   await page.reload();await permissions.dismissInitialPermissions(page);
   await paper.waitFor({state:'attached'});
   assert.equal(await hour.isVisible(),true);
-  assert.equal(await otherHour.isVisible(),false);
+  assert.equal(await otherHour.isVisible(),true);
+  for(const stamp of ['18:59','19:00','19:01']){
+    await page.evaluate(time=>{
+      const key=oktiTaskBoard.list().find(t=>t.title==='Zielona').id;
+      oktiTaskBoard.schedule(key,{date:iso(today()),time,x:.5},true);
+      renderDay();
+    },stamp);
+    assert.equal(await paper.locator('time').textContent(),stamp);
+    assert.equal(await hour.isVisible(),stamp!=='19:00');
+    assert.equal(await otherHour.isVisible(),true);
+  }
   assert.deepEqual(errors,[]);
-  console.log('Paper hour labels: 18:45 and 19:00, live crossings both ways, independent second marker and reload passed');
+  console.log('Paper hour labels: exact time only, ±1 minute, live crossings both ways, independent second marker and reload passed');
 }finally{await browser.close()}

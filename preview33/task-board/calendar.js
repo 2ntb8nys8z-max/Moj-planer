@@ -33,39 +33,19 @@ window.OktiCalendarPaper = (() => {
   }
   function render({timeline,papers,position,from,to,hourLabels,alarms,api,notify}){
     const rows=[],counts={},alarmTimes=alarms.map(a=>minutes(a.alarm.time||a.alarm.startTime));
-    // Cache the bounds once per layout. Drag frames only compare numbers
-    // and update the labels whose visibility actually changed.
-    let hours=[];
-    function measureHours(){
-      const origin=timeline.getBoundingClientRect();
-      const ctx=timeline.ownerDocument.createElement('canvas').getContext('2d');
-      const range=document.createRange();
-      hours=Array.from(hourLabels.values(),el=>{
-        const box=el.getBoundingClientRect();
-        let top=box.top,bottom=box.bottom;
-        if(ctx){
-          const css=getComputedStyle(el);
-          ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
-          const ink=ctx.measureText(el.textContent);
-          // Exclude the blank space above and below the digits.
-          if(Number.isFinite(ink.fontBoundingBoxAscent)&&ink.actualBoundingBoxAscent>0){
-            range.selectNodeContents(el);
-            const baseline=range.getBoundingClientRect().top+ink.fontBoundingBoxAscent;
-            top=baseline-ink.actualBoundingBoxAscent;
-            bottom=baseline+ink.actualBoundingBoxDescent;
-          }
-        }
-        return {el,top:top-origin.top,bottom:bottom-origin.top,left:box.left-origin.left,right:box.right-origin.left};
-      });
-    }
+    // Only a matching time replaces an axis label, regardless of spacing.
     function updateHours(){
-      for(const h of hours){
-        const covered=rows.some(r=>r.visible && r.left<h.right && r.right>h.left &&
-          r.y-r.half<h.bottom && r.y+r.half>h.top);
-        if(h.covered!==covered){
-          h.el.classList.toggle('cal-paper-covered',covered);
-          h.covered=covered;
-        }
+      const shown=new Set();
+      if(active?.drag)shown.add(active.minute);
+      for(const r of rows){
+        const alarm=alarmTimes.includes(r.minute);
+        const hidden=!r.drag && (alarm || shown.has(r.minute));
+        if(r.time.hidden!==hidden)r.time.hidden=hidden;
+        r.time.style.left=alarm?'57px':'';
+        if(!hidden)shown.add(r.minute);
+      }
+      for(const [minute,el] of hourLabels){
+        el.classList.toggle('cal-paper-covered',shown.has(minute));
       }
     }
     function paint(){
@@ -95,23 +75,12 @@ window.OktiCalendarPaper = (() => {
             if(x+offset<=right && free(x+offset)){x+=offset;break;}
           }
         }
-        const alarm=alarmTimes.includes(r.minute);
-        r.time.hidden=!r.drag && (alarm || nearby.some(p=>p.y===y));
-        r.time.style.left=alarm?'57px':'';
         r.row.style.top=y+'px';
         r.row.style.setProperty('--gap',gap+'px');
         r.row.style.setProperty('--x',x+'px');
         r.time.textContent=label(r.minute);
         r.button.setAttribute('aria-label',r.task.title+', '+r.time.textContent+'. Otwórz kartkę z minutnikiem');
-        r.x=x;r.y=y;occupied.push({x,y});
-      }
-      measureHours();
-      const leftEdge=timeline.getBoundingClientRect().left;
-      for(const r of rows){
-        r.visible=!r.time.hidden;
-        if(!r.visible)continue;
-        const b=r.time.getBoundingClientRect();
-        r.left=b.left-leftEdge;r.right=b.right-leftEdge;r.half=b.height/2;
+        r.x=x;occupied.push({x,y});
       }
       updateHours();
     }
@@ -132,11 +101,6 @@ window.OktiCalendarPaper = (() => {
         if(!drag||drag.held)return;
         block=drag.held=r.drag=true;
         row.classList.add('moving');
-        time.hidden=false;
-        if(!r.visible){
-          const b=time.getBoundingClientRect(),left=timeline.getBoundingClientRect().left;
-          r.left=b.left-left;r.right=b.right-left;r.half=b.height/2;r.visible=true;
-        }
         updateHours();
       }
       // During a gesture only the lifted note and its time guide move.
@@ -153,10 +117,11 @@ window.OktiCalendarPaper = (() => {
         r.fraction=(x-79)/Math.max(1,width-103);
         row.style.transform='translate3d(0,'+(y-origin)+'px,0)';
         button.style.transform='translate(-50%,-50%) translate3d('+(x-center)+'px,0,0)';
-        r.y=y;
-        updateHours();
         const stamp=label(r.minute);
-        if(time.textContent!==stamp)time.textContent=stamp;
+        if(time.textContent!==stamp){
+          time.textContent=stamp;
+          updateHours();
+        }
       }
       function move(e){
         if(!drag||e.pointerId!==drag.id)return;
