@@ -75,6 +75,55 @@ try {
   await paper.waitFor();
   assert.deepEqual((await read()).schedule,moved.schedule);
   assert.equal(await page.locator('.cal-paper time').textContent(),moved.schedule.time);
+  // Track actual touch swipes too. A drag on paper must not navigate the day.
+  if(!useWebKit){
+    const cdp=await context.newCDPSession(page);
+    const touch=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{
+      type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:1}]
+    });
+    const center=async el=>{
+      const b=await el.boundingBox();
+      return {x:b.x+b.width/2,y:b.y+b.height/2};
+    };
+    const title=page.locator('.phone-event-title-text').first();
+    const area=await title.boundingBox();
+    const start=await center(paper);
+    const target={x:area.x+28,y:area.y+area.height/2};
+    assert.ok(start.x-target.x>55);
+    await page.evaluate(()=>{window.originalPaper=document.querySelector('.cal-paper button')});
+    const swipe=async (from,to,end='touchEnd')=>{
+      await touch('touchStart',from.x,from.y);
+      if(from.x===to.x)await page.locator('.cal-paper.moving').waitFor({state:'attached'});
+      for(let n=1;n<=12;n++){
+        const x=from.x+(to.x-from.x)*n/12,y=from.y+(to.y-from.y)*n/12;
+        await touch('touchMove',x,y);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+        const actual=await center(paper);
+        assert.ok(Math.hypot(x-actual.x,y-actual.y)<2,'pointer drift '+JSON.stringify({x,y,actual,n}));
+      }
+      await touch(end);
+      assert.equal(await page.evaluate(()=>iso(selected)),day);
+    };
+    const across={x:target.x,y:start.y};
+    await swipe(start,across);
+    assert.ok(Math.abs((await center(paper)).x-target.x)<2);
+    assert.equal((await read()).schedule.time,moved.schedule.time);
+    await swipe(across,target);
+    const placed=await center(paper);
+    assert.ok(Math.abs(placed.x-target.x)<2&&Math.abs(placed.y-target.y)<4,JSON.stringify({placed,target}));
+    assert.ok(await page.evaluate(()=>window.originalPaper===document.querySelector('.cal-paper button')));
+    const saved=(await read()).schedule;
+    assert.notEqual(saved.time,moved.schedule.time);
+    await swipe(placed,{x:start.x,y:placed.y},'touchCancel');
+    assert.deepEqual((await read()).schedule,saved);
+    await page.reload();await permissions.dismissInitialPermissions(page);
+    await paper.waitFor();
+    assert.deepEqual((await read()).schedule,saved);
+    assert.ok(Math.abs((await center(paper)).x-placed.x)<2);
+    await swipe(await center(paper),{x:start.x,y:(await center(paper)).y});
+    assert.ok(Math.abs((await center(paper)).x-start.x)<2);
+    await cdp.detach();
+  }
   await paper.tap();
   await detail.locator('#plan-toggle').tap();
   await detail.locator('#plan-remove').tap();

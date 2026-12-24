@@ -31,10 +31,11 @@ window.OktiCalendarPaper = (() => {
       row.style.setProperty('--light',level===3?'.5249':level===2 && !alternate?'.6423':alternate?'.5855':'.5859');
     }
   }
-  function render({timeline,papers,position,from,to,hourLabels,alarms,api,redraw,notify}){
+  function render({timeline,papers,position,from,to,hourLabels,alarms,onEvent,api,redraw,notify}){
     const list=document.getElementById('taskList');
     const rows=[],counts={},alarmTimes=alarms.map(a=>minutes(a.alarm.time||a.alarm.startTime));
     function paint(){
+      if(active)return;
       const width=timeline.clientWidth || 320;
       const left=79,right=width-24,occupied=[];
       const blocks=Array.from(timeline.querySelectorAll('.phone-event-title')).map(el=>{
@@ -52,7 +53,6 @@ window.OktiCalendarPaper = (() => {
         let x=left+r.fraction*(right-left);
         let gap=56;
         for(const b of blocks){
-          if(y>=b.top-18 && y<=b.bottom+18 && x<b.edge+22)x=Math.min(right,b.edge+22);
           if(y>=b.top && y<=b.bottom)gap=Math.max(gap,b.edge+4);
         }
         const nearby=occupied.filter(p=>Math.abs(p.y-y)<44);
@@ -89,41 +89,73 @@ window.OktiCalendarPaper = (() => {
       let drag=null,block=false;
       function raise(){
         if(!drag||drag.held)return;
-        block=drag.held=r.drag=true;row.classList.add('moving');paint();
+        block=drag.held=r.drag=true;
+        row.classList.add('moving');
+        time.hidden=false;
+      }
+      // During a gesture only the lifted note and its time guide move.
+      // Keep subpixel movement independent of the five-minute time grid.
+      function frame(){
+        drag.frame=0;
+        const {dx,dy,center,width,origin,minute}=drag;
+        const x=clamp(center+dx,79,width-24);
+        const horizontal=Math.abs(dy)<Math.max(1,Math.min(8,Math.abs(dx)*.16));
+        const y=clamp(origin+dy,position(from),position(Math.min(to,1439)));
+        const raw=invert(y,position,from,to);
+        if(horizontal)r.minute=minute;
+        else if(Math.abs(raw-r.minute)>=3.4)r.minute=clamp(Math.round(raw/5)*5,from,Math.min(1435,to));
+        r.fraction=(x-79)/Math.max(1,width-103);
+        row.style.transform='translate3d(0,'+(y-origin)+'px,0)';
+        button.style.transform='translate(-50%,-50%) translate3d('+(x-center)+'px,0,0)';
+        const stamp=label(r.minute);
+        if(time.textContent!==stamp)time.textContent=stamp;
       }
       function move(e){
         if(!drag||e.pointerId!==drag.id)return;
-        const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-        if(!drag.held && Math.hypot(dx,dy)>6)raise();
-        if(!drag.held)return;
-        const raw=invert(position(drag.minute)+dy,position,from,to);
-        if(Math.abs(dy)<Math.max(1,Math.min(8,Math.abs(dx)*.16)))r.minute=drag.minute;
-        else if(Math.abs(raw-r.minute)>=3.4)r.minute=clamp(Math.round(raw/5)*5,from,Math.min(1435,to));
-        if(dx)r.fraction=clamp((drag.center+dx-79)/Math.max(1,timeline.clientWidth-103),0,1);
-        else r.fraction=drag.fraction;
-        paint();
+        drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+        if(!drag.held && Math.hypot(drag.dx,drag.dy)>6)raise();
+        if(drag.held&&!drag.frame)drag.frame=requestAnimationFrame(frame);
       }
       function finish(cancel){
         if(!drag)return;
-        const state=drag;drag=null;active=null;clearTimeout(state.timer);r.drag=false;
-        row.classList.remove('moving');
+        const state=drag;
+        clearTimeout(state.timer);cancelAnimationFrame(state.frame);
+        if(state.held&&!cancel)frame();
+        drag=null;active=null;r.drag=false;
         if(button.hasPointerCapture(state.id))button.releasePointerCapture(state.id);
         window.removeEventListener('blur',abort);
         if(!state.held)return;
-        if(!cancel && timeline.isConnected && (state.minute!==r.minute||state.fraction!==r.fraction)){
-          const before=button.getBoundingClientRect().top;
-          try{
-            api.schedule(task.id,{date:slot.date,time:label(r.minute),x:r.fraction},true);
-          }catch(error){r.minute=state.minute;r.fraction=state.fraction;paint();notify(error.message);return;}
+        const before=button.getBoundingClientRect();
+        row.classList.remove('moving');
+        row.style.transform=button.style.transform='';
+        const changed=state.minute!==r.minute||Math.abs(state.fraction-r.fraction)>.00001;
+        if(cancel||!timeline.isConnected||!changed){
+          r.minute=state.minute;r.fraction=state.fraction;paint();return;
+        }
+        try{
+          api.schedule(task.id,{date:slot.date,time:label(r.minute),x:r.fraction},true);
+        }catch(error){r.minute=state.minute;r.fraction=state.fraction;paint();notify(error.message);return;}
+        // Rebuild only if the set of points defining compressed gaps changed.
+        let next=button;
+        if(state.minute===r.minute||(onEvent(state.minute)&&onEvent(r.minute))){
+          paint();
+        }else{
           redraw();
-          const next=find(task.id);
+          next=find(task.id);
           if(next){
-            list.scrollTop+=next.getBoundingClientRect().top-before;
+            list.scrollTop+=next.getBoundingClientRect().top-before.top;
             next.focus({preventScroll:true});
           }
-          return;
         }
-        r.minute=state.minute;r.fraction=state.fraction;paint();
+        // Ease the last few pixels when rounding time or rescaling a free gap.
+        if(next?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          const after=next.getBoundingClientRect();
+          const dx=before.left-after.left,dy=before.top-after.top;
+          if(Math.hypot(dx,dy)>3)next.animate([
+            {transform:'translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0)'},
+            {transform:'translate(-50%,-50%)'}
+          ],{duration:145,easing:'ease-out'});
+        }
       }
       function abort(){finish(true);}
       button.onpointerdown=e=>{
@@ -131,7 +163,7 @@ window.OktiCalendarPaper = (() => {
         active=r;
         e.stopPropagation();block=false;
         button.getAnimations().forEach(a=>a.cancel());
-        drag={id:e.pointerId,x:e.clientX,y:e.clientY,minute:r.minute,center:r.x,fraction:r.fraction,timer:setTimeout(raise,285)};
+        drag={dx:0,dy:0,frame:0,width:timeline.clientWidth,origin:position(r.minute),id:e.pointerId,x:e.clientX,y:e.clientY,minute:r.minute,center:r.x,fraction:r.fraction,timer:setTimeout(raise,285)};
         button.setPointerCapture(e.pointerId);
         window.addEventListener('blur',abort);
       };

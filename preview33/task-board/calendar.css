@@ -2,7 +2,7 @@
 #calendarPaperDetail::backdrop{background:transparent}
 #calendarPaperDetail iframe{width:100%;height:100%;border:0;display:block}
 .phone-timeline .cal-paper{position:absolute;left:0;right:0;height:0;pointer-events:none;z-index:32}
-.phone-timeline .cal-paper.moving{z-index:72}
+.phone-timeline .cal-paper.moving{z-index:72;will-change:transform}
 .cal-paper time{position:absolute;top:0;left:4px;transform:translateY(-50%);box-sizing:border-box;width:44px;height:19px;border-radius:9px;border:1px solid var(--edge);background:var(--pale);color:var(--ink);font:italic 750 11px/17px var(--okti-font,system-ui);font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 1px 2px #33251112}
 .cal-paper.moving time{box-shadow:0 0 0 2px color-mix(in srgb,var(--edge) 24%,transparent)}
 .cal-paper::before{content:'';position:absolute;left:var(--gap,56px);right:0;height:1px;background:linear-gradient(to right,var(--edge),transparent);opacity:.69}
@@ -13,8 +13,8 @@
 .cal-paper i::before{content:"";position:absolute;inset:0;background:var(--sheet) center/100% 100% no-repeat;filter:var(--pigment)}
 .cal-paper i::after{content:"";position:absolute;background:#cbbb8b88;width:13px;height:4px;top:-2px;left:11px;transform:rotate(-3deg)}
 .cal-paper i span{position:absolute;top:6px;left:3px;width:145px;transform-origin:top left;transform:scale(.195);color:#322b20;font:650 15px/1.16 var(--okti-font,system-ui);text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.cal-paper.moving i{transform:translateY(-31px) scale(1.38) rotate(-6deg);filter:drop-shadow(3px 8px 4px #47340048)}
-.cal-paper.moving button{cursor:grabbing}
+.cal-paper.moving i{transform:scale(1.15) rotate(-4deg);filter:drop-shadow(3px 8px 4px #47340048)}
+.phone-timeline .cal-paper.moving button{cursor:grabbing;will-change:transform;transition:none!important}
 .phone-hour .cal-paper-covered{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.cal-paper i{transition:none}}
 .cal-paper[data-color="0"]{--wear-tint:hue-rotate(-121.46deg) saturate(0.7806) brightness(1.3094);--pigment:saturate(1.58);}
