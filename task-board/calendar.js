@@ -31,8 +31,7 @@ window.OktiCalendarPaper = (() => {
       row.style.setProperty('--light',level===3?'.5249':level===2 && !alternate?'.6423':alternate?'.5855':'.5859');
     }
   }
-  function render({timeline,papers,position,from,to,hourLabels,alarms,onEvent,api,redraw,notify}){
-    const list=document.getElementById('taskList');
+  function render({timeline,papers,position,from,to,hourLabels,alarms,api,notify}){
     const rows=[],counts={},alarmTimes=alarms.map(a=>minutes(a.alarm.time||a.alarm.startTime));
     function paint(){
       if(active)return;
@@ -135,23 +134,12 @@ window.OktiCalendarPaper = (() => {
         try{
           api.schedule(task.id,{date:slot.date,time:label(r.minute),x:r.fraction},true);
         }catch(error){r.minute=state.minute;r.fraction=state.fraction;paint();notify(error.message);return;}
-        // Rebuild only if the set of points defining compressed gaps changed.
-        let next=button;
-        if(state.minute===r.minute||(onEvent(state.minute)&&onEvent(r.minute))){
-          paint();
-        }else{
-          redraw();
-          next=find(task.id);
-          if(next){
-            list.scrollTop+=next.getBoundingClientRect().top-before.top;
-            next.focus({preventScroll:true});
-          }
-        }
-        // Ease the last few pixels when rounding time or rescaling a free gap.
-        if(next?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-          const after=next.getBoundingClientRect();
+        // The timeline is independent of paper placement, including in gaps.
+        paint();
+        if(button.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          const after=button.getBoundingClientRect();
           const dx=before.left-after.left,dy=before.top-after.top;
-          if(Math.hypot(dx,dy)>3)next.animate([
+          if(Math.hypot(dx,dy)>3)button.animate([
             {transform:'translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0)'},
             {transform:'translate(-50%,-50%)'}
           ],{duration:145,easing:'ease-out'});
