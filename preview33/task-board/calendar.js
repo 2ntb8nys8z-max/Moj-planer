@@ -32,6 +32,7 @@ window.OktiCalendarPaper = (() => {
     }
   }
   function render({timeline,papers,position,from,to,hourLabels,alarms,api,notify}){
+    window.OktiPaperLift?.prepare();
     const rows=[],counts={},alarmTimes=alarms.map(a=>minutes(a.alarm.time||a.alarm.startTime));
     // Only a matching time replaces an axis label, regardless of spacing.
     function updateHours(){
@@ -84,38 +85,27 @@ window.OktiCalendarPaper = (() => {
       const r={row,button,time,task,minute:minutes(slot.time),fraction:Number.isFinite(slot.x)?clamp(slot.x,0,1):.89};
       rows.push(r);
       let drag=null,block=false;
-      // Grow the 35 x 33 sheet inward at the edges without moving the
-      // pointer target or time guide. Measure the viewport once per lift.
-      function liftOrigin(x,y){
-        const scaleDelta=2.2-1;
-        const dy=clamp(clamp(y,drag.top,drag.bottom)-y,-40,40);
-        // Allow for the rotated corners when the vertical pivot shifts.
-        const margin=44+Math.abs(dy)*.17;
-        const dx=clamp(x,48+margin,drag.width-margin)-x;
-        if(drag.shiftX===dx && drag.shiftY===dy)return;
-        drag.shiftX=dx;drag.shiftY=dy;
-        paper.style.transformOrigin=dx||dy?(17.5-dx/scaleDelta)+'px '+(16.5-dy/scaleDelta)+'px':'';
-      }
       function raise(){
         if(!drag||drag.held)return;
         block=drag.held=r.drag=true;
-        const view=timeline.closest('#taskList').getBoundingClientRect();
-        const top=timeline.getBoundingClientRect().top;
-        drag.top=view.top-top+57;
-        drag.bottom=view.bottom-top-36;
-        liftOrigin(drag.center,drag.origin);
+        drag.lift=window.OktiPaperLift?.start(row,paper,drag);
         row.classList.add('moving');
+        drag.frame=requestAnimationFrame(frame);
         updateHours();
       }
       // During a gesture only the lifted note and its time guide move.
       // Keep subpixel movement independent of the five-minute time grid.
-      function frame(){
+      function frame(now){
+        if(!drag)return;
         drag.frame=0;
         const {dx,dy,center,width,origin,minute}=drag;
         const x=clamp(center+dx,79,width-24);
         const horizontal=Math.abs(dy)<Math.max(1,Math.min(8,Math.abs(dx)*.16));
         const y=clamp(origin+dy,position(from),position(Math.min(to,1439)));
-        liftOrigin(x,y);
+        // The extra frames animate only the floating sheet as the wave dies out.
+        if(now!==undefined && drag.lift?.move(x,y,now))drag.frame=requestAnimationFrame(frame);
+        if(drag.lastX===dx && drag.lastY===dy)return;
+        drag.lastX=dx;drag.lastY=dy;
         const raw=invert(y,position,from,to);
         if(horizontal)r.minute=minute;
         else if(Math.abs(raw-r.minute)>=3.4)r.minute=clamp(Math.round(raw/5)*5,from,Math.min(1435,to));
@@ -143,31 +133,26 @@ window.OktiCalendarPaper = (() => {
         if(button.hasPointerCapture(state.id))button.releasePointerCapture(state.id);
         window.removeEventListener('blur',abort);
         if(!state.held)return;
-        const before=button.getBoundingClientRect();
         row.classList.remove('moving');
-        paper.style.transformOrigin='';
         row.style.transform=button.style.transform='';
         const changed=state.minute!==r.minute||Math.abs(state.fraction-r.fraction)>.00001;
         if(cancel||!timeline.isConnected||!changed){
-          r.minute=state.minute;r.fraction=state.fraction;paint();return;
+          r.minute=state.minute;r.fraction=state.fraction;paint();
+          if(cancel)state.lift?.remove();else state.lift?.drop(button);
+          return;
         }
         try{
           api.schedule(task.id,{date:slot.date,time:label(r.minute),x:r.fraction},true);
-        }catch(error){r.minute=state.minute;r.fraction=state.fraction;paint();notify(error.message);return;}
+        }catch(error){r.minute=state.minute;r.fraction=state.fraction;paint();state.lift?.remove();notify(error.message);return;}
         // The timeline is independent of paper placement, including in gaps.
         paint();
-        if(button.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-          const after=button.getBoundingClientRect();
-          const dx=before.left-after.left,dy=before.top-after.top;
-          if(Math.hypot(dx,dy)>3)button.animate([
-            {transform:'translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0)'},
-            {transform:'translate(-50%,-50%)'}
-          ],{duration:145,easing:'ease-out'});
-        }
+        state.lift?.drop(button);
       }
       function abort(){finish(true);}
+      r.abort=abort;
       button.onpointerdown=e=>{
         if(!e.isPrimary || e.button!==0 || active)return;
+        window.OktiPaperLift?.clear();
         active=r;
         e.stopPropagation();block=false;
         button.getAnimations().forEach(a=>a.cancel());
@@ -187,7 +172,7 @@ window.OktiCalendarPaper = (() => {
       };
     }
     paint();
-    const observer=new ResizeObserver(()=>{if(!timeline.isConnected)observer.disconnect();else paint();});
+    const observer=new ResizeObserver(()=>{if(!timeline.isConnected){active?.abort();observer.disconnect();}else paint();});
     observer.observe(timeline);
   }
   function find(key){return Array.from(document.querySelectorAll('.cal-paper button')).find(b=>b.dataset.paperKey===key);}
