@@ -165,6 +165,20 @@ try{
  assert.ok(!animations.some(a=>a.target.matches('[data-event-id],.phone-event-title,.okti-event-flight-label')&&a.frames.some(f=>'opacity' in f)),'no independent fading of calendar text');
  const panelFlights=animations.filter(a=>a.target.classList.contains('okti-event-flight-panel')&&a.frames.some(frame=>frame.width));
  assert.ok(panelFlights.length>0&&panelFlights.every(a=>a.frames.every(frame=>!frame.transform)),'rounded panel geometry must not be flattened by nonuniform scaling');
+ for(const title of ['Wydarzenie','Spotkanie','Planowanie projektu','Koncert']){
+  const rows=Array.from({length:14},(_,i)=>({id:'repeat-'+i,time:String(i+8).padStart(2,'0')+':00',date:'2026-12-25',title}));
+  w.repeatedHeaders=rows;
+  const before=JSON.stringify(rows);
+  run('plannerPrepareCalendarArtwork(repeatedHeaders)');
+  const keys=Array.from(run('repeatedHeaders.map(plannerEventHeaderArtwork)'));
+  for(let i=0;i<=6;i++)assert.equal(new Set(keys.slice(i,i+8)).size,8);
+  assert.ok(!keys.includes('spotkanie'));
+  if(title==='Koncert')assert.equal(keys[0],'koncert');
+  else assert.ok(keys.slice(0,8).includes('tramwaj'));
+  run('plannerPrepareCalendarArtwork(repeatedHeaders.slice().reverse())');
+  assert.deepEqual(Array.from(run('repeatedHeaders.map(plannerEventHeaderArtwork)')),keys);
+  assert.equal(JSON.stringify(rows),before);
+ }
  run(`window.samples=Array.from({length:8},(_,i)=>({id:'palette-'+i,title:'Spotkanie',date:'2026-10-12',time:'12:00',endTime:'13:00'}));plannerPrepareDayColours(samples,'2026-10-12')`);
  assert.equal(new Set(w.samples.map(t=>w.plannerEventPalette(t))).size,8);
  for(const sample of w.samples){
