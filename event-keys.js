@@ -41,7 +41,9 @@ window.OktiEventKey=(()=>{
   suppressed.set(record.tile,performance.now()+500);restore(record);
  }
  function begin(tile,extra={}){
-  if(current||!taskFor(tile))return null;
+  if(current)return null;
+  const task=taskFor(tile);if(!task)return null;
+  window.plannerWarmEventHeader?.(task);
   const nodes=surfaces(tile),record={tile,nodes,phase:'pressed',at:performance.now(),cancelled:false,...extra};
   suppressed.delete(tile);current=record;
   for(const node of nodes){node.classList.add('okti-key-pressed');if(node!==tile)node.classList.add('okti-key-copy')}
@@ -97,7 +99,7 @@ window.OktiEventKey=(()=>{
  },true);
  list.addEventListener('contextmenu',event=>{if(tileAt(event.target))event.preventDefault()});
  document.addEventListener('scroll',cancel,true);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else window.plannerWarmDayHeaders?.()});
  window.addEventListener('blur',cancel);
  return{hapticTap,getState:()=>current?{phase:current.phase,eventId:current.tile.dataset.eventId}:null,cancel};
 })();
