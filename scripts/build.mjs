@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.25.33.563-integration';
-const PREVIEW_VERSION='2026.12.25.33.563-test';
+const APP_VERSION='2026.12.25.33.564-integration';
+const PREVIEW_VERSION='2026.12.25.33.564-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -203,6 +203,7 @@ for(const file of ['yaga-review.html','day-briefing.js','brief-inspiration-data.
 }
 
 // Approved background collection: keep the integration preview byte-identical.
+for(const file of fs.readdirSync('assets/okti-art'))output('preview33/assets/okti-art/'+file,fs.readFileSync('assets/okti-art/'+file),false);
 const eventBackgroundDir='assets/event-backgrounds';
 const eventBackgroundCatalog=JSON.parse(fs.readFileSync(eventBackgroundDir+'/catalog.json','utf8'));
 for(const item of eventBackgroundCatalog.backgrounds){

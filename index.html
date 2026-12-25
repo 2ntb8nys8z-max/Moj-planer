@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.563-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.564-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -395,7 +395,7 @@ body.okti-weather-open{overflow:hidden}
 <button type="button" id="shoppingJoinAlert" aria-live="polite" hidden></button>
 <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionTitle"><section class="action-card event-sheet">
 <header id="eventHeader"><div class="okti-event-header-art" aria-hidden="true"></div><div class="event-header-top"><h2 id="actionTitle"></h2><div id="eventHeaderActions"><button id="actionPeople" type="button" aria-label="Dodaj osoby" aria-haspopup="dialog" aria-controls="eventPeopleModal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-4 2.2-6 5.5-6s5.1 2 5.5 6M16 11a2.7 2.7 0 1 0 0-5.4M15 13c3.2 0 5 1.9 5.4 5.5"/></svg></button><button id="eventActionsToggle" type="button" aria-label="Więcej działań wydarzenia" aria-controls="eventActionsMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><button id="closeEvent" class="close-x" type="button" aria-label="Zamknij wydarzenie"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div id="eventHeaderMeta"><div id="eventDate"></div><div class="event-time-row"><div id="eventTime"></div><div id="eventReminderBadge" class="hidden"></div></div></div></header>
-<div id="eventMainRegion"><div id="eventContent"><div id="eventWeather" class="hidden"></div><div id="eventLocationRow" class="event-location-row hidden"><div class="okti-event-location-copy"><div id="eventLocationText"></div><div id="eventTravelSummary" aria-live="polite"></div></div><button id="navigateBtn" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m20 3-7 18-3-7-7-3 17-8Z"/></svg><span>Nawiguj</span></button></div><section id="eventPeopleCard" class="event-people-card hidden" aria-labelledby="eventPeopleHeading"><div class="event-people-heading"><h3 id="eventPeopleHeading">Osoby</h3><button id="editEventPeople" type="button" aria-label="Zmień osoby w wydarzeniu">Zmień</button></div><div id="eventPeopleList" class="event-people-list"></div></section><div id="actionMeta" class="action-meta"></div><div id="eventNotesCards"></div><section id="eventChangePreview" class="preview hidden"><h3>Potwierdź zmianę wydarzenia</h3><div id="eventChangeInfo"></div><div class="preview-actions"><button id="eventChangeConfirm" class="primary" type="button">Potwierdź</button><button id="eventChangeCancel" class="secondary" type="button">Anuluj</button></div></section><div id="eventEditBox" class="event-edit-box hidden"><h3>Edytuj wydarzenie</h3><div class="field"><label>Nazwa</label><input id="editTitle"></div><div class="row" style="margin-top:10px"><div class="field"><label>Data</label><input id="editDate" type="date"></div><div class="field"><label>Od</label><input id="editStart" type="time"></div><div class="field"><label>Do</label><input id="editEnd" type="time"></div><div class="field"><label>Przypomnienie (min wcześniej)</label><input id="editReminder" type="number" min="0" placeholder="Brak"></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres</label><input id="editLocation" placeholder="Np. Hauptstraße 15, Dresden"></div><div class="field" style="margin-top:10px"><label>Notatka</label><textarea id="editNotes" style="min-height:80px"></textarea></div><button id="saveEdit" class="primary" style="margin-top:12px">Zapisz zmiany</button></div><div id="timerBox" class="timer-box hidden"><h3>Włącz minutnik</h3><div id="eventDurationHint" class="action-meta"></div><div class="timer-presets"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="30">30 min</button><button data-min="60">60 min</button><button id="durationPreset">Czas wydarzenia</button><button id="customTimer">Własny</button></div></div></div><div id="eventActionsMenu" class="action-buttons hidden" aria-label="Działania wydarzenia"><button id="actionDone" class="primary">✓ Gotowe</button><button id="actionEdit" class="secondary">✏️ Edytuj ręcznie</button><button id="actionTimer" class="secondary">⏱ Minutnik</button><button id="actionDelete" class="danger">🗑 Usuń</button></div></div>
+<div id="eventMainRegion"><div id="eventContent"><div id="eventWeather" class="hidden"></div><div id="eventLocationRow" class="event-location-row hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#477393" stroke-width="1.7" aria-hidden="true"><path d="M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><div class="okti-event-location-copy"><div id="eventLocationText"></div><div id="eventTravelSummary" aria-live="polite"></div></div><button id="navigateBtn" aria-label="Nawiguj" title="Nawiguj" class="secondary hidden" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m20 3-7 18-3-7-7-3 17-8Z"/></svg><span>Nawiguj</span></button></div><section id="eventPeopleCard" class="event-people-card hidden" aria-labelledby="eventPeopleHeading"><div class="event-people-heading"><h3 id="eventPeopleHeading">Osoby</h3><button id="editEventPeople" type="button" aria-label="Zmień osoby w wydarzeniu">Zmień</button></div><div id="eventPeopleList" class="event-people-list"></div></section><div id="actionMeta" class="action-meta"></div><div id="eventNotesCards"></div><section id="eventChangePreview" class="preview hidden"><h3>Potwierdź zmianę wydarzenia</h3><div id="eventChangeInfo"></div><div class="preview-actions"><button id="eventChangeConfirm" class="primary" type="button">Potwierdź</button><button id="eventChangeCancel" class="secondary" type="button">Anuluj</button></div></section><div id="eventEditBox" class="event-edit-box hidden"><h3>Edytuj wydarzenie</h3><div class="field"><label>Nazwa</label><input id="editTitle"></div><div class="row" style="margin-top:10px"><div class="field"><label>Data</label><input id="editDate" type="date"></div><div class="field"><label>Od</label><input id="editStart" type="time"></div><div class="field"><label>Do</label><input id="editEnd" type="time"></div><div class="field"><label>Przypomnienie (min wcześniej)</label><input id="editReminder" type="number" min="0" placeholder="Brak"></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres</label><input id="editLocation" placeholder="Np. Hauptstraße 15, Dresden"></div><div class="field" style="margin-top:10px"><label>Notatka</label><textarea id="editNotes" style="min-height:80px"></textarea></div><button id="saveEdit" class="primary" style="margin-top:12px">Zapisz zmiany</button></div><div id="timerBox" class="timer-box hidden"><h3>Włącz minutnik</h3><div id="eventDurationHint" class="action-meta"></div><div class="timer-presets"><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="30">30 min</button><button data-min="60">60 min</button><button id="durationPreset">Czas wydarzenia</button><button id="customTimer">Własny</button></div></div></div><div id="eventActionsMenu" class="action-buttons hidden" aria-label="Działania wydarzenia"><button id="actionDone" class="primary">✓ Gotowe</button><button id="actionEdit" class="secondary">✏️ Edytuj ręcznie</button><button id="actionTimer" class="secondary">⏱ Minutnik</button><button id="actionDelete" class="danger">🗑 Usuń</button></div></div>
 <section id="eventConversationPanel" class="octi-chat-frame hidden" aria-labelledby="eventConversationTitle"><header id="eventConversationTools" class="event-conversation-header octi-chat-tools"><h3 id="eventConversationTitle" class="hidden">Rozmowa z Okti</h3><button id="eventConversationKeyboard" type="button" class="reply-keyboard" aria-label="Odpowiedz tekstowo" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg></button><button id="closeEventConversation" class="octi-conversation-close" type="button" aria-label="Ukryj rozmowę">×</button></header><div id="eventConversationBody"></div></section>
 <footer id="eventFooter" class="event-voice"><form id="eventTextForm" class="event-text-form hidden"><input id="eventTextInput" maxlength="4000" autocomplete="off" placeholder="Napisz, co zmienić w wydarzeniu" aria-label="Polecenie dotyczące tego wydarzenia"><button id="eventTextSend" type="submit" aria-label="Wyślij polecenie">↑</button></form><div id="eventReplyDock"></div><div id="eventVoiceCountdown" class="voice-countdown"></div><div class="event-communication-row octi-legacy"><button id="eventVoice" class="event-mic" type="button">🎤</button><button id="eventRecordCancel" type="button" class="secondary hidden" aria-label="Skasuj nagranie">Skasuj</button><button id="eventConversationToggle" class="hidden" type="button" aria-label="Pokaż rozmowę" aria-controls="eventConversationPanel" aria-expanded="false">☵</button></div><div id="eventVoiceHint" class="event-voice-hint octi-legacy" aria-hidden="true">Powiedz, co chcesz zmienić</div></footer></section></div>
 <div id="eventPeopleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eventPeopleTitle"><section class="people-sheet"><header><div><span class="people-kicker">WYDARZENIE</span><h2 id="eventPeopleTitle">Dodaj osoby</h2><p id="eventPeopleEventName"></p></div><button id="closeEventPeople" type="button" aria-label="Zamknij wybór osób">×</button></header><div id="eventPeopleChoose" class="people-step"><label class="people-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="eventPeopleSearch" type="search" autocomplete="off" placeholder="Szukaj po imieniu lub e-mailu" aria-label="Szukaj kontaktów"></label><div class="people-new"><div><strong>Nowy kontakt</strong><small>Wpisz osobę, której nie ma jeszcze na liście.</small></div><div class="people-new-fields"><input id="eventPersonName" maxlength="120" placeholder="Imię i nazwisko" aria-label="Imię i nazwisko"><input id="eventPersonEmail" type="email" maxlength="254" placeholder="Adres e-mail (opcjonalnie)" aria-label="Adres e-mail"></div><button id="addEventPerson" class="secondary" type="button">Dodaj do wyboru</button><p id="eventPersonError" role="status"></p></div><div class="people-list-label"><span>Ostatnie i zapisane przy wydarzeniach</span><span id="eventPeopleSelectedCount">0 wybranych</span></div><div id="eventPeopleChoices" class="people-choices"></div><footer><button id="cancelEventPeople" class="secondary" type="button">Anuluj</button><button id="reviewEventPeople" class="primary" type="button">Dalej</button></footer></div><div id="eventPeopleReview" class="people-step hidden"><button id="backEventPeople" class="people-back" type="button">← Wróć do wyboru</button><h3>Co chcesz zrobić?</h3><div id="eventPeopleReviewList" class="people-review-list"></div><div class="people-choice-action"><div><strong>Dodaj bez wysyłania</strong><small>Osoby będą widoczne tylko w Twoim wydarzeniu w Okti.</small></div><button id="saveEventPeople" class="secondary" type="button">Dodaj</button></div><div class="people-choice-action invite"><div><strong>Wyślij zaproszenia</strong><small>Do wysłania potrzebny będzie połączony Google Calendar albo Apple/iCloud.</small></div><button id="prepareEventInvites" class="primary" type="button">Wybierz</button></div><p id="eventPeopleInviteStatus" role="status"></p></div></section></div>
@@ -436,7 +436,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.563-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.564-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -1786,6 +1786,8 @@ function renderEventContextDetails(task){
  const history=$('eventHistory');if(history){if(history.parentElement!==$('eventActionsMenu'))$('eventActionsMenu').append(history);if(!history.querySelector('svg')){history.innerHTML=entryIcon('history')+'<span>Historia zmian</span>';history.setAttribute('aria-label','Historia zmian wydarzenia');history.title='Historia zmian wydarzenia'}}
  const dateLabel=value=>{const date=new Date(String(value)+'T12:00:00');return Number.isFinite(date.getTime())?date.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}):String(value||'')};
  let lastDate=task.endDate;if(lastDate&&lastDate!==task.date&&!task.time){const last=new Date(lastDate+'T12:00:00');if(Number.isFinite(last.getTime())){last.setDate(last.getDate()-1);lastDate=iso(last)}}
+ const day=new Date(task.date+'T12:00:00');
+ $('eventDate').dataset.weekday=Number.isFinite(+day)?day.toLocaleDateString('pl-PL',{weekday:'long'}):'';
  $('eventDate').textContent=dateLabel(task.date)+(lastDate&&lastDate!==task.date?' – '+dateLabel(lastDate):'');
  const clock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
  $('eventTime').innerHTML=clock+'<span>'+escapeHtml(task.time?(task.time+(task.endTime?'–'+task.endTime:'')):'Cały dzień')+'</span>';
@@ -1917,39 +1919,37 @@ const plannerCalendarArtFiles={
  'culture-evening':'assets/event-backgrounds/07-culture-evening.webp?v=061b75834b8d6482','calm-balance':'assets/calendar-art/calm-balance.webp?v=907e68651db11f88',
  celebration:'assets/event-backgrounds/09-celebration.webp?v=ec7a857d1e915539','night-moon':'assets/event-backgrounds/10-night-moon.webp?v=da4903668635d59c'
 };
-// Header art uses the approved full-contrast collection. Calendar tile
-// assignments stay unchanged; semantic selection never mutates stored events.
+// Local selection, independent of the day card accent and saved event data.
 const plannerEventHeaderArtFiles={
- 'light-shadow':'assets/event-backgrounds/01-light-shadow.webp?v=1f0abb80ae46d719',
- 'city-dusk':'assets/event-backgrounds/02-city-dusk.webp?v=cb9e5f14366cc0ce',
- 'coffee-conversation':'assets/event-backgrounds/03-coffee-conversation.webp?v=383756371e98c0dc',
- 'forest-breath':'assets/event-backgrounds/04-forest-breath.webp?v=aa219147eeb8acc0',
- journey:'assets/event-backgrounds/05-journey.webp?v=ccc6c521d6423b29',
- 'work-focus':'assets/event-backgrounds/06-work-focus.webp?v=d11a5bf7a3d799f3',
- 'culture-evening':'assets/event-backgrounds/07-culture-evening.webp?v=061b75834b8d6482',
- 'calm-balance':'assets/event-backgrounds/08-calm-balance.webp?v=386d0c957df8ca28',
- celebration:'assets/event-backgrounds/09-celebration.webp?v=ec7a857d1e915539',
- 'night-moon':'assets/event-backgrounds/10-night-moon.webp?v=da4903668635d59c'
+ spotkanie:'assets/okti-art/01-spotkanie.webp',
+ tramwaj:'assets/okti-art/02-tramwaj.webp',
+ morze:'assets/okti-art/03-morze.webp',
+ bieganie:'assets/okti-art/04-bieganie.webp',
+ zakupy:'assets/okti-art/05-zakupy.webp',
+ koncert:'assets/okti-art/06-koncert.webp',
+ lekarz:'assets/okti-art/07-lekarz.webp',
+ lotnisko:'assets/okti-art/08-lotnisko.webp',
+ urodziny:'assets/okti-art/09-urodziny.webp',
+ rodzina:'assets/okti-art/10-rodzina.webp',
 };
 function plannerEventHeaderArtwork(task){
- const text=String(task.title||'').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g,''),hour=task.time?Number(task.time.split(':')[0]):null;
- if(/jog[aięe]|yoga|medyt|odpocz|relaks|fizjoter|rehabilit/.test(text))return 'calm-balance';
- if(/kaw[aeęy]|coffee|kawiarn|rozmowa/.test(text))return 'coffee-conversation';
- if(/prac[aeęy]|biuro|projekt|business|meeting|spotkanie/.test(text))return 'work-focus';
- if(/teatr|koncert|kino|muze|opera|kultur/.test(text))return 'culture-evening';
- if(/urodzin|imienin|swiet|imprez|wesele/.test(text))return 'celebration';
- if(/fotograf|swiatl|cien/.test(text))return 'light-shadow';
- if(/las|spacer|park|natura|ogrod/.test(text))return 'forest-breath';
- if(/podroz|wyjazd|pociag|lotn|przejazd/.test(text))return 'journey';
- if(hour!==null&&(hour>=21||hour<5))return 'night-moon';
- if(String(task.location||'').trim())return 'city-dusk';
- if(hour!==null&&hour>=17)return 'journey';
- return 'light-shadow';
+ const t=String(task.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l');
+ if(/urodzin|imienin|rocznic|jubileusz|birthday/.test(t))return 'urodziny';
+ if(/lekar|dentyst|stomatolog|ortoped|badani|przychodn|szpital|rehabilit|fizjoter|kontrolna|kardiolog|okulist|arzt/.test(t))return 'lekarz';
+ if(/lotnisk|\b(lot|wylot|przylot|odlot)\b|samolot|airport|flug/.test(t))return 'lotnisko';
+ if(/swieta|wigili|rodzin|dziadk|u mamy|do mamy|sanki/.test(t))return 'rodzina';
+ if(/zakup|sklep|targ|galeri[ai] handl|market|einkauf/.test(t))return 'zakupy';
+ if(/koncert|filharmon|teatr|opera\b|kino|recital|muzyk/.test(t))return 'koncert';
+ if(/bieg|jogging|trening|silown|sport|rower|joga|fitness/.test(t))return 'bieganie';
+ if(/morze|morzu|morsk|plaz|spacer|rejs|urlop|jezior|wypoczynek/.test(t))return 'morze';
+ if(/tramwaj|pociag|dworzec|dojazd|powrot|autobus|podroz|wyjazd|przejazd/.test(t))return 'tramwaj';
+ if(/spotkan|projekt|prac[aye]|biuro|warsztat|rozmow|zebran|meeting|konferenc|szkolen|kawa/.test(t))return 'spotkanie';
+ return ['morze','tramwaj','spotkanie'][plannerCalendarArtworkHash(String(task.id??t))%3];
 }
 function plannerPaintEventHeader(task){
  const modal=$('eventModal'),key=plannerEventHeaderArtwork(task),url=plannerEventHeaderArtFiles[key];
  modal.dataset.headerArtwork=key;
- modal.style.setProperty('--event-art','linear-gradient(180deg,#07101a30 0%,#07101a08 35%,#07101a70 100%),url("'+url+'")');
+ modal.style.setProperty('--event-art','linear-gradient(180deg,#0b2038be,transparent 72%),url("'+url+'")');
 }
 const plannerCalendarArtworkAssignments=new Map();
 function plannerCalendarArtworkKey(task){return String(task.id??[task.date,task.time,task.title,task.createdAt].join('|'))}
@@ -6192,7 +6192,7 @@ function initializeEventSheet(){
  const tools=$('eventConversationTools'),keyboard=$('eventConversationKeyboard'),form=$('eventTextForm');
  $('eventActionsMenu').append(toggle);toggle.textContent='Pokaż rozmowę z Okti';toggle.setAttribute('aria-label','Pokaż rozmowę z Okti');
  keyboard.onclick=()=>{const open=!form.classList.contains('is-typing');form.classList.toggle('is-typing',open);form.classList.toggle('hidden',!open);keyboard.setAttribute('aria-expanded',String(open));if(open)$('eventTextInput').focus();else if(!$('eventConversation'))showConversation(false);else keyboard.focus()};
- function showMenu(open){menu.classList.toggle('hidden',!open);plus.setAttribute('aria-expanded',String(open))}
+ function showMenu(open){if(!open)window.OktiEventDelete?.reset();menu.classList.toggle('hidden',!open);plus.setAttribute('aria-expanded',String(open))}
  function showConversation(open){if(!open&&plannerSchedulePending?.channel==='event')plannerSchedulePending.cancel();panel.classList.toggle('hidden',!open);toggle.classList.toggle('hidden',open||!$('eventConversation'));toggle.setAttribute('aria-expanded',String(open));$('eventClarification')?.classList.toggle('hidden',!open)}
  plus.onclick=()=>showMenu(menu.classList.contains('hidden'));
  menu.addEventListener('click',event=>{if(!event.target.closest('button'))return;showMenu(false);requestAnimationFrame(()=>{const target=!$('eventEditBox').classList.contains('hidden')?$('eventEditBox'):!$('timerBox').classList.contains('hidden')?$('timerBox'):null;target?.scrollIntoView({block:'nearest'})})});
@@ -6223,12 +6223,18 @@ function initializeEventSheet(){
     visible=false;taskId=null;return;
    }
    if(!visible){returnFocus=document.activeElement;document.body.classList.add('event-sheet-open');$('closeEvent').focus()}
-   if(taskId!==activeTask?.id){taskId=activeTask?.id;$('eventContent').scrollTop=0;showMenu(false);showConversation(!!history)}
+   if(taskId!==activeTask?.id){taskId=activeTask?.id;modal.querySelector('.event-sheet').scrollTop=0;$('eventContent').scrollTop=0;showMenu(false);showConversation(!!history)}
    if(activeTask){
     const first=meta.firstChild;
     if(first?.nodeType===Node.TEXT_NODE){const hidden=document.createElement('span');hidden.className='event-meta-duplicate';hidden.setAttribute('aria-hidden','true');first.before(hidden);hidden.append(first)}
     renderEventContextDetails(activeTask);
-    const location=plannerLocation(activeTask);$('eventLocationText').textContent=location;$('eventLocationRow').classList.toggle('hidden',!location);
+    const location=plannerLocation(activeTask),address=$('eventLocationText');
+    if(address.textContent!==location){
+     const split=location.indexOf(',');
+     address.textContent=split<0?location:location.slice(0,split+1);
+     if(split>=0){const city=document.createElement('span');city.textContent=location.slice(split+1);address.append(city)}
+    }
+    $('eventLocationRow').classList.toggle('hidden',!location);
     for(const node of Array.from(meta.childNodes)){if(node.nodeType!==Node.TEXT_NODE||node.textContent.trim()!=='📍 '+location)continue;const hidden=document.createElement('span');hidden.className='event-meta-duplicate';hidden.setAttribute('aria-hidden','true');node.before(hidden);hidden.append(node)}
    }
    const readOnly=$('eventFooter').classList.contains('hidden'),hasActions=Array.from(menu.querySelectorAll('button')).some(button=>!button.classList.contains('hidden'));plus.classList.toggle('hidden',!hasActions);if(!hasActions)showMenu(false);if(readOnly){showConversation(false);toggle.classList.add('hidden')}else if(changed&&history){showConversation(true);body.scrollTop=body.scrollHeight}
@@ -9644,7 +9650,7 @@ window.OktiEventMotion=(()=>{
    band=ghost('okti-event-flight-band',panel);
    // Decoration covers the complete, naturally sized header, including date/weather.
    // Keep this measurement identical for the real sheet and its flight surface.
-   const headerHeight=$('eventHeader').getBoundingClientRect().height||230,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
+   const headerHeight=card.querySelector('.okti-event-header-art').getBoundingClientRect().height||120,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
    animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration:closing?1050:1280,delay:closing?100:0});
    animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration:closing?1050:1280,delay:closing?100:0});
    animate(band,closing?[{opacity:resume?.bandOpacity??1},{opacity:0}]:[{opacity:0},{opacity:.93,offset:.42},{opacity:1}],{duration:closing?300:280,delay:closing?40:0,easing:closing?'ease-in-out':'cubic-bezier(.3,.15,.25,1)'});
@@ -9721,6 +9727,43 @@ window.OktiEventMotion=(()=>{
 #eventTravelSummary :is(svg,.okti-route-spinner){width:17px;height:17px;flex:none}
 .okti-header-weather-icon{display:block;width:52px;height:52px}
 .okti-header-weather-icon svg{display:block;width:100%;height:100%}
+</style>
+<style>
+#eventModal{--event-paper:#fbfdff!important;--event-rim:#d3e2ec!important;--event-time-ink:#193a55;--event-time-fill:transparent;--event-time-rule:transparent}
+#eventModal .event-sheet,#eventModal .okti-event-flight-panel{border:1px solid #d3e2ec;border-radius:22px}
+#eventModal #eventHeader{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:0;min-height:0;padding:0 0 13px!important;flex:none}
+#eventModal .okti-event-header-art{position:relative;grid-area:1/1/2/-1;width:100%;aspect-ratio:3;min-height:100px;background-color:#344d63}
+#eventModal .event-header-top{display:contents}
+#eventModal #eventHeaderActions{grid-area:1/1/2/-1;width:auto;justify-content:flex-end;gap:0;margin:9px 10px;justify-self:stretch}
+#eventModal #eventHeaderActions>button:before{border-radius:50%;background:#ffffff26;border-color:#ffffff69}
+#eventModal #eventHeaderMeta{grid-area:3/1/4/-1;position:static;text-shadow:none;margin:0 16px}
+#eventModal #eventDate{position:absolute;top:13px;left:16px;right:144px;font-size:13px;line-height:18px;text-shadow:0 1px 5px #071a2a}
+#eventDate:before{content:attr(data-weekday);display:block;text-transform:capitalize;font-size:16px;font-weight:850}
+#eventModal #eventDeleteControl{display:none}
+#eventModal:has(#eventActionsToggle[aria-expanded=true]):has(#actionDelete:not(.hidden)) #eventDeleteControl{display:block;width:min(156px,calc(100% - 134px))}
+#eventModal:has(#eventActionsToggle[aria-expanded=true]):has(#actionDelete:not(.hidden)):has(#eventDeleteControl) #eventDate{visibility:hidden}
+#eventModal #actionTitle{grid-area:2/1/3/2;margin:13px 0 0 16px;max-height:none;min-width:0;font-size:21px;line-height:1.22;color:#193a55!important;text-shadow:none;overflow-wrap:anywhere}
+#eventModal #eventHeaderWeather{grid-area:2/2/4/3;min-height:0;align-self:start;margin:17px 15px 0 6px;flex-direction:row;gap:5px;font-size:18px;color:#193a55;text-shadow:none;min-width:76px;justify-content:flex-end}
+#eventModal .okti-header-weather-icon{width:32px;height:32px}
+#eventModal .event-time-row{margin-top:4px;gap:8px}
+#eventModal #eventTime{padding:0;min-height:22px;font-size:15px;text-shadow:none;border:0}
+#eventModal #eventTime:before,#eventModal .okti-event-flight-pill{display:none}
+#eventModal .okti-event-flight-clock{left:0}
+#eventModal #eventReminderBadge{min-height:24px;padding:3px 7px!important;font-size:12px!important;background:#29649a!important;color:#fff!important;border:0!important;box-shadow:none!important}
+#eventModal #eventReminderBadge svg{width:15px;height:15px}
+#eventModal #eventLocationRow{gap:10px;padding:12px 0!important;border:0!important;border-top:1px solid #dce5ed!important;background:none!important;border-radius:0!important;box-shadow:none!important;margin:0}
+#eventModal #eventLocationText{color:#193a55}
+#eventModal #navigateBtn{width:44px;height:44px;min-width:44px;padding:0!important;background:linear-gradient(145deg,#eaf8ff,#cce9fa)!important;color:#216b9b!important;border:1px solid #b9d5e4!important;box-shadow:none!important}
+#navigateBtn span{display:none}
+#eventModal #eventContent{padding:0 16px 5px}
+#eventModal #eventActionsMenu:not(.hidden){position:relative;order:-1;top:auto;right:auto;align-self:center;width:calc(100% - 28px);margin:0 14px 8px;max-height:34dvh;flex:0 1 auto;min-height:90px}
+#eventModal #eventMainRegion:has(#eventActionsMenu:not(.hidden)) #eventContent{display:none}
+@media(max-width:359px){#eventModal #eventDate{left:10px;font-size:11px;line-height:15px}#eventModal #actionTitle{font-size:19px}#eventModal #eventHeaderWeather{font-size:16px;min-width:65px}}
+#eventModal .event-sheet{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#eventModal #eventMainRegion{flex-shrink:0}
+#eventModal #eventContent{overflow:visible}
+#eventModal #eventLocationText span{display:block;color:#526c82;font-size:13px;font-weight:600}
+#eventModal #eventLocationRow>svg{flex:none}
 </style>
 <script id="okti-compact-weather-script">
 (()=>{
