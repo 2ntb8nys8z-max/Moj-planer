@@ -79,6 +79,9 @@
  .okti-route-stop header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;line-height:1.28;font-weight:800;overflow-wrap:anywhere}
  .okti-route-stop time{white-space:nowrap;flex:none;color:#46627a;font-size:12px;font-weight:650}
  .okti-route-address{display:flex;gap:5px;margin-top:8px;font-size:14px;line-height:1.35;color:#395872;font-weight:600;overflow-wrap:anywhere}
+ .okti-route-address[data-expanded]{cursor:pointer;pointer-events:auto;padding-block:5px;margin-block:3px -5px}
+ .okti-route-address[data-expanded]::after{content:'';flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:4px 3px 0;transform:rotate(45deg)}
+ .okti-route-address[data-expanded=true]::after{transform:rotate(225deg);margin-top:8px}
  .okti-route-address svg{flex:none;margin-top:2px;color:var(--okti-route-accent)}
  .okti-route-stop header,.okti-route-address{position:relative;z-index:6}
  .okti-route-origin{height:44px;display:grid;place-items:start center;font-size:14px;font-weight:700;margin-bottom:58px}
@@ -198,7 +201,16 @@
    title.append(task.title||'Wydarzenie',time);
    address.className='okti-route-address';
    address.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>';
-   address.append(plannerLocation(task));item.append(title,address);
+   const full=plannerLocation(task),origin=menu.routeFrom;
+   const city=origin.deviceOrigin?window.OktiLocalWeather?.snapshot?.()?.place?.city:window.plannerAddressParts?.(origin).city;
+   const short=window.plannerAddressLabel?.(task,card===to?city:null)||full;
+   const key=card===to?'destination':'source';
+   address.append(menu.expanded[key]?full:short);
+   if(short!==full){
+    address.dataset.expanded=String(!!menu.expanded[key]);
+    address.onclick=()=>{menu.expanded[key]=!menu.expanded[key];refreshFocus(menu)};
+   }
+   item.append(title,address);
    if(card===to){
     const controls=cloneSurface(menu.routeControls,item,6);
     controls.dataset.layout='wide';
@@ -272,7 +284,7 @@
  }
  function showModes(key,from,to,button){
   if(activeMenu?.dataset.routeKey===key){closeMenu(true);return}closeMenu(false,true);
-  const menu=document.createElement('div');menu.className='okti-route-menu';menu.id='okti-route-menu-'+(++menuSerial);menu.dataset.routeKey=key;menu.dataset.state='open';menu.routeFrom=from;menu.routeTo=to;
+  const menu=document.createElement('div');menu.className='okti-route-menu';menu.id='okti-route-menu-'+(++menuSerial);menu.dataset.routeKey=key;menu.dataset.state='open';menu.routeFrom=from;menu.routeTo=to;menu.expanded={};
   menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');menu.setAttribute('aria-label','Dojazd z '+from.title+' do '+to.title);menu.setAttribute('aria-describedby',menu.id+'-summary');
   const summary=document.createElement('div');summary.className='okti-route-detail';summary.id=menu.id+'-summary';summary.setAttribute('aria-live','polite');summary.innerHTML='<strong class="okti-route-detail-duration"></strong>';
   const close=document.createElement('button');close.type='button';close.className='okti-route-close';close.textContent='×';close.setAttribute('aria-label','Zamknij dojazd');close.onclick=()=>closeMenu(true);menu.append(summary);
@@ -323,7 +335,7 @@
    if(state?.hidden)continue;
    const rect=b.node.getBoundingClientRect();if(rect.width<44)continue;const layout=rect.width>=220?'wide':rect.width>=105?'narrow':'compact',gap=firstTrip?(new Date(b.task.date+'T'+b.task.time)-now)/60000:availableGap(a.task,b.task,cards.map(card=>card.task)),ready=Number.isFinite(state?.minutes),busy=needsFix?!!weather?.busy:!state||state.pending,label=needsFix?(weather?.busy?'Ustalam…':weather?.enabled?'Odśwież GPS':'Włącz GPS'):ready?durationLabel(state.minutes):state?.error?'Brak trasy':'Liczymy…',risk=ready?(state.minutes>gap?'late':state.minutes+10>gap?'tight':'safe'):state?.error?'error':'tight';
    const controls=document.createElement('div');controls.className='okti-route-controls';controls.dataset.layout=layout;controls.dataset.destinationEventId=String(b.task.id);controls.dataset.risk=risk;
-   const inset=Math.min(8,Math.max(0,(rect.width-44)/2)),controlWidth=layout==='wide'?Math.min(144,Math.max(96,rect.width-116)):layout==='compact'?Math.min(76,rect.width-inset*2):Math.min(104,rect.width-inset*2),controlHeight=layout==='compact'?74:44;
+   const inset=Math.min(8,Math.max(0,(rect.width-44)/2)),controlWidth=layout==='wide'?Math.min(needsFix?132:112,Math.max(96,rect.width-134)):layout==='compact'?Math.min(76,rect.width-inset*2):Math.min(104,rect.width-inset*2),controlHeight=layout==='compact'?74:44;
    controls.style.width=controlWidth+'px';controls.style.height=controlHeight+'px';controls.style.left=(rect.right-bounds.left-controlWidth-inset)+'px';controls.style.top=(rect.bottom-bounds.top-controlHeight-6)+'px';
    const caption=b.node.nextElementSibling,clock=caption?.querySelector?.('.phone-event-time');if(caption?.dataset.cardLayout==='rows'&&clock){clock.style.maxWidth=Math.max(44,rect.width-17-controlWidth-inset-6)+'px';const line=clock.getBoundingClientRect();controls.style.top=(line.top-bounds.top+(line.height-controlHeight)/2)+'px';}
    const modeButton=document.createElement('button');modeButton.type='button';modeButton.className='okti-route-badge';modeButton.innerHTML=svg(mode);
