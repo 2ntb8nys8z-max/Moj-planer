@@ -15,7 +15,7 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
   });
   const tile=page.locator('#taskList [data-event-id="ev4"]').first();
   await tile.waitFor();
-  for(const [name,y] of [['mid',height*.5],['low',height*.69],['high',Math.max(262,height*.36)]]){
+  for(const [name,y] of [['mid',height*.5],['low',height*.69],...(width===390?[['under',height*.88]]:[]),['high',Math.max(262,height*.36)]]){
    await tile.evaluate((n,y)=>{const list=document.getElementById('taskList'),r=n.getBoundingClientRect();list.scrollTop+=r.top+r.height/2-y},y);
    await page.waitForTimeout(300);
    const target=await tile.boundingBox(),x=Math.round(target.x+22),tap=Math.round(target.y+target.height*.35);
@@ -42,7 +42,12 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
      return true;
     }
     window.closeFrames=[];
+    window.returnPaint=null;
     document.getElementById('closeEvent').addEventListener('click',()=>{
+     const panel=document.querySelector('.okti-event-return .okti-event-flight-panel');
+     const address=panel?.querySelector('.phone-event-address');
+     const fade=(address?.closest('.phone-event-place')||address)?.getAnimations()[0]?.effect.getComputedTiming();
+     window.returnPaint={address:address?.textContent,ready:fade?.endTime,frost:!!footer.querySelector('.okti-glass-optics .okti-return-frost')};
      function sample(){
       if(!OktiEventMotion.getState()?.closing)return;
       const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
@@ -54,6 +59,15 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    });
    await page.locator('#closeEvent').tap();
    await page.waitForFunction(()=>!OktiEventMotion.getState());
+   const paint=await page.evaluate(()=>window.returnPaint);
+   assert.match(paint.address,/Rynek 1/);
+   assert.ok(paint.ready<=175,'Short address is visible before landing');
+   if(name==='under'){
+    assert.ok(target.y+target.height>lens.y+20,'Tile overlaps glass');
+    assert.ok(paint.frost,'Moving edge is diffused inside the lens');
+   }
+   if(name==='high')assert.ok(!paint.frost,'Unobstructed card keeps its normal glass');
+   assert.equal(await page.locator('.okti-return-frost,.okti-event-return').count(),0);
    const frames=await page.evaluate(()=>window.closeFrames);
    assert.ok(frames.length>0,'Captured closing frames');
    for(const frame of frames){
