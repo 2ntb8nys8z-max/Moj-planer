@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.566</title>
+<title>Mój Planer — test integracji 33.567</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,7 +49,7 @@ body.entry-open{overflow:hidden}
 .shopping-sheet footer{padding:14px 18px;background:#fcfbff;border-top:1px solid #ddd9eb;flex:none}.shopping-sheet footer .row{flex-wrap:nowrap}.shopping-sheet footer .primary{flex:1;background:#6554c0}.shopping-summary-status{font-size:13px;color:#65538b;line-height:1.5;margin:0 0 10px;white-space:pre-wrap}
 
 /* 33.56: fixed header and communication dock, independent event and conversation scrolling. */
-body.event-sheet-open{overflow:hidden}
+body.event-sheet-open,body.okti-event-transitioning{overflow:hidden}
 #eventModal{padding:0;align-items:stretch;overflow:hidden;background:#29213a55}
 #eventModal .event-sheet{display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#fcfbff;box-shadow:0 0 80px #29213a35}
 #eventHeader{flex:none;display:flex;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid #e4ddef;background:#fcfbff;z-index:4}
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.566</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.566</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.566-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.567</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.567</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.567-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.566-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.567-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -6221,7 +6221,7 @@ function initializeEventSheet(){
    toggle.classList.toggle('hidden',!history||!panel.classList.contains('hidden'));
    if(!open){
     document.body.classList.remove('event-sheet-open');showMenu(false);showConversation(false);
-    if(visible&&!document.querySelector('.modal-backdrop:not(.hidden):not(#eventModal)')){if(returnFocus?.isConnected)returnFocus.focus()}
+    if(visible&&!document.querySelector('.modal-backdrop:not(.hidden):not(#eventModal)')){if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true})}
     visible=false;taskId=null;return;
    }
    if(!visible){returnFocus=document.activeElement;document.body.classList.add('event-sheet-open');$('closeEvent').focus()}
@@ -9678,7 +9678,9 @@ window.OktiEventMotion=(()=>{
    }
    const extra=[$('eventDate'),$('eventHeaderActions'),$('eventHeaderWeather'),$('eventReminderBadge'),$('eventMainRegion'),$('eventConversationPanel'),!titleFlies&&$('actionTitle'),!timeFlies&&$('eventTime')];
    for(const node of extra){if(!node||node.classList.contains('hidden'))continue;const date=node===$('eventDate');animate(node,closing?[resume?.fade?.[node.id]||{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3px)'}]:[{opacity:0,transform:date?'translateY(4px)':'none'},{opacity:1,transform:'none'}],{duration:closing?95:170,delay:closing?0:125});}
-   animate($('eventFooter'),[closing?(resume?.fade?.eventFooter||{opacity:1}):{opacity:0},{opacity:closing?0:1}],{duration:closing?90:150,delay:closing?0:90});
+   // The calendar lens stays hidden until finish(). Never fade out the only visible lens.
+   if(!closing)animate($('eventFooter'),[{opacity:0},{opacity:1}],{duration:150,delay:90});
+   else if(resume?.fade?.eventFooter)animate($('eventFooter'),[resume.fade.eventFooter,{opacity:1}],{duration:100});
    if(closing){
     for(const [node] of held){if(!node.isConnected)continue;animate(node,[{opacity:0},{opacity:1}],{duration:65,delay:175,easing:'ease-in-out'});node.style.visibility='';}
     for(const node of [panel,...Object.values(labels)])animate(node,[{opacity:1},{opacity:0}],{duration:65,delay:175,easing:'ease-in-out'});
@@ -10342,7 +10344,8 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.okti-stati
 .phone-add-slot[aria-expanded=true] .phone-add-glyph{transform:rotate(45deg)}
 .phone-add-slot[aria-expanded=true] .phone-add-glyph::before,.phone-add-slot[aria-expanded=true] .phone-add-glyph::after{background-color:#d28392}
 
-.phone-layout .app>.voice-area{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px))}
+/* Keep the event and calendar lenses at one physical height during handoff. */
+.phone-layout .app>.voice-area,.phone-layout #eventModal #eventFooter{bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px))}
 @media(prefers-reduced-motion:reduce){.phone-add-glyph,.phone-add-glyph::before,.phone-add-glyph::after{transition:none}}
 
 /* Icon-only on the main glass, while preserving the navigation's text alternatives. */
@@ -10751,7 +10754,7 @@ syncContext();
 const detailSheets=[$('eventModal'),$('ideaModal')];
 let dockDetail=null;
 function fitDetailActions(){
- const detail=detailSheets.find(node=>!node.classList.contains('hidden'))||null;
+ const detail=detailSheets.find(node=>!node.classList.contains('hidden')||node.classList.contains('okti-event-exiting'))||null;
  if(detail===dockDetail||(!dockDetail&&dock.parentElement!==app))return;
  open(false,false,true);
  const tabs=dock.querySelectorAll(':scope>button:not(.phone-add-slot)');

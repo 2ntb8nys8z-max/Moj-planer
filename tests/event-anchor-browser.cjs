@@ -27,9 +27,34 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    await page.screenshot({path:out+'/anchor-'+width+name+'.png'});
    assert.ok(card.y>=11&&card.y+card.height<=dock.y-8);
    assert.ok(Math.abs(card.y-Math.max(12,Math.min(tap-card.height/2,dock.y-10-card.height)))<2);
+   // The calendar and sheet have different docks. The visible lens must not
+   // move or disappear when ownership switches back to the calendar.
+   const lens=await page.locator('#eventFooter .okti-glass-rim').boundingBox();
+   await page.evaluate(()=>{
+    const footer=document.getElementById('eventFooter');
+    window.closeFrames=[];
+    document.getElementById('closeEvent').addEventListener('click',()=>{
+     function sample(){
+      if(!OktiEventMotion.getState()?.closing)return;
+      const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
+      closeFrames.push({x:rect.x,y:rect.y,width:rect.width,opacity:getComputedStyle(footer).opacity,visibility:getComputedStyle(rim).visibility});
+      requestAnimationFrame(sample);
+     }
+     requestAnimationFrame(sample);
+    },{once:true});
+   });
    await page.locator('#closeEvent').tap();
    await page.waitForFunction(()=>!OktiEventMotion.getState());
+   const frames=await page.evaluate(()=>window.closeFrames);
+   assert.ok(frames.length>0,'Captured closing frames');
+   for(const frame of frames){
+    assert.equal(frame.opacity,'1');assert.equal(frame.visibility,'visible');
+   }
+   for(const frame of [...frames,await page.locator('.voice-area .okti-glass-rim').boundingBox()]){
+    for(const prop of ['x','y','width'])assert.ok(Math.abs(frame[prop]-lens[prop])<0.5,'Stable lens '+prop);
+   }
    assert.equal(await tile.isVisible(),true);
+   assert.ok(Math.abs((await tile.boundingBox()).y-target.y)<0.5,'Restore focus without shifting the calendar');
   }
   assert.deepEqual(errors,[]);await context.close()
  }
