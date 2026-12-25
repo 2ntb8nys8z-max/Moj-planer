@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.568</title>
+<title>Mój Planer — test integracji 33.569</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.568</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.568</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.568-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.569</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.569</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.569-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.568-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.569-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -9552,6 +9552,7 @@ window.OktiCommunication=(()=>{
 #eventModal.okti-event-building .event-sheet{background:transparent!important;border-color:transparent;box-shadow:none}
 #eventModal.okti-event-building .event-header-top{background:transparent!important}
 #eventModal.okti-event-building .okti-event-header-art{visibility:hidden}
+.okti-event-return{position:fixed;inset:0;pointer-events:none;z-index:0}
 .okti-event-flight-panel{position:fixed;pointer-events:none;z-index:0;box-sizing:border-box;border:3px solid var(--event-rim);background:var(--event-paper);overflow:hidden}
 .okti-event-flight-panel:after{content:'';position:absolute;inset:0;border:1px solid #ffffffc0;border-radius:inherit;pointer-events:none}
 .okti-event-flight-band{position:absolute;inset:0 0 auto;background:var(--event-art);background-size:cover;background-position:center}
@@ -9638,7 +9639,11 @@ window.OktiEventMotion=(()=>{
    const style=getComputedStyle(card),large={...rectFrame(box),borderRadius:style.borderRadius||'25px',borderTopWidth:style.borderTopWidth,borderRightWidth:style.borderRightWidth,borderBottomWidth:style.borderBottomWidth,borderLeftWidth:style.borderLeftWidth,borderTopColor:style.borderTopColor,borderRightColor:style.borderRightColor,borderBottomColor:style.borderBottomColor,borderLeftColor:style.borderLeftColor,boxShadow:'inset 0 1px 1px #fff,inset 0 -2px 1px #39707400,0 14px 27px #152e3f50,0 0 0 #242f3200',opacity:1},small=tileFrame(source,box);
    // Read normal rim colors while the real panel is transparent for the flight.
    large.borderTopColor=modal.style.getPropertyValue('--event-rim-shine');large.borderRightColor=large.borderBottomColor=modal.style.getPropertyValue('--event-rim');large.borderLeftColor=modal.style.getPropertyValue('--event-rim-light');
-   panel=ghost('okti-event-flight-panel');Object.assign(panel.style,large);
+   // Composite the returning face and its lettering together. Fading the
+   // background and lettering separately exposes a blank card between them.
+   const surface=closing&&source?ghost('okti-event-return'):modal;
+   const travel=surface===modal?duration:175;
+   panel=ghost('okti-event-flight-panel',surface);Object.assign(panel.style,large);
    // Carry the calendar decoration into the existing flight surface. Only its
    // paint crossfades; the original panel/label paths and timings are unchanged.
    if(source?.tile.classList.contains('okti-calendar-card')){
@@ -9657,38 +9662,39 @@ window.OktiEventMotion=(()=>{
    // Decoration covers the complete, naturally sized header, including date/weather.
    // Keep this measurement identical for the real sheet and its flight surface.
    const headerHeight=card.querySelector('.okti-event-header-art').getBoundingClientRect().height||120,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
-   animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration});
-   animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration});
+   const landing=animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration:travel});
+   animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration:travel});
    animate(band,closing?[{opacity:resume?.bandOpacity??1},{opacity:0}]:[{opacity:0},{opacity:.93,offset:.42},{opacity:1}],{duration:closing?110:150,easing:closing?'ease-in-out':'cubic-bezier(.3,.15,.25,1)'});
    animate(dim,[{opacity:shadeFrom??(closing?1:0)},{opacity:closing?0:1}],{duration});
    function flyLabel(a,b,kind){
     if(!a||!b)return false;const ar=glyphRect(a),br=glyphRect(b),targetBox=b.getBoundingClientRect();if(!ar.width||!br.width)return false;
-    const label=ghost('okti-event-flight-label'),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(a.getBoundingClientRect().width,source.rect.width-12):ar.width;
+    const label=ghost('okti-event-flight-label',surface),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(a.getBoundingClientRect().width,source.rect.width-12):ar.width;
     label.dataset.kind=kind;label.textContent=b.textContent;Object.assign(label.style,{...rectFrame(targetBox),font:target.font,fontFamily:target.fontFamily,fontSize:target.fontSize,fontWeight:target.fontWeight,lineHeight:target.lineHeight,letterSpacing:target.letterSpacing,color:target.color,whiteSpace:'normal',overflow:'hidden',overflowWrap:'anywhere'});
     const lr=glyphRect(label),x=ar.left-targetBox.left-(lr.left-targetBox.left)*scale,y=ar.top-targetBox.top-(lr.top-targetBox.top)*scale;
     const smallLabel={transform:`translate(${x}px,${y}px) scale(${scale})`,width:Math.max(visibleWidth/scale,targetBox.width)+'px',letterSpacing:'0px'},largeLabel={transform:'none',width:targetBox.width+'px',letterSpacing:target.letterSpacing};
     let initial=largeLabel;if(closing&&resume?.labels[kind]){const r=resume.labels[kind].rect;initial={transform:`translate(${r.left-targetBox.left}px,${r.top-targetBox.top}px) scale(${r.width/targetBox.width},${r.height/targetBox.height})`,width:targetBox.width+'px',letterSpacing:target.letterSpacing}}
-    animate(label,closing?[initial,smallLabel]:[smallLabel,largeLabel],{duration});
+    animate(label,closing?[initial,smallLabel]:[smallLabel,largeLabel],{duration:travel});
     animate(label,closing?[{color:resume?.labels[kind]?.color||target.color},{color:startStyle.color}]:[{color:startStyle.color},{color:target.color}],{duration:kind==='title'?100:duration,easing:kind==='title'?'ease-in-out':'cubic-bezier(.25,.6,.25,1)'});
     labels[kind]=label;hide(b);return true;
    }
    const titleFlies=flyLabel(source?.title,$('actionTitle'),'title'),timeSpan=$('eventTime').querySelector('span'),timeFlies=flyLabel(source?.time,timeSpan,'time');
    let timeGhost;
    if(timeFlies){
-    const timeBox=$('eventTime').getBoundingClientRect();timeGhost=ghost('okti-event-flight-time');Object.assign(timeGhost.style,rectFrame(timeBox));
+    const timeBox=$('eventTime').getBoundingClientRect();timeGhost=ghost('okti-event-flight-time',surface);Object.assign(timeGhost.style,rectFrame(timeBox));
     const pill=ghost('okti-event-flight-pill',timeGhost),clock=ghost('okti-event-flight-clock',timeGhost),icon=$('eventTime').querySelector('svg');if(icon)clock.append(icon.cloneNode(true));hide($('eventTime'));pillGhost=pill;clockGhost=clock;
     animate(pill,closing?[resume?.pill||{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'},{opacity:0,transform:'scale(.9,.65)',clipPath:'inset(38% 28% 38% 28% round 20px)'}]:[{opacity:0,transform:'scale(.84,.5)',clipPath:'inset(42% 36% 42% 36% round 20px)'},{opacity:.7,transform:'scale(.96,.9)',clipPath:'inset(9% 10% 9% 10% round 20px)',offset:.5},{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'}],{duration:closing?90:160,delay:closing?0:180,easing:'cubic-bezier(.32,.1,.24,1)'});
     animate(clock,closing?[resume?.clock||{opacity:1,transform:'none'},{opacity:0,transform:'translateX(2px) scale(.88)'}]:[{opacity:0,transform:'translateX(3px) scale(.8)'},{opacity:1,transform:'none'}],{duration:closing?90:150,delay:closing?0:175});
    }
    const extra=[$('eventDate'),$('eventHeaderActions'),$('eventHeaderWeather'),$('eventReminderBadge'),$('eventMainRegion'),$('eventConversationPanel'),!titleFlies&&$('actionTitle'),!timeFlies&&$('eventTime')];
    for(const node of extra){if(!node||node.classList.contains('hidden'))continue;const date=node===$('eventDate');animate(node,closing?[resume?.fade?.[node.id]||{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3px)'}]:[{opacity:0,transform:date?'translateY(4px)':'none'},{opacity:1,transform:'none'}],{duration:closing?95:170,delay:closing?0:125});}
-   // The calendar and sheet share the same resting image. Keep the foreground
-   // copy fully painted while the calendar is revealed behind it.
-   if(closing){
-    for(const [node] of held){if(!node.isConnected)continue;animate(node,[{opacity:0},{opacity:1}],{duration:65,delay:175,easing:'ease-in-out'});node.style.visibility='';}
-    for(const node of [panel,...Object.values(labels)])animate(node,[{opacity:1},{opacity:0}],{duration:65,delay:175,easing:'ease-in-out'});
-   }
-   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(motion===token)token.finish()});
+   // Start the fade only after the main thread has restored the real tile.
+   // An independent compositor timer can otherwise race ahead of its paint.
+   const handoff=surface===modal?null:landing.finished.then(()=>{
+    if(done||motion!==token)return;
+    releaseHeld();
+    return animate(surface,[{opacity:1},{opacity:0}],{duration:duration-travel,easing:'ease-in-out'}).finished;
+   }).catch(()=>{});
+   Promise.all([handoff,...animations.map(a=>a.finished.catch(()=>{}))]).then(()=>{if(motion===token)token.finish()});
    timer=setTimeout(()=>token.finish(),duration+180);
   }catch(_){token.finish()}
  }

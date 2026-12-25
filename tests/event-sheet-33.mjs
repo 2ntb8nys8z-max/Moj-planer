@@ -150,13 +150,19 @@ try{
  const animations=[];w.HTMLElement.prototype.animate=function(frames,options){let finish;const a={target:this,frames,options,finished:new Promise(resolve=>{finish=resolve}),cancel(){finish()},finish(){finish()}};animations.push(a);return a};
  run('openEventActions(tasks[0])');assert.equal(w.OktiEventMotion.getState().closing,false);assert.ok(animations.some(a=>a.options.duration===340));assert.ok(get('eventModal').querySelector('.okti-event-flight-label'));
  get('eventModal').querySelector('.okti-event-dim').style.opacity='.4';run('closeEventActions()');assert.equal(animations.filter(a=>a.target.classList.contains('okti-event-dim')).at(-1).frames[0].opacity,.4,'Interrupted opening fades from its current shade');get('eventModal').querySelector('.okti-event-dim').style.opacity='';assert.equal(run('activeTask'),null);assert.equal(get('eventModal').classList.contains('hidden'),true);assert.equal(get('eventModal').classList.contains('okti-event-exiting'),true);assert.equal(get('eventModal').inert,true);assert.equal(w.OktiEventMotion.getState().closing,true);
+ const landing=animations.filter(a=>a.target.classList.contains('okti-event-flight-panel')).at(-1);
+ assert.equal(landing.options.duration,175);
+ assert.ok(!animations.some(a=>a.target.classList.contains('okti-event-return')),'no fade while the real tile is hidden');
+ landing.finish();await settle();
+ assert.ok(animations.some(a=>a.target.classList.contains('okti-event-return')&&a.options.duration===65),'only the grouped copy fades after landing');
+ assert.ok([...get('taskList').querySelectorAll('[data-event-id]')].every(n=>n.style.visibility!=='hidden'),'tile restored before fade');
  run('openEventActions(tasks[1])');await settle();assert.equal(run('activeTask.id'),'flight-two');assert.equal(get('eventModal').classList.contains('hidden'),false);assert.equal(get('eventModal').classList.contains('okti-event-exiting'),false);assert.equal(!!get('eventModal').inert,false);
  w.OktiEventMotion.stop();assert.equal(get('eventModal').querySelector('.okti-event-flight-label'),null);assert.equal(get('actionTitle').style.visibility,'');
  // Accepted presentation contract: event identity controls the whole palette,
  // and the last stage crossfades to the original nodes rather than swapping them.
  const timing=animations.find(a=>a.target.classList.contains('okti-event-flight-band')&&a.frames.some(frame=>frame.opacity===.93));
  assert.ok(timing&&timing.options.duration===150,'the dark title backing arrives at the start of the flight');
- assert.ok(animations.some(a=>a.target.matches('[data-event-id]')&&a.options.delay===175&&a.options.duration===65),'the real tile receives a short handoff before the close completes');
+ assert.ok(!animations.some(a=>a.target.matches('[data-event-id],.phone-event-title,.okti-event-flight-label')&&a.frames.some(f=>'opacity' in f)),'no independent fading of calendar text');
  const panelFlights=animations.filter(a=>a.target.classList.contains('okti-event-flight-panel')&&a.frames.some(frame=>frame.width));
  assert.ok(panelFlights.length>0&&panelFlights.every(a=>a.frames.every(frame=>!frame.transform)),'rounded panel geometry must not be flattened by nonuniform scaling');
  run(`window.samples=Array.from({length:8},(_,i)=>({id:'palette-'+i,title:'Spotkanie',date:'2026-10-12',time:'12:00',endTime:'13:00'}));plannerPrepareDayColours(samples,'2026-10-12')`);
