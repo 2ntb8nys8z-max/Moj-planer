@@ -169,9 +169,15 @@ try{
 
  run('openEventActions(tasks[1])');w.OktiEventMotion.stop();
  const calendarGlass=w.document.querySelector('.voice-area .okti-static-glass');
- assert.equal(w.getComputedStyle(calendarGlass).display,'none','Calendar glass is hidden under an event');
+ const calendarDock=calendarGlass.closest('.voice-area');
+ assert.notEqual(w.getComputedStyle(calendarGlass).display,'none','Keep the calendar actor mounted');
+ assert.equal(w.getComputedStyle(calendarDock).opacity,'0','Hide the calendar behind the open event');
+ assert.equal(w.getComputedStyle(calendarDock).pointerEvents,'none','Only the event recorder receives input');
  assert.notEqual(w.getComputedStyle(artwork).display,'none','The foreground recorder owns the visible glass');
- run("closeEventActions();OktiEventMotion.stop()");await settle();
+ run("closeEventActions()");
+ assert.notEqual(w.getComputedStyle(calendarDock).opacity,'0','Reveal the calendar before removing the event actor');
+ assert.equal(w.getComputedStyle(calendarDock).pointerEvents,'none','Block accidental presses during handoff');
+ run("OktiEventMotion.stop()");await settle();
  assert.notEqual(w.getComputedStyle(calendarGlass).display,'none','Calendar glass returns after closing the event');
  // Pin and reminder icons occupy the start of the row. The flying digits
  // must land at the number span, including that reserved horizontal space.

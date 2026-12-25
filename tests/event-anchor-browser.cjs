@@ -32,12 +32,21 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    const lens=await page.locator('#eventFooter .okti-glass-rim').boundingBox();
    await page.evaluate(()=>{
     const footer=document.getElementById('eventFooter');
+    const artwork=['#eventFooter','.voice-area'].map(root=>document.querySelector(root+' .stage>.okti-static-glass'));
+    function painted(img){
+     if(!img.complete||!img.naturalWidth||!img.getBoundingClientRect().width)return false;
+     for(let n=img;n;n=n.parentElement){
+      const style=getComputedStyle(n);
+      if(style.visibility!=='visible'||style.display==='none'||Number(style.opacity)<0.99)return false;
+     }
+     return true;
+    }
     window.closeFrames=[];
     document.getElementById('closeEvent').addEventListener('click',()=>{
      function sample(){
       if(!OktiEventMotion.getState()?.closing)return;
       const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
-      closeFrames.push({x:rect.x,y:rect.y,width:rect.width,opacity:getComputedStyle(footer).opacity,visibility:getComputedStyle(rim).visibility});
+      closeFrames.push({actor:artwork.every(painted),sameImage:artwork[0].currentSrc===artwork[1].currentSrc,x:rect.x,y:rect.y,width:rect.width,opacity:getComputedStyle(footer).opacity,visibility:getComputedStyle(rim).visibility});
       requestAnimationFrame(sample);
      }
      requestAnimationFrame(sample);
@@ -48,6 +57,7 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    const frames=await page.evaluate(()=>window.closeFrames);
    assert.ok(frames.length>0,'Captured closing frames');
    for(const frame of frames){
+    assert.ok(frame.actor&&frame.sameImage,'Both octopus images must be loaded and visible during the handoff');
     assert.equal(frame.opacity,'1');assert.equal(frame.visibility,'visible');
    }
    for(const frame of [...frames,await page.locator('.voice-area .okti-glass-rim').boundingBox()]){
