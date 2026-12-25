@@ -47,7 +47,7 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
      const panel=document.querySelector('.okti-event-return .okti-event-flight-panel');
      const address=panel?.querySelector('.phone-event-address');
      const fade=(address?.closest('.phone-event-place')||address)?.getAnimations()[0]?.effect.getComputedTiming();
-     window.returnPaint={address:address?.textContent,ready:fade?.endTime,frost:!!footer.querySelector('.okti-glass-optics .okti-return-frost')};
+     window.returnPaint={address:address?.textContent,ready:fade?.endTime,mask:getComputedStyle(panel.parentElement).maskImage||getComputedStyle(panel.parentElement).webkitMaskImage};
      function sample(){
       if(!OktiEventMotion.getState()?.closing)return;
       const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
@@ -64,9 +64,12 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    assert.ok(paint.ready<=175,'Short address is visible before landing');
    if(name==='under'){
     assert.ok(target.y+target.height>lens.y+20,'Tile overlaps glass');
-    assert.ok(paint.frost,'Moving edge is diffused inside the lens');
+    assert.match(paint.mask,/radial-gradient/);
+    const circle=paint.mask.match(/at ([\d.]+)px ([\d.]+)px.*? ([\d.]+)px,/);
+    assert.ok(circle,'Circular cutout for the entire return layer');
+    for(const [actual,expected] of [[+circle[1],lens.x+lens.width/2],[+circle[2],lens.y+lens.height/2],[+circle[3],lens.width/2-.5]])assert.ok(Math.abs(actual-expected)<.5,'Mask follows the visible rim');
    }
-   if(name==='high')assert.ok(!paint.frost,'Unobstructed card keeps its normal glass');
+   if(name==='high'&&Math.max(card.y+card.height,target.y+target.height)+24<=lens.y)assert.equal(paint.mask,'none','No mask above the lens');
    assert.equal(await page.locator('.okti-return-frost,.okti-event-return').count(),0);
    const frames=await page.evaluate(()=>window.closeFrames);
    assert.ok(frames.length>0,'Captured closing frames');
