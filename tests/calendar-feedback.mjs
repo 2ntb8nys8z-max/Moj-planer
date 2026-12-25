@@ -64,7 +64,7 @@ try{
   console.log('lift',first);
   if(safari)assert.equal(first.switches,1);
   else assert.deepEqual(first.pulses,[18]);
-  assert.deepEqual(first.clips,[[0,.032,'running']]);
+  assert.deepEqual(first.clips,[],'lifting a note is silent');
   await press('touchMove',x+55,y);
   await page.waitForTimeout(200);
   assert.deepEqual(await read(),first,'no feedback from horizontal motion or the wave');
@@ -78,7 +78,7 @@ try{
   console.log('steps',steps);
   if(safari)assert.equal(steps.switches,5);
   else assert.deepEqual(steps.pulses,[18,7,7,7,7]);
-  assert.deepEqual(steps.clips.slice(1),Array(4).fill([.012,.021,'running']));
+  assert.deepEqual(steps.clips,[],'time changes in either direction are silent');
   await press('touchEnd');
   await page.locator('.cal-paper-lift').waitFor({state:'detached'});
   assert.deepEqual(await read(),steps,'no queued clicks after release');
@@ -88,6 +88,16 @@ try{
   assert.deepEqual(await read(),steps,'normal tap opens the detail without lift feedback');
   await page.frameLocator('#calendarPaperDetail iframe').locator('.detail-close').tap();
   await page.locator('#calendarPaperDetail').waitFor({state:'detached'});
+  // Verify that the keyboard still plays these samples. Repeat the drag
+  // with audio already unlocked to rule out a false pass from autoplay policy.
+  await page.locator('.phone-add-slot').tap();
+  await page.locator('#phoneAddActions [data-action=keyboard]').tap();
+  await page.waitForFunction(()=>probe.clips.length>=3);
+  const keyboard=await read();
+  assert.deepEqual(keyboard.clips.slice(0,3),[0,.034,.068].map(offset=>[offset,.032,'running']));
+  await page.keyboard.press('Escape');
+  await page.locator('#oktiTextComposer').waitFor({state:'hidden'});
+  await page.evaluate(()=>{probe.clips.length=0;});
   if(cdp){
     const at=await button.boundingBox(),cx=at.x+at.width/2,cy=at.y+at.height/2;
     await press('touchStart',cx,cy);
@@ -99,7 +109,7 @@ try{
     await page.waitForTimeout(200);
     const rapid=await read();
     assert.deepEqual(rapid.pulses.slice(steps.pulses.length),[18,7],'one pulse for a jump across five slots');
-    assert.equal(rapid.clips.length,steps.clips.length+2,'no backlog after cancellation');
+    assert.deepEqual(rapid.clips,[],'a rapid drag and cancel remain silent after using the keyboard');
     assert.equal(await label.textContent(),'08:30');
     await page.evaluate(()=>{
       Object.defineProperty(navigator,'vibrate',{value:()=>{throw Error('blocked')}});
@@ -115,5 +125,6 @@ try{
     assert.equal(await page.evaluate(()=>oktiTaskBoard.list()[0].schedule.time),'08:20','disabled effects cannot block the drop');
   }
   assert.deepEqual(errors,[]);
-  console.log('Paper feedback: hold, horizontal move, vertical changes both ways, release and tap passed');
+  assert.deepEqual((await read()).clips,[],'no delayed keyboard sounds after returning to the calendar');
+  console.log('Calendar notes keep haptics without audio. Keyboard ticks verified separately.');
 }finally{await browser.close()}
