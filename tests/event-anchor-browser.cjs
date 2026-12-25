@@ -1,0 +1,36 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium,webkit}=require('playwright');
+const kind=process.env.PLANNER_BROWSER||'chromium',engine=kind==='webkit'?webkit:chromium,out='test-results/event-anchor-'+kind;
+const live=process.env.PLANNER_LIVE_URL,origin=live?new URL(live).origin:'https://planner.test';
+const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javascript','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf','.mp4':'video/mp4','.json':'application/json'};
+(async()=>{fs.mkdirSync(out,{recursive:true});const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox'],...(process.env.PLANNER_CHROMIUM?{executablePath:process.env.PLANNER_CHROMIUM}:{})}: {})});try{
+ for(const [width,height] of [[390,844],[320,568],[430,932]]){
+  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,timezoneId:'Europe/Berlin'}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(15000);
+  await page.route('**/*',route=>{const url=new URL(route.request().url()),file=path.resolve(url.pathname.slice(1)||'index.html');if(url.protocol==='blob:'||url.protocol==='data:')return route.continue();if(url.origin===origin){if(live)return route.continue();if(file.startsWith(process.cwd()+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:mime[path.extname(file)]||'application/octet-stream'});}if(route.request().resourceType()==='script')return route.fulfill({body:'',contentType:'application/javascript'});return route.fulfill({json:{requiresAccess:false}})});
+  await page.goto(live||origin);await require('./permission-fixture.cjs').dismissInitialPermissions(page);await page.evaluate(()=>document.fonts.ready);
+  await page.evaluate(()=>{
+   showPlannerWeather=async()=>{};
+   selected=new Date('2026-12-24T12:00:00');
+   tasks=Array.from({length:10},(_,i)=>({id:'ev'+i,title:'Spotkanie',time:(10+i)+':00',endTime:(11+i)+':00',date:'2026-12-24',location:'Rynek 1, Wrocław'}));
+   renderAll();document.querySelector('.app').inert=false;
+  });
+  const tile=page.locator('#taskList [data-event-id="ev4"]').first();
+  await tile.waitFor();
+  for(const [name,y] of [['mid',height*.5],['low',height*.69],['high',Math.max(262,height*.36)]]){
+   await tile.evaluate((n,y)=>{const list=document.getElementById('taskList'),r=n.getBoundingClientRect();list.scrollTop+=r.top+r.height/2-y},y);
+   await page.waitForTimeout(300);
+   const target=await tile.boundingBox(),x=Math.round(target.x+22),tap=Math.round(target.y+target.height*.35);
+   assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('[data-event-id]')?.dataset.eventId,[x,tap]),'ev4');
+   await page.touchscreen.tap(x,tap);
+   await page.waitForFunction(()=>!document.getElementById('eventModal').classList.contains('hidden')&&!OktiEventMotion.getState(),null,{timeout:4000});
+   const card=await page.locator('.event-sheet').boundingBox(),dock=await page.locator('#eventVoice').boundingBox();
+   console.log(width,name,tap,card.y+card.height/2);
+   await page.screenshot({path:out+'/anchor-'+width+name+'.png'});
+   assert.ok(card.y>=11&&card.y+card.height<=dock.y-8);
+   assert.ok(Math.abs(card.y-Math.max(12,Math.min(tap-card.height/2,dock.y-10-card.height)))<2);
+   await page.locator('#closeEvent').tap();
+   await page.waitForFunction(()=>!OktiEventMotion.getState());
+   assert.equal(await tile.isVisible(),true);
+  }
+  assert.deepEqual(errors,[]);await context.close()
+ }
+}finally{await browser.close()}})()

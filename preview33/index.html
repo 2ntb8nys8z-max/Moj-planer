@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.564</title>
+<title>Mój Planer — test integracji 33.565</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.564</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.564</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.564-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.565</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.565</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.565-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.564-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.565-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -9610,7 +9610,7 @@ window.OktiEventMotion=(()=>{
   const inertBefore=modal.inert;
   if(closing){modal.classList.add('okti-event-exiting');modal.inert=true;modal.setAttribute('aria-hidden','true');document.body.classList.add('okti-event-transitioning')}
   const box=card.getBoundingClientRect();if(!box.width||!box.height){modal.classList.remove('okti-event-exiting');modal.inert=inertBefore;modal.removeAttribute('aria-hidden');document.body.classList.remove('okti-event-transitioning');if(closing)releaseHeld();return}
-  const duration=closing?1150:2240,animations=[],ghosts=[],hidden=[],labels={};
+  const duration=closing?240:340,animations=[],ghosts=[],hidden=[],labels={};
   let timer,done=false,panel,band,tileArt,pillGhost,clockGhost;
   const token={closing,finish(){
    if(done)return;done=true;clearTimeout(timer);
@@ -9647,16 +9647,16 @@ window.OktiEventMotion=(()=>{
     }
     const weather=source.tile.querySelector('.okti-event-card-weather');
     if(weather&&window.OktiEventWeather)tileArt.append(OktiEventWeather.copyBadge(weather));
-    animate(tileArt,closing?[resume?.tileArt||{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:closing?270:280,delay:closing?700:0,easing:'ease-in-out'});
+    animate(tileArt,closing?[resume?.tileArt||{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:closing?100:140,delay:closing?110:0,easing:'ease-in-out'});
    }
    band=ghost('okti-event-flight-band',panel);
    // Decoration covers the complete, naturally sized header, including date/weather.
    // Keep this measurement identical for the real sheet and its flight surface.
    const headerHeight=card.querySelector('.okti-event-header-art').getBoundingClientRect().height||120,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
-   animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration:closing?1050:1280,delay:closing?100:0});
-   animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration:closing?1050:1280,delay:closing?100:0});
-   animate(band,closing?[{opacity:resume?.bandOpacity??1},{opacity:0}]:[{opacity:0},{opacity:.93,offset:.42},{opacity:1}],{duration:closing?300:280,delay:closing?40:0,easing:closing?'ease-in-out':'cubic-bezier(.3,.15,.25,1)'});
-   animate(dim,[{opacity:shadeFrom??(closing?1:0)},{opacity:closing?0:1}],{duration:closing?1050:1200,delay:closing?100:0});
+   animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration});
+   animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration});
+   animate(band,closing?[{opacity:resume?.bandOpacity??1},{opacity:0}]:[{opacity:0},{opacity:.93,offset:.42},{opacity:1}],{duration:closing?110:150,easing:closing?'ease-in-out':'cubic-bezier(.3,.15,.25,1)'});
+   animate(dim,[{opacity:shadeFrom??(closing?1:0)},{opacity:closing?0:1}],{duration});
    function flyLabel(a,b,kind){
     if(!a||!b)return false;const ar=glyphRect(a),br=glyphRect(b),targetBox=b.getBoundingClientRect();if(!ar.width||!br.width)return false;
     const label=ghost('okti-event-flight-label'),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(a.getBoundingClientRect().width,source.rect.width-12):ar.width;
@@ -9664,8 +9664,8 @@ window.OktiEventMotion=(()=>{
     const lr=glyphRect(label),x=ar.left-targetBox.left-(lr.left-targetBox.left)*scale,y=ar.top-targetBox.top-(lr.top-targetBox.top)*scale;
     const smallLabel={transform:`translate(${x}px,${y}px) scale(${scale})`,width:Math.max(visibleWidth/scale,targetBox.width)+'px',letterSpacing:'0px'},largeLabel={transform:'none',width:targetBox.width+'px',letterSpacing:target.letterSpacing};
     let initial=largeLabel;if(closing&&resume?.labels[kind]){const r=resume.labels[kind].rect;initial={transform:`translate(${r.left-targetBox.left}px,${r.top-targetBox.top}px) scale(${r.width/targetBox.width},${r.height/targetBox.height})`,width:targetBox.width+'px',letterSpacing:target.letterSpacing}}
-    animate(label,closing?[initial,smallLabel]:[smallLabel,largeLabel],{duration:closing?1050:kind==='title'?1280:1180,delay:closing?100:0});
-    animate(label,closing?[{color:resume?.labels[kind]?.color||target.color},{color:startStyle.color}]:[{color:startStyle.color},{color:target.color}],{duration:kind==='title'?(closing?260:200):(closing?1050:1180),delay:kind==='title'?(closing?100:80):(closing?100:0),easing:kind==='title'?'ease-in-out':'cubic-bezier(.25,.6,.25,1)'});
+    animate(label,closing?[initial,smallLabel]:[smallLabel,largeLabel],{duration});
+    animate(label,closing?[{color:resume?.labels[kind]?.color||target.color},{color:startStyle.color}]:[{color:startStyle.color},{color:target.color}],{duration:kind==='title'?100:duration,easing:kind==='title'?'ease-in-out':'cubic-bezier(.25,.6,.25,1)'});
     labels[kind]=label;hide(b);return true;
    }
    const titleFlies=flyLabel(source?.title,$('actionTitle'),'title'),timeSpan=$('eventTime').querySelector('span'),timeFlies=flyLabel(source?.time,timeSpan,'time');
@@ -9673,24 +9673,42 @@ window.OktiEventMotion=(()=>{
    if(timeFlies){
     const timeBox=$('eventTime').getBoundingClientRect();timeGhost=ghost('okti-event-flight-time');Object.assign(timeGhost.style,rectFrame(timeBox));
     const pill=ghost('okti-event-flight-pill',timeGhost),clock=ghost('okti-event-flight-clock',timeGhost),icon=$('eventTime').querySelector('svg');if(icon)clock.append(icon.cloneNode(true));hide($('eventTime'));pillGhost=pill;clockGhost=clock;
-    animate(pill,closing?[resume?.pill||{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'},{opacity:0,transform:'scale(.9,.65)',clipPath:'inset(38% 28% 38% 28% round 20px)'}]:[{opacity:0,transform:'scale(.84,.5)',clipPath:'inset(42% 36% 42% 36% round 20px)'},{opacity:.7,transform:'scale(.96,.9)',clipPath:'inset(9% 10% 9% 10% round 20px)',offset:.5},{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'}],{duration:closing?410:920,delay:closing?0:1320,easing:'cubic-bezier(.32,.1,.24,1)'});
-    animate(clock,closing?[resume?.clock||{opacity:1,transform:'none'},{opacity:0,transform:'translateX(2px) scale(.88)'}]:[{opacity:0,transform:'translateX(3px) scale(.8)'},{opacity:1,transform:'none'}],{duration:closing?310:650,delay:closing?0:1510});
+    animate(pill,closing?[resume?.pill||{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'},{opacity:0,transform:'scale(.9,.65)',clipPath:'inset(38% 28% 38% 28% round 20px)'}]:[{opacity:0,transform:'scale(.84,.5)',clipPath:'inset(42% 36% 42% 36% round 20px)'},{opacity:.7,transform:'scale(.96,.9)',clipPath:'inset(9% 10% 9% 10% round 20px)',offset:.5},{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'}],{duration:closing?90:160,delay:closing?0:180,easing:'cubic-bezier(.32,.1,.24,1)'});
+    animate(clock,closing?[resume?.clock||{opacity:1,transform:'none'},{opacity:0,transform:'translateX(2px) scale(.88)'}]:[{opacity:0,transform:'translateX(3px) scale(.8)'},{opacity:1,transform:'none'}],{duration:closing?90:150,delay:closing?0:175});
    }
    const extra=[$('eventDate'),$('eventHeaderActions'),$('eventHeaderWeather'),$('eventReminderBadge'),$('eventMainRegion'),$('eventConversationPanel'),!titleFlies&&$('actionTitle'),!timeFlies&&$('eventTime')];
-   for(const node of extra){if(!node||node.classList.contains('hidden'))continue;const date=node===$('eventDate');animate(node,closing?[resume?.fade?.[node.id]||{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3px)'}]:[{opacity:0,transform:date?'translateY(4px)':'none'},{opacity:1,transform:'none'}],{duration:closing?380:date?750:650,delay:closing?0:date?880:900});}
-   animate($('eventFooter'),[closing?(resume?.fade?.eventFooter||{opacity:1}):{opacity:0},{opacity:closing?0:1}],{duration:closing?300:450,delay:closing?0:700});
+   for(const node of extra){if(!node||node.classList.contains('hidden'))continue;const date=node===$('eventDate');animate(node,closing?[resume?.fade?.[node.id]||{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3px)'}]:[{opacity:0,transform:date?'translateY(4px)':'none'},{opacity:1,transform:'none'}],{duration:closing?95:170,delay:closing?0:125});}
+   animate($('eventFooter'),[closing?(resume?.fade?.eventFooter||{opacity:1}):{opacity:0},{opacity:closing?0:1}],{duration:closing?90:150,delay:closing?0:90});
    if(closing){
-    for(const [node] of held){if(!node.isConnected)continue;animate(node,[{opacity:0},{opacity:1}],{duration:180,delay:970,easing:'ease-in-out'});node.style.visibility='';}
-    for(const node of [panel,...Object.values(labels)])animate(node,[{opacity:1},{opacity:0}],{duration:180,delay:970,easing:'ease-in-out'});
+    for(const [node] of held){if(!node.isConnected)continue;animate(node,[{opacity:0},{opacity:1}],{duration:65,delay:175,easing:'ease-in-out'});node.style.visibility='';}
+    for(const node of [panel,...Object.values(labels)])animate(node,[{opacity:1},{opacity:0}],{duration:65,delay:175,easing:'ease-in-out'});
    }
    Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(motion===token)token.finish()});
    timer=setTimeout(()=>token.finish(),duration+180);
   }catch(_){token.finish()}
  }
- openEventActions=function(task){
+ // Anchor the sheet to the tap, leaving the voice control and safe area clear.
+ let anchorY=null;
+ function placeSheet(){
+  if(modal.classList.contains('hidden'))return;
+  const bounds=modal.getBoundingClientRect(),box=card.getBoundingClientRect();
+  const top=bounds.top+(parseFloat(getComputedStyle(modal).paddingTop)||0);
+  const dock=$('eventVoice').getBoundingClientRect();
+  const limit=Math.min(bounds.bottom-12,dock.height?dock.top-10:bounds.bottom-100);
+  const offset=Math.max(0,Math.min(anchorY-box.height/2,limit-box.height)-top);
+  card.style.marginTop=Math.round(offset)+'px';
+ }
+ if(window.ResizeObserver){
+  const observer=new ResizeObserver(placeSheet);
+  observer.observe(card);observer.observe(modal);
+ }
+ window.addEventListener('resize',placeSheet);
+ openEventActions=function(task,tapY){
   const already=activeTask?.id===task.id&&!modal.classList.contains('hidden');
   if(already){theme(task);baseOpen(task);renderEventContextDetails(task);return}
-  const shadeFrom=motion?Number(getComputedStyle(dim).opacity):null;stop();window.flushPlannerRouteLayout?.();const source=origin(task);theme(task);baseOpen(task);renderEventContextDetails(task);window.flushEventSheetLayout?.();window.flushEventHeaderWeather?.();hold(source);flight(task,source,false,shadeFrom);
+  const shadeFrom=motion?Number(getComputedStyle(dim).opacity):null;stop();window.flushPlannerRouteLayout?.();const source=origin(task);theme(task);baseOpen(task);renderEventContextDetails(task);window.flushEventSheetLayout?.();window.flushEventHeaderWeather?.();
+  anchorY=Number.isFinite(tapY)?tapY:source?source.rect.top+source.rect.height/2:0;
+  placeSheet();hold(source);flight(task,source,false,shadeFrom);
  };
  closeEventActions=function(){
   if(modal.classList.contains('hidden')){baseClose();return}
@@ -9704,7 +9722,7 @@ window.OktiEventMotion=(()=>{
 
 
 
-<script src="event-keys.js?v=0a82bb4d95ec1417"></script>
+<script src="event-keys.js?v=367b90f32ca60829"></script>
 <script src="event-weather.js?v=594fb6c5cc5225a8"></script>
 <script src="day-briefing.js?v=4b5ad942b8bb2a09"></script>
 <script src="brief-inspiration-data.js?v=f5ea5335684f59f4"></script>

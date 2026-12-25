@@ -53,7 +53,7 @@ window.OktiEventKey=(()=>{
   if(current!==record||record.phase!=='pressed')return;
   record.phase='releasing';record.pointerId=null;
   try{
-   const minimum=reduced()?0:Math.max(0,160-(performance.now()-record.at));
+   const minimum=reduced()?0:Math.max(0,55-(performance.now()-record.at));
    if(minimum)await pause(minimum);
    if(!valid(record))return;
    const starts=record.nodes.map(node=>getComputedStyle(node).transform);
@@ -64,17 +64,15 @@ window.OktiEventKey=(()=>{
      {transform:starts[index]},
      {transform:'translateY(-2px)',offset:.67},
      {transform:'translateY(0)'}
-    ],{duration:reduced()?1:280,easing:'cubic-bezier(.22,.65,.25,1)',fill:'both'}));
+    ],{duration:reduced()?1:90,easing:'cubic-bezier(.22,.65,.25,1)',fill:'both'}));
     await Promise.all(record.animations.map(animation=>animation.finished));
-   }else if(!reduced())await pause(280);
+   }else if(!reduced())await pause(90);
    if(!valid(record))return;
    for(const animation of record.animations)animation.cancel();record.animations=[];
-   if(!reduced())await pause(70);
-   if(!valid(record))return;
    const task=taskFor(record.tile);restore(record);current=null;
    // Read the live opener here so all existing media, people and flight wrappers
    // retain ownership of their behavior. No event data or recorder code changes.
-   openEventActions(task);
+   openEventActions(task,record.y);
   }catch(error){if(error?.name!=='AbortError')console.error('Event key animation:',error)}
   finally{if(current===record){restore(record);current=null}}
  }
