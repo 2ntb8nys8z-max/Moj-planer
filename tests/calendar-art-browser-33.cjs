@@ -68,7 +68,7 @@ async function geometry(page){return page.evaluate(()=>{
    // and the independent title must not produce a second stripe or overlap.
    const palettePaints=await page.locator('[data-event-id="workshop"]').evaluate(n=>{
     const original=n.dataset.eventPalette,paints=[];
-    for(const palette of ['blue','sage','sand','rose']){
+    for(const palette of ['blue','sage','sand','rose','lavender','sky','peach','heather']){
      n.dataset.eventPalette=palette;const s=getComputedStyle(n),bar=getComputedStyle(n,'::before');
      paints.push({palette,edge:s.borderLeftColor,width:s.borderLeftWidth,top:s.borderTopWidth,
       rim:s.borderRightColor,face:s.backgroundImage,before:bar.content,bar:bar.backgroundImage,
@@ -78,7 +78,7 @@ async function geometry(page){return page.evaluate(()=>{
     }
     n.dataset.eventPalette=original;return paints;
    });
-   const colours=['#54858b','#6f927c','#b18a59','#ab7e85'];
+   const colours=['#54858b','#6f927c','#b18a59','#ab7e85','#8b82bf','#5397c4','#d08460','#a26a99'];
    for(const [i,paint] of palettePaints.entries()){
     assert.equal(paint.rimColour,colours[i],paint.palette+': stripe uses the event palette');
     assert.equal(paint.width,'1px');assert.equal(paint.top,'1px');
@@ -88,9 +88,9 @@ async function geometry(page){return page.evaluate(()=>{
     assert.ok(parseFloat(paint.titlePadding)>parseFloat(paint.barLeft)+parseFloat(paint.barWidth)+1,'Text clears the inset bar');
     assert.match(paint.face,/linear-gradient/);assert.equal(paint.reflection,'""','The existing lower glass reflection is preserved');
    }
-   assert.equal(new Set(palettePaints.map(p=>p.face)).size,4,'Every stripe casts its own palette glow');
+   assert.equal(new Set(palettePaints.map(p=>p.face)).size,8,'Every stripe casts its own palette glow');
    assert.equal(new Set(palettePaints.map(p=>p.edge)).size,1,'The glass rim is neutral across all palettes');
-   assert.equal(new Set(palettePaints.map(p=>p.bar)).size,4,'Only the inset bar changes colour');
+   assert.equal(new Set(palettePaints.map(p=>p.bar)).size,8,'Only the inset bar changes colour');
    const tilePaint=await page.locator('[data-event-id="workshop"]').evaluate(n=>getComputedStyle(n).backgroundImage);
    assert.match(tilePaint,/linear-gradient/);assert.doesNotMatch(tilePaint,/url\(/,width+': accepted keys have white faces, not calendar illustrations');
    assert.doesNotMatch(await page.locator('[data-event-id="all-day"]').evaluate(n=>getComputedStyle(n).backgroundImage),/url\(/);

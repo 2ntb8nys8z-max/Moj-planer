@@ -20,3 +20,13 @@ context.records=records.map(task=>({...task}));vm.runInContext('plannerCalendarA
 context.task={id:1780000000.123,title:'Wydarzenie',date:'2026-11-06',time:'19:00'};
 assert.equal(vm.runInContext('plannerEventArtwork(task)',context),vm.runInContext('plannerEventArtwork({...task})',context),'Numeric persistent IDs are stable too');
 console.log('Calendar artwork: identical titles, ten-motif diversity, adjacent sets, stable reopen/reload/rename/import order and unchanged records passed.');
+context.records=records;
+const colours=date=>JSON.parse(vm.runInContext(`plannerPrepareDayColours(records,"${date}");JSON.stringify(records.map(plannerEventPalette))`,context));
+const day=colours('2026-11-06');
+for(let i=0;i<day.length;i+=8)assert.equal(new Set(day.slice(i,i+8)).size,8);
+for(let i=1;i<day.length;i++)assert.ok(!day.slice(Math.max(0,i-2),i).includes(day[i]));
+assert.notDeepEqual(colours('2026-11-07'),day);
+assert.deepEqual(colours('2026-11-06'),day);
+assert.equal(JSON.stringify(records),before);
+context.records=records.map(t=>({...t,title:'Nowy tytuł'}));
+assert.deepEqual(colours('2026-11-06'),day);

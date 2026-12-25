@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.560-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer</h1><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.25.33.561-integration · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -436,7 +436,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.560-integration',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.25.33.561-integration',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -1331,7 +1331,7 @@ function renderIdeas(force=true){
  }journalPhotos();journalQueueRings();
 }
 function syncLabel(task){const queued=window.googleDeleteQueue?window.googleDeleteQueue().find(item=>item.seriesRange&&item.googleEventId===task.googleSeriesParentId):null;if(queued)return queued.state==='conflict'?"Sync ⚠️":"Sync ⏳";if(task.googleConflict)return "Sync ⚠️";if(task.googleSeriesStopPending)return "Sync ⏳";if(task.googleDirty||task.googleSynced===false)return "Sync ⏳";if(task.googleEventId&&task.googleSynced===true)return "Sync ✓";if(task.googleSeriesParentId)return "Sync ⏳";return "Sync —"}
-function renderDayBase(){$("dayTitle").textContent=formatDate(selected);$("todayBtn").classList.toggle("hidden",iso(selected)===iso(today()));$("todayBtn").textContent="Przejdź do dzisiaj";const list=tasks.filter(t=>t.date===iso(selected)).sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));$("taskList").innerHTML="";plannerPrepareCalendarArtwork(list);if(!list.length){$("taskList").innerHTML='<div class="empty">Brak wydarzeń na ten dzień</div>';return}list.forEach(task=>{const div=document.createElement("div");div.className="task"+(task.done?" done":"");div.dataset.eventId=task.id;div.dataset.eventPalette=plannerEventPalette(task);plannerDecorateCalendarEvent(div,task);let timeText=task.time||"Całodniowe";if(task.time&&task.endTime)timeText=`${task.time}–${task.endTime}`;div.innerHTML=`<input type="checkbox" ${task.done?"checked":""} style="width:auto"><div class="task-time">${timeText}</div><div class="task-title">${task.seriesId?'<span title="Wydarzenie cykliczne">🔁</span> ':""}${escapeHtml(task.title)}${task.reminder?(task.seriesReminder?' <span title="Przypomnienie cykliczne">🔁🔔</span>':' <span title="Przypomnienie">🔔</span>'):""} <span style="font-size:12px;color:#667085;white-space:nowrap">${syncLabel(task)}</span></div><button class="delete">⋯</button>`;div.querySelector("input").onclick=e=>e.stopPropagation();div.querySelector("input").onchange=e=>{task.done=e.target.checked;saveTasks();renderAll()};div.querySelector(".delete").onclick=e=>{e.stopPropagation();openEventActions(task)};div.onclick=()=>openEventActions(task);$("taskList").appendChild(div)})}
+function renderDayBase(){$("dayTitle").textContent=formatDate(selected);$("todayBtn").classList.toggle("hidden",iso(selected)===iso(today()));$("todayBtn").textContent="Przejdź do dzisiaj";const list=tasks.filter(t=>t.date===iso(selected)).sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));$("taskList").innerHTML="";plannerPrepareCalendarArtwork(list);plannerPrepareDayColours(list,iso(selected));if(!list.length){$("taskList").innerHTML='<div class="empty">Brak wydarzeń na ten dzień</div>';return}list.forEach(task=>{const div=document.createElement("div");div.className="task"+(task.done?" done":"");div.dataset.eventId=task.id;div.dataset.eventPalette=plannerEventPalette(task);plannerDecorateCalendarEvent(div,task);let timeText=task.time||"Całodniowe";if(task.time&&task.endTime)timeText=`${task.time}–${task.endTime}`;div.innerHTML=`<input type="checkbox" ${task.done?"checked":""} style="width:auto"><div class="task-time">${timeText}</div><div class="task-title">${task.seriesId?'<span title="Wydarzenie cykliczne">🔁</span> ':""}${escapeHtml(task.title)}${task.reminder?(task.seriesReminder?' <span title="Przypomnienie cykliczne">🔁🔔</span>':' <span title="Przypomnienie">🔔</span>'):""} <span style="font-size:12px;color:#667085;white-space:nowrap">${syncLabel(task)}</span></div><button class="delete">⋯</button>`;div.querySelector("input").onclick=e=>e.stopPropagation();div.querySelector("input").onchange=e=>{task.done=e.target.checked;saveTasks();renderAll()};div.querySelector(".delete").onclick=e=>{e.stopPropagation();openEventActions(task)};div.onclick=()=>openEventActions(task);$("taskList").appendChild(div)})}
 function renderWeekBase(){$("weekGrid").innerHTML="";const start=new Date(selected),weekday=start.getDay()||7;start.setDate(start.getDate()-weekday+1);for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const date=iso(d),dayTasks=tasks.filter(t=>t.date===date).sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99")),dayIdeas=ideas.filter(idea=>iso(new Date(idea.createdAt))===date),div=document.createElement("div");div.className="week-day";const heading=document.createElement("strong");heading.textContent=d.toLocaleDateString("pl-PL",{weekday:"short",day:"numeric"});div.appendChild(heading);div.appendChild(document.createElement("br"));div.appendChild(document.createElement("br"));dayTasks.forEach(task=>{const item=document.createElement("div");item.className="week-event"+(task.done?" done":"");const tm=task.time?(task.endTime?`${task.time}–${task.endTime}`:task.time):"Całodniowe";item.textContent=`${tm}${tm?" ":""}${task.seriesId?"🔁 ":""}${task.title}${task.reminder?(task.seriesReminder?" 🔁🔔":" 🔔"):""} · ${syncLabel(task)}`;item.onclick=e=>{e.stopPropagation();openEventActions(task)};div.appendChild(item)});dayIdeas.forEach(idea=>{const item=document.createElement("div");item.className="week-idea";item.textContent=`${idea.title||idea.text}`;item.onclick=e=>{e.stopPropagation();showView("ideas")};div.appendChild(item)});$("weekGrid").appendChild(div)}}
 function renderMonthBase(){$("monthGrid").innerHTML="";$("monthTitle").textContent=monthCursor.toLocaleDateString("pl-PL",{month:"long",year:"numeric"});const first=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),1);let offset=first.getDay();if(offset===0)offset=7;for(let i=1;i<offset;i++)$("monthGrid").appendChild(document.createElement("div"));const days=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,0).getDate();for(let day=1;day<=days;day++){const d=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),day),date=iso(d),dayTasks=tasks.filter(t=>t.date===date),count=dayTasks.length,ideaCount=ideas.filter(i=>i.createdAt&&iso(new Date(i.createdAt))===date).length,div=document.createElement("div");div.className="month-day"+(date===iso(today())?" today":"");div.innerHTML=`<strong>${day}</strong>${count||ideaCount?`<div style="margin-top:8px">${count?`📅 ${count}`:""}${count&&ideaCount?" &nbsp; ":""}${ideaCount?`📋 ${ideaCount}`:""}</div>`:""}`;div.onclick=()=>{selected=d;$("date").value=date;showView("day")};$("monthGrid").appendChild(div)}}
 function renderDay(){renderDayBase();renderEntryDeadlines('day');paintCreatedEventCue()}
@@ -1907,7 +1907,7 @@ function fitDefaultEventDuration(item){
   return {...item,endTime:String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0'),endDate:new Date(day*86400000).toISOString().slice(0,10)};
 }
 let plannerCreatedEventCue=null,plannerCreatedEventCueTimer=null;
-function plannerEventPalette(task){let hash=0;for(const char of String(task.title||'').trim().toLocaleLowerCase('pl-PL'))hash=(hash*31+char.codePointAt(0))>>>0;return ['blue','sage','sand','rose'][hash%4]}
+
 // Calendar artwork is presentation only: existing and new events use the same
 // local collection without changing their stored data or the sheet's theme.
 const plannerCalendarArtFiles={
@@ -1954,6 +1954,30 @@ function plannerPaintEventHeader(task){
 const plannerCalendarArtworkAssignments=new Map();
 function plannerCalendarArtworkKey(task){return String(task.id??[task.date,task.time,task.title,task.createdAt].join('|'))}
 function plannerCalendarArtworkHash(value){let hash=2166136261;for(const char of value)hash=Math.imul(hash^char.codePointAt(0),16777619)>>>0;return hash}
+const plannerEventColours=['blue','sage','sand','rose','lavender','sky','peach','heather'];
+const plannerDayColours=new Map();
+function plannerEventPalette(task){
+ const key=plannerCalendarArtworkKey(task);
+ return plannerDayColours.get(key)??plannerEventColours[plannerCalendarArtworkHash(key)%plannerEventColours.length];
+}
+function plannerPrepareDayColours(ordered,date){
+ // Shuffle the eight accents in display order. Avoid the last two colours
+ // across refills, and separate similar hues when there is a choice.
+ const pairs=[['blue','sage'],['sand','peach'],['lavender','sky'],['rose','heather']];
+ plannerDayColours.clear();
+ let bag=[],previous,older;
+ for(const task of ordered){
+  if(!bag.length)bag=plannerEventColours.slice();
+  const key=plannerCalendarArtworkKey(task),family=pairs.find(pair=>pair.includes(previous));
+  const eligible=bag.filter(c=>c!==previous&&c!==older);
+  const contrast=eligible.filter(c=>!family?.includes(c));
+  const choices=contrast.length?contrast:eligible;
+  const seed=plannerCalendarArtworkHash(date+'|'+key+'|colour');
+  const colour=choices[seed%choices.length];
+  plannerDayColours.set(key,colour);
+  bag.splice(bag.indexOf(colour),1);older=previous;previous=colour;
+ }
+}
 function plannerPrepareCalendarArtwork(records){
  // A seeded shuffle uses every motif before refilling the bag. Identical titles
  // are independent events, while rerenders/open/close keep the same assignment.
@@ -6015,8 +6039,11 @@ function initializePhoneSkin(){
  }
  renderDay=function(){
  if($('ideasView').classList.contains('hidden'))renderPhoneDateNavigation(selected,date=>{selected=date;$('date').value=iso(selected);renderDay()});updatePhoneToday('day');
- const list=$('taskList');list.replaceChildren();const date=iso(selected);plannerPrepareCalendarArtwork(tasks.filter(task=>task.date===date));for(const task of tasks.filter(t=>t.date===date&&!t.time)){const b=entryButton('Całodniowe · '+task.title,()=>openEventActions(task),'entry-deadline-row');b.dataset.eventId=task.id;b.dataset.eventPalette=plannerEventPalette(task);plannerDecorateCalendarEvent(b,task);list.append(b)}
- const events=phoneEventLayout(phoneTravelDemoTasks(tasks,date),date),alarms=phoneReminderRefs(date),deadlines=ideas.filter(i=>i.deadline&&i.deadline.date===date&&isValidPlannerTime(i.deadline.time,false));
+ const list=$('taskList');list.replaceChildren();const date=iso(selected);plannerPrepareCalendarArtwork(tasks.filter(task=>task.date===date));
+ const allDay=tasks.filter(t=>t.date===date&&!t.time),events=phoneEventLayout(phoneTravelDemoTasks(tasks,date),date);
+ plannerPrepareDayColours([...allDay,...events.map(e=>e.task)],date);
+ for(const task of allDay){const b=entryButton('Całodniowe · '+task.title,()=>openEventActions(task),'entry-deadline-row');b.dataset.eventId=task.id;b.dataset.eventPalette=plannerEventPalette(task);plannerDecorateCalendarEvent(b,task);list.append(b)}
+ const alarms=phoneReminderRefs(date),deadlines=ideas.filter(i=>i.deadline&&i.deadline.date===date&&isValidPlannerTime(i.deadline.time,false));
  const papers=window.OktiCalendarPaper && !phoneReminderEditor && ideas.some(i=>i.taskPaper?.schedule?.date===date && !i.done) ? oktiTaskBoard.list().filter(t=>!t.done && t.schedule?.date===date) : [];
  // Papers use the existing time scale. Extend only the ends if a paper
  // falls outside the regular day, without splitting any compressed gap.
@@ -9019,6 +9046,10 @@ html:has(body.phone-layout),body.phone-layout,.phone-layout .app,.phone-layout:h
 #dayView [data-event-palette="blue"]{--event-fill:#dceff9;--event-light:#f6fcff;--event-edge:#7faac2;--event-line:#bed7e3}
 #dayView [data-event-palette="sage"]{--event-fill:#e2eee5;--event-light:#f5faf6;--event-edge:#8baa97;--event-line:#c4d8ca}
 #dayView [data-event-palette="sand"]{--event-fill:#f1e7d8;--event-light:#fcf9f3;--event-edge:#bba27d;--event-line:#ddcfba}
+#dayView [data-event-palette="lavender"]{--event-fill:#e9e4fa;--event-light:#f8f6ff;--event-edge:#8b82bf;--event-line:#cbc4e6}
+#dayView [data-event-palette="sky"]{--event-fill:#dceffc;--event-light:#f4fbff;--event-edge:#5397c4;--event-line:#add9ee}
+#dayView [data-event-palette="peach"]{--event-fill:#fbe3d7;--event-light:#fff8f4;--event-edge:#d08460;--event-line:#f2c4aa}
+#dayView [data-event-palette="heather"]{--event-fill:#f0dfee;--event-light:#fff7fd;--event-edge:#a26a99;--event-line:#d9b6d3}
 #dayView [data-event-palette="rose"]{--event-fill:#f2e3e7;--event-light:#fdf7f9;--event-edge:#bd99a6;--event-line:#dfc7d0}
 .phone-layout .phone-event[data-event-palette],#dayView .task[data-event-palette],#dayView .entry-deadline-row[data-event-palette]{background-color:var(--event-fill)!important;background-image:linear-gradient(145deg,var(--event-light),var(--event-fill))!important;border-color:var(--event-line);border-left-color:var(--event-edge)}
 .phone-layout .phone-hour{border-top-color:#dfddd7}
@@ -9041,6 +9072,10 @@ html:has(body.phone-layout),body.phone-layout,.phone-layout .app,.phone-layout:h
 :is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="sage"]{--key-rim:#6f927c;--key-rim-light:#b0c7b6;--key-rim-deep:#466751}
 :is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="sand"]{--key-rim:#b18a59;--key-rim-light:#d7c4a8;--key-rim-deep:#87623b}
 :is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="rose"]{--key-rim:#ab7e85;--key-rim-light:#d5b8bd;--key-rim-deep:#80575e}
+:is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="lavender"]{--key-rim:#8b82bf;--key-rim-light:#cbc4e6;--key-rim-deep:#554783}
+:is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="sky"]{--key-rim:#5397c4;--key-rim-light:#add9ee;--key-rim-deep:#285d87}
+:is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="peach"]{--key-rim:#d08460;--key-rim-light:#f2c4aa;--key-rim-deep:#92482e}
+:is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card[data-event-palette="heather"]{--key-rim:#a26a99;--key-rim-light:#d9b6d3;--key-rim-deep:#723b69}
 :is(#dayView,.okti-schedule-cutout,.okti-route-focus) .okti-calendar-card::after{
  content:'';position:absolute;left:44%;right:3px;bottom:-6px;height:2px;pointer-events:none;border-radius:100%;
  background:linear-gradient(90deg,transparent,#edf7f5 28%,#fff 60%,color-mix(in srgb,var(--key-rim-light) 65%,#fff) 80%,transparent);
@@ -9480,6 +9515,10 @@ window.OktiEventMotion=(()=>{
   sand:{head:'linear-gradient(115deg,#806548,#a18762)',paper:'linear-gradient(115deg,#fffaf1,#f6ead9)',rim:'#a98d66',light:'#c9b28e',shine:'#e3d4bc',rule:'#d9c5a6',pill:'#fffbf4'},
   blue:{head:'linear-gradient(115deg,#195981,#3c7c9e)',paper:'linear-gradient(115deg,#f4fbff,#deedf7)',rim:'#578caa',light:'#8eb9ce',shine:'#c0dfec',rule:'#b6d1e0',pill:'#f9fdff'},
   rose:{head:'linear-gradient(115deg,#805169,#a5768a)',paper:'linear-gradient(115deg,#fff7fa,#f2e0e8)',rim:'#ac8194',light:'#cba5b6',shine:'#edd1dd',rule:'#dec0cf',pill:'#fffafd'},
+  lavender:{head:'linear-gradient(115deg,#554783,#7363a5)',paper:'linear-gradient(115deg,#f8f6ff,#e9e4fa)',rim:'#8b82bf',light:'#cbc4e6',shine:'#e9e4fa',rule:'#cbc4e6',pill:'#f8f6ff'},
+  sky:{head:'linear-gradient(115deg,#285d87,#4887b0)',paper:'linear-gradient(115deg,#f4fbff,#dceffc)',rim:'#5397c4',light:'#add9ee',shine:'#dceffc',rule:'#add9ee',pill:'#f4fbff'},
+  peach:{head:'linear-gradient(115deg,#92482e,#b76c4a)',paper:'linear-gradient(115deg,#fff8f4,#fbe3d7)',rim:'#d08460',light:'#f2c4aa',shine:'#fbe3d7',rule:'#f2c4aa',pill:'#fff8f4'},
+  heather:{head:'linear-gradient(115deg,#723b69,#995c90)',paper:'linear-gradient(115deg,#fff7fd,#f0dfee)',rim:'#a26a99',light:'#d9b6d3',shine:'#f0dfee',rule:'#d9b6d3',pill:'#fff7fd'},
   sage:{head:'linear-gradient(115deg,#315f4c,#56826a)',paper:'linear-gradient(115deg,#f5fbf5,#e0ecdf)',rim:'#759a7e',light:'#a2bea3',shine:'#cfe1cd',rule:'#bdd2bd',pill:'#fafff8'}
  };
  let motion=null,held=[];

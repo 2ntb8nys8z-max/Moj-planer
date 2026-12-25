@@ -159,8 +159,10 @@ try{
  assert.ok(animations.some(a=>a.target.matches('[data-event-id]')&&a.options.delay===970&&a.options.duration===180),'the real tile receives a short handoff before the close completes');
  const panelFlights=animations.filter(a=>a.target.classList.contains('okti-event-flight-panel')&&a.frames.some(frame=>frame.width));
  assert.ok(panelFlights.length>0&&panelFlights.every(a=>a.frames.every(frame=>!frame.transform)),'rounded panel geometry must not be flattened by nonuniform scaling');
- for(const [title,palette] of [['Śniadanie','sand'],['Spacer','blue'],['Telefon','rose'],['Obiad','sage']]){
-  w.colorSample={id:'palette-'+palette,title,date:'2026-10-12',time:'12:00',endTime:'13:00'};
+ run(`window.samples=Array.from({length:8},(_,i)=>({id:'palette-'+i,title:'Spotkanie',date:'2026-10-12',time:'12:00',endTime:'13:00'}));plannerPrepareDayColours(samples,'2026-10-12')`);
+ assert.equal(new Set(w.samples.map(t=>w.plannerEventPalette(t))).size,8);
+ for(const sample of w.samples){
+  w.colorSample=sample;const palette=w.plannerEventPalette(sample);
   run('openEventActions(colorSample)');assert.equal(get('eventModal').dataset.eventPalette,palette,'the event sheet must retain the tile color family');
   run('closeEventActions()');assert.equal(run('activeTask'),null,'the longer exit never delays logical event cleanup');w.OktiEventMotion.stop();
  }
