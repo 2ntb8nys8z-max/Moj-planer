@@ -31,6 +31,19 @@ window.OktiCalendarPaper = (() => {
       row.style.setProperty('--light',level===3?'.5249':level===2 && !alternate?'.6423':alternate?'.5855':'.5859');
     }
   }
+  // Tie feedback to the gesture, not to the frames animating the sheet.
+  function prepareTick(){
+    try{oktiTerminalAudio.unlock().catch(()=>{});}catch{}
+  }
+  function feedback(state,lift){
+    if(!state.touch || document.hidden)return;
+    const now=performance.now();
+    // A fast sweep may cross many slots in one frame. Do not replay skipped slots.
+    if(!lift && now-state.lastPulse<48)return;
+    state.lastPulse=now;
+    try{window.OktiEventKey?.hapticTap?.(state.touch,lift?18:7);}catch{}
+    try{oktiTerminalAudio.paperTick(lift);}catch{}
+  }
   function render({timeline,papers,position,from,to,hourLabels,alarms,api,notify}){
     window.OktiPaperLift?.prepare();
     const rows=[],counts={},alarmTimes=alarms.map(a=>minutes(a.alarm.time||a.alarm.startTime));
@@ -88,6 +101,7 @@ window.OktiCalendarPaper = (() => {
       function raise(){
         if(!drag||drag.held)return;
         block=drag.held=r.drag=true;
+        feedback(drag,true);
         drag.lift=window.OktiPaperLift?.start(row,paper,drag);
         row.classList.add('moving');
         drag.frame=requestAnimationFrame(frame);
@@ -105,6 +119,7 @@ window.OktiCalendarPaper = (() => {
         // The extra frames animate only the floating sheet as the wave dies out.
         if(now!==undefined && drag.lift?.move(x,y,now))drag.frame=requestAnimationFrame(frame);
         if(drag.lastX===dx && drag.lastY===dy)return;
+        const vertical=dy!==(drag.lastY??0);
         drag.lastX=dx;drag.lastY=dy;
         const raw=invert(y,position,from,to);
         if(horizontal)r.minute=minute;
@@ -114,6 +129,7 @@ window.OktiCalendarPaper = (() => {
         button.style.transform='translate(-50%,-50%) translate3d('+(x-center)+'px,0,0)';
         const stamp=label(r.minute);
         if(time.textContent!==stamp){
+          if(now!==undefined && vertical)feedback(drag,false);
           time.textContent=stamp;
           updateHours();
         }
@@ -157,9 +173,15 @@ window.OktiCalendarPaper = (() => {
         e.stopPropagation();block=false;
         button.getAnimations().forEach(a=>a.cancel());
         drag={dx:0,dy:0,frame:0,width:timeline.clientWidth,origin:position(r.minute),id:e.pointerId,x:e.clientX,y:e.clientY,minute:r.minute,center:r.x,fraction:r.fraction,timer:setTimeout(raise,285)};
+        if(e.isTrusted && (e.pointerType==='touch'||e.pointerType==='pen')){
+          drag.touch=e;
+          prepareTick();
+        }
         button.setPointerCapture(e.pointerId);
         window.addEventListener('blur',abort);
       };
+      // Some mobile browsers only unlock audio on a native touch event.
+      button.addEventListener('touchstart',e=>{if(e.isTrusted && drag?.touch)prepareTick();},{passive:true});
       button.onpointermove=move;
       button.onpointerup=e=>{if(e.pointerId===drag?.id){move(e);finish(false);}};
       button.onkeydown=e=>{if(e.key==='Escape')abort();};

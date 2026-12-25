@@ -5,12 +5,12 @@ window.OktiEventKey=(()=>{
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const suppressed=new WeakMap();let current=null,hapticLabel=null;
- // A completed touch is the only haptic trigger; scroll, cancellation and
- // synthetic/repeated clicks must never vibrate or capture a calendar gesture.
- function hapticTap(event){
+ // Event keys call this on release. The calendar also uses the same native
+ // fallback for a recognised paper lift and changes of the selected time.
+ function hapticTap(event,ms=12){
   if(!event.isTrusted||!['touch','pen'].includes(event.pointerType))return;
   try{
-   if(typeof navigator.vibrate==='function'){navigator.vibrate(12);return;}
+   if(typeof navigator.vibrate==='function'){navigator.vibrate(ms);return;}
    if(!navigator.maxTouchPoints||!/iPhone|iPad|iPod/.test(navigator.userAgent))return;
    // Best-effort WebKit fallback. Recent iOS versions may suppress programmatic
    // switch feedback. Keep this control outside taskList, non-interactive and
@@ -113,5 +113,5 @@ window.OktiEventKey=(()=>{
  document.addEventListener('scroll',cancel,true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
  window.addEventListener('blur',cancel);
- return{getState:()=>current?{phase:current.phase,eventId:current.tile.dataset.eventId}:null,cancel};
+ return{hapticTap,getState:()=>current?{phase:current.phase,eventId:current.tile.dataset.eventId}:null,cancel};
 })();
