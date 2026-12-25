@@ -30,3 +30,13 @@ assert.deepEqual(colours('2026-11-06'),day);
 assert.equal(JSON.stringify(records),before);
 context.records=records.map(t=>({...t,title:'Nowy tytuł'}));
 assert.deepEqual(colours('2026-11-06'),day);
+const groups=[['blue','sage'],['sand','peach'],['lavender','sky'],['rose','heather']];
+for(let d=1;d<=31;d++){
+ const sequence=colours('2026-12-'+String(d).padStart(2,'0'));
+ for(let i=0;i<=sequence.length-4;i++){
+  const four=sequence.slice(i,i+4);
+  for(const group of groups)assert.equal(four.filter(c=>group.includes(c)).length,1,four.join(','));
+ }
+ for(let i=0;i<sequence.length;i+=8)assert.equal(new Set(sequence.slice(i,i+8)).size,8);
+}
+console.log('Every rolling four-card window uses all four colour families across 31 days.');
