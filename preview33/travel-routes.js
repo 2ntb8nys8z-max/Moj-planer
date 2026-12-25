@@ -60,13 +60,28 @@
   36%,39%{opacity:1}
  }
  .okti-route-focus[data-state=closing] .okti-route-focus-lines{opacity:0}.okti-route-focus[data-state=closing] .okti-route-focus-copy{opacity:0;transition:opacity 520ms ease!important}
- .okti-route-menu{position:fixed;z-index:25000;box-sizing:border-box;width:300px;max-width:calc(100vw - 20px);padding:10px;display:flex;flex-direction:column;gap:7px;border:1px solid #dadddf;border-top-color:#fff;border-radius:10px;background:linear-gradient(150deg,#fff,#fcfcfc);color:#193b5c;font-family:var(--okti-font,sans-serif);box-shadow:inset 0 1px 1px #fff,0 14px 32px -12px #1f30435c,0 3px 8px #26394b20}
- .okti-route-detail{min-height:35px;display:flex;align-items:center;gap:10px;padding:0 3px}.okti-route-detail-icon{display:grid;place-items:center;color:#69727c}.okti-route-detail-icon svg{width:30px;height:30px}
- .okti-route-detail-icon svg[data-transport]{width:36px;height:36px}
- .okti-route-detail-duration{font-size:23px;line-height:1.2;font-weight:800;color:var(--okti-route-accent,#4d95c3)}.okti-route-close{margin-left:auto;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:5px;background:transparent;color:#193b5c;font-size:27px;line-height:1;box-shadow:none}
- .okti-route-options{display:flex;gap:4px;align-items:stretch;border-top:1px solid #e2e6e8;padding-top:7px}
- .okti-route-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0;min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:7px;background:transparent;color:#193b5c;box-shadow:none;touch-action:manipulation}
- .okti-route-options button[aria-checked=true]{border-color:var(--okti-route-accent,#4d95c3);background:color-mix(in srgb,var(--okti-route-accent,#4d95c3) 10%,#fff);color:var(--okti-route-accent,#4d95c3)}.okti-route-options svg{width:26px;height:26px}.okti-route-options [data-mode=drive] svg{width:44px;height:44px}.okti-route-options [data-mode=transit] svg{width:42px;height:42px}.okti-route-options [data-mode=bicycle] svg{width:38px;height:38px}.okti-route-menu button:focus-visible{outline:2px solid var(--okti-route-accent,#4d95c3);outline-offset:1px}
+ .okti-route-menu{position:fixed;z-index:25000;box-sizing:border-box;max-width:calc(100vw - 20px);display:flex;border:1px solid #dadddf;border-top-color:#fff;color:#193b5c;font-family:var(--okti-font,sans-serif);box-shadow:inset 0 1px 1px #fff,0 14px 32px -12px #1f30435c,0 3px 8px #26394b20;align-items:center;gap:6px;padding:8px;border-radius:13px;background:linear-gradient(150deg,#fff,#f8fbfd)}
+ .okti-route-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .okti-route-close{flex:none;width:46px;height:44px;padding:0 0 0 5px;border:0;border-left:1px solid #d6e0e6;border-radius:0;background:transparent;color:#46627a;font-size:24px;line-height:1;box-shadow:none}
+ .okti-route-options{display:flex;gap:6px;flex:1}
+ .okti-route-options button{display:grid;place-items:center;flex:1;min-width:0;height:44px;padding:0;border:1px solid transparent;border-radius:9px;background:transparent;color:#193b5c;box-shadow:none;touch-action:manipulation}
+ .okti-route-options button[aria-checked=true]{border-color:var(--okti-route-accent,#4d95c3);background:color-mix(in srgb,var(--okti-route-accent,#4d95c3) 10%,#fff);color:var(--okti-route-accent,#4d95c3)}
+ .okti-route-options svg{width:34px;height:34px}
+ .okti-route-options [data-mode=walk] svg{width:23px;height:23px}
+ .okti-route-options [data-mode=bicycle] svg{width:30px;height:30px}
+ .okti-route-menu button:focus-visible{outline:2px solid var(--okti-route-accent,#4d95c3);outline-offset:1px}
+ .okti-route-window{position:absolute;overflow:auto;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:none}
+ .okti-route-focus[data-state=closing] .okti-route-window{pointer-events:none;opacity:0;transition:opacity 420ms ease}
+ .okti-route-pair{position:relative;margin:12px auto 10px;font-family:var(--okti-font,sans-serif);color:#173b5b}
+ .okti-route-stop{position:relative;box-sizing:border-box;padding:15px 15px 20px 19px;min-height:86px}
+ .okti-route-stop+.okti-route-stop{margin-top:56px}
+ .okti-route-stop:last-child{padding-bottom:50px;min-height:114px}
+ .okti-route-stop header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;line-height:1.28;font-weight:800;overflow-wrap:anywhere}
+ .okti-route-stop time{white-space:nowrap;flex:none;color:#46627a;font-size:12px;font-weight:650}
+ .okti-route-address{display:flex;gap:5px;margin-top:8px;font-size:14px;line-height:1.35;color:#395872;font-weight:600;overflow-wrap:anywhere}
+ .okti-route-address svg{flex:none;margin-top:2px;color:var(--okti-route-accent)}
+ .okti-route-stop header,.okti-route-address{position:relative;z-index:6}
+ .okti-route-origin{height:44px;display:grid;place-items:start center;font-size:14px;font-weight:700;margin-bottom:58px}
  @media(prefers-reduced-motion:reduce){.okti-route-scrim,.okti-route-focus-lines,.okti-route-focus-copy{transition:none!important}}
  `;document.head.append(style);
  const icons={
@@ -132,7 +147,7 @@
   const ids=new Map();for(const element of [copy,...copy.querySelectorAll('*')]){if(element.id){ids.set(element.id,prefix+element.id);element.id=prefix+element.id}element.removeAttribute('data-event-id');element.removeAttribute('aria-controls');element.removeAttribute('aria-expanded');element.removeAttribute('tabindex')}
   for(const element of [copy,...copy.querySelectorAll('*')])for(const attribute of [...element.attributes]){let value=attribute.value;for(const [old,id] of ids)value=value.replaceAll('url(#'+old+')','url(#'+id+')').replaceAll('"#'+old+'"','"#'+id+'"');if(attribute.name==='href'&&ids.has(value.slice(1)))value='#'+ids.get(value.slice(1));if(value!==attribute.value)element.setAttribute(attribute.name,value)}
   copy.classList.remove('okti-key-pressed','okti-key-moving','okti-event-created');copy.classList.add('okti-route-focus-copy');copy.inert=true;
-  Object.assign(copy.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',maxHeight:'none',right:'auto',bottom:'auto',zIndex:String(z)});layer.append(copy);
+  Object.assign(copy.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',maxHeight:'none',right:'auto',bottom:'auto',zIndex:String(z)});layer.append(copy);return copy;
  }
  const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
  const smooth=value=>{const t=clamp(value);return t*t*(3-2*t)};
@@ -142,9 +157,10 @@
   for(const point of drawing.points){point.dot.style.opacity='1';point.dot.setAttribute('r','4.5');point.ring.style.opacity='1';point.ring.style.strokeDasharray='none';point.ring.style.strokeDashoffset='0';point.halo.setAttribute('opacity','0')}
   for(const particle of drawing.particles)particle.setAttribute('opacity','0');
  }
+ const flowStart=650,flowDuration=1600;
  function paintConnection(menu,elapsed){
   const drawing=menu.routeDrawing,geometry=menu.routeGeometry;if(!drawing||!geometry)return;
-  const flowStart=650,flowDuration=2200,arrivalTime=flowStart+flowDuration/1.36,progress=clamp((elapsed-flowStart)/flowDuration)*1.36;
+  const arrivalTime=flowStart+flowDuration/1.36,progress=clamp((elapsed-flowStart)/flowDuration)*1.36;
   const front=clamp(progress-.36);drawing.line.style.strokeDasharray='1';drawing.line.style.strokeDashoffset=String(1-front);drawing.line.style.opacity=front>0?'.9':'0';
   drawing.points.forEach((point,index)=>{
    const ringProgress=index?clamp((elapsed-arrivalTime-50)/430):clamp((elapsed-216)/432);
@@ -163,16 +179,39 @@
  function startConnection(menu){
   stopConnection(menu);if(!motionEnabled()){settleConnection(menu);return}
   menu.routeStarted=performance.now()+(menu.routePerson?1600:0);menu.routeDrawing.svg.dataset.state='drawing';paintConnection(menu,0);
-  const tick=now=>{if(activeMenu!==menu)return;const elapsed=now-menu.routeStarted;paintConnection(menu,elapsed);if(elapsed<3400)menu.routeFrame=requestAnimationFrame(tick);else{menu.routeFrame=0;settleConnection(menu)}};
+  const tick=now=>{if(activeMenu!==menu)return;const elapsed=now-menu.routeStarted;paintConnection(menu,elapsed);if(elapsed<flowStart+flowDuration+550)menu.routeFrame=requestAnimationFrame(tick);else{menu.routeFrame=0;settleConnection(menu)}};
   menu.routeFrame=requestAnimationFrame(tick);
  }
  function refreshFocus(menu,animate=false){
   const from=taskCard(menu.routeFrom.id),to=taskCard(menu.routeTo.id);if((!from&&!menu.routeFrom.deviceOrigin)||!to)return false;
-  const layer=menu.focusLayer;layer.querySelectorAll('.okti-route-focus-copy').forEach(node=>node.remove());
-  for(const card of [from,to].filter(Boolean)){cloneSurface(card,layer,2);if(card.nextElementSibling?.matches('.phone-event-title'))cloneSurface(card.nextElementSibling,layer,6);const controls=[...document.querySelectorAll('#taskList .okti-route-controls')].find(node=>node.dataset.destinationEventId===card.dataset.eventId);cloneSurface(controls,layer,6)}
-  const b=to.getBoundingClientRect(),x2=b.left+b.width/2,y2=b.top+b.height/2;
-  const a=from?.getBoundingClientRect(),x1=a?a.left+a.width/2:x2;
-  const y1=a?a.top+a.height/2:Math.max((window.visualViewport?.offsetTop||0)+22,b.top-58);
+  const layer=menu.focusLayer,pair=menu.pair,scroll=pair.parentElement.scrollTop;
+  pair.querySelectorAll('.okti-route-stop,.okti-route-origin').forEach(n=>n.remove());
+  function stop(task,card){
+   const item=document.createElement('div');pair.append(item);
+   if(!card){item.className='okti-route-origin';item.textContent=task.title;return item}
+   item.className='okti-route-stop';
+   const surface=cloneSurface(card,item,2);
+   surface.replaceChildren();surface.removeAttribute('data-card-layout');
+   Object.assign(surface.style,{left:'0',top:'0',width:'100%',height:'100%',minHeight:'0'});
+   const title=document.createElement('header'),time=document.createElement('time'),address=document.createElement('div');
+   time.textContent=[task.time,task.endTime].filter(Boolean).join('–');
+   title.append(task.title||'Wydarzenie',time);
+   address.className='okti-route-address';
+   address.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>';
+   address.append(plannerLocation(task));item.append(title,address);
+   if(card===to){
+    const controls=cloneSurface(menu.routeControls,item,6);
+    controls.dataset.layout='wide';
+    Object.assign(controls.style,{left:'auto',top:'auto',right:'10px',bottom:'4px',width:'calc(100% - 24px)',height:'44px'});
+    controls.querySelector('.okti-route-duration').textContent=menu.routeTrigger.dataset.routeDuration;
+   }
+   return item;
+  }
+  const start=stop(menu.routeFrom,from),end=stop(menu.routeTo,to);
+  positionMenu(menu);
+  // Rebuilding the two stops briefly collapses the scrollable content.
+  pair.parentElement.scrollTop=scroll;
+  const x1=pair.clientWidth/2,x2=x1,y1=start.offsetHeight,y2=end.offsetTop;
   if(menu.routePerson){menu.routePerson.style.left=(x1-46)+'px';menu.routePerson.style.top=(y1-20)+'px'}
   menu.routeGeometry={x1,y1,x2,y2,length:Math.hypot(x2-x1,y2-y1),angle:Math.atan2(y2-y1,x2-x1)*180/Math.PI-90};
   const accent=getComputedStyle(to).getPropertyValue('--key-rim-deep').trim()||getComputedStyle(to).getPropertyValue('--key-rim').trim()||'#4d95c3';
@@ -206,12 +245,15 @@
   const arrival=node('g','okti-route-arrival-light');
   arrival.append(node('circle','',{r:16,fill:light}),node('circle','',{r:11,fill:'none',stroke:'#ffe2a5','stroke-width':2.2}),node('circle','',{r:4.5,fill:'#fff4cd'}));
   points[1].group.append(arrival);
-  menu.routeDrawing={svg:drawing,line,particles,points,beam};layer.append(drawing);
+  const viewport=document.createElement('div'),pair=document.createElement('div');
+  viewport.className='okti-route-window';pair.className='okti-route-pair';
+  layer.append(viewport);viewport.append(pair);menu.pair=pair;
+  menu.routeDrawing={svg:drawing,line,particles,points,beam};pair.append(drawing);
   menu.focusLayer=layer;
   if(menu.routeFrom.deviceOrigin){
    const person=document.createElement('div'),image=new Image();person.className='okti-route-person';
    image.alt='';menu.routePerson=person;menu.waitForPerson=true;drawing.style.visibility='hidden';
-   person.append(image);layer.append(person);
+   person.append(image);pair.append(person);
    const reveal=loaded=>{
     if(activeMenu!==menu)return;
     menu.waitForPerson=false;drawing.style.visibility='';
@@ -232,39 +274,35 @@
   if(activeMenu?.dataset.routeKey===key){closeMenu(true);return}closeMenu(false,true);
   const menu=document.createElement('div');menu.className='okti-route-menu';menu.id='okti-route-menu-'+(++menuSerial);menu.dataset.routeKey=key;menu.dataset.state='open';menu.routeFrom=from;menu.routeTo=to;
   menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');menu.setAttribute('aria-label','Dojazd z '+from.title+' do '+to.title);menu.setAttribute('aria-describedby',menu.id+'-summary');
-  const summary=document.createElement('div');summary.className='okti-route-detail';summary.id=menu.id+'-summary';summary.setAttribute('aria-live','polite');summary.innerHTML='<span class="okti-route-detail-icon" aria-hidden="true"></span><strong class="okti-route-detail-duration"></strong>';
-  const close=document.createElement('button');close.type='button';close.className='okti-route-close';close.textContent='×';close.setAttribute('aria-label','Zamknij dojazd');close.onclick=()=>closeMenu(true);summary.append(close);menu.append(summary);
-  const options=document.createElement('div');options.className='okti-route-options';options.setAttribute('role','radiogroup');options.setAttribute('aria-label','Wybierz środek transportu');menu.append(options);
+  const summary=document.createElement('div');summary.className='okti-route-detail';summary.id=menu.id+'-summary';summary.setAttribute('aria-live','polite');summary.innerHTML='<strong class="okti-route-detail-duration"></strong>';
+  const close=document.createElement('button');close.type='button';close.className='okti-route-close';close.textContent='×';close.setAttribute('aria-label','Zamknij dojazd');close.onclick=()=>closeMenu(true);menu.append(summary);
+  const options=document.createElement('div');options.className='okti-route-options';options.setAttribute('role','radiogroup');options.setAttribute('aria-label','Wybierz środek transportu');menu.append(options,close);
   for(const mode of Object.keys(icons)){const option=document.createElement('button');option.type='button';option.dataset.mode=mode;option.setAttribute('role','radio');option.setAttribute('aria-label',names[mode]);option.innerHTML=svg(mode);option.onclick=event=>{event.stopPropagation();if(mode===(saved[key]||'drive'))return;saved[key]=mode;try{localStorage.setItem(modeKey,JSON.stringify(saved))}catch(_){}calculate(key,menu.routeFrom,menu.routeTo,mode)};options.append(option)}
   options.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;const buttons=[...options.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);if(index<0)return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'||event.key==='ArrowUp'?-1:1)+buttons.length)%buttons.length;buttons[next].focus({preventScroll:true});buttons[next].click()};
   menu.onkeydown=event=>{if(event.key!=='Tab')return;const buttons=[close,...options.querySelectorAll('[aria-checked=true]')];if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus()}else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();close.focus()}};
   document.body.append(menu);activeMenu=menu;menu.background=[document.querySelector('.app')||$('taskList')].filter(Boolean).map(element=>({element,inert:element.inert}));for(const node of menu.background)node.element.inert=true;
-  updateMenu(menu,button);positionMenu(menu);makeFocus(menu);
+  updateMenu(menu,button);makeFocus(menu);
   if(motionEnabled()&&menu.animate)menu.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:360,delay:60,easing:'cubic-bezier(.2,.8,.25,1)',fill:'both'});
   menu.querySelector('[aria-checked=true]')?.focus({preventScroll:true});
  }
  function updateMenu(menu,button){
+  menu.setAttribute('aria-label','Dojazd z '+menu.routeFrom.title+' '+(menu.routeFrom.deviceOrigin?'':plannerLocation(menu.routeFrom))+' do '+menu.routeTo.title+' '+plannerLocation(menu.routeTo));
   menu.routeTrigger=button;menu.routeControls=button.closest('.okti-route-controls');menu.dataset.risk=button.dataset.risk;
   for(const trigger of menu.routeControls?.querySelectorAll('button')||[]){trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',menu.id)}
-  const mode=button.dataset.routeMode||'drive',label=button.dataset.routeDuration||'Liczymy…';menu.querySelector('.okti-route-detail-icon').innerHTML=svg(mode);menu.querySelector('.okti-route-detail-duration').textContent=label;
+  const mode=button.dataset.routeMode||'drive',label=button.dataset.routeDuration||'Liczymy…';menu.querySelector('.okti-route-detail-duration').textContent=label;
   for(const option of menu.querySelectorAll('[role=radio]')){const selected=option.dataset.mode===mode;option.setAttribute('aria-checked',String(selected));option.tabIndex=selected?0:-1}
  }
  function positionMenu(menu){
-  const target=taskCard(menu.routeTo.id);if(!target)return;
-  const view=window.visualViewport,leftEdge=view?.offsetLeft||0,topEdge=view?.offsetTop||0,width=view?.width||window.innerWidth,height=view?.height||window.innerHeight;
-  const app=document.querySelector('.app')?.getBoundingClientRect();menu.style.width=Math.min(300,Math.max(240,(app?.width||width)-24))+'px';menu.style.maxHeight=Math.max(60,height-20)+'px';menu.style.overflowY='auto';const mw=menu.offsetWidth,mh=menu.offsetHeight;
-  let box=target.getBoundingClientRect();const overflow=box.bottom+10+mh-(topEdge+height-10),scroller=$('taskList');
-  if(overflow>0&&scroller){
-   // The end of the day needs scroll room too. This changes only the visible
-   // timeline's tail; event dates and the piecewise time axis remain intact.
-   const missing=Math.max(0,overflow-(scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop)),timeline=target.closest('.phone-timeline');
-   if(missing>0&&timeline)timeline.style.height=(Math.max(parseFloat(timeline.style.height)||0,timeline.scrollHeight)+missing+2)+'px';
-   scroller.scrollTop+=overflow;box=target.getBoundingClientRect();
-  }
-  menu.style.left=Math.max(leftEdge+10,Math.min(leftEdge+width-mw-10,box.right-mw))+'px';menu.style.top=(box.bottom+10)+'px';
-  // Ignore delayed scroll events only while they still describe this exact
-  // programmatic position. A real user scroll changes it and closes the menu.
-  menu.anchorScroll=scroller?{element:scroller,top:scroller.scrollTop,left:scroller.scrollLeft}:null;
+  const view=window.visualViewport,width=view?.width||window.innerWidth,height=view?.height||window.innerHeight;
+  const pair=menu.pair,viewport=pair.parentElement,w=Math.min(360,width-32);
+  menu.style.width=pair.style.width=w+'px';
+  const room=Math.max(0,height-menu.offsetHeight-32),h=Math.min(room,pair.offsetHeight+22);
+  const top=(view?.offsetTop||0)+Math.max(12,(height-menu.offsetHeight-h)/2-18);
+  const left=(view?.offsetLeft||0)+(width-w)/2;
+  Object.assign(viewport.style,{left:(left-14)+'px',top:top+'px',width:(w+28)+'px',height:h+'px'});
+  menu.style.left=left+'px';menu.style.top=(top+h)+'px';
+  const scroller=$('taskList');
+  menu.anchorScroll={element:scroller,top:scroller.scrollTop,left:scroller.scrollLeft};
  }
 
  function draw(){
@@ -302,7 +340,7 @@
    const copy=b.node.nextElementSibling;if(copy?.matches('.phone-event-title')){copy.classList.add('has-inline-route');copy.dataset.routeLayout=layout}
    if(!needsFix&&activeMenu?.dataset.routeKey===key){menuTrigger=activeMenu.routeTrigger?.classList.contains('okti-route-duration')?duration:modeButton;activeMenu.routeFrom=a.task;activeMenu.routeTo=b.task}if(!needsFix&&!state)setTimeout(()=>calculate(key,a.task,b.task,mode),0);
   }
-  if(activeMenu){if(menuTrigger){updateMenu(activeMenu,menuTrigger);positionMenu(activeMenu);refreshFocus(activeMenu)}else closeMenu(false,true)}
+  if(activeMenu){if(menuTrigger){updateMenu(activeMenu,menuTrigger);refreshFocus(activeMenu)}else closeMenu(false,true)}
  }
  window.renderPlannerRouteControls=draw;
  window.flushPlannerRouteLayout=()=>{closeMenu(false,true);draw()};
@@ -313,7 +351,7 @@
  };
  function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&activeMenu){event.preventDefault();event.stopPropagation();closeMenu(true)}},true);
- document.addEventListener('scroll',event=>{if(!activeMenu||activeMenu.contains(event.target))return;const own=activeMenu.anchorScroll;if(event.target===own?.element&&Math.abs(own.element.scrollTop-own.top)<1&&Math.abs(own.element.scrollLeft-own.left)<1)return;closeMenu()},true);
+ document.addEventListener('scroll',event=>{if(!activeMenu||activeMenu.contains(event.target)||activeMenu.focusLayer?.contains(event.target))return;const own=activeMenu.anchorScroll;if(event.target===own?.element&&Math.abs(own.element.scrollTop-own.top)<1&&Math.abs(own.element.scrollLeft-own.left)<1)return;closeMenu()},true);
  document.addEventListener('pointerdown',event=>{if(activeMenu&&!activeMenu.contains(event.target)&&!activeMenu.routeControls?.contains(event.target)&&!event.target.closest?.('.okti-route-focus'))closeMenu(true)},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)closeMenu(false,true)});
  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(activeMenu&&!motionEnabled()){stopConnection(activeMenu);settleConnection(activeMenu)}});

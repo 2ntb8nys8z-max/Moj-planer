@@ -28,9 +28,11 @@ const until=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r
   }
   // Inspect one leg: only its real origin/destination are sharp, with one center-to-center line.
   controls[1].querySelector('.okti-route-duration').click();const panel=d.querySelector('.okti-route-menu[data-state=open]'),focus=d.querySelector('.okti-route-focus');assert(panel&&focus);assert.equal(d.querySelector('.app').inert,true);
-  const a=d.querySelector('[data-event-id="chain-1"]').getBoundingClientRect(),b=d.querySelector('[data-event-id="chain-2"]').getBoundingClientRect();
+  const [a,b]=focus.querySelectorAll('.okti-route-stop'),cx=focus.querySelector('.okti-route-pair').clientWidth/2;
+  assert.deepEqual([...focus.querySelectorAll('.okti-route-address')].map(n=>n.textContent),['Miejsce 1','Miejsce 2']);
+  assert.equal(focus.querySelectorAll('.okti-route-duration').length,1);
   assert.equal(focus.querySelectorAll('.phone-event').length,2);assert.equal(focus.querySelectorAll('.okti-route-focus-lines path').length,1);assert.equal(focus.querySelectorAll('.okti-route-point').length,2);assert.equal(focus.querySelectorAll('.okti-route-ring').length,2);
-  assert.equal(focus.querySelector('.okti-route-focus-lines path').getAttribute('d'),`M ${a.left+a.width/2} ${a.top+a.height/2} L ${b.left+b.width/2} ${b.top+b.height/2}`);
+  assert.equal(focus.querySelector('.okti-route-focus-lines path').getAttribute('d'),`M ${cx} ${a.offsetHeight} L ${cx} ${b.offsetTop}`);
   assert.equal(panel.querySelectorAll('[role=radio]').length,4);assert.equal(panel.querySelector('.okti-route-detail-duration').textContent,'18 min');assert.equal(panel.querySelector('.okti-route-detail-mode'),null);
   panel.querySelector('.okti-route-close').click();assert.equal(d.querySelector('.okti-route-focus'),null);assert.equal(!!d.querySelector('.app').inert,false);
   for(let i=0;i<3;i++)w.flushPlannerRouteLayout();assert.equal(d.querySelectorAll('#taskList .okti-route-controls').length,4);assert.equal(JSON.stringify(w.tasks),before,'Times, durations and itinerary are unchanged');
@@ -52,5 +54,5 @@ const until=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r
  weather={enabled:true,place:{latitude:51,longitude:20,checkedAt:Date.now()}};
  w.dispatchEvent(new w.Event('okti-local-weather'));
  await until(()=>firstLabel()==='Brak trasy');assert.deepEqual(requests.map(r=>r.origin),[{latitude:51,longitude:20}]);
- console.log('Travel focus: 320/390/430px, 1/2/3/4 columns, controls inside destination cards, separate duration, exact source/destination center line, four modes, inert/focus cleanup, late status and unchanged event data passed (simulated geometry/provider).');
+ console.log('Travel focus: 320/390/430px, 1/2/3/4 columns, controls inside destination cards, separate duration, centered edge connector, four modes, inert/focus cleanup, late status and unchanged event data passed (simulated geometry/provider).');
 }finally{dom.window.close()}})().catch(e=>{console.error(e);process.exitCode=1});
