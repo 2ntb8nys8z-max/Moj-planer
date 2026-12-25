@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.25.33.556-integration';
-const PREVIEW_VERSION='2026.12.25.33.556-test';
+const APP_VERSION='2026.12.25.33.557-integration';
+const PREVIEW_VERSION='2026.12.25.33.557-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -127,6 +127,19 @@ output('octi-pressure.js',pressure,false);
 const pressureBuildId=createHash('sha256').update(pressure).digest('hex').slice(0,16);
 canonical=canonical.replace(/octi-pressure\.js(?:\?v=[a-z0-9]+)?/g,'octi-pressure.js?v='+pressureBuildId);
 output('preview33/octi-pressure.js',pressure,false);
+// The main recorder uses the four transparent sheets of the approved listening gesture.
+const listenerDir='assets/okti-slucha-a';
+const listenerSheets=[0,1,2,3].map(page=>{
+  const file=listenerDir+'/ruch-'+page+'.webp',bytes=fs.readFileSync(file);
+  output('preview33/'+file,bytes,false);
+  return file+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,16);
+});
+const listener=buildSync({entryPoints:[listenerDir+'/controller.js'],bundle:true,format:'iife',target:'es2022',
+  define:{OKTI_LISTENER_SHEETS:JSON.stringify(listenerSheets)},write:false}).outputFiles[0].text;
+const listenerId=createHash('sha256').update(listener).digest('hex').slice(0,16);
+for(const file of ['okti-slucha.js','preview33/okti-slucha.js'])output(file,listener,false);
+canonical=canonical.replace(/okti-slucha\.js(?:\?v=[a-z0-9]+)?/g,'okti-slucha.js?v='+listenerId);
+
 const listeningAssets=['octi-water-head-332.webp','octi-water-idle-332.webp','octi-water-poster-332.webp','octi-listening-body.mp4','octi-listening-head.webp','octi-listening-background.webp','octi-listening-fallback.webp','octi-listening-poster.webp','octi-actor-poster.webp','octi-actor-idle.webp'];
 let listening=fs.readFileSync('octi-listening.js','utf8');
 for(const file of listeningAssets){const hash=createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,16);listening=listening.replace(new RegExp(file.replace('.','\\.')+'(?:\\?v=[a-z0-9]+)?','g'),file+'?v='+hash);}

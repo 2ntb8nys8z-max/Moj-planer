@@ -18,7 +18,7 @@
     "test:task-paper-browser": "node tests/task-board-browser-33.mjs",
     "test:task-paper-color-browser": "node tests/task-paper-color-browser-33.mjs",
     "test:journal-browser": "node tests/shopping-touch-browser-33.cjs && node tests/entries-journal-browser-33.cjs && node tests/shopping-handoff-browser-33.cjs && node tests/shopping-copy-browser-33.cjs && node tests/shopping-card-share-browser-33.mjs && node tests/shopping-owner-start-browser-33.mjs && node tests/shopping-owner-paper-browser-33.mjs && node tests/legacy-shopping-paper-browser-33.mjs && node tests/shopping-paper-roll-browser-33.mjs",
-    "test:logo-browser": "node tests/octi-motion-browser-33.cjs && node tests/octi-listening-browser-33.cjs",
+    "test:logo-browser": "node tests/octi-motion-browser-33.cjs && node tests/octi-listening-browser-33.cjs && node tests/okti-slucha-browser.cjs",
     "render:logo": "node scripts/render-okti-motion.cjs",
     "test:event-note-browser": "node tests/event-note-octopus-browser-33.cjs",
     "test:local-weather": "node tests/local-weather-33.cjs",
