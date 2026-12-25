@@ -192,12 +192,14 @@ function start(row,note,drag){
   host.append(flat);
   document.body.append(host);
   row.classList.add('is-lifted');
+  let landingRow;
   function remove(){
     if(closed)return;
     closed=true;
     cancelAnimationFrame(ending);
     host.remove();host.replaceChildren();
     row.classList.remove('is-lifted');
+    landingRow?.classList.remove('is-lifted');
     if(clear===remove)clear=null;
   }
   clear=remove;
@@ -230,6 +232,8 @@ function start(row,note,drag){
   }
   function drop(button){
     if(closed || still || !button.isConnected || level===0){remove();return;}
+    landingRow=button.closest('.cal-paper');
+    landingRow?.classList.add('is-lifted');
     // Read the final position after snapping and resolving adjacent notes.
     const dest=button.getBoundingClientRect(),toX=dest.left+dest.width/2,toY=dest.top+dest.height/2;
     const startX=x,startY=y,startLift=level,release=performance.now();
