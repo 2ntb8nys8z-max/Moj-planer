@@ -34,7 +34,6 @@ window.OktiEventKey=(()=>{
  function taskFor(tile){return tasks.find(task=>String(task.id)===tile.dataset.eventId)}
  function surfaces(tile){const copy=tile.nextElementSibling;return copy?.matches('.phone-event-title')?[tile,copy]:[tile]}
  function restore(record){
-  for(const animation of record.animations)animation.cancel();record.animations=[];
   for(const node of record.nodes)node.classList.remove('okti-key-pressed','okti-key-moving','okti-key-copy');
  }
  function cancel(){
@@ -43,7 +42,7 @@ window.OktiEventKey=(()=>{
  }
  function begin(tile,extra={}){
   if(current||!taskFor(tile))return null;
-  const nodes=surfaces(tile),record={tile,nodes,phase:'pressed',at:performance.now(),animations:[],cancelled:false,...extra};
+  const nodes=surfaces(tile),record={tile,nodes,phase:'pressed',at:performance.now(),cancelled:false,...extra};
   suppressed.delete(tile);current=record;
   for(const node of nodes){node.classList.add('okti-key-pressed');if(node!==tile)node.classList.add('okti-key-copy')}
   return record;
@@ -53,26 +52,15 @@ window.OktiEventKey=(()=>{
   if(current!==record||record.phase!=='pressed')return;
   record.phase='releasing';record.pointerId=null;
   try{
-   const minimum=reduced()?0:Math.max(0,55-(performance.now()-record.at));
-   if(minimum)await pause(minimum);
+   // Finish one smooth downstroke. A held key has already travelled the full distance.
+   const remaining=reduced()?0:Math.max(0,220-(performance.now()-record.at));
+   await pause(remaining);
    if(!valid(record))return;
-   const starts=record.nodes.map(node=>getComputedStyle(node).transform);
-   for(const node of record.nodes)node.classList.remove('okti-key-pressed');
-   record.tile.classList.add('okti-key-moving');
-   if(record.tile.animate){
-    record.animations=record.nodes.map((node,index)=>node.animate([
-     {transform:starts[index]},
-     {transform:'translateY(-2px)',offset:.67},
-     {transform:'translateY(0)'}
-    ],{duration:reduced()?1:90,easing:'cubic-bezier(.22,.65,.25,1)',fill:'both'}));
-    await Promise.all(record.animations.map(animation=>animation.finished));
-   }else if(!reduced())await pause(90);
-   if(!valid(record))return;
-   for(const animation of record.animations)animation.cancel();record.animations=[];
-   const task=taskFor(record.tile);restore(record);current=null;
-   // Read the live opener here so all existing media, people and flight wrappers
-   // retain ownership of their behavior. No event data or recorder code changes.
-   openEventActions(task,record.y);
+   // Measure the pressed tile in the opener. Restore it behind the expanding card.
+   const task=taskFor(record.tile);
+   suppressed.set(record.tile,performance.now()+500);
+   current=null;
+   try{openEventActions(task,record.y)}finally{restore(record)}
   }catch(error){if(error?.name!=='AbortError')console.error('Event key animation:',error)}
   finally{if(current===record){restore(record);current=null}}
  }

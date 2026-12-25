@@ -124,10 +124,9 @@ async function geometry(page){return page.evaluate(()=>{
     assert.ok(await key.evaluate(n=>Math.abs(new DOMMatrix(getComputedStyle(n).transform).m42-4)<.05),'The pressed glass key moves down by 4px');
     assert.equal(await page.locator('#eventModal').isVisible(),false,'Holding only depresses the key');
     await page.screenshot({path:path.join(output,'390-pressed.png')});
-    await page.mouse.up();await page.waitForTimeout(110);
-    assert.equal(await page.locator('#eventModal').isVisible(),false,'Release rebound is visible before the event opens');
-    assert.equal(await page.evaluate(()=>OktiEventKey.getState()?.phase),'releasing');
-    await page.screenshot({path:path.join(output,'390-releasing.png')});
+    await page.mouse.up();
+    await page.locator('#eventModal').waitFor({state:'visible',timeout:1500});
+    assert.equal(await page.evaluate(()=>OktiEventKey.getState()),null);
     await clean(page);assert.equal(await page.locator('.okti-key-pressed,.okti-key-moving').count(),0);
     await page.locator('#closeEvent').tap();await clean(page);
    }
