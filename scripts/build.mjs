@@ -3,8 +3,8 @@ import {buildSync} from 'esbuild';
 import {createHash} from 'node:crypto';
 
 const CHECK=process.argv.includes('--check');
-const APP_VERSION='2026.12.26.33.575-integration';
-const PREVIEW_VERSION='2026.12.26.33.575-test';
+const APP_VERSION='2026.12.26.33.576-integration';
+const PREVIEW_VERSION='2026.12.26.33.576-test';
 const PREVIEW_LABEL=PREVIEW_VERSION.split('.').slice(3).join('.').replace('-test','');
 const WORKER_VERSION='2026.12.04.33.71-test';
 const WORKER_LABEL='Worker 33.71-test';
@@ -168,12 +168,21 @@ for(const file of ['sync-core.js','google-calendar.js']){
   preview=preview.replace(new RegExp('src="'+file.replace('.',String.fromCharCode(92)+'.')+'[^" ]*"'),'src="'+file+'?v='+buildId+'"');
   output('preview33/'+file,content,false);
 }
-const travelRoutes=fs.readFileSync('travel-routes.js','utf8');
+let travelRoutes=fs.readFileSync('travel-routes.js','utf8');
 for(const actor of ['hiker','dancer']){
   const path='assets/transport/'+actor+'-walk-v3.webp';
   output('preview33/'+path,fs.readFileSync(path),false);
 }
-for(const file of ['porsche','bus','road-bike'])output('preview33/assets/transport/'+file+'-33-314.webp',fs.readFileSync('assets/transport/'+file+'-33-314.webp'),false);
+const vehicleMasks=Object.entries({drive:'porsche',bicycle:'road-bike',transit:'bus'}).map(([mode,file])=>{
+  const path='assets/transport/'+file+'-33-314.webp',bytes=fs.readFileSync(path);
+  output('preview33/'+path,bytes,false);
+  return ` .okti-vehicle[data-transport="${mode}"]{--okti-vehicle:url("data:image/webp;base64,${bytes.toString('base64')}")}`;
+});
+const maskStart=' /* BEGIN GENERATED VEHICLE MASKS */',maskEnd=' /* END GENERATED VEHICLE MASKS */';
+const startMask=travelRoutes.indexOf(maskStart),endMask=travelRoutes.indexOf(maskEnd);
+if(startMask<0||endMask<startMask)throw Error('Missing transport masks block');
+travelRoutes=travelRoutes.slice(0,startMask)+[maskStart,...vehicleMasks,''].join('\n')+travelRoutes.slice(endMask);
+output('travel-routes.js',travelRoutes,false);
 const travelRoutesBuildId=createHash('sha256').update(travelRoutes).digest('hex').slice(0,16);
 canonical=canonical.replace(/travel-routes\.js(?:\?v=[a-z0-9]+)?/g,'travel-routes.js?v='+travelRoutesBuildId);
 preview=preview.replace(/travel-routes\.js(?:\?v=[a-z0-9]+)?/g,'travel-routes.js?v='+travelRoutesBuildId);

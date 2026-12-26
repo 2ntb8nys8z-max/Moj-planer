@@ -47,6 +47,14 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
   assert.ok(pair.clear&&pair.aligned&&Math.abs(pair.path[0]-pair.x)<1&&pair.path[0]===pair.path[2]&&pair.path[3]>pair.path[1],JSON.stringify(pair));
   assert.deepEqual(await menu.getByRole('radio').allTextContents(),['','','',''],'Transport options have accessible names without visible captions');
   assert.deepEqual(await menu.getByRole('radio').evaluateAll(nodes=>nodes.map(n=>n.querySelector('svg').getBoundingClientRect().width)),[34,23,30,34],'Compact transport icons');
+  if(mode==='BICYCLE'){
+   // The very first picker must already use the approved silhouettes, including on a cold load.
+   for(const [vehicle,file] of Object.entries({drive:'porsche',bicycle:'road-bike',transit:'bus'})){
+    const mask=await menu.locator('[data-mode="'+vehicle+'"] svg').evaluate(n=>getComputedStyle(n).maskImage||getComputedStyle(n).webkitMaskImage);
+    const bytes=fs.readFileSync('assets/transport/'+file+'-33-314.webp');
+    assert.ok(mask.includes(bytes.toString('base64')),label+': incorrect first-open icon for '+vehicle);
+   }
+  }
   assert.ok(bounds.height<=64,'The transport panel retains its compact height');
   if(width===390&&mode==='BICYCLE'){
    await page.waitForFunction(()=>{const path=document.querySelector('.okti-route-solid');return Number(path.style.strokeDashoffset)>0&&Number(path.style.strokeDashoffset)<.95&&[...document.querySelectorAll('.okti-route-tip')].some(n=>Number(n.getAttribute('opacity'))>0)});
@@ -65,6 +73,10 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
   assert.equal(await page.locator('.okti-route-stop .okti-route-duration').evaluate((n,time)=>n.scrollWidth<=n.clientWidth&&n.textContent===time,expected[mode]),true,label+': complete duration fits');
   assert.equal(await key(page).evaluate(n=>{const glyph=n.querySelector(':scope > svg').getBoundingClientRect(),r=n.getBoundingClientRect();return glyph.width===26&&glyph.height===26&&glyph.left>=r.left+3&&glyph.right<=r.right-3}),true);
   assert.equal((await key(page).textContent()).trim(),'');if(mode==='WALK')assert.equal(await key(page).locator('svg circle').count(),10,'Walking retains the two detailed footprints');
+  if(mode!=='WALK'){
+   const masks=await page.locator('#taskList .okti-route-badge svg,.okti-route-stop .okti-route-badge svg,.okti-route-options [aria-checked=true] svg').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).maskImage||getComputedStyle(n).webkitMaskImage));
+   assert.ok(masks.length===3&&masks[0].includes('data:image/webp')&&new Set(masks).size===1,label+': transport artwork must match across both cards and picker');
+  }
   if(width===390)await page.screenshot({path:path.join(out,label+'-'+mode.toLowerCase()+'.png')});
   await page.touchscreen.tap(5,5);await page.locator('.okti-route-menu').waitFor({state:'detached'});assert.equal(await page.locator('.app').evaluate(n=>n.inert),false);
  }
