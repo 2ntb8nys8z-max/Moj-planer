@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.577</title>
+<title>Mój Planer — test integracji 33.578</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.577</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.577</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.577-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.578</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.578</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.578-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.577-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.578-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7892,6 +7892,7 @@ function installMainLens(cap,schedule){
     const css=getComputedStyle(originals[i],pseudo);
     if(css.content==='none')continue;
     const mark=document.createElement('span');paint(mark,css);
+    if(pseudo==='::after')el.lensAfter=mark;
     if(pseudo==='::before')el.prepend(mark);else el.append(mark);
    }
   });
@@ -7900,7 +7901,50 @@ function installMainLens(cap,schedule){
  const panels=[$('ideasView'),$('weekView'),$('monthView')];
  const canvas=document.createElement('canvas');
  let dirty=true,previous=[],bounds=[],active=null,position='';
+ let outgoing=null;
+ const movingRows=new Set();
+ const supported=row=>row.matches('.cal-paper,.phone-hour,.phone-free-time,.phone-event,.phone-event-title,.phone-reminder-axis-label,.okti-route-controls')&&
+   !row.querySelector('img,video,iframe,input,canvas');
+ function clearSlide(){
+  outgoing?.layer.remove();outgoing=null;
+ }
+ // Only copy the horizontal band that can travel through the lens. During
+ // the swipe both layers follow the actual, eased positions of the timelines.
+ function followSlide(source,lens){
+  if(source!==outgoing?.source)clearSlide();
+  if(!source)return;
+  const box=source.getBoundingClientRect();
+  if(!outgoing){
+   const layer=document.createElement('div');
+   layer.className='okti-lens-outgoing';
+   layer.style.position='absolute';layer.style.background=getComputedStyle(source).background;
+   layer.style.width=box.width+'px';layer.style.height=box.height+'px';
+   for(const node of source.children){
+    const row=node.getBoundingClientRect(),pad=node.matches('.cal-paper')?40:14;
+    if(row.bottom>=lens.top-pad&&row.top<=lens.bottom+pad&&supported(node))layer.append(copy(node));
+   }
+   outgoing={source,layer};shadow.append(layer);
+  }
+  outgoing.layer.style.left=(box.left-lens.left)+'px';
+  outgoing.layer.style.top=(box.top-lens.top)+'px';
+  schedule();
+ }
+ // Copy only the changing paint properties during a key press, not the
+ // whole timeline. Sample the final frame on release or cancellation too.
+ function followKeys(rows){
+  rows.forEach((row,i)=>{
+   if(!row.matches('.phone-event,.phone-event-title'))return;
+   const moving=row.getAnimations().some(a=>a.transitionProperty==='transform');
+   if(!moving&&!movingRows.has(row)&&!row.matches('.okti-key-pressed,.okti-key-moving'))return;
+   const mirror=track.children[i],css=getComputedStyle(row);
+   mirror.style.transform=css.transform;
+   mirror.style.boxShadow=css.boxShadow;
+   if(mirror.lensAfter)mirror.lensAfter.style.opacity=getComputedStyle(row,'::after').opacity;
+   if(moving){movingRows.add(row);schedule()}else movingRows.delete(row);
+  });
+ }
  function hide(){
+  clearSlide();movingRows.clear();
   if(!clip.hidden){clip.hidden=true;track.replaceChildren()}
   if(canvas.width)canvas.width=0;
   dirty=true;previous=[];bounds=[];active=null;position='';
@@ -7976,7 +8020,8 @@ function installMainLens(cap,schedule){
    clip.hidden=false;return surface;
   }
   const timeline=list.querySelector('.phone-timeline'),area=timeline?.getBoundingClientRect();
-  if(!area?.width||lens.bottom<area.top-36||lens.top>area.bottom+36||day.querySelector('.okti-day-slide-ghost')){
+  const sliding=day.querySelector('.okti-day-slide-ghost .phone-timeline');
+  if(!area?.width||(!sliding&&(lens.bottom<area.top-36||lens.top>area.bottom+36))){
    hide();return;
   }
   // Include shadows beyond the card edges. Reuse copies while scrolling.
@@ -7989,20 +8034,18 @@ function installMainLens(cap,schedule){
   });
   const x=lens.left-area.left,y=lens.top-area.top;
   const rows=bounds.filter(b=>b.right>b.left&&b.bottom>y-14&&b.top<y+lens.height+14&&
-   b.right>x-14&&b.left<x+lens.width+14).map(b=>b.node);
-  // Leave the native glass in place over moving or unsupported content.
-  if(rows.some(row=>!row.matches('.cal-paper,.phone-hour,.phone-free-time,.phone-event,.phone-event-title,.phone-reminder-axis-label,.okti-route-controls')||
-    row.matches('.okti-key-pressed,.okti-key-moving')||row.getAnimations().some(a=>a.transitionProperty==='transform')||
-    row.querySelector('img,video,iframe,input,canvas'))){
-   hide();return;
-  }
+   (sliding||(b.right>x-14&&b.left<x+lens.width+14))).map(b=>b.node);
+  if(!rows.every(supported)){hide();return}
+  followSlide(sliding,lens);
   if(dirty||rows.length!==previous.length||rows.some((node,i)=>node!==previous[i])){
+   movingRows.clear();
    const copies=rows.map(copy);
    track.style.cssText='position:absolute';
    track.style.background=getComputedStyle(timeline).background;
    track.style.width=area.width+'px';track.style.height=area.height+'px';
    track.replaceChildren(...copies);dirty=false;previous=rows;
   }
+  followKeys(rows);
   track.style.left=-x+'px';track.style.top=-y+'px';
   clip.hidden=false;
   return surface;
@@ -8079,6 +8122,7 @@ function installOktiGlassOptics(){
  for(const el of [voiceArea,$('ideaModal'),$('eventModal')])if(el)handoff.observe(el,{attributeFilter:['class']});
  const app=voiceArea?.closest('.app');
  if(app)handoff.observe(app,{attributeFilter:['data-phone-section','data-phone-view']});
+ handoff.observe($('dayView'),{childList:true}); // Prepare both timelines before the first slide frame.
  const changes=new MutationObserver(schedule);
  for(const el of [document.body,...panels])changes.observe(el,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});

@@ -39,6 +39,58 @@ try {
     };
   });
   await page.waitForFunction(()=>lensState()&&testLens.querySelector('.phone-event'));
+  // Drive the real key and day swipe handlers. Pause the underlying animations
+  // so both the sampled position and the visible content can be compared.
+  const checkMotion=await page.evaluate(async()=>{
+    const rect=n=>n.getBoundingClientRect();
+    const frame=()=>new Promise(requestAnimationFrame);
+    const paint=async()=>{await frame();await frame()};
+    const lens=rect(document.querySelector('.voice-area .okti-glass-optics'));
+    const tile=[...document.querySelectorAll('#taskList .phone-event')].find(n=>rect(n).top<lens.bottom-4&&rect(n).bottom>lens.top+4);
+    const id=tile.dataset.eventId,selector='.phone-event[data-event-id="'+id+'"]';
+    const original=rect(tile).top;
+    const send=(type,n)=>n.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,pointerType:'touch',pointerId:45,button:0,clientX:rect(tile).left+10,clientY:rect(tile).top+10}));
+    send('pointerdown',tile);
+    const animations=[tile,tile.nextElementSibling].flatMap(n=>n.getAnimations()).filter(a=>a.transitionProperty==='transform');
+    if(!animations.length)throw Error('Missing press transition');
+    for(const animation of animations){animation.pause();animation.currentTime=110}
+    await paint();
+    const mirror=testLens.querySelector(selector);
+    const press={ready:lensState(),travel:rect(tile).top-original,delta:mirror?Math.abs(rect(mirror).top-rect(tile).top):1000};
+    send('pointercancel',document);
+    for(const animation of animations)if(animation.playState==='paused')animation.play();
+    await Promise.all(tile.getAnimations().map(a=>a.finished.catch(()=>{})));
+    await paint();
+    const slides=[];
+    for(const dx of [-130,130]){
+      const list=$('taskList');
+      for(const [type,x] of [['touchstart',180],['touchend',180+dx]]){
+        const e=new Event(type,{bubbles:true});
+        Object.defineProperty(e,type==='touchstart'?'touches':'changedTouches',{value:[{clientX:x,clientY:340}]});
+        list.dispatchEvent(e);
+      }
+      const ghost=document.querySelector('.okti-day-slide-ghost');
+      if(!ghost)throw Error('Day did not slide');
+      const movements=[...ghost.getAnimations(),...list.getAnimations()];
+      for(const a of movements){a.pause();a.currentTime=dx<0?25:160}
+      await paint();
+      const source=(dx<0?ghost:list).querySelector(selector);
+      const sample=testLens.querySelector((dx<0?'.okti-lens-outgoing ':'.phone-timeline ')+selector);
+      slides.push({ready:lensState(),delta:sample?Math.abs(rect(sample).left-rect(source).left):1000});
+      for(const a of movements)a.finish();
+      const deadline=performance.now()+5000;
+      while(ghost.isConnected){
+        if(performance.now()>deadline)throw Error('Day slide did not finish');
+        await frame();
+      }
+      await paint();
+    }
+    return {press,slides,settled:lensState()&&!testLens.querySelector('.okti-lens-outgoing')};
+  });
+  const {press,slides,settled}=checkMotion;
+  assert.ok(press.ready&&press.travel>0&&press.travel<4&&press.delta<1,JSON.stringify(checkMotion));
+  assert.ok(settled&&slides.every(s=>s.ready&&s.delta<1),JSON.stringify(checkMotion));
+  console.log('Pressed key and both swipe directions aligned',checkMotion);
   for(const motion of ['no-preference','reduce']){
     await page.emulateMedia({reducedMotion:motion});
     await page.evaluate(()=>openEventActions(tasks[1]));
