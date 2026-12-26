@@ -105,12 +105,13 @@ try {
   await page.evaluate(()=>openEventActions(tasks[5]));
   await page.waitForFunction(()=>!OktiEventMotion.getState());
   await page.evaluate(()=>{
-    // Freeze the last moving frame without letting the watchdog remove it.
+    // Sample mid-flight as well as right before touchdown. Checking only the
+    // last frame misses a moving title that sweeps across the glass earlier.
     const timer=window.setTimeout;
     window.setTimeout=(fn,ms,...args)=>String(fn).includes('token.finish()')?0:timer(fn,ms,...args);
     try{
       closeEventActions();
-      for(const a of $('eventModal').getAnimations({subtree:true})){a.pause();a.currentTime=174}
+      for(const a of $('eventModal').getAnimations({subtree:true})){a.pause();a.currentTime=70}
     }finally{window.setTimeout=timer}
   });
   const letters=async()=>{
@@ -123,14 +124,25 @@ try {
       return Array.from(ctx.getImageData(0,0,img.width,img.height).data).filter((_,i)=>i%4===0);
     },pixels.toString('base64'));
   };
+  const early=await letters();
+  const mask=await page.evaluate(()=>{
+    const style=getComputedStyle(document.querySelector('.okti-event-return'));
+    return style.maskImage||style.webkitMaskImage;
+  });
+  assert.equal((mask.match(/radial-gradient/g)||[]).length,1,'Keep the entire moving card outside the glass');
+  await page.evaluate(()=>{for(const a of $('eventModal').getAnimations({subtree:true}))a.currentTime=174});
   const returning=await letters();
   await page.evaluate(()=>{for(const a of $('eventModal').getAnimations({subtree:true}))a.play()});
   await page.waitForFunction(()=>!OktiEventMotion.getState());
   const landed=await letters();
   const ink=landed.map((red,i)=>red<180?i:-1).filter(i=>i>=0);
-  const match=ink.filter(i=>Math.abs(landed[i]-returning[i])<45).length;
-  console.log('Refracted title during return:',match,'of',ink.length,'pixels aligned');
-  assert.ok(ink.length>20&&match>ink.length*.7,'The returning title must already be visible through the lens');
+  for(const [ms,sample] of [[70,early],[174,returning]]){
+    const match=ink.filter(i=>Math.abs(landed[i]-sample[i])<45).length;
+    console.log('Refracted title at',ms,'ms:',match,'of',ink.length,'pixels aligned');
+    assert.ok(ink.length>20&&match>ink.length*.7,'The refracted title must stay at its final position throughout the return');
+  }
+  assert.equal(await page.locator('#taskList .okti-event-held').count(),0);
+  assert.equal(await page.locator('#taskList [data-event-id="lens5"]').evaluate(n=>n.inert),false);
   assert.equal(await page.locator('.okti-event-return').count(),0);
   for(const motion of ['no-preference','reduce']){
     await page.emulateMedia({reducedMotion:motion});
