@@ -310,6 +310,12 @@
   menu.anchorScroll={element:scroller,top:scroller.scrollTop,left:scroller.scrollLeft};
  }
 
+ // A tap flushes layout while the card and its caption are still depressed.
+ // The route is a sibling, so anchor it to their resting coordinates.
+ function pressOffset(node){
+  const transform=getComputedStyle(node).transform;
+  return transform&&transform!=='none'?new DOMMatrixReadOnly(transform).m42:0;
+ }
  function draw(){
   const timeline=document.querySelector('#taskList .phone-timeline');if(!timeline||!timeline.clientWidth){closeMenu(false,true);return}
   timeline.querySelectorAll('.okti-route-lines,.okti-route-nodes,.okti-route-controls,.okti-route-badge').forEach(node=>node.remove());
@@ -329,8 +335,9 @@
    const rect=b.node.getBoundingClientRect();if(rect.width<44)continue;const layout=rect.width>=220?'wide':rect.width>=105?'narrow':'compact',gap=firstTrip?(new Date(b.task.date+'T'+b.task.time)-now)/60000:availableGap(a.task,b.task,cards.map(card=>card.task)),ready=Number.isFinite(state?.minutes),busy=needsFix?!!weather?.busy:!state||state.pending,label=needsFix?(weather?.busy?'Ustalam…':weather?.enabled?'Odśwież GPS':'Włącz GPS'):ready?durationLabel(state.minutes):state?.error?'Brak trasy':'Liczymy…',risk=ready?(state.minutes>gap?'late':state.minutes+10>gap?'tight':'safe'):state?.error?'error':'tight';
    const controls=document.createElement('div');controls.className='okti-route-controls';controls.dataset.layout=layout;controls.dataset.destinationEventId=String(b.task.id);controls.dataset.risk=risk;
    const inset=Math.min(8,Math.max(0,(rect.width-44)/2)),controlWidth=layout==='wide'?Math.min(needsFix?132:112,Math.max(96,rect.width-134)):layout==='compact'?Math.min(76,rect.width-inset*2):Math.min(104,rect.width-inset*2),controlHeight=layout==='compact'?74:44;
-   controls.style.width=controlWidth+'px';controls.style.height=controlHeight+'px';controls.style.left=(rect.right-bounds.left-controlWidth-inset)+'px';controls.style.top=(rect.bottom-bounds.top-controlHeight-6)+'px';
-   const caption=b.node.nextElementSibling,clock=caption?.querySelector?.('.phone-event-time');if(caption?.dataset.cardLayout==='rows'&&clock){clock.style.maxWidth=Math.max(44,rect.width-17-controlWidth-inset-6)+'px';const line=clock.getBoundingClientRect();controls.style.top=(line.top-bounds.top+(line.height-controlHeight)/2)+'px';}
+   controls.style.width=controlWidth+'px';controls.style.height=controlHeight+'px';controls.style.left=(rect.right-bounds.left-controlWidth-inset)+'px';
+   const caption=b.node.nextElementSibling,clock=caption?.querySelector?.('.phone-event-time');if(caption?.dataset.cardLayout==='rows'&&clock){clock.style.maxWidth=Math.max(44,rect.width-17-controlWidth-inset-6)+'px';const line=clock.getBoundingClientRect();controls.style.top=(line.top-pressOffset(caption)-bounds.top+(line.height-controlHeight)/2)+'px';}
+   else controls.style.top=(rect.bottom-pressOffset(b.node)-bounds.top-controlHeight-6)+'px';
    const modeButton=document.createElement('button');modeButton.type='button';modeButton.className='okti-route-badge';modeButton.innerHTML=svg(mode);
    const displayMinutes=ready?Math.round(state.minutes):0,duration=document.createElement('button');duration.type='button';duration.className='okti-route-duration';duration.textContent=layout==='compact'&&ready&&displayMinutes>=60?Math.floor(displayMinutes/60)+':'+String(displayMinutes%60).padStart(2,'0'):label;
    for(const button of [modeButton,duration]){button.dataset.destinationEventId=String(b.task.id);button.dataset.risk=risk;button.dataset.routeMode=mode;button.dataset.routeDuration=label;button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',names[mode]+', '+label+'. Dojazd z '+a.task.title+' do '+b.task.title+'. '+(button===modeButton?'Zmień środek transportu':'Pokaż szczegóły dojazdu'));button.disabled=!!busy;button.onclick=event=>{event.stopPropagation();showModes(key,a.task,b.task,button)}}

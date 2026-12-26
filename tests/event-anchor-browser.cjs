@@ -7,12 +7,18 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,timezoneId:'Europe/Berlin'}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(15000);
   await page.route('**/*',route=>{const url=new URL(route.request().url()),file=path.resolve(url.pathname.slice(1)||'index.html');if(url.protocol==='blob:'||url.protocol==='data:')return route.continue();if(url.origin===origin){if(live)return route.continue();if(file.startsWith(process.cwd()+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:mime[path.extname(file)]||'application/octet-stream'});}if(route.request().resourceType()==='script')return route.fulfill({body:'',contentType:'application/javascript'});return route.fulfill({json:{requiresAccess:false}})});
   await page.goto(live||origin);await require('./permission-fixture.cjs').dismissInitialPermissions(page);await page.evaluate(()=>document.fonts.ready);
-  await page.evaluate(()=>{
+  const withTravel=width!==430;
+  await page.evaluate(withTravel=>{
    showPlannerWeather=async()=>{};
+   const api=plannerApiRequest;
+   plannerApiRequest=(url,...args)=>url==='/routes/compute'?Promise.resolve({route:{available:true,durationMinutes:27}}):api(url,...args);
    selected=new Date('2026-12-24T12:00:00');
    tasks=Array.from({length:10},(_,i)=>({id:'ev'+i,title:'Spotkanie',time:(10+i)+':00',endTime:(11+i)+':00',date:'2026-12-24',location:'Rynek 1, Wrocław'}));
+   if(withTravel)tasks[3].location='Leśna 2, Wrocław';
    renderAll();document.querySelector('.app').inert=false;
-  });
+  },withTravel);
+  const controls=page.locator('#taskList .okti-route-controls[data-destination-event-id="ev4"]');
+  if(withTravel)await controls.filter({hasText:'27 min'}).waitFor();
   const tile=page.locator('#taskList [data-event-id="ev4"]').first();
   await tile.waitFor();
   for(const [name,y] of [['mid',height*.5],['low',height*.69],...(width===390?[['under',height*.88]]:[]),['high',Math.max(262,height*.36)]]){
@@ -20,6 +26,7 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    await page.waitForTimeout(300);
    const target=await tile.boundingBox(),x=Math.round(target.x+22),tap=Math.round(target.y+target.height*.35);
    assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('[data-event-id]')?.dataset.eventId,[x,tap]),'ev4');
+   const resting=withTravel?await controls.boundingBox():null;
    await page.touchscreen.tap(x,tap);
    await page.waitForFunction(()=>!document.getElementById('eventModal').classList.contains('hidden')&&!OktiEventMotion.getState(),null,{timeout:4000});
    const card=await page.locator('.event-sheet').boundingBox(),dock=await page.locator('#eventVoice').boundingBox();
@@ -47,7 +54,11 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
      const panel=document.querySelector('.okti-event-return .okti-event-flight-panel');
      const address=panel?.querySelector('.phone-event-address');
      const fade=(address?.closest('.phone-event-place')||address)?.getAnimations()[0]?.effect.getComputedTiming();
-     window.returnPaint={address:address?.textContent,ready:fade?.endTime,mask:getComputedStyle(panel.parentElement).maskImage||getComputedStyle(panel.parentElement).webkitMaskImage};
+     const route=panel?.querySelector('.okti-route-controls');
+     const journey=route&&{id:route.dataset.destinationEventId,mode:route.querySelector('svg')?.dataset.transport,
+      duration:route.querySelector('.okti-route-duration')?.textContent,ready:route.getAnimations()[0]?.effect.getComputedTiming().endTime,
+      inert:route.inert,visible:getComputedStyle(route).visibility};
+     window.returnPaint={journey,address:address?.textContent,ready:fade?.endTime,mask:getComputedStyle(panel.parentElement).maskImage||getComputedStyle(panel.parentElement).webkitMaskImage};
      function sample(){
       if(!OktiEventMotion.getState()?.closing)return;
       const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
@@ -62,6 +73,12 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    const paint=await page.evaluate(()=>window.returnPaint);
    assert.match(paint.address,/Rynek 1/);
    assert.ok(paint.ready<=175,'Short address is visible before landing');
+   if(withTravel){
+    assert.deepEqual(paint.journey,{id:'ev4',mode:'drive',duration:'27 min',ready:paint.ready,inert:true,visible:'visible'},'Route returns on the same frame as the address');
+    const restored=await controls.boundingBox();
+    assert.ok(Math.abs(restored.y-resting.y)<0.5,'Press offset must not persist on the route');
+    assert.ok(await controls.locator('.okti-route-badge').isVisible());
+   }else assert.equal(paint.journey,null,'No route copied from another event');
    if(name==='under'){
     assert.ok(target.y+target.height>lens.y+20,'Tile overlaps glass');
     assert.match(paint.mask,/radial-gradient/);
