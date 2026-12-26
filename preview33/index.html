@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.579</title>
+<title>Mój Planer — test integracji 33.580</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.579</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.579</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.579-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.580</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.580</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.580-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.579-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.580-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -9805,6 +9805,9 @@ window.OktiEventMotion=(()=>{
    // background and lettering separately exposes a blank card between them.
    const surface=closing&&source?ghost('okti-event-return'):modal;
    const travel=surface===modal?duration:175;
+   // Finish the face and its inset lettering before the last part of the
+   // return. From then on the frame itself carries the title into place.
+   const settle=travel-25;
    panel=ghost('okti-event-flight-panel',surface);Object.assign(panel.style,large);
    // Carry the calendar decoration into the existing flight surface. Only its
    // paint crossfades; the original panel/label paths and timings are unchanged.
@@ -9818,7 +9821,7 @@ window.OktiEventMotion=(()=>{
     }
     const weather=source.tile.querySelector('.okti-event-card-weather');
     if(weather&&window.OktiEventWeather)tileArt.append(OktiEventWeather.copyBadge(weather));
-    animate(tileArt,closing?[resume?.tileArt||{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:closing?100:140,delay:closing?110:0,easing:'ease-in-out'});
+    animate(tileArt,closing?[resume?.tileArt||{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:closing?95:140,delay:closing?settle-95:0,easing:'ease-in-out'});
    }
    if(closing&&source){
     // Attach the address and the destination's route to the same moving
@@ -9862,6 +9865,27 @@ window.OktiEventMotion=(()=>{
    animate(dim,[{opacity:shadeFrom??(closing?1:0)},{opacity:closing?0:1}],{duration});
    function flyLabel(a,b,kind){
     if(!a||!b)return false;const ar=glyphRect(a),br=glyphRect(b),targetBox=b.getBoundingClientRect();if(!ar.width||!br.width)return false;
+    if(closing&&kind==='title'&&a.matches('.phone-event-title-text')){
+     const label=ghost('okti-event-flight-label',panel),header=getComputedStyle(b),caption=getComputedStyle(a);
+     const start=resume?.labels.title?.rect||targetBox,end=a.getBoundingClientRect();
+     const inset=(rect,frame,css)=>({
+      ...rectFrame(rect),left:(rect.left-parseFloat(frame.left)-parseFloat(frame.borderLeftWidth))+'px',
+      top:(rect.top-parseFloat(frame.top)-parseFloat(frame.borderTopWidth))+'px',
+      fontSize:css.fontSize,fontWeight:css.fontWeight,lineHeight:css.lineHeight,
+      letterSpacing:css.letterSpacing,color:css.color
+     });
+     const from=inset(start,{...large,...resume?.panel},header),to=inset(end,small,caption);
+     if(resume?.labels.title){
+      from.color=resume.labels.title.color;
+      from.fontSize=parseFloat(header.fontSize)*start.height/targetBox.height+'px';
+      from.lineHeight=parseFloat(header.lineHeight)*start.height/targetBox.height+'px';
+     }
+     label.dataset.kind=kind;label.textContent=a.textContent;
+     Object.assign(label.style,{position:'absolute',fontFamily:caption.fontFamily,overflow:'hidden',
+      whiteSpace:caption.whiteSpace,overflowWrap:caption.overflowWrap,textOverflow:caption.textOverflow,textShadow:caption.textShadow});
+     animate(label,[from,to],{duration:settle,easing:'cubic-bezier(.25,.51,.315,1)'});
+     labels[kind]=label;hide(b);return true;
+    }
     const label=ghost('okti-event-flight-label',surface),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(a.getBoundingClientRect().width,source.rect.width-12):ar.width;
     label.dataset.kind=kind;label.textContent=b.textContent;Object.assign(label.style,{...rectFrame(targetBox),font:target.font,fontFamily:target.fontFamily,fontSize:target.fontSize,fontWeight:target.fontWeight,lineHeight:target.lineHeight,letterSpacing:target.letterSpacing,color:target.color,whiteSpace:'normal',overflow:'hidden',overflowWrap:'anywhere'});
     const lr=glyphRect(label),x=ar.left-targetBox.left-(lr.left-targetBox.left)*scale,y=ar.top-targetBox.top-(lr.top-targetBox.top)*scale;

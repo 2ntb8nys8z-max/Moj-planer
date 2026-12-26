@@ -58,7 +58,18 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
      const journey=route&&{id:route.dataset.destinationEventId,mode:route.querySelector('svg')?.dataset.transport,
       duration:route.querySelector('.okti-route-duration')?.textContent,ready:route.getAnimations()[0]?.effect.getComputedTiming().endTime,
       inert:route.inert,visible:getComputedStyle(route).visibility};
-     window.returnPaint={journey,address:address?.textContent,ready:fade?.endTime,mask:getComputedStyle(panel.parentElement).maskImage||getComputedStyle(panel.parentElement).webkitMaskImage};
+     const title=panel.querySelector('.okti-event-flight-label[data-kind="title"]');
+     const face=panel.querySelector('.okti-event-flight-tile-art');
+     const tile=document.querySelector('#taskList .phone-event[data-event-id="ev4"]');
+     const caption=tile.nextElementSibling.querySelector('.phone-event-title-text');
+     const timing=node=>node?.getAnimations()[0]?.effect.getComputedTiming().endTime;
+     const last=title?.getAnimations()[0]?.effect.getKeyframes().at(-1);
+     const rect=tile.getBoundingClientRect(),text=caption.getBoundingClientRect();
+     const lettering=last&&{end:timing(title),face:timing(face),landing:timing(panel),
+      x:parseFloat(last.left)+tile.clientLeft-(text.left-rect.left),
+      y:parseFloat(last.top)+tile.clientTop-(text.top-rect.top),
+      sameSize:last.fontSize===getComputedStyle(caption).fontSize,matched:title.textContent===caption.textContent};
+     window.returnPaint={lettering,journey,address:address?.textContent,ready:fade?.endTime,mask:getComputedStyle(panel.parentElement).maskImage||getComputedStyle(panel.parentElement).webkitMaskImage};
      function sample(){
       if(!OktiEventMotion.getState()?.closing)return;
       const rim=footer.querySelector('.okti-glass-rim'),rect=rim.getBoundingClientRect();
@@ -71,6 +82,10 @@ const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'application/javasc
    await page.locator('#closeEvent').tap();
    await page.waitForFunction(()=>!OktiEventMotion.getState());
    const paint=await page.evaluate(()=>window.returnPaint);
+   const title=paint.lettering;
+   assert.ok(title&&title.matched&&title.sameSize,'The frame carries the calendar title at its resting size');
+   assert.ok(title.end===title.face&&title.end<title.landing,'Title and face settle together before the frame lands');
+   assert.ok(Math.abs(title.x)<0.5&&Math.abs(title.y)<0.5,'Title remains aligned with the real tile at handoff');
    assert.match(paint.address,/Rynek 1/);
    assert.ok(paint.ready<=175,'Short address is visible before landing');
    if(withTravel){
