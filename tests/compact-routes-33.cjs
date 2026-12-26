@@ -11,6 +11,11 @@ Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return this.c
 Object.defineProperty(w.HTMLElement.prototype,'scrollHeight',{get(){return 900}});
 Object.defineProperty(w.HTMLElement.prototype,'offsetWidth',{get(){return this.classList.contains('okti-route-badge')?44:this.classList.contains('okti-route-menu')?244:350}});
 Object.defineProperty(w.HTMLElement.prototype,'offsetHeight',{get(){return this.classList.contains('okti-route-menu')?123:44}});
+// JSDOM does not position the two location markers.
+w.SVGElement.prototype.getBoundingClientRect=function(){
+ if(this.matches('.okti-route-address svg'))return {top:this.closest('.okti-route-stop').previousElementSibling.matches('.okti-route-stop')?190:50};
+ return w.Element.prototype.getBoundingClientRect.call(this);
+};
 w.HTMLElement.prototype.getBoundingClientRect=function(){
  const index=[...document.querySelectorAll('.phone-event')].indexOf(this),x=this.classList.contains('okti-route-badge')?Number.parseFloat(this.style.left):0,y=index>=0?baseY+index*150-document.getElementById('taskList').scrollTop:Number.parseFloat(this.style.top)||0,width=this.classList.contains('phone-event')?294:this.offsetWidth,height=index>=0?60:this.offsetHeight;
  return{x,y,left:x,top:y,right:x+width,bottom:y+height,width,height};
@@ -43,10 +48,10 @@ const badge=()=>document.querySelector('.okti-route-badge:not(:disabled)'),menu=
  badge().click();assert(menu());document.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));assert.equal(menu(),null);
  w.matchMedia=()=>({matches:false});document.querySelector('[data-event-id=b]').style.setProperty('--key-rim-deep','#466751');badge().click();
  const drawing=document.querySelector('.okti-route-focus-lines'),line=drawing.querySelector('.okti-route-solid'),arrival=drawing.querySelectorAll('.okti-route-dot')[1];
- assert.equal(drawing.dataset.state,'drawing');assert.equal(document.querySelector('.okti-route-focus').style.getPropertyValue('--okti-route-accent'),'#466751');
- await until(()=>Number(line.style.strokeDashoffset)<.95&&[...drawing.querySelectorAll('.okti-route-particle')].some(n=>Number(n.getAttribute('opacity'))>0));
+ assert.equal(drawing.dataset.state,'drawing');assert.equal(drawing.querySelectorAll('.okti-route-streak,.okti-route-arrival-light,.okti-route-halo').length,0);assert.equal(document.querySelector('.okti-route-focus').style.getPropertyValue('--okti-route-accent'),'#466751');
+ await until(()=>Number(line.style.strokeDashoffset)<.95&&[...drawing.querySelectorAll('.okti-route-tip')].some(n=>Number(n.getAttribute('opacity'))>0));
  assert.equal(Number(arrival.style.opacity),0,'The lower point appears only when the packet arrives');assert.ok(Number(line.style.strokeDashoffset)>0,'The moving packet progressively becomes a line');
- await until(()=>drawing.dataset.state==='complete',250);assert.equal(Number(arrival.style.opacity),1);assert.equal(line.style.strokeDasharray,'none');assert.deepEqual([...drawing.querySelectorAll('.okti-route-particle')].map(n=>Number(n.getAttribute('opacity'))),[0,0,0,0,0]);
+ await until(()=>drawing.dataset.state==='complete',250);assert.equal(Number(arrival.style.opacity),1);assert.equal(line.style.strokeDasharray,'none');assert.deepEqual([...drawing.querySelectorAll('.okti-route-tip')].map(n=>Number(n.getAttribute('opacity'))),[0]);
  menu().querySelector('.okti-route-close').click();await until(()=>!document.querySelector('.okti-route-focus'));w.matchMedia=()=>({matches:true});
  baseY=550;w.flushPlannerRouteLayout();badge().click();assert(menu());const frame=document.querySelector('.okti-route-window');assert.equal(parseFloat(menu().style.top),parseFloat(frame.style.top)+parseFloat(frame.style.height),'The panel stays below the expanded pair');assert.equal(document.getElementById('taskList').scrollTop,0,'Opening the pair preserves timeline scroll');assert.ok(Number.parseFloat(menu().style.top)+menu().offsetHeight<=w.innerHeight-10,'Menu fits below the enlarged cards');await wait(250);const scroller=document.getElementById('taskList');scroller.dispatchEvent(new w.Event('scroll'));assert(menu(),'A delayed event from our own scroll must not close the menu');scroller.scrollTop+=10;scroller.dispatchEvent(new w.Event('scroll'));assert.equal(menu(),null,'An actual scroll away still dismisses the menu');document.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));
  w.tasks[1].location='  POZNAŃ ';w.dispatchEvent(new w.Event('resize'));await until(()=>!document.querySelector('.okti-route-badge'));assert.equal(document.querySelectorAll('.okti-route-lines').length,0);

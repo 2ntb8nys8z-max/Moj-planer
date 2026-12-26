@@ -33,18 +33,28 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
   await openMenu(page);const menu=page.locator('.okti-route-menu[data-state=open]');assert.equal(await menu.getByRole('radio').count(),4);assert.equal(await key(page).getAttribute('aria-expanded'),'true');
   assert.equal(await menu.evaluate(n=>n.parentElement===document.body),true);assert.equal(await page.locator('.app').evaluate(n=>n.inert),true);
   const bounds=await menu.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0&&bounds.y+bounds.height<=height,JSON.stringify({label,bounds}));
-  const pair=await page.locator('.okti-route-focus').evaluate(n=>{const [a,b]=n.querySelectorAll('.okti-route-stop'),cx=n.querySelector('.okti-route-pair').clientWidth/2;return {copies:n.querySelectorAll('.phone-event').length,path:n.querySelector('.okti-route-focus-lines path').getAttribute('d'),expected:`M ${cx} ${a.offsetHeight} L ${cx} ${b.offsetTop}`,dots:n.querySelectorAll('.okti-route-point').length,background:n.getAttribute('aria-hidden')}});
-  assert.equal(pair.copies,2);assert.equal(pair.path,pair.expected,'One straight line connects the expanded card edges');assert.equal(pair.dots,2);assert.equal(pair.background,'true');
+  const pair=await page.locator('.okti-route-focus').evaluate(n=>{
+   const box=el=>el.getBoundingClientRect(),base=box(n.querySelector('.okti-route-pair'));
+   const pins=[...n.querySelectorAll('.okti-route-address svg')].map(box),points=[...n.querySelectorAll('.okti-route-ring')].map(box);
+   const cx=points[0].left+points[0].width/2;
+   const lower=n.querySelectorAll('.okti-route-stop header')[1];
+   return {copies:n.querySelectorAll('.phone-event').length,dots:points.length,background:n.getAttribute('aria-hidden'),
+    clear:cx>box(lower.querySelector('span')).right+8&&cx<box(lower.querySelector('time')).left-8,
+    aligned:points.every((p,i)=>Math.abs(p.left+p.width/2-cx)<1&&Math.abs(p.top+p.height/2-pins[i].top-7.5)<1),
+    path:n.querySelector('.okti-route-solid').getAttribute('d').split(' ').map(Number).filter(Number.isFinite),x:cx-base.left};
+  });
+  assert.equal(pair.copies,2);assert.equal(pair.dots,2);assert.equal(pair.background,'true');
+  assert.ok(pair.clear&&pair.aligned&&Math.abs(pair.path[0]-pair.x)<1&&pair.path[0]===pair.path[2]&&pair.path[3]>pair.path[1],JSON.stringify(pair));
   assert.deepEqual(await menu.getByRole('radio').allTextContents(),['','','',''],'Transport options have accessible names without visible captions');
   assert.deepEqual(await menu.getByRole('radio').evaluateAll(nodes=>nodes.map(n=>n.querySelector('svg').getBoundingClientRect().width)),[34,23,30,34],'Compact transport icons');
   assert.ok(bounds.height<=64,'The transport panel retains its compact height');
   if(width===390&&mode==='BICYCLE'){
-   await page.waitForFunction(()=>{const path=document.querySelector('.okti-route-solid');return Number(path.style.strokeDashoffset)>0&&Number(path.style.strokeDashoffset)<.95&&[...document.querySelectorAll('.okti-route-particle')].some(n=>Number(n.getAttribute('opacity'))>0)});
+   await page.waitForFunction(()=>{const path=document.querySelector('.okti-route-solid');return Number(path.style.strokeDashoffset)>0&&Number(path.style.strokeDashoffset)<.95&&[...document.querySelectorAll('.okti-route-tip')].some(n=>Number(n.getAttribute('opacity'))>0)});
    assert.equal(await page.locator('.okti-route-point').last().locator('.okti-route-dot').evaluate(n=>Number(n.style.opacity)),0,'The destination dot waits for the arriving packet');
    await page.screenshot({path:path.join(out,'dots-forming-line.png')});
    await page.waitForFunction(()=>document.querySelector('.okti-route-focus-lines')?.dataset.state==='complete',{},{timeout:6000});
    assert.equal(await page.locator('.okti-route-point').last().locator('.okti-route-dot').evaluate(n=>Number(n.style.opacity)),1);
-   assert.deepEqual(await page.locator('.okti-route-particle').evaluateAll(nodes=>nodes.map(n=>Number(n.getAttribute('opacity')))),[0,0,0,0,0],'The packet becomes one line without an endless loop');
+   assert.deepEqual(await page.locator('.okti-route-tip').evaluateAll(nodes=>nodes.map(n=>Number(n.getAttribute('opacity')))),[0],'The moving tip disappears at the destination');
    const accents=await page.locator('.okti-route-focus').evaluate(n=>{const to=document.querySelector('#taskList [data-event-id="route-to"]'),style=getComputedStyle(to);return [n.style.getPropertyValue('--okti-route-accent'),style.getPropertyValue('--key-rim-deep').trim()||style.getPropertyValue('--key-rim').trim()||'#4d95c3']});assert.equal(accents[0],accents[1]);
    await page.screenshot({path:path.join(out,'line-complete.png')});
   }
@@ -102,7 +112,7 @@ try{for(const [width,height] of [[320,568],[355,768],[390,844],[430,932],[844,39
  const below=await page.locator('.okti-route-menu[data-state=open]').evaluate(n=>{const r=n.getBoundingClientRect(),card=document.querySelector('.okti-route-stop:last-child').getBoundingClientRect();return {top:r.top,bottom:r.bottom,cardBottom:card.bottom}});
  await page.screenshot({path:path.join(out,label+'-last-event.png')});
  assert.ok(Math.abs(below.top-below.cardBottom-10)<1,JSON.stringify({label,below}));assert.ok(below.bottom<=height-9,label+': the lower panel remains visible');await closeMenu(page);
- await context.close();console.log(kind+' '+label+': inline time, four modes, sharp pair and center line, bounded white panel, animation, outside/Escape/close, risk, persistence and data preservation passed.');
+ await context.close();console.log(kind+' '+label+': inline time, four modes, sharp pair and address line, bounded white panel, animation, outside/Escape/close, risk, persistence and data preservation passed.');
  }
  if(!live){
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:'Europe/Berlin',

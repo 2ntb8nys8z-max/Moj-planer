@@ -39,26 +39,12 @@
   to{transform:var(--okti-retreat-start) translateX(var(--okti-approach-start));opacity:0}
  }
  @keyframes okti-person-steps{from{transform:translateX(0)}to{transform:translateX(-768px)}}
- .okti-route-solid{fill:none;stroke:currentColor;stroke-width:6.6;stroke-linecap:round}
- .okti-route-particle,.okti-route-dot{fill:currentColor}
- .okti-route-ring{fill:#fbfcfe;stroke:currentColor;stroke-width:2.2}
- .okti-route-halo{fill:none;stroke:currentColor;stroke-width:1.5}
- /* 1.5 s travel, then 3 s from arrival to the next departure. */
- .okti-route-streak,.okti-route-arrival-light{opacity:0}
- @media(prefers-reduced-motion:no-preference){
-  .okti-route-focus-lines[data-state=complete] .okti-route-streak{animation:okti-route-glide 4.5s linear infinite}
-  .okti-route-focus-lines[data-state=complete] .okti-route-arrival-light{animation:okti-route-arrival 4.5s linear infinite}
- }
- @keyframes okti-route-glide{
-  0%{transform:translateY(0);opacity:0}
-  4%{opacity:1}
-  33.3333%{transform:translateY(var(--okti-route-length));opacity:1}
-  36%,100%{transform:translateY(var(--okti-route-length));opacity:0}
- }
- @keyframes okti-route-arrival{
-  0%,33.3333%,52%,100%{opacity:0}
-  36%,39%{opacity:1}
- }
+ .okti-route-solid{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+ .okti-route-tip,.okti-route-dot{fill:currentColor}
+ .okti-route-ring{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round}
+ .okti-route-pair .okti-route-stop+.okti-route-stop header{gap:30px}
+ .okti-route-stop+.okti-route-stop header span{min-width:0}
+ .okti-route-pair .okti-route-address[data-expanded]::after{margin-left:auto}
  .okti-route-focus[data-state=closing] .okti-route-focus-lines{opacity:0}.okti-route-focus[data-state=closing] .okti-route-focus-copy{opacity:0;transition:opacity 520ms ease!important}
  .okti-route-menu{position:fixed;z-index:25000;box-sizing:border-box;max-width:calc(100vw - 20px);display:flex;border:1px solid #dadddf;border-top-color:#fff;color:#193b5c;font-family:var(--okti-font,sans-serif);box-shadow:inset 0 1px 1px #fff,0 14px 32px -12px #1f30435c,0 3px 8px #26394b20;align-items:center;gap:6px;padding:8px;border-radius:13px;background:linear-gradient(150deg,#fff,#f8fbfd)}
  .okti-route-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -154,35 +140,38 @@
  }
  const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
  const smooth=value=>{const t=clamp(value);return t*t*(3-2*t)};
+ const radius=5.6,flowStart=260,flowDuration=630,arrival=flowStart+flowDuration+2,finish=arrival+217;
  function settleConnection(menu){
-  const drawing=menu.routeDrawing;if(!drawing)return;
-  drawing.svg.dataset.state='complete';drawing.line.style.strokeDasharray='none';drawing.line.style.strokeDashoffset='0';drawing.line.style.opacity='.9';
-  for(const point of drawing.points){point.dot.style.opacity='1';point.dot.setAttribute('r','4.5');point.ring.style.opacity='1';point.ring.style.strokeDasharray='none';point.ring.style.strokeDashoffset='0';point.halo.setAttribute('opacity','0')}
-  for(const particle of drawing.particles)particle.setAttribute('opacity','0');
+  paintConnection(menu,finish);
+  menu.routeDrawing.svg.dataset.state='complete';
  }
- const flowStart=650,flowDuration=1600;
  function paintConnection(menu,elapsed){
-  const drawing=menu.routeDrawing,geometry=menu.routeGeometry;if(!drawing||!geometry)return;
-  const arrivalTime=flowStart+flowDuration/1.36,progress=clamp((elapsed-flowStart)/flowDuration)*1.36;
-  const front=clamp(progress-.36);drawing.line.style.strokeDasharray='1';drawing.line.style.strokeDashoffset=String(1-front);drawing.line.style.opacity=front>0?'.9':'0';
-  drawing.points.forEach((point,index)=>{
-   const ringProgress=index?clamp((elapsed-arrivalTime-50)/430):clamp((elapsed-216)/432);
-   point.ring.style.opacity=String(clamp(ringProgress*4));point.ring.style.strokeDasharray='1';point.ring.style.strokeDashoffset=String(1-ringProgress);
-   point.dot.style.opacity=String(index?smooth((progress-.98)/.035):clamp(elapsed/216));point.dot.setAttribute('r',String(index?3.3+1.2*smooth((progress-1)/.06):4.5));
-   const haloTime=index?(elapsed-flowStart-flowDuration)/500:(elapsed-96)/768,p=clamp(haloTime);
-   point.halo.setAttribute('r',String(11+p*12));point.halo.setAttribute('opacity',haloTime>=0&&haloTime<=1?String((1-p)*.45):'0');
-  });
-  drawing.particles.forEach((particle,index)=>{
-   const position=progress-index*.09,visible=position>0&&position<1;particle.setAttribute('opacity',visible?'.9':'0');if(!visible)return;
-   const x=geometry.x1+(geometry.x2-geometry.x1)*position,y=geometry.y1+(geometry.y2-geometry.y1)*position;
-   particle.setAttribute('transform',`translate(${x} ${y}) rotate(${geometry.angle})`);
-   const rear=index/(drawing.particles.length-1),stretch=Math.max(3.3,Math.min(11,.09*geometry.length*.5));particle.setAttribute('ry',String(3.3+(stretch-3.3)*rear*rear));
+  const {line,points,tip}=menu.routeDrawing,{x,y1,y2}=menu.routeGeometry;
+  const progress=clamp((elapsed-flowStart)/flowDuration),front=smooth(progress);
+  const position=y1+(y2-y1)*front;
+  // The tip leaves the central dot. Open the two small gaps inside the rings afterwards.
+  const start=y1+radius*smooth((elapsed-404)/120),end=y2-radius*smooth((elapsed-915)/100);
+  line.setAttribute('d',`M ${x} ${start} L ${x} ${end}`);
+  const drawn=clamp((position-start)/Math.max(1,end-start));
+  line.style.strokeDasharray=elapsed>=finish?'none':'1';
+  line.style.strokeDashoffset=String(1-drawn);
+  line.style.opacity=String(clamp(progress*40));
+  tip.setAttribute('cx',x);tip.setAttribute('cy',position);
+  tip.setAttribute('r',1.04+1.31*smooth((progress-.87)/.13));
+  tip.setAttribute('opacity',progress>0&&progress<1?'1':'0');
+  points.forEach(({ring,dot},index)=>{
+   const amount=index?clamp((elapsed-arrival)/217):clamp(elapsed/230);
+   ring.style.strokeDasharray=amount===1?'none':'1';
+   ring.style.strokeDashoffset=String(1-amount);
+   ring.style.opacity=String(clamp(amount*16));
+   dot.style.opacity=index&&progress<1?'0':'1';
+   dot.setAttribute('r',index?2.35:2.35*smooth((elapsed-155)/105));
   });
  }
  function startConnection(menu){
   stopConnection(menu);if(!motionEnabled()){settleConnection(menu);return}
   menu.routeStarted=performance.now()+(menu.routePerson?1600:0);menu.routeDrawing.svg.dataset.state='drawing';paintConnection(menu,0);
-  const tick=now=>{if(activeMenu!==menu)return;const elapsed=now-menu.routeStarted;paintConnection(menu,elapsed);if(elapsed<flowStart+flowDuration+550)menu.routeFrame=requestAnimationFrame(tick);else{menu.routeFrame=0;settleConnection(menu)}};
+  const tick=now=>{if(activeMenu!==menu)return;const elapsed=now-menu.routeStarted;paintConnection(menu,elapsed);if(elapsed<finish)menu.routeFrame=requestAnimationFrame(tick);else{menu.routeFrame=0;settleConnection(menu)}};
   menu.routeFrame=requestAnimationFrame(tick);
  }
  function refreshFocus(menu,animate=false){
@@ -198,7 +187,7 @@
    Object.assign(surface.style,{left:'0',top:'0',width:'100%',height:'100%',minHeight:'0'});
    const title=document.createElement('header'),time=document.createElement('time'),address=document.createElement('div');
    time.textContent=[task.time,task.endTime].filter(Boolean).join('–');
-   title.append(task.title||'Wydarzenie',time);
+   const name=document.createElement('span');name.textContent=task.title||'Wydarzenie';title.append(name,time);
    address.className='okti-route-address';
    address.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>';
    const full=plannerLocation(task),origin=menu.routeFrom;
@@ -220,18 +209,30 @@
    return item;
   }
   const start=stop(menu.routeFrom,from),end=stop(menu.routeTo,to);
+  let axis=0;
+  if(from){
+   // Share the arrow column. Reserve a clear vertical lane in the second header.
+   pair.style.width=Math.min(360,(window.visualViewport?.width||window.innerWidth)-32)+'px';
+   const rows=[start,end].map(n=>n.querySelector('.okti-route-address'));
+   for(const row of rows)row.style.width='max-content';
+   const left=pair.getBoundingClientRect().left;
+   const limit=end.querySelector('time').getBoundingClientRect().left-left-15;
+   const titleEdge=end.querySelector('header span').getBoundingClientRect().right-left+15;
+   axis=Math.min(limit,Math.max(titleEdge,...rows.map(row=>row.getBoundingClientRect().right-left+12)));
+   for(const row of rows)row.style.width=Math.max(0,axis-12-(row.getBoundingClientRect().left-left))+'px';
+  }
   positionMenu(menu);
-  // Rebuilding the two stops briefly collapses the scrollable content.
   pair.parentElement.scrollTop=scroll;
-  const x1=pair.clientWidth/2,x2=x1,y1=start.offsetHeight,y2=end.offsetTop;
-  if(menu.routePerson){menu.routePerson.style.left=(x1-46)+'px';menu.routePerson.style.top=(y1-20)+'px'}
-  menu.routeGeometry={x1,y1,x2,y2,length:Math.hypot(x2-x1,y2-y1),angle:Math.atan2(y2-y1,x2-x1)*180/Math.PI-90};
+  const rect=pair.getBoundingClientRect();
+  const addressY=card=>card.querySelector('.okti-route-address svg').getBoundingClientRect().top-rect.top+7.5;
+  const x=from?axis:pair.clientWidth/2,y1=from?addressY(start):start.offsetHeight,y2=from?addressY(end):end.offsetTop;
+  if(menu.routePerson){menu.routePerson.style.left=(x-46)+'px';menu.routePerson.style.top=(y1-20)+'px'}
+  menu.routeGeometry={x,y1,y2};
   const accent=getComputedStyle(to).getPropertyValue('--key-rim-deep').trim()||getComputedStyle(to).getPropertyValue('--key-rim').trim()||'#4d95c3';
   menu.style.setProperty('--okti-route-accent',accent);layer.style.setProperty('--okti-route-accent',accent);
-  const drawing=menu.routeDrawing;drawing.line.setAttribute('d',`M ${x1} ${y1} L ${x2} ${y2}`);
-  drawing.points[0].group.setAttribute('transform',`translate(${x1} ${y1})`);drawing.points[1].group.setAttribute('transform',`translate(${x2} ${y2})`);
-  drawing.beam.setAttribute('transform',`translate(${x1} ${y1}) rotate(${menu.routeGeometry.angle})`);
-  drawing.beam.style.setProperty('--okti-route-length',menu.routeGeometry.length+'px');
+  const drawing=menu.routeDrawing;
+  drawing.points[0].group.setAttribute('transform',`translate(${x} ${y1})`);
+  drawing.points[1].group.setAttribute('transform',`translate(${x} ${y2})`);
   if(menu.waitForPerson)return true;
   if(animate)startConnection(menu);else if(menu.routeFrame)paintConnection(menu,performance.now()-menu.routeStarted);else settleConnection(menu);
   return true;
@@ -243,24 +244,15 @@
   const drawing=document.createElementNS('http://www.w3.org/2000/svg','svg');drawing.classList.add('okti-route-focus-lines');drawing.setAttribute('width','100%');drawing.setAttribute('height','100%');
   const node=(name,className,attributes={})=>{const element=document.createElementNS(drawing.namespaceURI,name);element.setAttribute('class',className);for(const [key,value] of Object.entries(attributes))element.setAttribute(key,String(value));return element};
   const line=node('path','okti-route-solid',{pathLength:1});drawing.append(line);
-  const particles=Array.from({length:5},()=>{const particle=node('ellipse','okti-route-particle',{rx:3.3,ry:3.3,opacity:0});drawing.append(particle);return particle});
-  const points=Array.from({length:2},()=>{const group=node('g','okti-route-point'),halo=node('circle','okti-route-halo',{r:11,opacity:0}),ring=node('circle','okti-route-ring',{r:11,pathLength:1}),dot=node('circle','okti-route-dot',{r:4.5});group.append(halo,ring,dot);drawing.append(group);return {group,halo,ring,dot}});
-  const glowId='okti-route-light-'+menuSerial;
-  const defs=node('defs',''),glow=node('radialGradient','',{id:glowId});
-  for(const [offset,colour,opacity] of [['0%','#fffef2',1],['32%','#fff4c9',.96],['67%','#ffd687',.62],['100%','#ffd687',0]]){
-   glow.append(node('stop','',{offset,'stop-color':colour,'stop-opacity':opacity}));
-  }
-  defs.append(glow);drawing.prepend(defs);
-  const light='url(#'+glowId+')',beam=node('g',''),streak=node('g','okti-route-streak');
-  streak.append(node('ellipse','',{cy:-5.5,rx:4.6,ry:10,fill:light}),node('ellipse','',{rx:3.3,ry:3.8,fill:light}));
-  beam.append(streak);drawing.append(beam);
-  const arrival=node('g','okti-route-arrival-light');
-  arrival.append(node('circle','',{r:16,fill:light}),node('circle','',{r:11,fill:'none',stroke:'#ffe2a5','stroke-width':2.2}),node('circle','',{r:4.5,fill:'#fff4cd'}));
-  points[1].group.append(arrival);
+  const tip=node('circle','okti-route-tip',{opacity:0});drawing.append(tip);
+  const points=Array.from({length:2},(_,i)=>{
+   const group=node('g','okti-route-point'),ring=node('circle','okti-route-ring',{r:radius,pathLength:1,transform:i?'rotate(-90)':'rotate(90)'}),dot=node('circle','okti-route-dot',{r:2.35});
+   group.append(ring,dot);drawing.append(group);return {group,ring,dot};
+  });
   const viewport=document.createElement('div'),pair=document.createElement('div');
   viewport.className='okti-route-window';pair.className='okti-route-pair';
   layer.append(viewport);viewport.append(pair);menu.pair=pair;
-  menu.routeDrawing={svg:drawing,line,particles,points,beam};pair.append(drawing);
+  menu.routeDrawing={svg:drawing,line,tip,points};pair.append(drawing);
   menu.focusLayer=layer;
   if(menu.routeFrom.deviceOrigin){
    const person=document.createElement('div'),image=new Image();person.className='okti-route-person';
