@@ -91,6 +91,47 @@ try {
   assert.ok(press.ready&&press.travel>0&&press.travel<4&&press.delta<1,JSON.stringify(checkMotion));
   assert.ok(settled&&slides.every(s=>s.ready&&s.delta<1),JSON.stringify(checkMotion));
   console.log('Pressed key and both swipe directions aligned',checkMotion);
+  // A mounted filter can still refract an empty patch while the real tile is
+  // hidden. Compare the actual letters above the actor before and after landing.
+  const clip=await page.evaluate(async()=>{
+    tasks[5].title='Wydarzenie u dentysty';
+    renderAll();
+    const lens=document.querySelector('.voice-area .okti-glass-optics').getBoundingClientRect();
+    const tile=$('taskList').querySelector('[data-event-id="lens5"]');
+    $('taskList').scrollTop+=tile.getBoundingClientRect().top-lens.top-12;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return {x:lens.x+lens.width*.24,y:lens.y+lens.height*.09,width:lens.width*.52,height:lens.height*.13};
+  });
+  await page.evaluate(()=>openEventActions(tasks[5]));
+  await page.waitForFunction(()=>!OktiEventMotion.getState());
+  await page.evaluate(()=>{
+    // Freeze the last moving frame without letting the watchdog remove it.
+    const timer=window.setTimeout;
+    window.setTimeout=(fn,ms,...args)=>String(fn).includes('token.finish()')?0:timer(fn,ms,...args);
+    try{
+      closeEventActions();
+      for(const a of $('eventModal').getAnimations({subtree:true})){a.pause();a.currentTime=174}
+    }finally{window.setTimeout=timer}
+  });
+  const letters=async()=>{
+    const pixels=await page.screenshot({clip,scale:'css'});
+    return page.evaluate(async data=>{
+      const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+      return Array.from(ctx.getImageData(0,0,img.width,img.height).data).filter((_,i)=>i%4===0);
+    },pixels.toString('base64'));
+  };
+  const returning=await letters();
+  await page.evaluate(()=>{for(const a of $('eventModal').getAnimations({subtree:true}))a.play()});
+  await page.waitForFunction(()=>!OktiEventMotion.getState());
+  const landed=await letters();
+  const ink=landed.map((red,i)=>red<180?i:-1).filter(i=>i>=0);
+  const match=ink.filter(i=>Math.abs(landed[i]-returning[i])<45).length;
+  console.log('Refracted title during return:',match,'of',ink.length,'pixels aligned');
+  assert.ok(ink.length>20&&match>ink.length*.7,'The returning title must already be visible through the lens');
+  assert.equal(await page.locator('.okti-event-return').count(),0);
   for(const motion of ['no-preference','reduce']){
     await page.emulateMedia({reducedMotion:motion});
     await page.evaluate(()=>openEventActions(tasks[1]));
