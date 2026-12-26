@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.576</title>
+<title>Mój Planer — test integracji 33.577</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.576</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.576</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.576-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.577</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.577</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.577-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.576-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.577-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -7883,7 +7883,10 @@ function installMainLens(cap,schedule){
   if(node.classList.contains('cal-paper'))return node.cloneNode(true);
   const replica=node.cloneNode(true),originals=[node,...node.querySelectorAll('*')];
   [replica,...replica.querySelectorAll('*')].forEach((el,i)=>{
-   paint(el,getComputedStyle(originals[i]));
+   const css=getComputedStyle(originals[i]);
+   paint(el,css);
+   // The isolated lens does not inherit the calendar's vehicle masks.
+   if(el.matches('.okti-vehicle'))el.style.mask=css.mask;
    if(!el.matches('.okti-calendar-card,.okti-route-badge'))return;
    for(const pseudo of ['::before','::after']){
     const css=getComputedStyle(originals[i],pseudo);
@@ -7954,7 +7957,9 @@ function installMainLens(cap,schedule){
  return sample;
  function sample(lens){
   if(stage.getAnimations().some(a=>positions.includes(a.transitionProperty)))schedule();
-  if(!lens?.width||getComputedStyle(cap).visibility!=='visible'){hide();return}
+  // A returning dock has its final geometry before the moving copy lands.
+  const returning=cap.closest('.okti-nav-motion-hidden');
+  if(!lens?.width||(!returning&&getComputedStyle(cap).visibility!=='visible')){hide();return}
   const panel=panels.find(p=>!p.classList.contains('hidden'));
   if(panel!==active){hide();active=panel}
   if(panel){
@@ -8013,22 +8018,26 @@ function installOktiGlassOptics(){
  const panels=[...document.querySelectorAll('#dayView,#weekView,#monthView,#ideasView,#eventMainRegion,#eventHeader,#entryScroll,.entry-header')];
  const caps=[...document.querySelectorAll('.okti-glass-optics')];
  const filters=new Map();
- const mainLens=installMainLens(document.querySelector('.voice-area .okti-glass-optics'),schedule);
+ const mainCap=document.querySelector('.voice-area .okti-glass-optics');
+ const mainLens=installMainLens(mainCap,schedule);
  const voiceArea=document.querySelector(".voice-area");
  let frame=0;
  function update(){
   frame=0;
   const channel=octiCurrentContext();
   const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===channel);
-  const lens=cap?.getBoundingClientRect();
-  const surface=mainLens(channel==='main'?lens:null);
+  const capBox=cap?.getBoundingClientRect();
+  // Keep the calendar patch mounted under a detail sheet. Its glass and
+  // the sheet's glass may have different positions during a handoff.
+  const mainBox=channel==='main'?capBox:mainCap?.getBoundingClientRect();
+  const surface=mainLens(mainBox);
   for(const [index,panel] of panels.entries()){
    // The three main calendar modes and Entries share a single clipped source.
    const local=panel.id==='dayView';
    if(panel.matches('#weekView,#monthView,#ideasView'))continue;
    const target=local?surface:panel;
    if(!target)continue;
-   const box=target.getBoundingClientRect();
+   const box=target.getBoundingClientRect(),lens=local?mainBox:capBox;
    const overlap=(local||channel!=='main')&&lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
    if(!overlap){if(target.style.getPropertyValue('--okti-lens-source'))target.style.removeProperty('--okti-lens-source');continue}
    let filter=filters.get(panel);
@@ -8061,10 +8070,17 @@ function installOktiGlassOptics(){
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
  const resize=new ResizeObserver(schedule);
  for(const el of [...panels,...caps])resize.observe(el,{box:'border-box'});
+ // A visibility change can occur inside an animation callback. A new
+ // requestAnimationFrame there would leave the first visible frame unfiltered.
+ const handoff=new MutationObserver(()=>{
+  if(frame)cancelAnimationFrame(frame);
+  update();
+ });
+ for(const el of [voiceArea,$('ideaModal'),$('eventModal')])if(el)handoff.observe(el,{attributeFilter:['class']});
+ const app=voiceArea?.closest('.app');
+ if(app)handoff.observe(app,{attributeFilter:['data-phone-section','data-phone-view']});
  const changes=new MutationObserver(schedule);
- // Finishing the return flight reveals the glass without resizing the timeline.
- if(voiceArea)changes.observe(voiceArea,{attributes:true,attributeFilter:['class']});
- for(const el of [document.body,$('ideaModal'),$('eventModal'),...panels])changes.observe(el,{attributes:true,attributeFilter:['class']});
+ for(const el of [document.body,...panels])changes.observe(el,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});
  window.visualViewport?.addEventListener('resize',schedule);
  schedule();
@@ -10561,6 +10577,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area .stage>:is(.okt
 .okti-nav-flight.octi-dock .stage .okti-static-glass{filter:none}
 .okti-nav-flight.octi-dock .stage::before,.okti-nav-flight.octi-dock .stage::after{display:none!important}
 .phone-layout .voice-area.okti-nav-motion-hidden{visibility:hidden!important;pointer-events:none!important}
+.phone-layout .voice-area.okti-nav-motion-hidden .okti-day-lens{visibility:visible;opacity:0;pointer-events:none}
 .phone-layout .app[data-phone-section="tasks"]>.voice-area.okti-compact-active{display:flex!important}
 .phone-layout #ownerPaperDialog>.voice-area.okti-compact-active{
  position:absolute;bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px));z-index:130
@@ -10707,7 +10724,7 @@ function flashPlus(){
  add.classList.add('okti-arrival-glint');glintTimer=setTimeout(clearGlint,760);
 }
 function removeFlight(){
- if(flight){flight.animation.onfinish=null;flight.animation.cancel();flight.node.remove();flight=null;}
+ if(flight){flight.animation.onfinish=null;flight.animation.cancel();flight.refraction?.cancel();flight.node.remove();flight=null;}
  voiceArea.classList.remove('okti-nav-motion-hidden');
 }
 function moveGlass(intoPlus){
@@ -10728,8 +10745,15 @@ function moveGlass(intoPlus){
  }
  // Wait 500 ms after the section switches, then travel for one second.
  const animation=root.animate(frames,{duration:1000,delay:intoPlus?500:0,fill:'both',easing:'linear'});
- flight={node:root,animation,intoPlus};
- if(!intoPlus)voiceArea.classList.add('okti-nav-motion-hidden');
+ let refraction=null;
+ if(!intoPlus){
+  voiceArea.classList.add('okti-nav-motion-hidden');
+  // Bring the actual background into the returning glass during its last
+  // few pixels of travel. Both animations start on the same document tick.
+  const lens=mainStage?.querySelector('.okti-day-lens');
+  if(lens)refraction=lens.animate([{opacity:0},{opacity:0,offset:.84},{opacity:1,offset:.99},{opacity:1}],{duration:1000,fill:'both'});
+ }
+ flight={node:root,animation,intoPlus,refraction};
  animation.onfinish=()=>{if(flight?.animation!==animation)return;removeFlight();if(intoPlus)flashPlus()};
 }
 function restoreVoiceHome(){
