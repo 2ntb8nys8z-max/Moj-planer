@@ -236,5 +236,36 @@ try {
     }
     console.log(motion+': event, tasks, entries and calendar lens returns passed');
   }
+  // The return canvas must keep the same line breaks as the live route button.
+  const durations=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    const route=document.createElement('div');
+    route.className='okti-route-controls';
+    route.style.cssText='width:104px;top:0;left:0';
+    route.innerHTML='<button class="okti-route-badge"></button><button class="okti-route-duration"></button>';
+    document.body.append(route);
+    try{
+      const duration=route.lastElementChild;
+      return ['25 min','1 h 25 min'].map(text=>{
+        duration.textContent=text;
+        const range=document.createRange();
+        range.selectNodeContents(duration);
+        const expected=Array.from(range.getClientRects(),r=>({right:r.right,y:r.top+r.height/2}));
+        const ctx=document.createElement('canvas').getContext('2d'),painted=[];
+        ctx.fillText=(label,right,y)=>painted.push({label,right,y});
+        const rect=route.getBoundingClientRect();
+        OktiLensDetails.prepare({rect,route}).paint(ctx,{x:rect.x,y:rect.y,w:rect.width,h:rect.height},0,1);
+        return {text,expected,painted};
+      });
+    }finally{route.remove()}
+  });
+  assert.equal(durations[0].expected.length,1);
+  assert.ok(durations[1].expected.length>1);
+  for(const {text,expected,painted} of durations){
+    assert.equal(painted.map(row=>row.label).join(' '),text);
+    assert.equal(painted.length,expected.length,text);
+    painted.forEach((row,i)=>assert.ok(Math.abs(row.right-expected[i].right)<1&&Math.abs(row.y-expected[i].y)<1,text));
+  }
+  console.log('Single-line and wrapped route durations aligned with the calendar');
   assert.deepEqual(errors,[]);
 }finally{await browser.close()}
