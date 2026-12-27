@@ -1,4 +1,4 @@
-// MÓJ PLANER — WORKER 33.74-TEST — CONVERSATION 33
+// MÓJ PLANER — WORKER 33.75-TEST — CONVERSATION 33
 // BEGIN CONVERSATION ENGINE
 // Conversation protocol 3. All utterances go to the model; no language-specific routing.
 // The model speaks and proposes operations. Only this reducer can change the draft.
@@ -697,7 +697,7 @@ ZASADY PLANERA: Wydarzenie godzinowe wymaga początku i końca; koniec można po
 Przykład: pendingQuestion duration, startTime 17:00, użytkownik „A musi być określony czas?” => conversation wyjaśnia potrzebę końca i możliwość podania długości, nie zmienia godziny. „Dlaczego pytasz rano czy wieczorem?” => conversation wyjaśnia dwuznaczność, nie wybiera pory. Późniejsza odpowiedź użytkownika jest nadal odpowiedzią na aktywne pendingQuestion.`;
 
 // END PROMPTS
-const BUILD_ID="b3a05e5c953c0de8";
+const BUILD_ID="e135f4aa3c59449b";
 function safeHeaderDecode(value){try{return decodeURIComponent(value)}catch(_){throw new PlannerApiError("Nieprawidłowy kontekst żądania.");}}
 // BEGIN DIALOGUE CORE
 // Pure dialogue state helpers, embedded into the deployable Worker by build.mjs.
@@ -2175,7 +2175,9 @@ Uwzględnij porę snu, zmianę w pracy, chronologię i słowa „potem”, „wc
 „Po” ustala kolejność. „Zaraz po” wiąże start z końcem poprzedniej czynności. Nie nadawaj sztywnej godziny elastycznemu zajęciu. Kolejność opowiadania nie tworzy trwałej zależności. Punkt w trakcie bloku nie musi powodować konfliktu. Nie przesuwaj niezależnych czynności. Nie zakładaj codzienności ani pracy od poniedziałku do piątku. Przy nieznanym grafiku zachowaj wariant dnia bez konkretnych dat.
 
 Prowadź rozmowę
-Po każdej wypowiedzi rozważ, która odpowiedź najbardziej zmieni wykonalność planu, zapobiegnie pomyłce albo ułatwi działanie. Daj pierwszeństwo sprawie, od której zależą inne ustalenia. Jeśli taka kwestia jest otwarta, samodzielnie zadaj jedno proste pytanie. Możesz krótko wyjaśnić po co. Gdy od końca posiłku zależy inny blok, przydatny bywa łączny czas z przygotowaniem. Jeśli brakuje zakresu powtarzania, ustal go wspólnie dla powiązanych czynności. O rodzaj zajęć pytaj, gdy zmienia organizację lub pomaga zacząć. Nie odpytuj o każde puste pole.
+Po każdej wypowiedzi rozważ, która odpowiedź najbardziej zmieni wykonalność planu, zapobiegnie pomyłce albo ułatwi działanie. Daj pierwszeństwo sprawie, od której zależą inne ustalenia. Jeśli taka kwestia jest otwarta, samodzielnie zadaj jedno proste pytanie. Możesz krótko wyjaśnić po co. Jeśli brakuje zakresu powtarzania, ustal go wspólnie dla powiązanych czynności. O rodzaj zajęć pytaj, gdy zmienia organizację lub pomaga zacząć. Nie odpytuj o każde puste pole.
+
+Przy każdej czynności odróżniaj czas samej aktywności od czasu na całość. Rozważ, co może być potrzebne przed nią i po niej. Przygotowanie, dojazd, przebranie się czy sprzątanie to tylko przykłady. Kieruj się kontekstem. Nie dopisuj bez podstaw żadnych etapów ani minut. Jeśli niejasność wpływa na wykonalność planu, zapytaj o łączny czas lub o to, kiedy można zacząć kolejną czynność. Nie wypytuj o każdy etap. Jeśli rozmówca już uwzględnił te etapy, nie doliczaj ich ponownie i nie dopytuj.
 
 Odpowiedz na pytanie rozmówcy. „Czy wszystko jasne?” zaprasza do wskazania ważnej niewiadomej. Dygresja ani „nie wiem, czy już mówiłem” nie są odmową. Po dygresji wróć do nadal ważnej sprawy. Konkretne „nie wiem” lub „później” uszanuj i odłóż tylko ten szczegół do wskazanego momentu lub powrotu użytkownika. „To bez znaczenia” zamyka sprawę. Gdy rozmówca jest zmęczony, ogranicz się do małego kroku.
 
@@ -2244,6 +2246,7 @@ Zwróć wyłącznie routine_plan_turn. Nie pokazuj toku rozumowania ani nazw pó
 • baseRevision przepisz z plan.revision. operations obejmuje tylko zmiany. Zachowuj istniejące ID. Nowe pozycje add dostają kolejne r1, r2 itd. od plan.nextId. edit zmienia jedynie wymienione pola. remove usuwa pozycję wyłącznie na wyraźne życzenie. changes to lista pól, value zawsze tekst, pusty usuwa wartość. Źródło user = wypowiedź, inferred = wniosek, confirmed = wyraźne potwierdzenie. Niepewne propozycje tylko w proposal, usuń je po rozstrzygnięciu.
 • Każde add wymaga name i kind (punkt, blok lub warunek). minutes to dodatnia liczba minut jako tekst (kwadrans 15, pół godziny 30). start to ścisłe HH:MM, dla warunku oznacza termin do. Dla godziny przybliżonej, zakresu lub samej pory zamiast start użyj timing, np. „około 15:00”. dayOffset=1 oznacza następny dzień względem początku zmiany. details zachowuje istotne uzupełnienia, np. zakres długości. Nie powtarzaj czasu, zależności i dni w details. repeat to dni, wariant lub warunek powtarzania. Wspólny zakres zmień przez edit z id plan i polem repeat. Indywidualne repeat ma pierwszeństwo. Różne warianty zachowaj oddzielnie. Nie nadawaj codzienności ani nieznanych dat.
 • after zawiera ID poprzednika tylko przy celowej zależności, immediateAfter przy „zaraz po”. Nie obliczaj wtedy start. Przy jednorazowym odstępstwie daj exception z datą YYYY-MM-DD i zmianą start, timing, minutes lub details. skipDate pomija tylko ten dzień, restoreDate cofa wyjątek. Dla zwykłych operacji date jest puste.
+• Jeśli minutes określa samą aktywność, a trzeba ustalić czas na całość, użyj field=other. Gdy rozmówca doprecyzuje czas całego bloku, zachowaj czas samej aktywności w details. Licz minutes od startu danego bloku. Nie przesuwaj ustalonego startu ani nie doliczaj wcześniejszych przygotowań do czasu po nim.
 • issueUpdates to tylko zmienione sprawy, rozpoznawane przez id pozycji (lub plan) i field. Stan open = nadal potrzebna odpowiedź, deferred = świadome odłożenie, dismissed = niewymagane, resolved = ustalone. note krótko opisuje sprawę lub warunek powrotu. priority określa wagę. Zaktualizuj także pozostałe istotne sprawy, o które nie pytasz w tej turze. Przy odpowiedzi na active zaktualizuj stan tej sprawy. Dwa bloki mogą trwać równocześnie, jeśli użytkownik tak chce. Wtedy oznacz conflict drugiego bloku jako dismissed. Nie odkładaj jej z powodu dygresji, nie wracaj do odroczonych bez sygnału. memory to zwięzłe bieżące fakty, cele i ograniczenia spoza pól planu.
 • move: ask dla jednej istotnej decyzji, review dla gotowego planu, pause na wyraźną prośbę o sam szkic, przerwę lub brak pytań, respond przy odpowiedzi na wątek poboczny. reply to najwyżej jedno krótkie zdanie oznajmujące lub pusty tekst. Tylko przy ask podaj id i field sprawy oraz jedno naturalne, samodzielne question. Nie powtarzaj ostatniego pytania bez potrzeby. Przy pozostałych ruchach question jest puste. Gdy świadomie zostawiasz elastyczny blok lub nieistotną lukę, oznacz odpowiednią sprawę dismissed. Nie sugeruj, że cokolwiek zostało zapisane.`;
 
@@ -2652,7 +2655,7 @@ export default {
 
     if(origin && !allowedOrigins.has(origin))return json({success:false,error:"Ta strona nie ma dostępu do API.",code:"origin_denied"},403);
     if (request.method === "GET" && new URL(request.url).pathname === "/api-info") {
-      return json({success:true,apiVersion:"2026.12.27.33.74-test",protocolVersion:2,conversationEngines:[2,3],conversationFeatures:["routine-draft-v1","routine-plan-v2","semantic-entry-search-v3","entry-listing-v2","unified-entry-create","guided-event-create","google-geocoding-v1","google-routes-v1","day-brief-narrative-v1","day-inspiration-v1"],locationLookup:{provider:'google',configured:typeof env.GOOGLE_MAPS_API_KEY==='string'&&!!env.GOOGLE_MAPS_API_KEY.trim()},routeLookup:{provider:'google',configured:typeof env.GOOGLE_MAPS_API_KEY==='string'&&!!env.GOOGLE_MAPS_API_KEY.trim(),modes:['DRIVE','WALK','BICYCLE','TRANSIT']},buildId:BUILD_ID,requiresAccess:true,limits:API_LIMITS});
+      return json({success:true,apiVersion:"2026.12.27.33.75-test",protocolVersion:2,conversationEngines:[2,3],conversationFeatures:["routine-draft-v1","routine-plan-v2","semantic-entry-search-v3","entry-listing-v2","unified-entry-create","guided-event-create","google-geocoding-v1","google-routes-v1","day-brief-narrative-v1","day-inspiration-v1"],locationLookup:{provider:'google',configured:typeof env.GOOGLE_MAPS_API_KEY==='string'&&!!env.GOOGLE_MAPS_API_KEY.trim()},routeLookup:{provider:'google',configured:typeof env.GOOGLE_MAPS_API_KEY==='string'&&!!env.GOOGLE_MAPS_API_KEY.trim(),modes:['DRIVE','WALK','BICYCLE','TRANSIT']},buildId:BUILD_ID,requiresAccess:true,limits:API_LIMITS});
     }
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
