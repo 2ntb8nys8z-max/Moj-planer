@@ -24,8 +24,8 @@ for(const page of [root,preview]){
 }
 assert.ok(fs.readFileSync('preview33/shopping-top-tape-v2.webp').equals(fs.readFileSync('shopping-top-tape-v2.webp')));
 assert.equal(fs.existsSync('preview33/shopping-pencil.webp'),false,'the removed pencil must not be published');
-assert.match(root,/Aplikacja: 2026\.12\.27\.33\.589-integration/);
-assert.match(preview,/Aplikacja: 2026\.12\.27\.33\.589-test/);
+assert.match(root,/Aplikacja: 2026\.12\.27\.33\.590-integration/);
+assert.match(preview,/Aplikacja: 2026\.12\.27\.33\.590-test/);
 for(const page of [root,preview]){
   assert.doesNotMatch(page, /<img[^>]+src=["']octi-water-glass\.webp/, 'Invisible retired texture must not be fetched');
   assert.match(page,/\.phone-layout \.app\{padding-bottom:0\}/,'the scrolling views must continue through the full height of the glass navigation');
@@ -87,11 +87,11 @@ assert.match(root,/shopping-list/);
 assert.match(root,/historyModal/);
 assert.equal(rootWorkerText,worker,'root worker.txt must exactly match canonical worker.js');
 assert.equal(previewWorkerText,worker,'published test Worker must exactly match canonical worker.js');
-assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.75-TEST — CONVERSATION 33/);
-assert.match(worker,/apiVersion:"2026\.12\.27\.33\.75-test"/);
+assert.match(worker,/^\/\/ MÓJ PLANER — WORKER 33\.76-TEST — CONVERSATION 33/);
+assert.match(worker,/apiVersion:"2026\.12\.27\.33\.76-test"/);
 assert.match(worker,new RegExp(`const BUILD_ID="${release.workerBuildId}"`));
-assert.equal(release.version,'2026.12.27.33.589-test');
-assert.equal(release.workerVersion,'2026.12.27.33.75-test');
+assert.equal(release.version,'2026.12.27.33.590-test');
+assert.equal(release.workerVersion,'2026.12.27.33.76-test');
 assert.ok(preview.includes("EXPECTED_WORKER_VERSION='"+release.workerVersion+"'"));
 assert.ok(preview.includes("EXPECTED_WORKER_BUILD_ID='"+release.workerBuildId+"'"));
 assert.equal(release.source,'integration/conversation33/index.html');
@@ -126,7 +126,7 @@ assert.match(root,/\.phone-layout \.app>\.okti-glass-nav\{bottom:var\(--phone-na
 assert.match(fs.readFileSync('task-board/board.css','utf8'),/\.heading\{padding-right:44px\}/,'reserve the settings touch target beside Add task');
 assert.match(root,/height:min\(410px,calc\(var\(--okti-text-height,100dvh\) - 84px\)\)/,'the lowered pane still fits above the keyboard');
 assert.doesNotMatch(root,/\.action-card::after\{/,'there is no separate patch behind the text');
-console.log('Preview 33.589: clear system strip and lowered terminal pane preserved.');
+console.log('Preview 33.590: clear system strip and lowered terminal pane preserved.');
 
 
 assert.equal(fs.readFileSync('preview33/event-weather.js','utf8'),fs.readFileSync('event-weather.js','utf8'),'Event weather is published with its matching frontend');

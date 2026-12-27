@@ -252,33 +252,51 @@ try{
   await turn('Czytanie o 6:55',[op('edit','r3',{start:'06:55'})]);
   assert.equal(state.draft.conflicts.length,1);
   el('reset').click();
-  // The actual activity has a duration, but the next task depends on being ready to leave.
+  // A stated duration is sufficient. Even a redundant duration question must not reach the user.
   spoken='W soboty o 14:00 zaczynam pływać. Pływam 45 minut. Po wyjściu z basenu dzwonię do brata.';
-  const ready='Ile czasu mija od początku pływania do wyjścia z basenu?';
   nextTurn={operations:[
     op('edit','plan',{repeat:'Soboty'}),
     op('add','r1',{name:'Basen',kind:'blok',minutes:45,start:'14:00'}),
     op('add','r2',{name:'Telefon do brata',kind:'punkt',after:'r1'})],
-    issueUpdates:[issue('r1','other')],move:ask('r1','other',ready)};
+    issueUpdates:[issue('r1','duration')],move:ask('r1','duration','Ile czasu mija od początku pływania do wyjścia z basenu?')};
   await el('mic').onclick();await el('mic').onclick();await wait();
   const pool=requests.at(-1);
   assert.equal(pool.input.source,'audio');
   assert.equal(pool.input.text,spoken);
-  assert.match(pool.req.instructions,/czas samej aktywności od czasu na całość/);
-  assert.match(pool.req.instructions,/nie doliczaj ich ponownie/i);
-  assert.doesNotMatch(pool.req.instructions,/posiłk|śniadan|basen/i);
-  assert.equal(question(),ready);
+  assert.match(pool.req.instructions,/Podany czas trwania czynności wystarcza/);
+  assert.match(pool.req.instructions,/Nie dopytuj o dojazdy, przebieranie się/);
+  assert.doesNotMatch(pool.req.instructions,/posiłk|śniadan|basen|field=other/i);
+  assert.equal(question(),undefined);
+  assert.equal(state.draft.items.length,2);
+  assert.equal(row('r1').minutes,45);
   assert.equal(row('r2').calculated,undefined);
-  await turn('W sumie godzinę, już z przebieraniem. Zadzwonię zaraz po wyjściu.',[
-    op('edit','r1',{minutes:60,details:'45 minut pływania'}),
-    op('edit','r2',{immediateAfter:'r1'})],[issue('r1','other','resolved')]);
-  assert.equal(requests.at(-1).input.plan.active.question,ready);
+  assert(!state.draft.issues.some(x=>x.status==='open'));
+  assert(!el('approve').hidden);
+  await turn('Telefon zaraz po pływaniu.',[op('edit','r2',{immediateAfter:'r1'})]);
+  assert.equal(requests.at(-1).input.plan.active,null);
+  assert.equal(row('r2').calculated,'14:45');
+  assert.equal(question(),undefined);
+  // Only an explicit user correction changes the allocated time.
+  await turn('Na basen przeznaczę jednak w sumie godzinę z przebieraniem. Samo pływanie nadal 45 minut.',[
+    op('edit','r1',{minutes:60,details:'45 minut pływania'})]);
   assert.equal(row('r1').start,'14:00');
   assert.equal(row('r1').minutes,60);
   assert.equal(row('r1').details,'45 minut pływania');
   assert.equal(row('r2').calculated,'15:00');
   assert.equal(question(),undefined);
   assert(!el('approve').hidden);
+  el('reset').click();
+  // Missing duration really does matter here, so one general question is still needed.
+  await turn('W dni wolne o 10:00 próba, zaraz po niej pół godziny lektury.',[
+    op('edit','plan',{repeat:'Dni wolne'}),
+    op('add','r1',{name:'Próba',kind:'blok',start:'10:00'}),
+    op('add','r2',{name:'Lektura',kind:'blok',minutes:30,immediateAfter:'r1'})]);
+  assert.equal(state.draft.active.field,'duration');
+  assert.equal(state.draft.active.id,'r1');
+  assert.match(question(),/Próba/);
+  await turn('Godzinę',[op('edit','r1',{minutes:60})]);
+  assert.equal(row('r2').calculated,'11:00');
+  assert.equal(question(),undefined);
   el('reset').click();
   const legacy={reply:'Zostawiamy otwarte.',memory:'',items:[{name:'Spacer',kind:'blok',timing:'',repeat:'',minutes:null,details:'',proposal:'',skipDuration:true}]};
   b.localStorage.setItem('okti-routines-v1',JSON.stringify(legacy));
