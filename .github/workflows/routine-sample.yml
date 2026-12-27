@@ -1,0 +1,28 @@
+name: Routine conversation check (synthetic, at most eight turns)
+on:
+  push:
+    branches: [qa/routines-qa-590-20261227]
+    paths: ['tests/routines-live.mjs']
+permissions:
+  contents: read
+jobs:
+  sample:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run isolated scripted conversations when application authentication is configured
+        env:
+          PLANNER_ACCESS_TOKEN: ${{ secrets.PLANNER_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$PLANNER_ACCESS_TOKEN" ]; then
+            echo "Routine API sign-in required. No test requests sent."
+            exit 0
+          fi
+          node tests/routines-live.mjs
