@@ -19,40 +19,59 @@
     el('history').disabled=el('fresh').disabled=input.disabled=el('save').disabled=el('reset').disabled=el('approve').disabled=el('undo').disabled=busy;
     el('send').disabled=busy||!input.value.trim();
     mic.disabled=!!pending||!!input.value.trim()||!!(recording&&!recording.recorder);
-    mic.textContent=recording?'Zakończ i wyślij':'Nagraj';
+    el('mic-label').textContent=recording?'Zakończ i wyślij':state.draft?'Odpowiedz':'Dotknij i mów';
+    el('keyboard').hidden=busy;
+    el('later').disabled=busy;
+    panel.classList.toggle('r-busy',busy);
+    for(const row of el('list').querySelectorAll('button'))row.disabled=busy;
     mic.setAttribute('aria-pressed',String(!!recording));
     el('cancel').hidden=!busy;
     el('send').hidden=busy;
   }
-  function showItem(item,items,list,repeat){
-    const row=line(list,'article','');
-    line(row,'strong',item.name);
-    const previous=items.find(r=>r.id&&(r.id===item.after||r.id===item.immediateAfter));
-    const at=item.start?(item.kind==='warunek'?'do ':'')+item.start:item.timing||item.calculated;
-    const when=previous?(item.immediateAfter?'zaraz po':'po')+' „'+previous.name+'”':'';
-    const meta=[at,item.dayOffset&&!item.calculated?'następnego dnia':'',item.minutes&&item.minutes+' min',when,
-      item.repeat!==repeat&&item.repeat,item.details].filter(Boolean);
-    if(meta.length)line(row,'span',meta.join(' · '));
-    if(item.proposal)line(row,'em','Propozycja — '+item.proposal);
-    const inferred=Object.entries(item.sources||{}).filter(([,v])=>v?.source==='inferred').map(([field])=>({
-      start:'godzina',timing:'pora',repeat:'dni',minutes:'czas trwania',dayOffset:'dzień',name:'nazwa',
-      after:'kolejność',immediateAfter:'kolejność',details:'szczegóły'
-    })[field]).filter(Boolean);
-    if(inferred.length)line(row,'span','Z kontekstu · '+[...new Set(inferred)].join(', '),'r-inferred');
-    for(const ex of item.exceptions||[]){
-      const label=ex.skip?'pomiń':[ex.start||ex.timing,ex.minutes&&ex.minutes+' min',ex.details].filter(Boolean).join(' · ');
-      line(row,'span',ex.date+' · '+label,'r-exception');
-    }
+  const view=window.OktiRoutineView;
+  const edit=view.editor(el,applyTouch);
+  function compose(open){
+    el('compose').hidden=!open;
+    el('keyboard').setAttribute('aria-expanded',String(open));
+    panel.classList.toggle('typing',open);
+    if(!open)input.blur();
   }
-  function render(){
+  el('keyboard').onclick=()=>{
+    compose(el('compose').hidden);
+    if(!el('compose').hidden)input.focus();
+  };
+  function remember(){
+    return state.draft?{draft:state.draft,recent:state.recent.slice(),saved:state.saved,stored:state.stored,approved:state.approved}:null;
+  }
+  function applyTouch(base,draft,user){
+    if(state.draft!==base||pending||recording)throw Error('Nieaktualny szkic');
+    state.previous=remember();
+    state.book.turns.push({at:Date.now(),user,reply:draft.reply,local:true});
+    Object.assign(state,{draft,saved:false,approved:false,recent:history.recent(state.book.turns)});
+    status.textContent='';
+    persist();
+    render(true);
+  }
+  el('later').onclick=()=>{
+    try{applyTouch(state.draft,view.postpone(state.draft),'Ustalę później.')}
+    catch{status.textContent='Nie udało się odłożyć pytania. Spróbuj odpowiedzieć głosowo.'}
+  };
+  function render(animate=false){
     const {book,draft}=state,chat=el('chat'),list=el('list');
     chat.replaceChildren();
     el('count').textContent=book.turns.length?'Liczba wymian · '+book.turns.length:'Rozmowa z Okti';
-    el('local').hidden=!!book.turns.length;
+    panel.classList.toggle('r-welcome',!draft);
+    el('intro').hidden=!!draft;
+    el('local').hidden=!!draft;
+    el('response').hidden=!draft;
+    el('log').hidden=!draft&&!state.stored;
+    if(!draft)el('log').open=false;
+    el('later').hidden=!draft?.active||!draft.question||draft.active.field==='conflict';
+    el('say').textContent=draft?.question||draft?.reply||'';
     if(!draft)line(chat,'p','Jak chciałbyś, żeby wyglądał Twój dzień? Opowiedz po swojemu, nawet jeśli nie znasz jeszcze godzin.');
     if(book.initial)line(chat,'p',book.initial);
     for(const t of book.turns){
-      line(chat,'p',t.user,t.undone?'mine r-reverted':'mine');
+      line(chat,'p',(t.local?'Ręcznie · ':'')+t.user,t.undone?'mine r-reverted':'mine');
       line(chat,'p',t.reply,t.undone?'r-reverted':'');
       if(t.undone)line(chat,'p','Cofnięto tę zmianę','r-event');
     }
@@ -64,13 +83,15 @@
       line(latest,'strong',question,'r-question');
     }
     input.placeholder=question?'Twoja odpowiedź…':'Opowiedz o swoim dniu…';
-    list.replaceChildren();
+
     el('preview').hidden=!draft;
     const hasPlan=!!draft?.items?.length,approved=state.approved&&state.saved;
     const conflicts=draft?.conflicts||[];
     el('repeat').hidden=!draft?.repeat;
     el('repeat').textContent=(draft?.sources?.repeat?.source==='inferred'?'Z kontekstu · ':'')+(draft?.repeat||'');
-    for(const i of draft?.items||[])showItem(i,draft.items,list,draft.repeat);
+    view.paint(list,draft,item=>{
+      if(!pending&&!recording&&draft===state.draft)edit(draft,item);
+    },animate);
     const review=el('review');
     review.textContent='';
     const warnings=[];
@@ -84,14 +105,14 @@
     el('undo').hidden=!state.previous;
     el('fresh').hidden=!state.stored&&!book.turns.length;
     el('fresh').textContent=state.fresh?'Wróć do zapisu':'Nowa rozmowa';
-    el('reset').hidden=!!state.fresh;
+    el('reset').hidden=!!state.fresh||!draft;
     el('save').hidden=!draft||state.saved||(!hasPlan&&(!state.stored||state.fresh));
     el('approve').hidden=!hasPlan||!!approved||draft.format!==2||!!question||!!conflicts.length||
       (draft.issues||[]).some(x=>x.priority==='required'&&x.status==='open')||draft.items.some(i=>i.proposal);
-    el('preview').querySelector('h2').textContent=approved?'Zatwierdzony wzorzec':state.saved?'Zapisany szkic':!hasPlan?'Rozmowa':draft.mode==='review'?'Sprawdź swój plan':'Szkic dnia';
+    el('preview').querySelector('h2').textContent=approved?'Zatwierdzony wzorzec':state.saved?'Zapisany szkic':!hasPlan?'Rozmowa':draft.repeat?'Szkic':'Szkic dnia';
+    if(approved)el('say').textContent='Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.';
     controls();
-    if(chat.lastElementChild)chat.lastElementChild.scrollIntoView({block:'start'});
-    if(!draft)el('scroll').scrollTop=0;
+    if(!draft||!animate||!state.previous)el('scroll').scrollTop=0;
   }
   function warning(text=''){
     el('warning').textContent=text;
@@ -111,6 +132,7 @@
     Object.assign(state,{book,draft,saved,approved,fresh,previous:null,atRisk:false,
       recent:history.recent(book.turns),metrics:book.turns.map(t=>t.metrics).filter(Boolean).slice(-30)});
     input.value=status.textContent='';
+    compose(false);el('log').open=false;
     warning();
   }
   function savedDraft(){
@@ -295,7 +317,7 @@
         if(blob)input.value=transcription||'';
         throw Error('Odpowiedź nie pasuje do tej wersji szkicu. Spróbuj ponownie.');
       }
-      state.previous=base?{draft:base,recent:state.recent.slice(),saved:state.saved,stored:state.stored,approved:state.approved}:null;
+      state.previous=remember();
       state.draft=draft;
       state.saved=state.approved=false;
       const timing=metrics?{...metrics,clientMs:Date.now()-started}:null;
@@ -305,10 +327,12 @@
       if(timing)state.metrics=[...(state.metrics||[]),timing].slice(-30);
       persist();
       input.value=status.textContent='';
-      render();
+      compose(false);el('log').open=false;
+      render(true);
     }catch(e){
       if(job!==pending)return;
       if(blob&&e.transcription)input.value=e.transcription;
+      if(input.value)compose(true);
       status.textContent=e.message||'Nie udało się uzyskać odpowiedzi.';
     }finally{if(job===pending){pending=null;controls()}}
   }
@@ -331,6 +355,7 @@
       return;
     }
     if(pending)return;
+    compose(false);
     const r=recording={};
     controls();
     try{

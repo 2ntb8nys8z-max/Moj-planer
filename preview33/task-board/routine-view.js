@@ -1,0 +1,183 @@
+// Display order and pictures never change the facts sent to the model.
+window.OktiRoutineView=(()=>{
+  'use strict';
+  const picture=[
+    /pobud|budzik|wstaw|przebudz|obudz|wstać|wsta[wj]|wake up/i,
+    /śniadan|sniadan|kaw[ayę]|śniadanko|breakfast/i,
+    /angiel|english/i,
+    /tabletk|lekarstw|kapsuł|witamin|\blek(i|u|iem)?\b|medykament/i,
+    /pływa|pływack|plywa|basen|swim/i,
+    /czyta|książ|lektur|reading/i
+  ];
+  const approx=/^(?:około|ok\.?|~|≈)\s*([0-2]?\d:[0-5]\d)$/i;
+  function clock(item){
+    return item.start||item.calculated?.slice(0,5)||item.timing?.match(approx)?.[1]||'';
+  }
+  function ordered(items){
+    const byId=new Map(items.map(i=>[i.id,i]));
+    function rank(item,depth=0){
+      const time=clock(item);
+      if(time){
+        const [h,m]=time.split(':').map(Number);
+        const offset=Number(item.calculated?.match(/\(\+(\d+) d\.\)/)?.[1]||item.dayOffset||0);
+        return (offset*24+h)*60+m;
+      }
+      const prev=byId.get(item.after||item.immediateAfter);
+      return prev&&depth<items.length?rank(prev,depth+1)+.001:1e6;
+    }
+    return [...items].sort((a,b)=>rank(a)-rank(b));
+  }
+  function node(tag,cls,value){
+    const el=document.createElement(tag);
+    el.className=cls;
+    if(value!=null)el.textContent=value;
+    return el;
+  }
+  function paint(list,draft,onEdit,animate){
+    const old=new Map([...list.children].map(row=>[row.dataset.id,{y:row.getBoundingClientRect().top,text:row.textContent}]));
+    list.replaceChildren();
+    if(!draft)return;
+    const motion=animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const questions=draft.issues||[];
+    const orderedItems=ordered(draft.items);
+    for(const [index,item] of orderedItems.entries()){
+      const editable=draft.format===2&&!!item.id;
+      const row=node(editable?'button':'article','r-item');
+      row.dataset.id=item.id||String(index);
+      if(editable){
+        row.type='button';
+        row.setAttribute('aria-haspopup','dialog');
+        row.onclick=()=>onEdit(item);
+      }
+      const time=clock(item),approximate=!item.start&&!item.calculated&&!!time;
+      const stamp=node('span','r-hour');
+      if(approximate)stamp.append(node('small','','około '));
+      else if(time&&item.kind==='warunek')stamp.append(node('small','','do '));
+      stamp.append(time||'—');
+      const art=picture.findIndex(re=>re.test(item.name));
+      const image=node('span','r-paint '+(art<0?'r-general':'r-art-'+art),art<0?[...item.name.trim()][0]?.toLocaleUpperCase('pl'):null);
+      image.setAttribute('aria-hidden','true');
+      const body=node('span','r-description');
+      body.append(node('strong','',item.name));
+      const prev=draft.items.find(p=>p.id&&(p.id===item.immediateAfter||p.id===item.after));
+      const relation=prev?(item.immediateAfter?'zaraz po ':'po ')+'„'+prev.name+'”':'';
+      const nextDay=item.calculated?.match(/\(\+(\d+) d\.\)/)?.[1]||item.dayOffset;
+      const duration=questions.find(q=>q.id===item.id&&q.field==='duration');
+      const missing=item.kind==='blok'&&!item.minutes&&!['dismissed','deferred'].includes(duration?.status);
+      const info=[!approximate&&item.timing,nextDay&&(Number(nextDay)===1?'następnego dnia':'+'+nextDay+' dni'),
+        item.minutes&&item.minutes+' min',relation,item.repeat!==draft.repeat&&item.repeat,item.details].filter(Boolean);
+      if(info.length)body.append(node('small','',info.join(' · ')));
+      if(missing)body.append(node('small','r-inferred',draft.active&&draft.active.id===item.id&&draft.active.field==='duration'?'Ile minut?':'Czas do ustalenia'));
+      if(item.proposal)body.append(node('em','','Propozycja — '+item.proposal));
+      const inferred=Object.entries(item.sources||{}).filter(([,v])=>v?.source==='inferred').map(([field])=>({
+        start:'godzina',timing:'pora',repeat:'dni',minutes:'czas trwania',dayOffset:'dzień',name:'nazwa',
+        after:'kolejność',immediateAfter:'kolejność',details:'szczegóły'
+      })[field]).filter(Boolean);
+      if(inferred.length)body.append(node('small','r-inferred','Z kontekstu · '+[...new Set(inferred)].join(', ')));
+      for(const ex of item.exceptions||[]){
+        const label=ex.skip?'pomiń':[ex.start||ex.timing,ex.minutes&&ex.minutes+' min',ex.details].filter(Boolean).join(' · ');
+        body.append(node('small','r-exception',ex.date+' · '+label));
+      }
+      row.append(stamp,node('span','r-dot'+(time?'':' r-floating')),image,body);
+      if(editable)row.append(node('span','r-chevron','›'));
+      list.append(row);
+    }
+    if(!motion)return;
+    const positions=[...list.children].map(row=>row.getBoundingClientRect().top);
+    let incoming=0;
+    for(const [i,row] of [...list.children].entries()){
+      if(!row.animate)continue;
+      const prior=old.get(row.dataset.id);
+      if(!prior){
+        const delay=Math.min(incoming++,6)*160;
+        row.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:350,delay,fill:'backwards',easing:'ease-out'});
+        row.querySelector('.r-paint').animate([{transform:'scale(.55) rotate(-6deg)'},{transform:'scale(1.07)',offset:.65},{transform:'none'}],{duration:420,delay,fill:'backwards',easing:'ease-out'});
+      }else{
+        const dy=prior.y-positions[i];
+        if(dy&&Math.abs(dy)<list.clientHeight)row.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:360,easing:'ease-out'});
+        if(prior.text!==row.textContent)row.animate([{background:'#d9ead4'},{background:'transparent'}],{duration:1350});
+      }
+    }
+  }
+  // An edit uses the same revision and issue handling as a spoken change.
+  function revise(base,row,values,postpone=false){
+    const plan=JSON.parse(JSON.stringify(base));
+    const active=plan.active;
+    const changed=Object.keys(values);
+    const operations=row?[{action:'edit',id:row.id,date:'',changes:changed.map(field=>({field,value:String(values[field]),source:'user'}))}]:[];
+    const issueUpdates=[];
+    if(postpone){
+      const old=plan.issues.find(q=>q.id===active.id&&q.field===active.field);
+      issueUpdates.push({id:active.id,field:active.field,status:'deferred',priority:old?.priority||'useful',note:'Użytkownik chce wrócić do tej sprawy później.'});
+    }
+    const answered=postpone||row&&active?.id===row.id&&(
+      active.field==='time'&&changed.includes('start')||active.field==='duration'&&changed.includes('minutes')||
+      active.field==='activity'&&changed.includes('name')||active.field==='dependency'&&changed.includes('immediateAfter'));
+    if(answered&&!postpone&&active.field!=='conflict'){
+      issueUpdates.push({id:active.id,field:active.field,status:'resolved',priority:'useful',note:'Ustalono ręcznie.'});
+    }
+    const preserve=active&&!answered&&active.field!=='conflict';
+    const turn={baseRevision:plan.revision,memory:plan.memory,operations,issueUpdates,
+      move:{type:preserve?'respond':base.mode==='pause'?'pause':'review',id:'plan',field:'other',question:'',reply:'Zmiana uwzględniona w szkicu.'}};
+    const {draft}=window.OktiRoutineCore.apply({plan},turn);
+    if(preserve){
+      draft.active=active;
+      draft.question=active.question;
+      draft.mode='ask';
+      draft.reply=active.question;
+    }else if(!draft.question)draft.reply=postpone?'Wrócimy do tego później.':'Zmiana uwzględniona w szkicu.';
+    return draft;
+  }
+  function editor(el,apply){
+    let current=null;
+    const dialog=el('edit');
+    function fields(){
+      const tied=el('keep').checked;
+      el('clock').disabled=tied;
+      el('clock-field').hidden=tied;
+    }
+    el('keep').onchange=fields;
+    el('dismiss').onclick=()=>dialog.close();
+    el('changes').onsubmit=e=>{
+      e.preventDefault();
+      const {item,base,originalTime}=current;
+      const values={},label=el('name').value.trim(),at=el('clock').value,len=el('duration').value;
+      const error=msg=>{el('edit-error').textContent=msg};
+      if(!label)return error('Podaj nazwę czynności.');
+      if(label!==item.name)values.name=label;
+      const detach=item.immediateAfter&&!el('keep').checked;
+      if(!el('keep').checked&&(detach||at!==originalTime)){
+        if(!at)return error('Wybierz godzinę lub zachowaj dotychczasową porę.');
+        if(detach)values.immediateAfter='';
+        values.start=at;
+        if(detach&&item.calculated?.includes('(+1 d.)'))values.dayOffset=1;
+      }
+      if(!el('duration').disabled&&len!==String(item.minutes??'')){
+        if(!len)return error('Podaj czas w minutach.');
+        values.minutes=len;
+      }
+      if(Object.keys(values).length){
+        const summary=[values.name&&'nazwa „'+label+'”',values.start&&'godzina '+at,values.minutes&&len+' min'].filter(Boolean).join(', ');
+        try{apply(base,revise(base,item,values),'Zmieniam „'+item.name+'” — '+summary)}
+        catch{return error('Nie udało się zastosować zmiany. Sprawdź dane i spróbuj ponownie.')}
+      }
+      dialog.close();
+    };
+    return (base,item)=>{
+      const before=base.items.find(i=>i.id===item.immediateAfter);
+      const originalTime=item.start||item.calculated?.slice(0,5)||'';
+      current={base,item,originalTime};
+      el('name').value=item.name;
+      el('clock').value=originalTime;
+      el('bound').hidden=!before;
+      el('keep').checked=!!before;
+      el('relation').textContent=before?'Zaraz po „'+before.name+'”':'';
+      el('duration-field').hidden=el('duration').disabled=item.kind!=='blok'&&!item.minutes;
+      el('duration').value=item.minutes??'';
+      el('edit-error').textContent=item.timing?'Obecnie „'+item.timing+'”. Wybranie godziny zastąpi tę porę.':'';
+      fields();
+      dialog.showModal();
+    };
+  }
+  return {paint,editor,postpone:base=>revise(base,null,{},true)};
+})();

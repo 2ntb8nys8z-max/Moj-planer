@@ -32,7 +32,7 @@ b.HTMLElement.prototype.scrollIntoView=()=>{};
 b.HTMLDialogElement.prototype.showModal=function(){this.open=true};
 b.HTMLDialogElement.prototype.close=function(){this.open=false};
 b.navigator.mediaDevices={getUserMedia:async()=>({getTracks:()=>[{stop(){stopped++}}]})};
-Object.assign(b,{Blob,AbortController,MediaRecorder:class{
+Object.assign(b,{structuredClone,Blob,AbortController,MediaRecorder:class{
   start(){this.state='recording'}
   stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'],{type:'audio/mp4'})});this.onstop()}
 }});
@@ -48,6 +48,8 @@ try{
   // The original wire contract must still work for earlier clients.
   w.oktiRoutineVersion=1;
   b.eval(fs.readFileSync('task-board/routine-history.js','utf8'));
+  b.eval(fs.readFileSync('task-board/routine-core.js','utf8'));
+  b.eval(fs.readFileSync('task-board/routine-view.js','utf8'));
   b.eval(fs.readFileSync('task-board/routines.js','utf8'));
   el('open').click();
   await el('mic').onclick();
@@ -428,6 +430,35 @@ try{
   assert.equal(b.OktiRoutineHistory.all().length,0);
   assert(saved());
   assert.equal(final.book.turns.length,0);
+  el('history').click();el('new').click();
+  el('keyboard').click();
+  assert(!el('compose').hidden);
+  el('keyboard').click();
+  nextTurn={operations:[
+    op('add','r1',{name:'Śniadanie',kind:'blok',start:'09:00'}),
+    op('add','r2',{name:'Angielski',kind:'blok',minutes:30,immediateAfter:'r1'})],
+    issueUpdates:[issue('r1','duration')],move:ask('r1','duration','Ile czasu zajmuje śniadanie?')};
+  spoken='Śniadanie o 9, zaraz potem angielski przez pół godziny.';
+  await el('mic').onclick();await el('mic').onclick();await wait();
+  const amount=requests.length;
+  assert(el('list').querySelector('.r-art-1'));
+  el('later').click();
+  assert(final.draft.issues.some(x=>x.status==='deferred'));
+  el('undo').click();
+  assert.equal(final.draft.active.id,'r1');
+  el('list').querySelector('[data-id="r1"]').click();
+  el('duration').value='20';
+  el('apply').click();
+  assert.equal(el('edit-error').textContent,'');
+  assert.equal(final.draft.active.field,'repeat');
+  assert.equal(final.draft.items[1].calculated,'09:20');
+  assert.equal(requests.length,amount);
+  assert(final.book.turns.at(-1).local);
+  await turn('Dni wolne',[op('edit','plan',{repeat:'Dni wolne'})]);
+  assert.equal(requests.at(-1).input.plan.items[0].minutes,20);
+  assert.equal(final.draft.repeat,'Dni wolne');
+  assert.equal(reload().draft.items[1].calculated,'09:20');
+  console.log('OK: voice → illustrated plan → defer and undo → local edit → next turn → reload.');
   console.log('OK: full device history, text export, per-turn metrics, audio, undo, old drafts, quota failure, restore and clean sessions.');
   console.log('OK: routines v2, audio and text, issue memory, shifts, dependencies, revision, undo, approval, migration. Mocked OpenAI & recorder.');
 }finally{

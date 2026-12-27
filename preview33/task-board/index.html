@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=591">
+  <link rel="stylesheet" href="routines.css?v=592">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -134,28 +134,64 @@
       <button id="r-history" aria-haspopup="dialog">Historia</button>
     </div>
     <div id="r-scroll">
-      <div class="r-conversation"><span id="r-count" class="r-label">Rozmowa z Okti</span><button id="r-fresh" hidden>Nowa rozmowa</button></div>
-      <p class="r-label" id="r-local">Tekst rozmowy zapisuje się na tym urządzeniu. Nagrania nie są zachowywane.</p>
-      <div id="r-chat" role="log"></div>
-      <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
+      <div id="r-intro">
+        <img src="routine-morning.webp" alt="" width="840" height="350" draggable="false">
+        <h2>Opowiedz mi<br>o swoim dniu</h2>
+        <p>Możesz zacząć od jednej czynności. Godziny ustalimy po drodze.</p>
+      </div>
       <section id="r-preview" hidden>
-        <h2>Szkic dnia</h2>
-        <p id="r-repeat" hidden></p>
+        <div class="r-summary"><p id="r-repeat" hidden></p><h2>Szkic dnia</h2></div>
         <div id="r-list"></div>
         <p id="r-review" hidden></p>
-        <p>Możesz poprawić plan w rozmowie. Zapis dotyczy tylko tego urządzenia. Kalendarz i alarmy pozostaną bez zmian.</p>
-        <div class="r-actions">
-          <button id="r-approve" hidden>Zatwierdź wzorzec</button>
+        <div class="r-actions r-plan-actions">
+          <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
           <button id="r-save">Zapisz szkic</button>
-          <button id="r-reset">Usuń szkic</button>
         </div>
       </section>
+      <details id="r-log" hidden>
+        <summary>Rozmowa i opcje</summary>
+        <div class="r-conversation"><span id="r-count" class="r-label">Rozmowa z Okti</span><button id="r-fresh" hidden>Nowa rozmowa</button></div>
+        <div id="r-chat" role="log"></div>
+        <div class="r-actions">
+          <button id="r-export" hidden>Eksportuj</button>
+          <button id="r-reset">Usuń szkic</button>
+        </div>
+      </details>
     </div>
     <form id="r-form">
       <div id="r-warning" role="alert" hidden></div>
       <div id="r-status" role="status"></div>
-      <textarea id="r-text" rows="2" maxlength="4000" aria-label="Wiadomość do Okti" placeholder="Opowiedz o swoim dniu…"></textarea>
-      <div class="r-controls"><button type="button" id="r-mic">Nagraj</button><button type="button" id="r-cancel" hidden>Anuluj</button><button type="button" id="r-export" hidden>Eksportuj</button><button class="accent" id="r-send">Wyślij</button></div>
+      <div class="r-controls">
+        <button type="button" id="r-mic" aria-describedby="r-local">
+          <span class="r-glass" aria-hidden="true"><img src="../macki-spoczynek.png" alt="" draggable="false"></span>
+          <span id="r-mic-label">Dotknij i mów</span>
+        </button>
+        <div id="r-response" hidden>
+          <div id="r-say" aria-live="polite"></div>
+          <button type="button" id="r-later" hidden>Ustalę później</button>
+          <button type="button" id="r-approve" hidden>Zatwierdź wzorzec</button>
+        </div>
+        <button type="button" id="r-keyboard" aria-controls="r-compose" aria-expanded="false" aria-label="Wpisz wiadomość">
+          <svg width="25" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h16M5 10.5h16" stroke-dasharray="2 1.5"/><path d="M8 14h10"/></svg>
+        </button>
+        <button type="button" id="r-cancel" hidden>Anuluj</button>
+      </div>
+      <div id="r-compose" hidden>
+        <textarea id="r-text" rows="2" maxlength="4000" aria-label="Wiadomość do Okti" placeholder="Opowiedz o swoim dniu…"></textarea>
+        <button class="accent" id="r-send">Wyślij</button>
+      </div>
+      <div class="r-label" id="r-local">Tekst zostaje na urządzeniu. Nagrania nie są zachowywane.</div>
+    </form>
+  </dialog>
+  <dialog id="r-edit" aria-labelledby="r-edit-title">
+    <div class="r-top"><strong id="r-edit-title">Zmień czynność</strong><button id="r-dismiss">Wróć</button></div>
+    <form class="r-library" id="r-changes">
+      <label>Nazwa<input id="r-name" maxlength="2000" required autocomplete="off"></label>
+      <label id="r-bound"><input type="checkbox" id="r-keep"><span id="r-relation"></span></label>
+      <label id="r-clock-field">Godzina<input type="time" id="r-clock"></label>
+      <label id="r-duration-field">Czas w minutach<input type="number" id="r-duration" min="1" max="999999" step="1" inputmode="numeric" placeholder="Nieustalony"></label>
+      <div id="r-edit-error" role="alert"></div>
+      <button type="submit" id="r-apply">Zastosuj</button>
     </form>
   </dialog>
   <dialog id="r-archive" aria-labelledby="r-archive-title">
@@ -174,7 +210,9 @@
       <div class="r-actions"><button id="r-copy">Kopiuj tekst</button><button id="r-download">Pobierz .txt</button></div>
     </div>
   </dialog>
-  <script src="routine-history.js?v=591"></script>
-  <script src="routines.js?v=591"></script>
+  <script src="routine-history.js?v=592"></script>
+  <script src="routine-core.js?v=592"></script>
+  <script src="routine-view.js?v=592"></script>
+  <script src="routines.js?v=592"></script>
 </body>
 </html>

@@ -65,7 +65,7 @@ window.OktiRoutineHistory=(()=>{
     const rows=['Okti · Rutyny','Rozmowa z '+date(turns[0].at),'Liczba wymian · '+turns.length,''];
     if(book.initial)rows.push('Kontynuacja starszego szkicu. Wcześniejsza rozmowa jest niedostępna.','Okti — '+book.initial,'');
     for(const [i,t] of turns.entries()){
-      rows.push((i+1)+'. '+date(t.at)+' · '+(t.voice?'głos po transkrypcji':'tekst')+(t.undone?' · zmiana cofnięta':''),
+      rows.push((i+1)+'. '+date(t.at)+' · '+(t.local?'edycja ręczna':t.voice?'głos po transkrypcji':'tekst')+(t.undone?' · zmiana cofnięta':''),
         'Ty — '+t.user,'Okti — '+t.reply,'');
     }
     rows.push('PLAN PO ROZMOWIE',draft.repeat||'');
@@ -84,9 +84,10 @@ window.OktiRoutineHistory=(()=>{
     const sum=(arr,key)=>arr.length&&arr.every(m=>Number.isFinite(m?.[key]))?arr.reduce((s,m)=>s+m[key],0):'–';
     const usage=arr=>'wejście '+sum(arr,'input')+' · wyjście '+sum(arr,'output');
     const stt=turns.filter(t=>t.voice).map(t=>t.metrics?.transcription);
-    rows.push('Model łącznie · '+usage(turns.map(t=>t.metrics)));
+    rows.push('Model łącznie · '+usage(turns.filter(t=>!t.local).map(t=>t.metrics)));
     if(stt.length)rows.push('Transkrypcja łącznie · '+usage(stt));
     for(const [i,t] of turns.entries()){
+      if(t.local){rows.push('','Tura '+(i+1)+' · lokalnie, bez wywołania API');continue}
       const m=t.metrics||{},s=m.transcription;
       const source=({model:'model',guard:'reguła aplikacji',none:'brak pytania'})[m.source]||'–';
       rows.push('','Tura '+(i+1)+' · '+[m.model,m.effort,m.build,m.move].filter(Boolean).join(' · '),
