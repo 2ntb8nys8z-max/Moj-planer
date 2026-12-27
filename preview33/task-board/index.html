@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
+  <link rel="stylesheet" href="routines.css?v=586">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -31,7 +32,7 @@
   <main>
     <header>
       <div class="heading"><button id="back" class="back" type="button" aria-label="Wróć do Okti">‹ Okti</button><button id="add" class="accent" type="button">+ Dodaj zadanie</button></div>
-      <h1>Zadania</h1>
+      <div class="routine-entry"><h1>Zadania</h1><button id="r-open" aria-haspopup="dialog">Rutyny</button></div>
       <p id="hint">Stuknij, żeby otworzyć. Przytrzymaj, żeby odkleić i przesunąć.</p>
       <nav aria-label="Stan zadań"><button id="todo" aria-pressed="true">Do zrobienia</button><button id="done" aria-pressed="false">Wykonane</button></nav>
     </header>
@@ -128,5 +129,25 @@
   <script src="celebration.js?v=audit-33-440"></script>
   <script src="szczegoly.js?v=33-548"></script>
   <script src="board.js?v=33-547"></script>
+  <dialog id="r-panel" aria-labelledby="r-title">
+    <div class="r-top"><button id="r-close">‹ Zadania</button><strong id="r-title">Rutyny</strong></div>
+    <div id="r-scroll">
+      <p class="r-label">Rozmowa z Okti</p>
+      <div id="r-chat" role="log"></div>
+      <section id="r-preview" hidden>
+        <h2>Szkic dnia</h2>
+        <div id="r-list"></div>
+        <p>Możesz poprawić plan w rozmowie. Zapis dotyczy tylko tego urządzenia. Kalendarz i alarmy pozostaną bez zmian.</p>
+        <button id="r-save">Zapisz szkic</button>
+        <button id="r-reset">Usuń szkic</button>
+      </section>
+    </div>
+    <form id="r-form">
+      <div id="r-status" role="status"></div>
+      <textarea id="r-text" rows="2" maxlength="4000" aria-label="Wiadomość do Okti" placeholder="Opowiedz o swoim dniu…"></textarea>
+      <div class="r-controls"><button type="button" id="r-mic">Nagraj</button><button type="button" id="r-cancel" hidden>Anuluj</button><button class="accent" id="r-send">Wyślij</button></div>
+    </form>
+  </dialog>
+  <script src="routines.js?v=586"></script>
 </body>
 </html>
