@@ -153,13 +153,21 @@ try{
  const landing=animations.filter(a=>a.target.classList.contains('okti-event-flight-panel')).at(-1);
  assert.equal(landing.options.duration,175);
  assert.ok(!animations.some(a=>a.target.classList.contains('okti-event-return')),'no fade while the real tile is hidden');
+ const surface=w.document.querySelector('.okti-event-return');
+ const underlying=get('taskList').querySelector('[data-event-id="flight-one"]');
+ assert.ok(surface.contains(landing.target)&&underlying.inert&&underlying.classList.contains('okti-event-held'),'only the moving face is visible during return');
+ const dimming=animations.filter(a=>a.target.classList.contains('okti-event-dim')).at(-1);
+ assert.equal(dimming.options.duration,240);
+ assert.equal(dimming.options.duration-landing.options.duration,65,'background continues to lighten after touchdown');
  landing.finish();await settle();
- assert.ok(animations.some(a=>a.target.classList.contains('okti-event-return')&&a.options.duration===65),'only the grouped copy fades after landing');
+ assert.equal(surface.childElementCount,0,'remove the moving copy in the same turn as restoring the original');
+ assert.ok(!underlying.inert&&!underlying.classList.contains('okti-event-held'),'release interaction at touchdown');
+ assert.ok(!animations.some(a=>a.target===surface),'no duplicate or fading lettering after touchdown');
  assert.ok([...get('taskList').querySelectorAll('[data-event-id]')].every(n=>n.style.visibility!=='hidden'),'tile restored before fade');
  run('openEventActions(tasks[1])');await settle();assert.equal(run('activeTask.id'),'flight-two');assert.equal(get('eventModal').classList.contains('hidden'),false);assert.equal(get('eventModal').classList.contains('okti-event-exiting'),false);assert.equal(!!get('eventModal').inert,false);
  w.OktiEventMotion.stop();assert.equal(get('eventModal').querySelector('.okti-event-flight-label'),null);assert.equal(get('actionTitle').style.visibility,'');
  // Accepted presentation contract: event identity controls the whole palette,
- // and the last stage crossfades to the original nodes rather than swapping them.
+ // and the moving face hands off to the original nodes while the dimmer clears.
  const timing=animations.find(a=>a.target.classList.contains('okti-event-flight-band')&&a.frames.some(frame=>frame.opacity===.93));
  assert.ok(timing&&timing.options.duration===150,'the dark title backing arrives at the start of the flight');
  assert.ok(!animations.some(a=>a.target.matches('[data-event-id],.phone-event-title,.okti-event-flight-label')&&a.frames.some(f=>'opacity' in f)),'no independent fading of calendar text');

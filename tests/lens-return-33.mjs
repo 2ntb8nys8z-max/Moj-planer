@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {chromium, webkit, devices} from 'playwright';
 import permissions from './permission-fixture.cjs';
@@ -10,10 +11,13 @@ const origin = 'https://2ntb8nys8z-max.github.io';
 try {
   const context = await browser.newContext({...devices['iPhone 13'], serviceWorkers:'block'});
   const page = await context.newPage();
+  // Keep the sign-in SDK out of the offline fixture before the parser runs.
+  const html=readFileSync('index.html','utf8').replace(/<script\b[^>]*\bsrc="https?:\/\/[^"]+"[^>]*><\/script>/gi,'');
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.protocol==='blob:' || url.protocol==='data:') return route.continue();
     if (url.origin !== origin || !url.pathname.startsWith('/Moj-planer/') || route.request().method() !== 'GET') return route.abort();
+    if(url.pathname==='/Moj-planer/')return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
     return route.fulfill({path:path.resolve(url.pathname.slice('/Moj-planer/'.length) || 'index.html')});
   });
   await page.addInitScript(()=>{
@@ -33,8 +37,12 @@ try {
     tasks=Array.from({length:10},(_,i)=>({id:'lens'+i,title:'Spotkanie '+i,date:iso(today()),time:(10+i)+':00',endTime:(11+i)+':00'}));
     renderAll();
     window.lensState=()=>{
-      const clip=document.querySelector('.voice-area .okti-day-lens');
-      return !clip.hidden && clip.offsetWidth>0 && testLens.firstElementChild!==null &&
+      const clip=document.querySelector('.app > .okti-day-lens');
+      const cap=document.querySelector('.voice-area .okti-glass-optics').getBoundingClientRect();
+      const box=clip?.getBoundingClientRect();
+      return !!box && !clip.hidden && box.width>0 && clip.firstElementChild===testLens.host &&
+        ['x','y','width','height'].every(key=>Math.abs(cap[key]-box[key])<.6) &&
+        !!testLens.querySelector('.phone-timeline > *,.okti-lens-outgoing > *') &&
         getComputedStyle(testLens.host).filter.includes('okti-lens-source');
     };
   });
@@ -76,7 +84,7 @@ try {
       await paint();
       const source=(dx<0?ghost:list).querySelector(selector);
       const sample=testLens.querySelector((dx<0?'.okti-lens-outgoing ':'.phone-timeline ')+selector);
-      slides.push({ready:lensState(),delta:sample?Math.abs(rect(sample).left-rect(source).left):1000});
+      slides.push({ready:lensState(),delta:sample?Math.max(Math.abs(rect(sample).left-rect(source).left),Math.abs(rect(sample).top-rect(source).top)):1000});
       for(const a of movements)a.finish();
       const deadline=performance.now()+5000;
       while(ghost.isConnected){
@@ -102,18 +110,6 @@ try {
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     return {x:lens.x+lens.width*.24,y:lens.y+lens.height*.09,width:lens.width*.52,height:lens.height*.13};
   });
-  await page.evaluate(()=>openEventActions(tasks[5]));
-  await page.waitForFunction(()=>!OktiEventMotion.getState());
-  await page.evaluate(()=>{
-    // Sample mid-flight as well as right before touchdown. Checking only the
-    // last frame misses a moving title that sweeps across the glass earlier.
-    const timer=window.setTimeout;
-    window.setTimeout=(fn,ms,...args)=>String(fn).includes('token.finish()')?0:timer(fn,ms,...args);
-    try{
-      closeEventActions();
-      for(const a of $('eventModal').getAnimations({subtree:true})){a.pause();a.currentTime=70}
-    }finally{window.setTimeout=timer}
-  });
   const letters=async()=>{
     const pixels=await page.screenshot({clip,scale:'css'});
     return page.evaluate(async data=>{
@@ -124,49 +120,116 @@ try {
       return Array.from(ctx.getImageData(0,0,img.width,img.height).data).filter((_,i)=>i%4===0);
     },pixels.toString('base64'));
   };
-  const early=await letters();
-  const mask=await page.evaluate(()=>{
-    const style=getComputedStyle(document.querySelector('.okti-event-return'));
-    return style.maskImage||style.webkitMaskImage;
+  const before=await letters();
+  await page.evaluate(()=>openEventActions(tasks[5]));
+  await page.waitForFunction(()=>!OktiEventMotion.getState());
+  await page.evaluate(()=>{
+    closeEventActions();
+    const surface=document.querySelector('.app > .okti-event-return');
+    const nodes=[$('eventModal'),surface,document.querySelector('.app > .okti-event-dim'),document.querySelector('.okti-lens-shade')];
+    window.returnMotion=nodes.flatMap(n=>n.getAnimations({subtree:true})).filter(a=>Number.isFinite(a.effect.getTiming().duration));
+    for(const a of returnMotion)a.pause();
   });
-  assert.equal((mask.match(/radial-gradient/g)||[]).length,1,'Keep the entire moving card outside the glass');
-  await page.evaluate(()=>{for(const a of $('eventModal').getAnimations({subtree:true}))a.currentTime=174});
-  const returning=await letters();
-  await page.evaluate(()=>{for(const a of $('eventModal').getAnimations({subtree:true}))a.play()});
+  // The return paints one moving face across both sides of the rim. Sample
+  // its opaque edge independently of the shadow and the static SVG layer.
+  const sampleReturn=ms=>page.evaluate(async ms=>{
+    for(const a of returnMotion)a.currentTime=ms;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const surface=document.querySelector('.app > .okti-event-return');
+    const label=surface.querySelector('.okti-event-flight-label[data-kind="title"]');
+    const face=surface.querySelector('.okti-event-flight-panel').getBoundingClientRect();
+    const tile=$('taskList').querySelector('[data-event-id="lens5"]');
+    const replica=testLens.querySelector('[data-event-id="lens5"]');
+    const canvas=document.querySelector('canvas[data-return-optics]');
+    if(!canvas)throw Error('Missing refracted return canvas at '+ms+' ms');
+    const bounds=canvas.getBoundingClientRect(),ctx=canvas.getContext('2d');
+    const cap=document.querySelector('.voice-area .okti-glass-optics').getBoundingClientRect();
+    const cx=cap.x+cap.width/2,cy=cap.y+cap.height/2;
+    const sx=canvas.width/bounds.width,sy=canvas.height/bounds.height;
+    function bottom(x){
+      const column=ctx.getImageData(Math.floor((x-bounds.x)*sx),0,1,canvas.height).data;
+      for(let y=canvas.height-1;y>=0;y--)if(column[4*y+3]>230)return bounds.top+(y+1)/sy;
+      throw Error('Empty column in moving panel');
+    }
+    const mid=bottom(cx),left=bottom(cx-cap.width*.65),right=bottom(cx+cap.width*.65);
+    const hide=n=>n&&getComputedStyle(n).clipPath.includes('inset(50%');
+    const title=label.getBoundingClientRect(),target=tile.nextElementSibling.querySelector('.phone-event-title-text').getBoundingClientRect();
+    return {ms,ready:lensState(),masked:tile.inert&&hide(tile)&&hide(replica),
+      canvasVisible:getComputedStyle(canvas).opacity==='1'&&getComputedStyle(canvas).visibility==='visible'&&getComputedStyle(surface).opacity==='0',
+      titleY:title.top,targetY:target.top,face:face.bottom,center:cy,radius:cap.height/2,mid,left,right};
+  },ms);
+  const frames=[];
+  for(const ms of [40,70,174]){
+    const f=await sampleReturn(ms);
+    frames.push({...f,pixels:await letters()});
+    const note=JSON.stringify(f);
+    assert.ok(f.ready&&f.masked&&f.canvasVisible,note);
+    assert.ok(Math.abs(f.left-f.face)<1.5&&Math.abs(f.right-f.face)<1.5,note);
+    // At the optical centre a straight line is correct. Everywhere else
+    // the inverse +30% profile must map the observed edge back to its source.
+    const v=(f.mid-f.center)/f.radius,r2=v*v;
+    const a=(1-r2)**2*(1+1.5*r2);
+    const sourceY=f.mid-(f.mid-f.center)*a/(3*(a+.3355*(1-a)));
+    assert.ok(Math.abs(v)<1&&Math.abs(sourceY-f.face)<1.6,note);
+    console.log('Refracted moving edge',f);
+  }
+  const [entering,early,late]=frames;
+  assert.ok(entering.mid<entering.face-2&&late.mid>late.face+2,'Edge must bow on both sides of the optical centre');
+  assert.ok(late.face>early.face+3&&late.mid>early.mid+3,'The refracted edge must travel with the card');
+  assert.ok(Math.abs(early.titleY-late.titleY)>3&&Math.abs(late.titleY-late.targetY)<1,'Title must move and land at the tile');
+  await page.evaluate(()=>{for(const a of returnMotion)a.play()});
   await page.waitForFunction(()=>!OktiEventMotion.getState());
   const landed=await letters();
-  const ink=landed.map((red,i)=>red<180?i:-1).filter(i=>i>=0);
-  for(const [ms,sample] of [[70,early],[174,returning]]){
-    const match=ink.filter(i=>Math.abs(landed[i]-sample[i])<45).length;
-    console.log('Refracted title at',ms,'ms:',match,'of',ink.length,'pixels aligned');
-    assert.ok(ink.length>20&&match>ink.length*.7,'The refracted title must stay at its final position throughout the return');
+  const ink=before.map((red,i)=>red<180?i:-1).filter(i=>i>=0);
+  assert.ok(ink.length>20,'The reference must contain readable title ink');
+  for(const [name,sample] of [['174 ms',late.pixels],['landing',landed]]){
+    const match=ink.filter(i=>Math.abs(before[i]-sample[i])<45).length;
+    console.log('Refracted title at',name,match,'of',ink.length,'pixels aligned');
+    assert.ok(match>ink.length*.7,'The refracted title must settle without disappearing at '+name);
   }
+  assert.ok(ink.some(i=>Math.abs(early.pixels[i]-late.pixels[i])>45),'Title pixels must move during return');
+  assert.equal(await page.locator('canvas[data-return-optics],.okti-event-optics[data-canvas-owner],.okti-lens-flight > *').count(),0);
+  assert.ok(await page.evaluate(()=>lensState()&&getComputedStyle(testLens.querySelector('[data-event-id="lens5"]')).clipPath==='none'));
   assert.equal(await page.locator('#taskList .okti-event-held').count(),0);
   assert.equal(await page.locator('#taskList [data-event-id="lens5"]').evaluate(n=>n.inert),false);
   assert.equal(await page.locator('.okti-event-return').count(),0);
   for(const motion of ['no-preference','reduce']){
     await page.emulateMedia({reducedMotion:motion});
-    await page.evaluate(()=>openEventActions(tasks[1]));
-    await page.waitForFunction(()=>!OktiEventMotion.getState());
-    assert.ok(await page.evaluate(()=>lensState()),'The calendar lens stays ready under the event');
-    const first=await page.evaluate(()=>new Promise(resolve=>{
-      // Register before closing to catch updates postponed until a later frame.
-      requestAnimationFrame(()=>resolve(lensState()));
-      closeEventActions();
-    }));
-    assert.ok(first,'Event return must not expose an empty lens');
-    await page.waitForFunction(()=>!OktiEventMotion.getState());
+    // Exercise both the remote tile and the tile under the glass in real time.
+    for(const index of [1,5]){
+      await page.evaluate(i=>openEventActions(tasks[i]),index);
+      await page.waitForFunction(()=>!OktiEventMotion.getState());
+      assert.ok(await page.evaluate(()=>lensState()),'The calendar lens stays ready under the event');
+      const continuity=await page.evaluate(()=>new Promise(resolve=>{
+        const samples=[],deadline=performance.now()+5000;
+        function check(){
+          samples.push(lensState());
+          if(!OktiEventMotion.getState()||performance.now()>deadline){
+            resolve({samples,complete:!OktiEventMotion.getState()});
+          }else requestAnimationFrame(check);
+        }
+        // Register before closing to catch updates postponed until a later frame.
+        requestAnimationFrame(check);
+        closeEventActions();
+      }));
+      assert.ok(continuity.complete&&continuity.samples.every(Boolean),
+        'Event return must finish without exposing an empty lens '+JSON.stringify({motion,index,continuity}));
+      assert.equal(await page.locator('#taskList .okti-event-held,canvas[data-return-optics],.okti-event-return').count(),0);
+    }
     for(const target of ['phoneEntries','phoneCalendar']){
       await page.evaluate(()=>$('phoneTasks').click());
       await page.waitForFunction(()=>$('taskBoardDialog').open&&!document.querySelector('.okti-nav-flight'));
       await page.evaluate(id=>$(id).click(),target);
       if(motion==='no-preference'){
-        await page.waitForFunction(()=>document.querySelector('.okti-nav-flight'));
-        assert.ok(await page.evaluate(()=>lensState()),'Prepare the correct source before touchdown');
+        await page.waitForFunction(id=>{
+          const cap=document.querySelector('.voice-area.okti-nav-returning .okti-glass-optics');
+          return cap&&cap.getBoundingClientRect().width>60&&lensState()&&
+            !!testLens.querySelector(id==='phoneCalendar'?'.phone-event':'canvas');
+        },target);
       }
-      await page.waitForFunction(()=>!document.querySelector('.okti-nav-flight')&&!$('taskBoardDialog').open);
+      await page.waitForFunction(()=>!document.querySelector('.okti-nav-flight,.okti-nav-returning')&&!$('taskBoardDialog').open);
       assert.ok(await page.evaluate(id=>{
-        const clip=document.querySelector('.voice-area .okti-day-lens');
+        const clip=document.querySelector('.app > .okti-day-lens');
         return lensState()&&getComputedStyle(clip).opacity==='1'&&!clip.getAnimations().length&&
           !!testLens.querySelector(id==='phoneCalendar'?'.phone-event':'canvas');
       },target),target+' should have a stable, correctly sourced lens');

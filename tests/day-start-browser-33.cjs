@@ -105,7 +105,7 @@ async function run(browser,standalone,url,label){
   const day=page.locator('#dayView');
   assert.ok(frames.every(f=>f.filter==='none'),'No panel-wide SVG filter in '+label);
   assert.equal(await day.evaluate(el=>getComputedStyle(el).filter),'none');
-  assert.equal(await page.locator('.voice-area .okti-day-lens').count(),1);
+  assert.equal(await page.locator('.app > .okti-day-lens').count(),1);
   console.log(label,phase,'6 frames, filters:',[...new Set(frames.map(f=>f.filter))]);
   assert.equal(await page.locator('#phoneCalendar').getAttribute('aria-current'),'page');
   assert.match(await page.locator('.okti-glass-nav').evaluate(el=>getComputedStyle(el).backdropFilter),/blur/);
@@ -163,7 +163,7 @@ async function checkLocalLens(browser,viewport,standalone=true){
  assert.ok(await lens.evaluate(el=>el.inert&&el.ariaHidden==='true'&&getComputedStyle(el).pointerEvents==='none'));
  assert.equal(await page.locator('.phone-event').count(),data.length);
  assert.ok(await page.evaluate(()=>dayFrames.every(frame=>frame.filter==='none')));
- const filter=await lens.locator('span').evaluate(el=>getComputedStyle(el).filter);
+ const filter=await lens.locator(':scope > span').evaluate(el=>getComputedStyle(el).filter);
  assert.match(filter,/okti-lens-source/);
  const displacement=page.locator('#okti-lens-source-0 feDisplacementMap');
  const strength=Number(await displacement.getAttribute('scale'));
@@ -216,7 +216,7 @@ async function checkLocalLens(browser,viewport,standalone=true){
  // Exercise the real press/cancel handlers without starting a microphone session.
  if(viewport.width===390){
   const travel=await page.locator('.voice-area .stage').evaluate(async stage=>{
-   const rim=stage.querySelector('.okti-glass-rim'),lens=stage.querySelector('.okti-day-lens');
+   const rim=stage.querySelector('.okti-glass-rim'),lens=document.querySelector('.app > .okti-day-lens');
    const control=stage.querySelector('.okti-haptic-switch')||stage.querySelector('.voice');
    const box=control.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
    if(document.elementFromPoint(x,y)?.closest('.okti-day-lens'))throw Error('Lens intercepted a tap');
@@ -283,7 +283,11 @@ async function checkLocalLens(browser,viewport,standalone=true){
    const zoom=actual.span/reference.span;
    console.log(kind,'zoom',dx,zoom,'center error',actual.offset);
    assert.ok(Math.abs(reference.span-(dx?30:44))<1,'Must sample the new background position');
-   assert.ok(Math.abs(zoom-1.50)<.06&&Math.abs(actual.offset)<1.5);
+   // The centre is 1.5x. The line pair lies off axis, where radial magnification decreases.
+   const r=actual.span/box.width,h=(1-r*r)**2*(1+1.5*r*r);
+   const expected=1/(1-h/(3*(h+.3355*(1-h))));
+   assert.ok(Math.abs(zoom-expected)<.06&&Math.abs(actual.offset)<1.5);
+   if(dx)assert.ok(Math.abs(zoom-1.50)<.06,'Central marks should retain approximately 1.5x zoom');
    assert.deepEqual(await lens.boundingBox(),await cap.boundingBox());
   }
   await mask.evaluate(el=>el.remove());
@@ -302,7 +306,7 @@ async function checkLocalLens(browser,viewport,standalone=true){
   await page.locator('#taskBoardDialog[open]').waitFor({state:'hidden'});
   await lens.waitFor({timeout:5000});
   assert.equal(await page.locator('#dayView').evaluate(el=>getComputedStyle(el).filter),'none');
-  assert.match(await lens.locator('span').evaluate(el=>getComputedStyle(el).filter),/okti-lens-source/);
+  assert.match(await lens.locator(':scope > span').evaluate(el=>getComputedStyle(el).filter),/okti-lens-source/);
  }
 
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('moj-planer-data-v1')).data.tasks),data);
@@ -329,8 +333,8 @@ async function checkViews(browser,viewport,standalone){
   const out=process.env.OKTI_DAY_SCREENSHOTS;
   return (await page.screenshot({scale:'css',path:out&&name&&path.join(out,label+'-'+name+'.png')})).toString('base64');
  };
- const cap=page.locator('.voice-area .okti-glass-optics'),clip=page.locator('.voice-area .okti-day-lens');
- const surface=clip.locator('span'),entry=page.locator('#ideasView');
+ const cap=page.locator('.voice-area .okti-glass-optics'),clip=page.locator('.app > .okti-day-lens');
+ const surface=clip.locator(':scope > span'),entry=page.locator('#ideasView');
  const calendar=page.locator('#phoneCalendar');
  async function verify(id){
   await page.locator('#'+id).waitFor();await clip.waitFor();await settle();
@@ -440,7 +444,7 @@ async function checkViews(browser,viewport,standalone){
   await page.locator('#phoneTasks').tap();await page.locator('#taskBoardDialog[open]').waitFor();assert.equal(await cap.isVisible(),false);
   await page.locator('#phoneShopping').tap();await page.locator('#ownerPaperDialog[open]').waitFor();assert.equal(await cap.isVisible(),false);
   await page.locator('#phoneEntries').tap();await verify('ideasView');
-  assert.equal(await page.locator('.voice-area .okti-day-lens').count(),1);
+  assert.equal(await page.locator('.app > .okti-day-lens').count(),1);
   assert.equal(await page.evaluate(()=>localStorage.getItem('moj-planer-data-v1')),before);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}

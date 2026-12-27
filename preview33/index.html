@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mój Planer — test integracji 33.582</title>
+<title>Mój Planer — test integracji 33.583</title>
 <meta name="theme-color" content="#52051d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,7 +325,7 @@ body.okti-weather-open{overflow:hidden}
 </head>
 <body>
 <div class="app">
-<h1>Mój Planer — test 33.582</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.582</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.26.33.582-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
+<h1>Mój Planer — test 33.583</h1><div class="card" style="margin-top:14px;border:2px solid #246bfd" role="note"><strong>Test integracji 33.583</strong><p>Pełny Planer generowany automatycznie z kanonicznego frontendu gałęzi integration/conversation33. Dane tej strony są odseparowane od zwykłego Planera. Google Calendar nie jest izolowany — do testów używaj konta lub kalendarza testowego.</p><a href="../">Wróć do zwykłego planera</a> · <a href="../preview32/">Wróć do testu 32.4</a></div><div class="subtitle">Twój dzień pod kontrolą</div><div id="appVersion" style="color:#667085;font-size:12px;margin-top:6px">Aplikacja: 2026.12.27.33.583-test · Synchronizacja: ładowanie…</div><div id="workerVersion" style="color:#667085;font-size:12px">Worker: wersja zostanie sprawdzona przy połączeniu z AI</div>
 <div class="tabs"><button id="tabDay" class="active">Dzień</button><button id="tabWeek">Tydzień</button><button id="tabMonth">Miesiąc</button><button id="tabTaskBoard">Zadania</button><button id="tabEntries">Wpisy</button></div><button id="ideasShortcut" class="secondary" type="button" style="width:100%;margin:0 0 16px;padding:14px">Wpisy</button>
 <div class="card voice-area"><div id="voiceCountdown" class="voice-countdown"></div><div class="voice-controls"><button id="voice" class="voice-button" type="button">🎙️</button><button id="recordCancel" class="voice-cancel hidden" type="button" aria-label="Skasuj nagranie">Skasuj</button></div><div id="voiceHint">Naciśnij mikrofon i powiedz, co dodać do Planera</div><div class="row" style="justify-content:center;margin-top:12px"><button id="apiAccessButton" class="secondary" type="button">Kod dostępu do AI</button><button id="apiUsageButton" class="secondary" type="button">Sprawdź limit AI</button></div><div id="apiUsageStatus" style="color:#667085;font-size:13px;margin-top:8px"></div><div id="aiPreview" class="preview hidden"><div id="previewType" class="preview-type"></div><div id="previewTitle" class="preview-title"></div><div id="previewInfo" class="preview-info"></div><div class="preview-actions"><button id="confirmVoice" class="primary">✓ Potwierdź</button><button id="correctVoice" class="secondary">🎤 Popraw głosem</button><button id="cancelVoice" class="danger">🗑 Usuń</button></div></div></div>
 <div id="manualCard" class="card"><h2>Dodaj wydarzenie</h2><form id="form"><div class="row"><div class="field"><label>Co chcesz zrobić?</label><input id="title" placeholder="Np. dentysta"></div><div class="field"><label>Data</label><input id="date" type="date"></div><div class="field"><label>Od</label><input id="time" type="time"></div><div class="field"><label>Do</label><input id="endTime" type="time"></div><div class="field"><label>Kategoria</label><select id="category"><option>Osobiste</option><option>Praca</option><option>Zdrowie</option><option>Zakupy</option><option>Inne</option></select></div></div><div class="field" style="margin-top:10px"><label>Lokalizacja / adres (opcjonalnie)</label><input id="newLocation" placeholder="Np. Dresden, Hauptstraße 15"></div><button class="primary" type="submit" style="margin-top:12px">Dodaj wydarzenie</button></form></div>
@@ -438,7 +438,7 @@ const PlannerData=(()=>{
   }
   function failureDetails(error,stage,payload){
     if(!error)return latestDiagnostic;
-    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.26.33.582-test',at:new Date().toISOString()};
+    latestDiagnostic={stage:String(stage||'unknown'),name:String(error.name||'Error').slice(0,80),message:String(error.message||error).slice(0,240),payloadBytes:typeof payload==='string'?new Blob([payload]).size:null,appVersion:'2026.12.27.33.583-test',at:new Date().toISOString()};
     return latestDiagnostic;
   }
   function fail(message,error=null,stage='unknown',payload=null){
@@ -6280,7 +6280,7 @@ function initializePhoneSkin(){
   }catch(_){cleanup()}
   return result;
  };
- let touchOrigin=null,swipedAt=0,swipeTarget=null;for(const target of [$('taskList'),strip,$('ideasList'),$('dayTitle')]){target.addEventListener('touchstart',event=>{touchOrigin=!event.target.closest?.('.cal-paper')&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null},{passive:true});target.addEventListener('touchmove',event=>{if(event.touches.length!==1){touchOrigin=null;return}if(!touchOrigin)return;const dx=event.touches[0].clientX-touchOrigin.x,dy=event.touches[0].clientY-touchOrigin.y;if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)*1.5&&event.cancelable)event.preventDefault()},{passive:false});target.addEventListener('touchend',event=>{if(!touchOrigin||!event.changedTouches.length)return;const dx=event.changedTouches[0].clientX-touchOrigin.x,dy=event.changedTouches[0].clientY-touchOrigin.y;touchOrigin=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5)return;swipedAt=Date.now();swipeTarget=target;closeReminder();if(!$('ideasView').classList.contains('hidden')){journalMove(dx<0?1:-1);return}selected.setDate(selected.getDate()+(dx<0?1:-1));$('date').value=iso(selected);renderDay()},{passive:true});target.addEventListener('touchcancel',()=>{touchOrigin=null},{passive:true});target.addEventListener('click',event=>{if(Date.now()-swipedAt<450&&(target!==$('dayTitle')||swipeTarget===target)){event.preventDefault();event.stopImmediatePropagation()}},true)}
+ let touchOrigin=null,swipedAt=0,swipeTarget=null;for(const target of [$('taskList'),strip,$('ideasList'),$('dayTitle')]){target.addEventListener('touchstart',event=>{touchOrigin=!event.target.closest?.('.cal-paper')&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null},{passive:true});target.addEventListener('touchmove',event=>{if(event.touches.length!==1){touchOrigin=null;return}if(!touchOrigin)return;const dx=event.touches[0].clientX-touchOrigin.x,dy=event.touches[0].clientY-touchOrigin.y;if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)*1.5&&event.cancelable&&target!==$('taskList'))event.preventDefault()},{passive:target===$('taskList')});target.addEventListener('touchend',event=>{if(!touchOrigin||!event.changedTouches.length)return;const dx=event.changedTouches[0].clientX-touchOrigin.x,dy=event.changedTouches[0].clientY-touchOrigin.y;touchOrigin=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5)return;swipedAt=Date.now();swipeTarget=target;closeReminder();if(!$('ideasView').classList.contains('hidden')){journalMove(dx<0?1:-1);return}selected.setDate(selected.getDate()+(dx<0?1:-1));$('date').value=iso(selected);renderDay()},{passive:true});target.addEventListener('touchcancel',()=>{touchOrigin=null},{passive:true});target.addEventListener('click',event=>{if(Date.now()-swipedAt<450&&(target!==$('dayTitle')||swipeTarget===target)){event.preventDefault();event.stopImmediatePropagation()}},true)}
  showView('day');updateLocalWeatherUI();OktiLocalWeather.refresh();
  const recoveryWarning=$('dataWarning');function showRecoveryTools(){if(recoveryWarning.hidden)return;openSettings();$('backupCard').scrollIntoView({block:'center'})}new MutationObserver(showRecoveryTools).observe(recoveryWarning,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});showRecoveryTools();
 }
@@ -7852,21 +7852,33 @@ function paintLensPatch(canvas,panel,lens){
 
 
 // WebKit can displace an element's own pixels even when a backdrop URL has no effect.
-// Mirror only the intersecting timeline rows. The closed tree keeps the copies out of
+// Mirror timeline rows intersecting the vertical path of the lens. The closed tree keeps the copies out of
 // calendar selectors, focus order and the accessibility tree.
 function installMainLens(cap,schedule){
  const list=$('taskList'),day=$('dayView');
  if(!cap||!list||!day||!Element.prototype.attachShadow)return ()=>null;
  const clip=document.createElement('span'),surface=document.createElement('span'),track=document.createElement('div');
  clip.className='okti-day-lens';clip.inert=true;clip.hidden=true;clip.setAttribute('aria-hidden','true');
- clip.append(surface);cap.before(clip);
+ // Keep the day filter at the exact cap size. Never sample the full-screen
+ // animation or the full-screen dimmer through an SVG filter.
+ const dialog=$('eventModal'),shade=dialog.querySelector('.okti-event-dim'),moving=dialog.querySelector('.okti-event-optics');
+ clip.append(surface);
+ cap.closest('.voice-area').before(shade,moving,clip);
+ moving.inert=true;
  const shadow=surface.attachShadow({mode:'closed'});
+ const localShade=document.createElement('span'),projection=document.createElement('div');
+ localShade.className='okti-lens-shade';
+ projection.className='okti-lens-flight';
+ projection.inert=true;
+ surface.append(localShade,projection);
+ moving.projection=projection;shade.projection=localShade;
  // The paper surface, pigment, tape and guide line are CSS pseudo-elements.
  // Reuse the same isolated stylesheet instead of flattening them into text.
  const paperStyle=document.querySelector('link[href^="task-board/calendar.css"]');
  if(paperStyle)shadow.append(paperStyle.cloneNode());
  track.className='phone-timeline';
- shadow.append(track);
+
+ shadow.append(track,document.createElement('slot'));
  track.style.position='absolute';
  const styles=[
   'box-sizing display position z-index top left width height min-width min-height max-width max-height margin padding',
@@ -7903,6 +7915,97 @@ function installMainLens(cap,schedule){
  let dirty=true,previous=[],bounds=[],active=null,position='';
  let outgoing=null;
  const movingRows=new Set();
+ // A fixed aperture over a continuous strip. The calendar remains the only
+ // scroller. The mask, the flight surface and the microphone never move here.
+ let strip=null;
+ const rowMargin=16;
+ function retire(){
+  if(!strip)return;
+  if(strip.tick)cancelAnimationFrame(strip.tick);
+  if(strip.job)cancelAnimationFrame(strip.job);
+  strip=null;
+ }
+ function fill(s,b){
+  if(s.copies.has(b.node))return;
+  const row=b.node,el=copy(row);maskReplica(row,el);
+  // Preserve layout order (and therefore stacking) for simultaneous events.
+  let lo=0,hi=previous.length;
+  while(lo<hi){
+   const mid=(lo+hi)>>1;
+   if(s.index.get(previous[mid])<b.i)lo=mid+1;else hi=mid;
+  }
+  track.insertBefore(el,track.children[lo]||null);
+  previous.splice(lo,0,row);s.copies.add(row);
+ }
+ function prepareStrip(s){
+  if(s.job||s.copies.size>=s.items.length)return;
+  // Do a bounded amount of work between interactions, nearest neighbours
+  // first. The live band is always covered immediately, even after a jump.
+  s.job=requestAnimationFrame(()=>{
+   s.job=0;
+   if(strip!==s||dirty||document.hidden)return;
+   const y=s.last-s.anchor,mid=y+s.h/2;
+   const pending=s.items.filter(b=>!s.copies.has(b.node)).sort((a,b)=>
+    Math.abs(a.top+a.bottom-2*mid)-Math.abs(b.top+b.bottom-2*mid));
+   const limit=performance.now()+2;
+   for(let i=0;i<Math.min(pending.length,3);i++){
+    fill(s,pending[i]);
+    if(performance.now()>=limit)break;
+   }
+   prepareStrip(s);
+  });
+ }
+ function catchScroll(s,top){
+  s.last=top;
+  track.style.top=(s.anchor-top)+'px';
+  if(s.copies.size<s.items.length){
+   const y=top-s.anchor;
+   for(const b of s.items){
+    if(b.bottom>y-rowMargin&&b.top<y+s.h+rowMargin)fill(s,b);
+   }
+  }
+ }
+ function directScroll(){
+  const s=strip;
+  if(!s||dirty||active||outgoing||clip.hidden||!s.timeline.isConnected)return false;
+  if(list.scrollLeft!==0)return false;
+  const top=list.scrollTop;
+  if(top!==s.last)catchScroll(s,top);
+  // A second scroll update can land in the same rendering opportunity
+  // (including JS-driven scroll). Only write a new offset if it actually moved.
+  if(!s.tick)s.tick=requestAnimationFrame(()=>{
+   s.tick=0;
+   if(s!==strip||dirty||clip.hidden)return;
+   const now=list.scrollTop;
+   if(now!==s.last)catchScroll(s,now);
+  });
+  return true;
+ }
+ function bindStrip(timeline,area,lens,x,y){
+  const scroll=list.scrollTop,anchor=scroll-y,range=list.scrollHeight-list.clientHeight;
+  const current=strip;
+  if(current&&!dirty&&current.timeline===timeline&&current.range===range&&current.x===x&&current.h===lens.height&&
+     current.w===lens.width&&Math.abs(current.anchor-anchor)<.02){
+   if(current.last!==scroll)catchScroll(current,scroll);
+   return true;
+  }
+  retire();
+  if(range<1||list.scrollLeft!==0||timeline.clientWidth>list.clientWidth+1)return false;
+  const items=bounds.filter(b=>b.right>b.left&&b.right>x-14&&b.left<x+lens.width+14&&
+    b.top<range-anchor+lens.height+rowMargin&&b.bottom>-anchor-rowMargin);
+  if(!items.length||items.length>112||!items.every(b=>supported(b.node)))return false;
+  const index=new Map(items.map((b,i)=>{b.i=i;return [b.node,i]}));
+  const s=strip={timeline,items,index,copies:new Set(),job:0,anchor,range,x,w:lens.width,h:lens.height,last:scroll,tick:0};
+  movingRows.clear();previous=[];
+  track.replaceChildren();track.style.cssText='position:absolute';
+  track.style.background=getComputedStyle(timeline).background;
+  track.style.width=area.width+'px';track.style.height=area.height+'px';track.style.left=-x+'px';
+
+  catchScroll(s,scroll);
+  dirty=false;prepareStrip(s);
+  return true;
+ }
+
  const supported=row=>row.matches('.cal-paper,.phone-hour,.phone-free-time,.phone-event,.phone-event-title,.phone-reminder-axis-label,.okti-route-controls')&&
    !row.querySelector('img,video,iframe,input,canvas');
  function clearSlide(){
@@ -7921,7 +8024,7 @@ function installMainLens(cap,schedule){
    layer.style.width=box.width+'px';layer.style.height=box.height+'px';
    for(const node of source.children){
     const row=node.getBoundingClientRect(),pad=node.matches('.cal-paper')?40:14;
-    if(row.bottom>=lens.top-pad&&row.top<=lens.bottom+pad&&supported(node))layer.append(copy(node));
+    if(!node.classList.contains('okti-event-held')&&row.bottom>=lens.top-pad&&row.top<=lens.bottom+pad&&supported(node))layer.append(copy(node));
    }
    outgoing={source,layer};shadow.append(layer);
   }
@@ -7944,7 +8047,7 @@ function installMainLens(cap,schedule){
   });
  }
  function hide(){
-  clearSlide();movingRows.clear();
+  retire();clearSlide();movingRows.clear();
   if(!clip.hidden){clip.hidden=true;track.replaceChildren()}
   if(canvas.width)canvas.width=0;
   dirty=true;previous=[];bounds=[];active=null;position='';
@@ -7952,7 +8055,46 @@ function installMainLens(cap,schedule){
  function refresh(){dirty=true;schedule()}
  // Pointer moves only translate the paper and change the displayed time.
  // Keep other lens layers cached during a drag, even across a lens edge.
+ const keyRow='.phone-event,.phone-event-title,.okti-route-controls';
+ const heldClass='okti-event-held';
+ function maskReplica(row,mirror){
+  if(!mirror||!row.matches(keyRow))return;
+  // No read of computed styles, no subtree replacement, even for an inert row.
+  if(row.classList.contains(heldClass))mirror.style.setProperty('clip-path','inset(50%)','important');
+  else mirror.style.removeProperty('clip-path');
+ }
+ function syncRows(rows){
+  if(active)return;
+  for(const row of rows){
+   const i=previous.indexOf(row);
+   if(i>=0)maskReplica(row,track.children[i]);
+  }
+ }
+ list.addEventListener('okti-lens-hold',e=>syncRows(e.detail));
+ const omitHold=s=>(s||'').split(/\s+/).filter(name=>name&&name!==heldClass).join(' ');
  const changes=new MutationObserver(records=>{
+  // A switch of ownership never invalidates the calendar geometry.
+  let touchesHold=false;
+  records=records.filter(r=>{
+   if(r.type!=='attributes'||!r.target.matches(keyRow))return true;
+   if(r.attributeName==='inert'){touchesHold=true;return false}
+   if(r.attributeName==='class'&&omitHold(r.oldValue)===omitHold(r.target.className)){
+    touchesHold=true;return false;
+   }
+   return true;
+  });
+  if(!records.length)return;
+  if(strip&&!dirty&&records.every(r=>r.type==='attributes'&&r.attributeName==='class'&&r.target.matches('.phone-event,.phone-event-title')&&
+    (r.oldValue||'').split(/\s+/).filter(v=>v&&!/^okti-key-(pressed|moving|copy)$/.test(v)).join(' ')===
+    [...r.target.classList].filter(v=>!/^okti-key-(pressed|moving|copy)$/.test(v)).join(' '))){
+   for(const {target} of records)if(strip.copies.has(target))movingRows.add(target);
+   if(movingRows.size)schedule();
+   return;
+  }
+  // Real data or row replacement in this same render pass still needs a fresh sample.
+  if(touchesHold||records.some(r=>r.target.classList?.contains(heldClass))){
+   dirty=true;sample(cap.getBoundingClientRect());return;
+  }
   if(!dirty&&!active&&previous.length&&records.every(r=>{
    const row=r.target.closest?.('.cal-paper.moving');
    if(!row||r.attributeName==='class')return false;
@@ -7967,7 +8109,7 @@ function installMainLens(cap,schedule){
   }))return;
   refresh();
  });
- changes.observe(list,{childList:true,subtree:true,attributes:true,characterData:true});
+ changes.observe(list,{childList:true,subtree:true,attributes:true,attributeOldValue:true,characterData:true});
  changes.observe(day,{childList:true}); // Day slide completion removes the outgoing sibling.
  const resize=new ResizeObserver(refresh);
  resize.observe(list);
@@ -7981,8 +8123,13 @@ function installMainLens(cap,schedule){
  window.addEventListener('pageshow',refresh);
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('resize',refresh);
- list.addEventListener('transitionend',refresh);
- list.addEventListener('transitioncancel',refresh);
+ function settledRow(e){
+  if(strip&&e.target.matches('.phone-event,.phone-event-title')&&['transform','box-shadow','opacity'].includes(e.propertyName)){
+   if(strip.copies.has(e.target)){movingRows.add(e.target);schedule()}
+  }else refresh();
+ }
+ list.addEventListener('transitionend',settledRow);
+ list.addEventListener('transitioncancel',settledRow);
  // Keep the sampled background anchored to the timeline when the stage moves.
  // Only follow a positional transition while it runs. Pressing the rim doesn't move the lens.
  const stage=cap.parentElement,positions=['translate','transform','left','right'];
@@ -7998,12 +8145,24 @@ function installMainLens(cap,schedule){
  stage.addEventListener('transitionrun',trackMove);
  stage.addEventListener('transitionend',trackMove);
  stage.addEventListener('transitioncancel',trackMove);
+ sample.directScroll=directScroll;
  return sample;
  function sample(lens){
   if(stage.getAnimations().some(a=>positions.includes(a.transitionProperty)))schedule();
-  // A returning dock has its final geometry before the moving copy lands.
-  const returning=cap.closest('.okti-nav-motion-hidden');
-  if(!lens?.width||(!returning&&getComputedStyle(cap).visibility!=='visible')){hide();return}
+  if(!lens?.width||getComputedStyle(cap).visibility!=='visible'){hide();return}
+  // Returning from a compact module moves the real stage. Do not fade in
+  // a stationary destination patch at the end of the journey.
+  const travelling=cap.closest('.okti-nav-returning');
+  const opacity=travelling?getComputedStyle(stage).opacity:'';
+  if(clip.style.opacity!==opacity)clip.style.opacity=opacity;
+  // Position with a transform, just like the original stage. Without it
+  // WebKit can paint an unfiltered rectangle even with a valid SVG URL.
+  const transform='translate('+lens.left+'px, '+lens.top+'px)';
+  if(clip.style.transform!==transform)clip.style.transform=transform;
+  const offset='translate('+(-lens.left)+'px, '+(-lens.top)+'px)';
+  if(projection.style.transform!==offset)projection.style.transform=offset;
+  if(clip.style.width!==lens.width+'px')clip.style.width=lens.width+'px';
+  if(clip.style.height!==lens.height+'px')clip.style.height=lens.height+'px';
   const panel=panels.find(p=>!p.classList.contains('hidden'));
   if(panel!==active){hide();active=panel}
   if(panel){
@@ -8033,13 +8192,20 @@ function installMainLens(cap,schedule){
    return {node,top:b.top-area.top-pad,bottom:b.bottom-area.top+pad,left:b.left-area.left,right:b.right-area.left};
   });
   const x=lens.left-area.left,y=lens.top-area.top;
+  if(!sliding&&!travelling&&!outgoing&&!stage.getAnimations().some(a=>positions.includes(a.transitionProperty))){
+   if(bindStrip(timeline,area,lens,x,y)){
+    if(movingRows.size||list.querySelector('.okti-key-pressed,.okti-key-moving'))followKeys(previous);
+    clip.hidden=false;return surface;
+   }
+  }
+  if(strip){retire();dirty=true}
   const rows=bounds.filter(b=>b.right>b.left&&b.bottom>y-14&&b.top<y+lens.height+14&&
    (sliding||(b.right>x-14&&b.left<x+lens.width+14))).map(b=>b.node);
   if(!rows.every(supported)){hide();return}
   followSlide(sliding,lens);
   if(dirty||rows.length!==previous.length||rows.some((node,i)=>node!==previous[i])){
    movingRows.clear();
-   const copies=rows.map(copy);
+   const copies=rows.map(row=>{const el=copy(row);maskReplica(row,el);return el});
    track.style.cssText='position:absolute';
    track.style.background=getComputedStyle(timeline).background;
    track.style.width=area.width+'px';track.style.height=area.height+'px';
@@ -8063,15 +8229,27 @@ function installOktiGlassOptics(){
  const filters=new Map();
  const mainCap=document.querySelector('.voice-area .okti-glass-optics');
  const mainLens=installMainLens(mainCap,schedule);
+ // One inverse displacement profile for the background sample and the WAAPI scene.
+ // Only this surface has a circular CSS clip exactly matching the lens.
+ // The filter elsewhere must keep its outer passthrough (large panels).
+ function useCapFilter(filter){
+  const field=filter.querySelector('feImage');
+  field.setAttribute('href',"data:image/png;base64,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");
+  field.setAttribute('result','field');
+  // The field already has its neutral background. There is no exterior to
+  // reconstruct inside this cap. Keep displacement, interpolation and blur.
+  filter.replaceChildren(field,filter.querySelector('feDisplacementMap'),filter.querySelector('feGaussianBlur'));
+ }
  const voiceArea=document.querySelector(".voice-area");
  let frame=0;
  function update(){
   frame=0;
   const channel=octiCurrentContext();
-  const cap=caps.find(el=>el.closest('.octi-dock').dataset.channel===channel);
+  const shared=channel==='event'&&document.body.classList.contains('phone-layout')&&mainCap?.offsetWidth;
+  const cap=shared?mainCap:caps.find(el=>el.closest('.octi-dock').dataset.channel===channel);
   const capBox=cap?.getBoundingClientRect();
-  // Keep the calendar patch mounted under a detail sheet. Its glass and
-  // the sheet's glass may have different positions during a handoff.
+  // A logical close can precede the last visible frame by 240 ms.
+  // Use the physical scene, independent of the current microphone channel.
   const mainBox=channel==='main'?capBox:mainCap?.getBoundingClientRect();
   const surface=mainLens(mainBox);
   for(const [index,panel] of panels.entries()){
@@ -8083,19 +8261,26 @@ function installOktiGlassOptics(){
    const box=target.getBoundingClientRect(),lens=local?mainBox:capBox;
    const overlap=(local||channel!=='main')&&lens&&lens.width&&box.width&&box.height&&lens.left<box.right&&lens.right>box.left&&lens.top<box.bottom&&lens.bottom>box.top;
    if(!overlap){if(target.style.getPropertyValue('--okti-lens-source'))target.style.removeProperty('--okti-lens-source');continue}
-   let filter=filters.get(panel);
+   refract(index,target,box,lens,local);
+  }
+ }
+ function refract(index,target,box,lens,local){
+   let filter=filters.get(index);
    if(!filter){
-    filter=template.cloneNode(true);filter.id='okti-lens-source-'+index;defs.append(filter);filters.set(panel,filter);
+    filter=template.cloneNode(true);filter.id='okti-lens-source-'+index;
+    if(local)useCapFilter(filter);
+    defs.append(filter);filters.set(index,filter);
    }
    const x=lens.left-box.left,y=lens.top-box.top,size=lens.width;
    const area=[x,y,size,lens.height].map(v=>Math.round(v*10)/10);
    if(filter.dataset.area!==area.join(',')){
-    // The 72px field falls 1.08 normalized units per diameter in the centre,
-    // then returns to neutral at the rim. Inverse sampling gives the desired zoom.
+    // With h=(1-r²)²(1+1.5r²), sample P*(1-h/(h+.3355*(1-h))/3).
+    // The 72px field uses this inverse mapping at pixel centres.
+    // The central slope is 2/3. Identity and unit slope at the rim.
     if(local){
-     const zoom=1.50;
+     
      filter.querySelector('feGaussianBlur').setAttribute('stdDeviation',.35);
-     filter.querySelector('feDisplacementMap').setAttribute('scale',size*(1-1/zoom)/1.08);
+     filter.querySelector('feDisplacementMap').setAttribute('scale',size*.284);
     }
     const map=filter.querySelector('feImage');
     ['x','y','width','height'].forEach((key,i)=>map.setAttribute(key,area[i]));
@@ -8108,16 +8293,21 @@ function installOktiGlassOptics(){
    }
    const url='url(#'+filter.id+')';
    if(target.style.getPropertyValue('--okti-lens-source')!==url)target.style.setProperty('--okti-lens-source',url);
-  }
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ // The navigation clock presents the cap and its optical patch together.
+ function flush(){
+  if(frame)cancelAnimationFrame(frame);
+  update();
+ }
+ mainCap?.parentElement.addEventListener('okti-lens-frame',flush);
  const resize=new ResizeObserver(schedule);
  for(const el of [...panels,...caps])resize.observe(el,{box:'border-box'});
  // A visibility change can occur inside an animation callback. A new
  // requestAnimationFrame there would leave the first visible frame unfiltered.
- const handoff=new MutationObserver(()=>{
-  if(frame)cancelAnimationFrame(frame);
-  update();
+ const handoff=new MutationObserver(records=>{
+  if(records.every(r=>r.target===$('eventModal'))){schedule();return}
+  flush();
  });
  for(const el of [voiceArea,$('ideaModal'),$('eventModal')])if(el)handoff.observe(el,{attributeFilter:['class']});
  const app=voiceArea?.closest('.app');
@@ -8125,7 +8315,11 @@ function installOktiGlassOptics(){
  handoff.observe($('dayView'),{childList:true}); // Prepare both timelines before the first slide frame.
  const changes=new MutationObserver(schedule);
  for(const el of [document.body,...panels])changes.observe(el,{attributes:true,attributeFilter:['class']});
- window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('scroll',event=>{
+  if(event.target===$('taskList')&&mainLens.directScroll?.())return;
+  schedule();
+ },{passive:true,capture:true});
  window.visualViewport?.addEventListener('resize',schedule);
  schedule();
 }
@@ -9350,16 +9544,23 @@ html:has(body.phone-layout),body.phone-layout,.phone-layout .app,.phone-layout:h
 <style id="okti-compact-event-33-239">
 /* Event details sit above the existing dock, leaving the calendar visible. */
 #eventModal{--phone-bottom-inset:34px;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 0;background:transparent}
-/* Keep the calendar artwork mounted. Reveal it underneath the event dock
-   for the full dismissal, with input still owned by the modal. */
-body.event-sheet-open:not(.okti-event-transitioning) .voice-area{opacity:0}
-/* The event dock supplies the rim until dismissal finishes. Stacking a
-   second tint over the stationary calendar makes it flash on handoff. */
-body.okti-event-transitioning:has(#eventFooter:not(.hidden)) .voice-area .stage>.okti-glass-rim{opacity:0}
+/* One visible cap, one rim and one actor for calendar and event. Keep the
+   original event controls, hit disc, focus and recorder in their own dialog.
+   The calendar patch is a separate, non-interactive plane below the shade. */
+.phone-layout:is(.event-sheet-open,.okti-event-transitioning) .app>.voice-area{z-index:1001}
+.phone-layout:is(.event-sheet-open,.okti-event-transitioning) .app>.voice-area>:not(.octi-dock){visibility:hidden}
+.phone-layout #eventFooter .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass,.okti-symbol-cast){visibility:hidden}
+/* A read-only event has no event microphone or touch target. */
+.phone-layout.event-sheet-open:has(#eventFooter.hidden) .app>:is(.voice-area,.okti-day-lens){opacity:0}
+.phone-layout.event-sheet-open:has(#eventFooter .stage.glass-pressed) .voice-area .stage{
+ --okti-cap-lift:0;--glass-motion:150ms cubic-bezier(.18,.65,.32,1)
+}
+/* Desktop keeps its original two docks and reveals the calendar below the exiting dialog. */
+body:not(.phone-layout).event-sheet-open:not(.okti-event-transitioning) .app>:is(.voice-area,.okti-day-lens){opacity:0}
+body:not(.phone-layout).okti-event-transitioning:has(#eventFooter:not(.hidden)) .voice-area .stage>.okti-glass-rim{opacity:0}
 body:is(.event-sheet-open,.okti-event-transitioning) .voice-area,
 body:is(.event-sheet-open,.okti-event-transitioning) .voice-area *{pointer-events:none!important}
-/* Keep one complete actor above the event shade. A hidden parent alone cannot
-   hide the main glass because its descendants explicitly set visibility. */
+/* The main dock contributes only the artwork during an event. */
 body:is(.event-sheet-open,.okti-event-transitioning) .voice-area .water-float{display:none}
 body:is(.event-sheet-open,.okti-event-transitioning) .voice-area :is(.octi-copy,.extras,.action-bubble,.bubble-menu,.voice){visibility:hidden;pointer-events:none!important}
 #eventModal .water-float{visibility:visible}
@@ -9716,10 +9917,9 @@ window.OktiCommunication=(()=>{
 #eventModal.okti-event-building .event-sheet{background:transparent!important;border-color:transparent;box-shadow:none}
 #eventModal.okti-event-building .event-header-top{background:transparent!important}
 #eventModal.okti-event-building .okti-event-header-art{visibility:hidden}
-/* Hide only the original in the timeline. Its normal paint must remain
-   available to the isolated, stationary lens throughout the handoff. */
+/* The held tile is excluded both from the timeline and its sampled patch. */
 #taskList .okti-event-held{clip-path:inset(50%)}
-.okti-event-return{position:fixed;inset:0;pointer-events:none;z-index:0}
+.okti-event-optics{position:fixed;inset:0;pointer-events:none;z-index:0;isolation:isolate}
 .okti-event-flight-panel{position:fixed;pointer-events:none;z-index:0;box-sizing:border-box;border:3px solid var(--event-rim);background:var(--event-paper);overflow:hidden}
 .okti-event-flight-panel:after{content:'';position:absolute;inset:0;border:1px solid #ffffffc0;border-radius:inherit;pointer-events:none}
 .okti-event-flight-band{position:absolute;inset:0 0 auto;background:var(--event-art);background-size:cover;background-position:center}
@@ -9734,11 +9934,391 @@ window.OktiCommunication=(()=>{
 @media(max-height:500px){#eventModal #eventHeader{min-height:180px;padding:10px 14px!important}#eventModal .event-header-top{gap:8px}#eventModal #actionTitle{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.okti-event-flight-label,.okti-event-flight-panel,.okti-event-flight-time{display:none}}
 </style>
+<style>.okti-event-optics[data-canvas-owner]{opacity:0!important}</style>
+<script>
+// Auxiliary paint for the moving calendar face. Coordinates stay in CSS pixels.
+window.OktiLensDetails=(()=>{
+ 'use strict';
+ const atlas='weather-icons-33-221.webp?v=7a323b52f4f90c19';
+ const moon='weather-moon-33-219.webp?v=c0308bee5032d045';
+ const cache=new Map();
+ function resource(key,url,tint){
+  if(cache.has(key))return cache.get(key);
+  const entry={bitmap:null},image=new Image();
+  cache.set(key,entry);
+  // Only the two packaged images and embedded WebP masks are accepted.
+  // Verify origin cleanliness on an isolated surface before sharing any pixels.
+  image.onload=()=>{
+   try{
+    const buffer=document.createElement('canvas');
+    buffer.width=buffer.height=tint?104:1;
+    const c=buffer.getContext('2d');
+    c.drawImage(image,0,0,buffer.width,buffer.height);
+    c.getImageData(0,0,1,1);
+    if(tint){
+     c.globalCompositeOperation='source-in';c.fillStyle=tint;c.fillRect(0,0,104,104);
+    }
+    entry.bitmap=tint?buffer:image;
+   }catch(_){}
+  };
+  image.src=url;
+  return entry;
+ }
+ function weatherImage(node){
+  const file=node.getAttribute('href');
+  if(file===atlas||file===moon)return resource(file,new URL(file,location.href).href);
+ }
+ function vehicle(svg){
+  if(!svg)return;
+  const css=getComputedStyle(svg);
+  const mask=css.getPropertyValue('--okti-vehicle').trim().match(/^url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)$/);
+  if(mask)return resource(mask[1]+css.color,mask[1],css.color);
+ }
+ function warm(source){
+  source?.tile?.querySelectorAll('.okti-event-card-weather image').forEach(weatherImage);
+  vehicle(source?.route?.querySelector('.okti-vehicle'));
+ }
+ function prepare(source){
+  const art=[],details=[],tile=source?.rect||source?.tile?.getBoundingClientRect();
+  if(!tile)return {paint(){}};
+  // Read once. Weather follows the upper right, address the lower left and route the lower right.
+  function attach(node,anchor,draw){
+   if(!node)return;
+   const b=node.getBoundingClientRect();
+   if(!b.width||!b.height)return;
+   const top=anchor==='weather',left=anchor==='address';
+   const dx=b.left-(left?tile.left:tile.right),dy=b.top-(top?tile.top:tile.bottom);
+   (top?art:details).push((c,r)=>draw(c,r.x+(left?0:r.w)+dx,r.y+(top?0:r.h)+dy,b.width,b.height));
+  }
+  function caption(node,anchor){
+   if(!node)return;
+   const css=getComputedStyle(node),font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+   const color=css.color,align=css.textAlign,pad=parseFloat(css.paddingRight)||0;
+   const text=node.textContent;
+   attach(node,anchor,(c,x,y,w,h)=>{
+    c.font=font;c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;
+    c.fillText(text,x+(align==='right'?w-pad:align==='center'?w/2:0),y+h/2,w);
+   });
+  }
+  const weather=source.tile?.querySelector('.okti-event-card-weather');
+  if(weather){
+   const icon=weather.querySelector('.okti-event-card-weather-icon');
+   const box=icon?.getBoundingClientRect();
+   if(box?.width)for(const image of icon.querySelectorAll('image')){
+    const entry=weatherImage(image);
+    if(!entry)continue;
+    const b=image.getBoundingClientRect(),isMoon=image.getAttribute('href')===moon;
+    const dx=b.left-box.left-Number(image.getAttribute('x'))*b.width/256;
+    const dy=b.top-box.top-Number(image.getAttribute('y'))*b.height/192;
+    attach(icon,'weather',(c,x,y,w,h)=>{
+     if(!entry.bitmap)return;
+     c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.beginPath();
+     if(isMoon)c.arc(x+b.left-box.left+b.width/2,y+b.top-box.top+b.height/2,b.width*24/54,0,2*Math.PI);
+     else c.rect(x+dx,y+dy,b.width/4,b.height/3);
+     c.clip();c.drawImage(entry.bitmap,x+b.left-box.left,y+b.top-box.top,b.width,b.height);
+     c.restore();
+    });
+   }
+   caption(weather.lastElementChild,'weather');
+  }
+  const pin=source.text?.querySelector('.phone-event-place .phone-event-location-icon svg');
+  if(pin){
+   const path=new Path2D(pin.querySelector('path')?.getAttribute('d')||''),color=getComputedStyle(pin).color;
+   attach(pin,'address',(c,x,y,w,h)=>{
+    c.save();c.translate(x,y);c.scale(w/24,h/24);c.strokeStyle=color;
+    c.lineWidth=1.8;c.lineJoin=c.lineCap='round';c.stroke(path);c.restore();
+   });
+  }
+  caption(source.text?.querySelector('.phone-event-address'),'address');
+  caption(source.route?.querySelector('.okti-route-duration'),'route');
+  const badge=source.route?.querySelector('.okti-route-badge'),svg=badge?.querySelector('svg');
+  const vehicleImage=vehicle(svg);
+  attach(badge,'route',(c,x,y,w,h)=>{
+   c.save();c.beginPath();
+   if(c.roundRect)c.roundRect(x+5,y+5,w-10,h-10,7);else c.rect(x+5,y+5,w-10,h-10);
+   const g=c.createLinearGradient(x,y,x+w*.75,y+h);
+   g.addColorStop(.12,'#fff');g.addColorStop(.62,'#f7fafb');g.addColorStop(1,'#e5edf0');
+   c.fillStyle=g;c.shadowColor='#344d5d55';c.shadowOffsetY=3;c.shadowBlur=4;c.fill();
+   c.shadowColor='transparent';c.strokeStyle='#b8cbd3';c.lineWidth=1.25;c.stroke();c.restore();
+  });
+  attach(svg,'route',(c,x,y,w,h)=>{if(vehicleImage?.bitmap)c.drawImage(vehicleImage.bitmap,x,y,w,h)});
+  return {paint(ctx,rect,artOpacity,detailOpacity){
+   const alpha=ctx.globalAlpha;
+   ctx.save();
+   if(artOpacity>0){ctx.globalAlpha=alpha*artOpacity;for(const draw of art)draw(ctx,rect)}
+   if(detailOpacity>0){ctx.globalAlpha=alpha*detailOpacity;for(const draw of details)draw(ctx,rect)}
+   ctx.restore();
+  }};
+ }
+ return {warm,prepare};
+})();
+
+// Paint the return face using the same animation clocks and keyframes as the sheet.
+window.OktiReturnFace=({source,task,inside,labels,clockGhost,timeGhost,band,panel,tileArt,headerArt})=>{
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const num=x=>parseFloat(x)||0;
+ const find=(node,key)=>inside.find(([n,frames])=>n===node&&key in frames[0]);
+ const tick=(track,fallback)=>track?.[3]?.effect?.getComputedTiming().progress??fallback;
+ function value(track,key,t,fallback=0){
+  if(!track||!(key in track[1][0])||!(key in track[1][1]))return fallback;
+  const [a,b]=track[1];
+  return mix(num(a[key]),num(b[key]),t);
+ }
+ const opacity=(track,fallback)=>value(track,'opacity',tick(track,fallback),fallback);
+ function ink(track){
+  if(!track)return ()=>'#193a55';
+  const [a,b]=track[1].map(f=>(f.color.match(/[\d.]+/g)||[]).map(Number));
+  return t=>'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],t))).join(',')+')';
+ }
+ function transform(track){
+  if(!track)return ()=>[0,0,1,1];
+  const [a,b]=track[1].map(f=>f.transform&&f.transform!=='none'?new DOMMatrix(f.transform):new DOMMatrix());
+  return t=>[mix(a.e,b.e,t),mix(a.f,b.f,t),mix(a.a,b.a,t),mix(a.d,b.d,t)];
+ }
+ const art=find(tileArt,'opacity'),height=find(band,'height'),fade=find(band,'opacity');
+ const details=window.OktiLensDetails.prepare(source);
+ const detail=inside.find(([n])=>n.matches('.phone-event-place,.phone-event-address,.okti-route-controls'));
+ const rim=find(panel,'borderLeftWidth');
+ const clock=find(clockGhost,'opacity'),clockMatrix=transform(clock);
+ const clockX=num(timeGhost?.style.left)+8,clockY=num(timeGhost?.style.top)+num(timeGhost?.style.height)/2;
+ const clockPath=new Path2D('M12 6v6l4 2');
+ const lines=[labels.title,labels.time].filter(Boolean).map(node=>{
+  const style=node.style,local=node.parentNode===panel;
+  const move=find(node,local?'left':'transform'),color=find(node,'color');
+  const matrix=transform(local?null:move),fill=ink(color);
+  const family=style.fontFamily||'"Okti Nunito",sans-serif',text=node.textContent;
+  const weight=num(style.fontWeight)||750,size=num(style.fontSize)||15;
+  const x=num(style.left),y=num(style.top),w=num(style.width),h=num(style.height),lh=num(style.lineHeight)||h;
+  const nowrap=style.whiteSpace==='nowrap',ellipsis=style.textOverflow==='ellipsis';
+  return (ctx,left,top,progress)=>{
+   const p=tick(move,progress);
+   const width=value(move,'width',p,w),boxH=value(move,'height',p,h);
+   const line=value(move,'lineHeight',p,lh),fontSize=value(move,'fontSize',p,size);
+   if(!(width>0&&boxH>0&&line>0))return;
+   ctx.save();
+   if(local)ctx.translate(left+value(move,'left',p,x),top+value(move,'top',p,y));
+   else{
+    const [dx,dy,sx,sy]=matrix(p);
+    ctx.translate(x+dx,y+dy);ctx.scale(sx,sy);
+   }
+   ctx.beginPath();ctx.rect(0,0,width,boxH);ctx.clip();
+   ctx.font=Math.round(value(move,'fontWeight',p,weight))+' '+fontSize+'px '+family;
+   if('letterSpacing' in ctx)ctx.letterSpacing=value(move,'letterSpacing',p)+'px';
+   ctx.fillStyle=fill(tick(color,p));ctx.textAlign='left';ctx.textBaseline='middle';
+   if(local){ctx.shadowColor='#ffffff50';ctx.shadowOffsetY=1;ctx.shadowBlur=0}
+   const measure=s=>ctx.measureText(s).width;
+   if(measure(text)<=width+.6)ctx.fillText(text,0,line/2);
+   else if(nowrap||boxH<line*1.5){
+    let label=text;
+    if(ellipsis){while(label&&measure(label+'…')>width)label=label.slice(0,-1);label+='…'}
+    ctx.fillText(label,0,line/2);
+   }else{
+    let row='',cy=line/2;
+    for(const word of text.split(/\s+/)){
+     const next=row?row+' '+word:word;
+     if(row&&measure(next)>width){ctx.fillText(row,0,cy);cy+=line;row=word}
+     else row=next;
+     if(cy>boxH)break;
+    }
+    if(row&&cy<=boxH)ctx.fillText(row,0,cy);
+   }
+   ctx.restore();
+  };
+ });
+ // Composite the gradient with the photo before applying the band's opacity.
+ const photo=document.createElement('canvas'),g=photo.getContext('2d');
+ function drawBand(ctx,x,y,w,h,alpha){
+  if(!(alpha>0&&w>0&&h>0))return;
+  const iw=headerArt?.naturalWidth,ih=headerArt?.naturalHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.ceil(w*dpr),H=Math.ceil(h*dpr);
+  if(photo.width<W||photo.height<H){photo.width=Math.max(photo.width,W);photo.height=Math.max(photo.height,H)}
+  if(iw&&ih){
+   const ratio=Math.max(W/iw,H/ih),sw=W/ratio,sh=H/ratio;
+   g.drawImage(headerArt,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,W,H);
+  }else{g.fillStyle='#344d63';g.fillRect(0,0,W,H)}
+  const gradient=g.createLinearGradient(0,0,0,H);
+  gradient.addColorStop(0,'#0b2038be');gradient.addColorStop(.72,'#0b203800');
+  g.fillStyle=gradient;g.fillRect(0,0,W,H);
+  ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(photo,0,0,W,H,x,y,w,h);ctx.restore();
+ }
+ return (ctx,rect,progress)=>{
+  const left=rect.x+value(rim,'borderLeftWidth',progress,1),top=rect.y+value(rim,'borderTopWidth',progress,1);
+  const width=rect.x+rect.w-left-value(rim,'borderRightWidth',progress,1);
+  drawBand(ctx,left,top,width,value(height,'height',tick(height,progress)),opacity(fade,1-progress));
+  details.paint(ctx,rect,opacity(art,progress),opacity(detail,progress));
+  if(clock){
+   const p=tick(clock,progress),alpha=value(clock,'opacity',p);
+   if(alpha>0){
+    const [dx,dy,sx,sy]=clockMatrix(p);
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(clockX+dx,clockY+dy);ctx.scale(sx*2/3,sy*2/3);ctx.translate(-12,-12);
+    ctx.strokeStyle='#193a55';ctx.lineWidth=1.8;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(12,12,9,0,Math.PI*2);ctx.stroke();ctx.stroke(clockPath);ctx.restore();
+   }
+  }
+  for(const draw of lines)draw(ctx,left,top,progress);
+ };
+};
+
+/* One return frame. The two sides of the rim are pixels of the same canvas.
+   SVG is still responsible for the calendar, including horizontal day changes. */
+window.OktiReturn=(()=>{
+ 'use strict';
+ const mix=(a,b,t)=>a+(b-a)*t, px=parseFloat;
+ const ratio=()=>Math.min(2,Math.max(1,window.devicePixelRatio||1));
+ let table=null;
+ function field(n){
+  if(table?.n===n)return table;
+  // Same inverse mapping as the calendar lens (+30%). Precompute the source
+  // neighbours in device coordinates. Nothing gets remapped at the rim.
+  const at=new Uint32Array(n*n),from=new Uint32Array(n*n),fx=new Float32Array(n*n),fy=new Float32Array(n*n);
+  let length=0;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const u=(x+.5)*2/n-1,v=(y+.5)*2/n-1,t=u*u+v*v;
+   if(t>=1)continue;
+   const a=(1-t)*(1-t)*(1+1.5*t),k=a/(a+.3355*(1-a))*n/6;
+   const X=x-u*k,Y=y-v*k,i=Math.min(n-2,Math.floor(X)),j=Math.min(n-2,Math.floor(Y));
+   at[length]=(y*n+x)*4;from[length]=(j*n+i)*4;fx[length]=X-i;fy[length]=Y-j;length++;
+  }
+  table={n,at,from,fx,fy,length,tmp:new Uint8ClampedArray(n*n*4)};
+  return table;
+ }
+ function warp(ctx,left,top,map){
+  const {n,at,from,fx,fy,length,tmp}=map,stride=n*4;
+  const region=ctx.getImageData(left,top,n,n),dst=region.data;
+  tmp.set(dst);
+  for(let i=0;i<length;i++){
+   const p=from[i],q=p+stride,j=at[i],x=fx[i],y=fy[i];
+   // Bilinear sampling in premultiplied alpha keeps the shadow translucent.
+   const a=tmp[p+3]*(1-x)*(1-y),b=tmp[p+7]*x*(1-y),c=tmp[q+3]*(1-x)*y,d=tmp[q+7]*x*y,alpha=a+b+c+d;
+   dst[j+3]=alpha;
+   if(alpha<.5)continue;
+   const inv=1/alpha;
+   for(let h=0;h<3;h++)dst[j+h]=(a*tmp[p+h]+b*tmp[p+4+h]+c*tmp[q+h]+d*tmp[q+4+h])*inv;
+  }
+  ctx.putImageData(region,left,top);
+ }
+ const clean=new WeakSet();
+ function safe(header){
+  for(const image of [header?.full,header?.preview]){
+   if(!image?.naturalWidth)continue;
+   if(clean.has(image))return image;
+   try{
+    const c=document.createElement('canvas');c.width=c.height=1;
+    const g=c.getContext('2d');g.drawImage(image,0,0,1,1);g.getImageData(0,0,1,1);
+    clean.add(image);return image;
+   }catch{}
+  }
+  return null;
+ }
+ function warm(source,cap){
+  if(!cap?.width||!source)return;
+  try{window.OktiLensDetails?.warm(source);field(Math.round(cap.width*ratio()))}catch{}
+ }
+ function start(input){
+  const {cap,panel,source,inside,landing,surface,header,tileArt}=input;
+  if(!cap?.width||!source||!surface.projection||!window.OktiReturnFace||!document.body.classList.contains('phone-layout'))return;
+  const scale=ratio(),map=field(Math.round(cap.width*scale));
+  const [first,end]=inside.find(t=>t[0]===panel)[1];
+  const upper=Math.max(0,Math.floor(Math.min(px(first.top),px(end.top),cap.top)-60));
+  const lower=Math.ceil(Math.max(px(first.top)+px(first.height)+70,source.rect.bottom+70,cap.bottom+1));
+  const width=innerWidth,height=Math.min(innerHeight+map.n,lower)-upper;
+  if(!(height>0&&width>0&&map.n>2))return;
+  const left=Math.round(cap.left*scale),top=Math.round((cap.top-upper)*scale);
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('data-return-optics','');canvas.setAttribute('aria-hidden','true');
+  canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
+  canvas.style.cssText='display:block;position:fixed;pointer-events:none;z-index:998;left:0;top:'+upper+'px;width:'+canvas.width/scale+'px;height:'+canvas.height/scale+'px';
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+  ctx.setTransform(scale,0,0,scale,0,-upper*scale);
+  const face=window.OktiReturnFace({...input,headerArt:safe(header)});
+  const tile=getComputedStyle(source.tile);
+  const pigment=tile.getPropertyValue('--key-rim').trim()||'#54858b',pale=tile.getPropertyValue('--key-rim-light').trim()||'#a9c7c7';
+  const art=inside.find(t=>t[0]===tileArt);
+  const gap=end.clipPath? -px(end.clipPath.split(' ')[2]):null;
+  const get=(prop,t)=>mix(px(first[prop]),px(end[prop]),t);
+  function round(x,y,w,h,r){
+   ctx.beginPath();ctx.roundRect(x,y,w,h,Math.max(0,r));
+  }
+  function shadow(r,radius,t){
+   const {x,y,w,h}=r;
+   ctx.save();
+   if(gap!=null&&isFinite(gap)){ctx.beginPath();ctx.rect(0,upper,width,y+h+mix(36,gap,t)-upper);ctx.clip()}
+   function layer(inset,dx,dy,blur,color){
+    round(x+inset,y+inset,w-2*inset,h-2*inset,radius-inset);
+    ctx.shadowColor=color;ctx.shadowOffsetX=dx*scale;ctx.shadowOffsetY=dy*scale;ctx.shadowBlur=blur*scale;
+    ctx.fillStyle='#fbfdff';ctx.fill();
+   }
+   if(t>0)layer(5*t,4*t,12*t,10*t,'rgba(57,70,80,'+(.25*t)+')');
+   layer(4*t,t,14-7*t,27-23*t,'rgba(41,61,75,'+(.31-.09*t)+')');
+   ctx.restore();
+  }
+  function paper(r,radius,t,alpha){
+   const {x,y,w,h}=r;
+   round(x,y,w,h,radius);ctx.fillStyle=first.borderBottomColor||'#bccfd9';ctx.fill();
+   const edge=ctx.createLinearGradient(0,y,0,y+12);
+   edge.addColorStop(0,'#cfdbde');edge.addColorStop(.42,'#91a2a9');edge.addColorStop(1,'#2f404c');
+   ctx.globalAlpha=t;ctx.fillStyle=edge;ctx.fill();
+   ctx.globalAlpha=1;
+   round(x+1,y+1,w-2,h-2,radius-1);ctx.clip();
+   ctx.fillStyle='#fbfdff';ctx.fillRect(x,y,w,h);
+   if(alpha>0){
+    ctx.save();ctx.globalAlpha=alpha;
+    const coat=ctx.createLinearGradient(x+.5*w,y,x+.57*w,y+h);
+    coat.addColorStop(0,'white');coat.addColorStop(.56,'white');coat.addColorStop(1,'#fafafa');
+    ctx.fillStyle=coat;ctx.fillRect(x,y,w,h);
+    const tint=ctx.createLinearGradient(x,0,x+w,0);
+    tint.addColorStop(0,pigment+'24');tint.addColorStop(.42,pigment+'0f');tint.addColorStop(.85,pigment+'00');
+    ctx.fillStyle=tint;ctx.fillRect(x,y,w,h);
+    if(h>18){
+     const stripe=ctx.createLinearGradient(x,y+9,x,y+h-9);
+     stripe.addColorStop(0,pale);stripe.addColorStop(.42,pigment);stripe.addColorStop(1,pigment);
+     round(x+7,y+9,4,h-18,2);ctx.fillStyle=stripe;ctx.shadowColor=pigment+'4d';ctx.shadowBlur=7*scale;ctx.fill();
+    }
+    ctx.restore();
+   }
+  }
+  let raf=0,stopped=false,prev=-1;
+  function paint(){
+   const t=landing.effect.getComputedTiming().progress??0;
+   if(t===prev)return;
+   const r={x:get('left',t),y:get('top',t),w:get('width',t),h:get('height',t)};
+   const radius=get('borderRadius',t),a=art?mix(+art[1][0].opacity,+art[1][1].opacity,art[3].effect.getComputedTiming().progress??0):0;
+   ctx.clearRect(0,upper,width+1,height+1);
+   shadow(r,radius,t);
+   ctx.save();paper(r,radius,t,a);face(ctx,r,t);
+   ctx.restore();
+   warp(ctx,left,top,map);
+   prev=t;
+  }
+  function dispose(){
+   if(stopped)return;
+   stopped=true;cancelAnimationFrame(raf);
+   surface.removeAttribute('data-canvas-owner');canvas.remove();
+   canvas.width=canvas.height=0;
+  }
+  function frame(){
+   if(stopped)return;
+   try{paint();raf=requestAnimationFrame(frame)}
+   catch(error){dispose();console.warn('Okti – powrót w DOM',error)}
+  }
+  // Do not suppress the DOM surface until a complete bent frame exists.
+  paint();
+  surface.after(canvas);
+  surface.setAttribute('data-canvas-owner','');
+  raf=requestAnimationFrame(frame);
+  return {dispose};
+ }
+ return {warm,start};
+})();
+</script>
 <script>
 // Presentation only: the existing event handlers still own data and recorder cleanup.
 window.OktiEventMotion=(()=>{
  const modal=$('eventModal'),card=modal.querySelector('.event-sheet'),dim=document.createElement('div');
  dim.className='okti-event-dim';dim.setAttribute('aria-hidden','true');modal.prepend(dim);
+ const optics=document.createElement('div');
+ optics.className='okti-event-optics';optics.setAttribute('aria-hidden','true');modal.append(optics);
  const baseOpen=openEventActions,baseClose=closeEventActions;
  const themes={
   sand:{head:'linear-gradient(115deg,#806548,#a18762)',paper:'linear-gradient(115deg,#fffaf1,#f6ead9)',rim:'#a98d66',light:'#c9b28e',shine:'#e3d4bc',rule:'#d9c5a6',pill:'#fffbf4'},
@@ -9752,7 +10332,12 @@ window.OktiEventMotion=(()=>{
  };
  let motion=null;
  const held=new Map();
- function theme(task){plannerPaintEventHeader(task);const key=plannerEventPalette(task),colors=themes[key]||themes.sand;modal.dataset.eventPalette=key;for(const [name,value] of Object.entries(colors))modal.style.setProperty('--event-'+({head:'head',paper:'paper',rim:'rim',light:'rim-light',shine:'rim-shine',rule:'rule',pill:'pill'}[name]),value)}
+ function theme(task){plannerPaintEventHeader(task);const key=plannerEventPalette(task),colors=themes[key]||themes.sand;modal.dataset.eventPalette=key;for(const [name,value] of Object.entries(colors))modal.style.setProperty('--event-'+({head:'head',paper:'paper',rim:'rim',light:'rim-light',shine:'rim-shine',rule:'rule',pill:'pill'}[name]),value);
+  // Only decorative custom properties are copied. Source geometry stays with the modal.
+  for(const key of ['art','head','rim','rim-shine','rim-light','rule','pill']){
+   const p='--event-'+key;optics.style.setProperty(p,modal.style.getPropertyValue(p));
+  }
+ }
  function origin(task){
   const tile=[...$('taskList').querySelectorAll('[data-event-id]')].find(n=>n.dataset.eventId===String(task?.id));if(!tile)return null;
   const rect=tile.getBoundingClientRect(),list=$('taskList').getBoundingClientRect();if(!rect.width||rect.bottom<=list.top||rect.top>=list.bottom)return null;
@@ -9760,16 +10345,33 @@ window.OktiEventMotion=(()=>{
   const route=[...tile.parentElement.querySelectorAll('.okti-route-controls')].find(n=>n.dataset.destinationEventId===tile.dataset.eventId);
   return{tile,text,rect,route,title:text.querySelector('.phone-event-title-text,.task-title')||tile,time:text.querySelector('.phone-event-time-range')||text.querySelector('.phone-event-time,.task-time')};
  }
+ // A refresh may replace the timeline while the detail stays open. Hold
+ // its replacement too, including a route that arrived asynchronously.
+ let heldId=null;
+ const replaced=new MutationObserver(()=>{
+  if(heldId===null)return;
+  const next=origin({id:heldId});
+  if(next)hold(next);
+ });
  function releaseHeld(){
+  replaced.disconnect();heldId=null;
   for(const [node,inert] of held){node.classList.remove('okti-event-held');node.inert=inert}
+  if(held.size)$('taskList').dispatchEvent(new CustomEvent('okti-lens-hold',{detail:held.keys()}));
   held.clear();
  }
  function hold(source){
-  for(const node of [source?.tile,source?.text,source?.route]){
+  if(!source)return;
+  if(heldId===null){
+   heldId=source.tile.dataset.eventId;
+   replaced.observe($('taskList'),{childList:true,subtree:true});
+  }
+  const changed=[];
+  for(const node of [source.tile,source.text,source.route]){
    if(!node||held.has(node))continue;
-   held.set(node,node.inert);
+   changed.push(node);held.set(node,node.inert);
    node.inert=true;node.classList.add('okti-event-held');
   }
+  if(changed.length)$('taskList').dispatchEvent(new CustomEvent('okti-lens-hold',{detail:changed}));
  }
  function stop(){motion?.finish();releaseHeld()}
  function rectFrame(rect){return{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'}}
@@ -9792,12 +10394,16 @@ window.OktiEventMotion=(()=>{
   if(!card.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){if(closing)releaseHeld();return}
   const inertBefore=modal.inert;
   if(closing){modal.classList.add('okti-event-exiting');modal.inert=true;modal.setAttribute('aria-hidden','true');document.body.classList.add('okti-event-transitioning')}
-  const box=card.getBoundingClientRect();if(!box.width||!box.height){modal.classList.remove('okti-event-exiting');modal.inert=inertBefore;modal.removeAttribute('aria-hidden');document.body.classList.remove('okti-event-transitioning');if(closing)releaseHeld();return}
+  const box=resume?.sheetBox||card.getBoundingClientRect();if(!box.width||!box.height){modal.classList.remove('okti-event-exiting');modal.inert=inertBefore;modal.removeAttribute('aria-hidden');document.body.classList.remove('okti-event-transitioning');if(closing)releaseHeld();return}
   const duration=closing?240:340,animations=[],ghosts=[],hidden=[],labels={};
-  let timer,done=false,panel,band,tileArt,pillGhost,clockGhost;
+  let done=false,panel,band,tileArt,pillGhost,clockGhost,raster;
   const token={closing,finish(){
-   if(done)return;done=true;clearTimeout(timer);
+   if(done)return;done=true;
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel()}
+   raster?.dispose();
+   optics.projection?.replaceChildren();
+   optics.replaceChildren();
+   optics.classList.remove('okti-event-surface','okti-event-return');
    for(const n of ghosts)n.remove();for(const [n,value] of hidden)n.style.visibility=value;
    modal.classList.remove('okti-event-building','okti-event-exiting');
    if(closing){releaseHeld();modal.inert=inertBefore;modal.removeAttribute('aria-hidden');document.body.classList.remove('okti-event-transitioning')}
@@ -9806,10 +10412,20 @@ window.OktiEventMotion=(()=>{
    if(!panel)return null;const rect=panel.getBoundingClientRect();if(!rect.width)return null;
    const sample=(node,props)=>node?Object.fromEntries(props.map(key=>[key,getComputedStyle(node)[key]])):null;
    const result={panel:rectFrame(rect),radius:getComputedStyle(panel).borderRadius,bandOpacity:band?Number(getComputedStyle(band).opacity):1,bandHeight:band?.getBoundingClientRect().height,tileArt:sample(tileArt,['opacity']),labels:{},pill:sample(pillGhost,['opacity','transform','clipPath']),clock:sample(clockGhost,['opacity','transform']),fade:{}};
+   const detail=panel.querySelector('.phone-event-place,.phone-event-address,.okti-route-controls');
+   if(detail)result.detail=Number(getComputedStyle(detail).opacity);
    for(const id of ['eventDate','eventHeaderActions','eventHeaderWeather','eventReminderBadge','eventMainRegion','eventConversationPanel'])result.fade[id]=sample($(id),['opacity','transform']);
    for(const [kind,label] of Object.entries(labels))result.labels[kind]={rect:label.getBoundingClientRect(),color:getComputedStyle(label).color};return result;
   }};motion=token;
-  const animate=(n,frames,options={})=>{const a=n.animate(frames,{duration,easing:'cubic-bezier(.25,.6,.25,1)',fill:'both',...options});animations.push(a);return a};
+  // The keyframes are the shared geometry source for the DOM and raster paths.
+  const inside=[];
+  const animate=(n,frames,options={})=>{
+   const timing={duration,easing:'cubic-bezier(.25,.6,.25,1)',fill:'both',...options};
+   const a=n.animate(frames,timing);
+   animations.push(a);
+   if(n===dim||optics.contains(n))inside.push([n,frames,timing,a]);
+   return a;
+  };
   const hide=n=>{hidden.push([n,n.style.visibility]);n.style.visibility='hidden'};
   const ghost=(className,parent=modal)=>{const node=document.createElement('div');node.className=className;node.setAttribute('aria-hidden','true');parent.append(node);if(parent===modal)ghosts.push(node);return node};
   try{
@@ -9819,10 +10435,34 @@ window.OktiEventMotion=(()=>{
    large.borderTopColor=modal.style.getPropertyValue('--event-rim-shine');large.borderRightColor=large.borderBottomColor=modal.style.getPropertyValue('--event-rim');large.borderLeftColor=modal.style.getPropertyValue('--event-rim-light');
    // Composite the returning face and its lettering together. Fading the
    // background and lettering separately exposes a blank card between them.
-   const surface=closing&&source?ghost('okti-event-return'):modal;
-   const travel=surface===modal?duration:175;
+   // The calendar and dimmer retain their clipped field. When the card
+   // overlaps glass, its moving face has the same field baked into its pixels.
+   const returning=closing&&!!source;
+   const surface=optics;
+   surface.classList.add('okti-event-surface');
+   surface.classList.toggle('okti-event-return',returning);
+   const cap=document.querySelector('.voice-area .okti-glass-optics')?.getBoundingClientRect();
+   const edge=Math.max(source?.rect.bottom||0,box.bottom,resume?.panel?parseFloat(resume.panel.top)+parseFloat(resume.panel.height):0);
+   if(cap?.width&&edge+32>=cap.top)surface.dataset.optics='live';
+   else delete surface.dataset.optics;
+   const travel=returning?175:duration;
+   // At rest a following full-width card naturally occludes the shadow.
+   // Bring the bottom of the flying shadow to the same edge as we land.
+   if(returning&&surface.dataset.optics==='live'){
+    const r=source.rect;
+    for(const next of source.tile.parentElement.querySelectorAll('.phone-event[data-event-id]')){
+     if(next===source.tile)continue;
+     const b=next.getBoundingClientRect(),gap=b.top-r.bottom;
+     if(gap<0||gap>=20||b.left>r.left+1||b.right<r.right-1)continue;
+     large.clipPath='inset(-64px -64px -36px)';
+     small.clipPath='inset(-64px -64px '+(-gap)+'px)';
+     break;
+    }
+   }
    // Finish the face and its inset lettering before the last part of the
    // return. From then on the frame itself carries the title into place.
+   const measure=node=>resume?.rects?.get(node)||node.getBoundingClientRect();
+   const glyph=node=>resume?.glyphs?.get(node)||glyphRect(node);
    const settle=travel-25;
    panel=ghost('okti-event-flight-panel',surface);Object.assign(panel.style,large);
    // Carry the calendar decoration into the existing flight surface. Only its
@@ -9839,12 +10479,12 @@ window.OktiEventMotion=(()=>{
     if(weather&&window.OktiEventWeather)tileArt.append(OktiEventWeather.copyBadge(weather));
     animate(tileArt,closing?[resume?.tileArt||{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:closing?95:140,delay:closing?settle-95:0,easing:'ease-in-out'});
    }
-   if(closing&&source){
+   if(source){
     // Attach the address and the destination's route to the same moving
     // face. The real controls are separate siblings behind the opaque panel.
     function carryDetail(node,edge){
      if(!node)return;
-     const r=node.getBoundingClientRect();
+     const r=measure(node);
      if(!r.width||!r.height)return;
      const copy=node.cloneNode(true),paint=getComputedStyle(node);
      copy.inert=true;copy.setAttribute('aria-hidden','true');
@@ -9854,36 +10494,29 @@ window.OktiEventMotion=(()=>{
      if(edge==='right')copy.style.right=(source.rect.right-r.right-parseFloat(small.borderRightWidth))+'px';
      else copy.style.left=(r.left-source.rect.left-parseFloat(small.borderLeftWidth))+'px';
      panel.append(copy);
-     animate(copy,[{opacity:0},{opacity:1}],{delay:65,duration:85,easing:'ease-out'});
+     if(closing)animate(copy,[{opacity:resume?.detail??0},{opacity:1}],{delay:65,duration:85,easing:'ease-out'});
+     else animate(copy,[{opacity:1},{opacity:0}],{duration:100,easing:'ease-in'});
     }
     carryDetail(source.text.querySelector('.phone-event-place')||source.text.querySelector('.phone-event-address'),'left');
     carryDetail(source.route,'right');
-    // The entire moving layer stays outside the rim. Only the stationary
-    // calendar, sampled behind the actor, is visible through the glass.
-    const rim=$('eventFooter')?.querySelector('.okti-glass-rim')?.getBoundingClientRect();
-    if(rim?.width&&Math.max(box.bottom,source.rect.bottom)+24>rim.top){
-     const bounds=surface.getBoundingClientRect();
-     const x=rim.left+rim.width/2-bounds.left,y=rim.top+rim.height/2-bounds.top;
-     const radius=Math.min(rim.width,rim.height)/2;
-     const mask=`radial-gradient(circle at ${x}px ${y}px, transparent ${radius-0.5}px, black ${radius+0.5}px)`;
-     surface.style.transform='translateZ(0)';
-     surface.style.webkitMaskImage=mask;
-     surface.style.maskImage=mask;
-    }
    }
    band=ghost('okti-event-flight-band',panel);
    // Decoration covers the complete, naturally sized header, including date/weather.
    // Keep this measurement identical for the real sheet and its flight surface.
-   const headerHeight=card.querySelector('.okti-event-header-art').getBoundingClientRect().height||120,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
+   const headerHeight=measure(card.querySelector('.okti-event-header-art')).height||120,smallHeight=source?headerHeight*source.rect.height/box.height:headerHeight;
    const landing=animate(panel,closing?[{...large,...resume?.panel,borderRadius:resume?.radius||large.borderRadius},small]:[small,large],{duration:travel});
    animate(band,closing?[{height:(resume?.bandHeight??headerHeight)+'px'},{height:smallHeight+'px'}]:[{height:smallHeight+'px'},{height:headerHeight+'px'}],{duration:travel});
    animate(band,closing?[{opacity:resume?.bandOpacity??1},{opacity:0}]:[{opacity:0},{opacity:.93,offset:.42},{opacity:1}],{duration:closing?110:150,easing:closing?'ease-in-out':'cubic-bezier(.3,.15,.25,1)'});
    animate(dim,[{opacity:shadeFrom??(closing?1:0)},{opacity:closing?0:1}],{duration});
    function flyLabel(a,b,kind){
-    if(!a||!b)return false;const ar=glyphRect(a),br=glyphRect(b),targetBox=b.getBoundingClientRect();if(!ar.width||!br.width)return false;
-    if(closing&&kind==='title'&&a.matches('.phone-event-title-text')){
+    if(!a||!b)return false;
+    const targetBox=measure(b);
+    const plainTitle=closing&&kind==='title'&&a.matches('.phone-event-title-text');
+    const ar=plainTitle?measure(a):glyph(a),br=plainTitle?targetBox:glyph(b);
+    if(!ar.width||!br.width)return false;
+    if(plainTitle){
      const label=ghost('okti-event-flight-label',panel),header=getComputedStyle(b),caption=getComputedStyle(a);
-     const start=resume?.labels.title?.rect||targetBox,end=a.getBoundingClientRect();
+     const start=resume?.labels.title?.rect||targetBox,end=measure(a);
      const inset=(rect,frame,css)=>({
       ...rectFrame(rect),left:(rect.left-parseFloat(frame.left)-parseFloat(frame.borderLeftWidth))+'px',
       top:(rect.top-parseFloat(frame.top)-parseFloat(frame.borderTopWidth))+'px',
@@ -9902,7 +10535,7 @@ window.OktiEventMotion=(()=>{
      animate(label,[from,to],{duration:settle,easing:'cubic-bezier(.25,.51,.315,1)'});
      labels[kind]=label;hide(b);return true;
     }
-    const label=ghost('okti-event-flight-label',surface),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(a.getBoundingClientRect().width,source.rect.width-12):ar.width;
+    const label=ghost('okti-event-flight-label',surface),target=getComputedStyle(b),startStyle=getComputedStyle(a),scale=(parseFloat(startStyle.fontSize)||14)/(parseFloat(target.fontSize)||25),visibleWidth=source?Math.min(measure(a).width,source.rect.width-12):ar.width;
     label.dataset.kind=kind;label.textContent=b.textContent;Object.assign(label.style,{...rectFrame(targetBox),font:target.font,fontFamily:target.fontFamily,fontSize:target.fontSize,fontWeight:target.fontWeight,lineHeight:target.lineHeight,letterSpacing:target.letterSpacing,color:target.color,whiteSpace:'normal',overflow:'hidden',overflowWrap:'anywhere'});
     const lr=glyphRect(label),x=ar.left-targetBox.left-(lr.left-targetBox.left)*scale,y=ar.top-targetBox.top-(lr.top-targetBox.top)*scale;
     const smallLabel={transform:`translate(${x}px,${y}px) scale(${scale})`,width:Math.max(visibleWidth/scale,targetBox.width)+'px',letterSpacing:'0px'},largeLabel={transform:'none',width:targetBox.width+'px',letterSpacing:target.letterSpacing};
@@ -9914,22 +10547,61 @@ window.OktiEventMotion=(()=>{
    const titleFlies=flyLabel(source?.title,$('actionTitle'),'title'),timeSpan=$('eventTime').querySelector('span'),timeFlies=flyLabel(source?.time,timeSpan,'time');
    let timeGhost;
    if(timeFlies){
-    const timeBox=$('eventTime').getBoundingClientRect();timeGhost=ghost('okti-event-flight-time',surface);Object.assign(timeGhost.style,rectFrame(timeBox));
+    const timeBox=measure($('eventTime'));timeGhost=ghost('okti-event-flight-time',surface);Object.assign(timeGhost.style,rectFrame(timeBox));
     const pill=ghost('okti-event-flight-pill',timeGhost),clock=ghost('okti-event-flight-clock',timeGhost),icon=$('eventTime').querySelector('svg');if(icon)clock.append(icon.cloneNode(true));hide($('eventTime'));pillGhost=pill;clockGhost=clock;
     animate(pill,closing?[resume?.pill||{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'},{opacity:0,transform:'scale(.9,.65)',clipPath:'inset(38% 28% 38% 28% round 20px)'}]:[{opacity:0,transform:'scale(.84,.5)',clipPath:'inset(42% 36% 42% 36% round 20px)'},{opacity:.7,transform:'scale(.96,.9)',clipPath:'inset(9% 10% 9% 10% round 20px)',offset:.5},{opacity:1,transform:'none',clipPath:'inset(0% round 20px)'}],{duration:closing?90:160,delay:closing?0:180,easing:'cubic-bezier(.32,.1,.24,1)'});
     animate(clock,closing?[resume?.clock||{opacity:1,transform:'none'},{opacity:0,transform:'translateX(2px) scale(.88)'}]:[{opacity:0,transform:'translateX(3px) scale(.8)'},{opacity:1,transform:'none'}],{duration:closing?90:150,delay:closing?0:175});
    }
    const extra=[$('eventDate'),$('eventHeaderActions'),$('eventHeaderWeather'),$('eventReminderBadge'),$('eventMainRegion'),$('eventConversationPanel'),!titleFlies&&$('actionTitle'),!timeFlies&&$('eventTime')];
    for(const node of extra){if(!node||node.classList.contains('hidden'))continue;const date=node===$('eventDate');animate(node,closing?[resume?.fade?.[node.id]||{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3px)'}]:[{opacity:0,transform:date?'translateY(4px)':'none'},{opacity:1,transform:'none'}],{duration:closing?95:170,delay:closing?0:125});}
-   // Start the fade only after the main thread has restored the real tile.
+   if(!closing)window.OktiReturn?.warm(source,cap);
+   if(returning&&surface.dataset.optics==='live'){
+    try{
+     const header=plannerWarmHeaders.get(plannerEventHeaderArtwork(task));
+     raster=window.OktiReturn?.start({source,task,inside,labels,clockGhost,timeGhost,band,panel,tileArt,header,cap,landing,surface});
+    }catch(error){console.warn("Okti – powrót wydarzenia w warstwie HTML",error)}
+   }
+   const view=surface.projection;
+   if(view&&document.body.classList.contains('phone-layout')){
+    const targets=new Map([[dim,dim.projection]]);
+    if(!raster&&surface.dataset.optics==='live'){
+     // Clip a second view of this moving panel, never a copy of the
+     // destination tile. It uses precisely the same start and end geometry.
+     view.style.setProperty('--event-art',surface.style.getPropertyValue('--event-art'));
+     const branch=surface.cloneNode(true);
+     const originals=surface.querySelectorAll('*'),replicas=branch.querySelectorAll('*');
+     for(let i=0;i<originals.length;i++){
+      const n=replicas[i];
+      n.removeAttribute('id');
+      n.removeAttribute('data-event-id');
+      n.removeAttribute('data-destination-event-id');
+      targets.set(originals[i],n);
+     }
+     view.replaceChildren(...branch.childNodes);
+    }
+    for(const [n,frames,timing] of inside){
+     const target=targets.get(n);
+     if(target)animations.push(target.animate(frames,timing));
+    }
+   }
+   if(closing&&resume?.staleClock){
+    // Use this task's own start for both views if WAAPI would inherit an old
+    // refresh. No timeout or extra rAF. All durations and paths stay unchanged.
+    const now=performance.now();
+    for(const a of animations)if(a.timeline===document.timeline)a.startTime=now;
+   }
+   // Return ownership only once the real tile can paint.
    // An independent compositor timer can otherwise race ahead of its paint.
-   const handoff=surface===modal?null:landing.finished.then(()=>{
+   const handoff=!returning?null:landing.finished.then(()=>{
     if(done||motion!==token)return;
     releaseHeld();
-    return animate(surface,[{opacity:1},{opacity:0}],{duration:duration-travel,easing:'ease-in-out'}).finished;
+    raster?.dispose();
+    surface.projection?.replaceChildren();
+    // Swap ownership in the same rendering opportunity as releaseHeld().
+    // The existing 240 ms dimmer still runs. No two copies of text at once.
+    surface.replaceChildren();
    }).catch(()=>{});
    Promise.all([handoff,...animations.map(a=>a.finished.catch(()=>{}))]).then(()=>{if(motion===token)token.finish()});
-   timer=setTimeout(()=>token.finish(),duration+180);
   }catch(_){token.finish()}
  }
  // Anchor the sheet to the tap, leaving the voice control and safe area clear.
@@ -9957,10 +10629,36 @@ window.OktiEventMotion=(()=>{
  };
  closeEventActions=function(){
   if(modal.classList.contains('hidden')){baseClose();return}
+  // Sample before layout. A foreground timeline can still describe a refresh
+  // from before the tap. Leave a current (within one 60 Hz frame) clock native.
+  const tick=document.timeline?.currentTime;
+  const stale=tick!=null&&performance.now()-tick>1000/60;
   const task=activeTask,source=origin(task),shadeFrom=motion?Number(getComputedStyle(dim).opacity):null,resume=motion?.snapshot();
-  motion?.finish();hold(source);baseClose();if(!modal.classList.contains('hidden'))return;flight(task,source,true,shadeFrom,resume);
+  const visibleBox=card.getBoundingClientRect();
+  const geometry=resume||{labels:{}};
+  geometry.sheetBox=visibleBox;geometry.staleClock=stale;
+  if(source){
+   const header=card.querySelector('.okti-event-header-art');
+   const targets=[header,source.title,source.time,source.route,source.text.querySelector('.phone-event-place,.phone-event-address'),$('actionTitle'),$('eventTime'),$('eventTime').querySelector('span')].filter(Boolean);
+   geometry.rects=new Map(targets.map(node=>[node,node.getBoundingClientRect()]));
+   geometry.glyphs=new Map([source.time,$('eventTime').querySelector('span')].filter(Boolean).map(node=>[node,glyphRect(node)]));
+  }
+  motion?.finish();hold(source);
+  // Maintain the physical layout while the existing close handler updates logical state.
+  // A cancelled close (recording prompt) must remain fully interactive.
+  modal.classList.add('okti-event-exiting');
+  try{baseClose()}finally{
+   if(!modal.classList.contains('hidden')||!card.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    modal.classList.remove('okti-event-exiting');
+  }
+  if(!modal.classList.contains('hidden'))return;
+  flight(task,source,true,shadeFrom,geometry);
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ // The recurrence preview can hide the sheet without calling baseClose.
+ new MutationObserver(()=>{
+  if(modal.classList.contains('hidden')&&!modal.classList.contains('okti-event-exiting')&&held.size)stop();
+ }).observe(modal,{attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)motion?.finish()});
  return{getState:()=>motion?{closing:motion.closing}:null,stop};
 })();
 </script>
@@ -10279,7 +10977,7 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area .stage>:is(.okt
  --glass-motion:200ms cubic-bezier(.24,.48,.32,1);
 }
 .octi-dock .stage.glass-pressed{--okti-cap-lift:0;--glass-motion:150ms cubic-bezier(.18,.65,.32,1)}
-.octi-dock .stage>:is(.okti-day-lens,.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
+.octi-dock .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-hit-disc){
  position:absolute;left:50%;top:50%;width:var(--glass-diameter);height:var(--glass-diameter);
  border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
 }
@@ -10287,9 +10985,23 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area .stage>:is(.okt
  transition:transform var(--glass-motion);
  transform:translate(-50%,calc(-50% + var(--glass-depth))) scale(var(--glass-scale));
 }
-.octi-dock .stage>.okti-day-lens{z-index:10;overflow:hidden}
+/* Only the existing calendar lens (one cap diameter) has the optical filter.
+   The event controls and the cap itself remain in their normal stacking order. */
+.app>.okti-event-dim,.app>.okti-event-optics{position:fixed;inset:0;pointer-events:none}
+.app>.okti-event-dim{z-index:995;display:none}
+.app>.okti-event-optics{z-index:996}
+.app>.okti-event-optics,.okti-lens-flight{--event-paper:#fbfdff;--event-rim:#d3e2ec;--event-time-ink:#193a55;--event-time-fill:transparent;--event-time-rule:transparent}
+:is(.app>.okti-event-optics,.okti-lens-flight) .okti-event-flight-panel{border:1px solid #d3e2ec;border-radius:22px}
+:is(.app>.okti-event-optics,.okti-lens-flight) .okti-event-flight-pill{display:none}
+:is(.app>.okti-event-optics,.okti-lens-flight) .okti-event-flight-clock{left:0}
+.okti-lens-flight{position:absolute;left:0;top:0;width:100vw;height:100dvh;pointer-events:none;z-index:2001;contain:layout}
+.okti-lens-shade{position:absolute;inset:0;display:none;pointer-events:none;z-index:2000;background:#18384f35}
+body:has(#eventModal:not(.hidden),#eventModal.okti-event-exiting) :is(.app>.okti-event-dim,.okti-lens-shade){display:block}
+.phone-layout:is(.event-sheet-open,.okti-event-transitioning) .app>.okti-day-lens{z-index:997}
+.app>.okti-day-lens{position:fixed;left:0;top:0;z-index:129;overflow:hidden;pointer-events:none;border-radius:50%;margin:0;padding:0}
 .okti-day-lens>span{position:absolute;inset:0;contain:strict;overflow:hidden}
-.octi-dock .stage>:is(.okti-day-lens,.okti-glass-optics){
+.okti-lens-flight:empty{display:none}
+.octi-dock .stage>.okti-glass-optics{
  /* Keep the calendar sampling area inside the cap at both ends of its travel.
     Pressing the cap then needs no per-frame layout or SVG filter updates. */
  width:calc(var(--glass-diameter) * .95 - 6px);height:calc(var(--glass-diameter) * .95 - 6px);
@@ -10667,8 +11379,9 @@ body:is(.event-sheet-open,.okti-event-transitioning) .voice-area .stage>:is(.okt
 .okti-nav-flight.octi-dock .stage>*{transition:none!important}
 .okti-nav-flight.octi-dock .stage .okti-static-glass{filter:none}
 .okti-nav-flight.octi-dock .stage::before,.okti-nav-flight.octi-dock .stage::after{display:none!important}
-.phone-layout .voice-area.okti-nav-motion-hidden{visibility:hidden!important;pointer-events:none!important}
-.phone-layout .voice-area.okti-nav-motion-hidden .okti-day-lens{visibility:visible;opacity:0;pointer-events:none}
+.phone-layout .voice-area.okti-nav-returning{visibility:hidden!important;pointer-events:none!important;z-index:150}
+.phone-layout .voice-area.okti-nav-returning *{pointer-events:none!important}
+.phone-layout .voice-area.okti-nav-returning .stage>:is(.okti-glass-optics,.okti-glass-rim,.okti-static-glass,.okti-symbol-cast,.okti-slucha){visibility:visible}
 .phone-layout .app[data-phone-section="tasks"]>.voice-area.okti-compact-active{display:flex!important}
 .phone-layout #ownerPaperDialog>.voice-area.okti-compact-active{
  position:absolute;bottom:calc(max(7px,env(safe-area-inset-bottom,0px)) + 81px + var(--reply-keyboard-inset,0px));z-index:130
@@ -10815,37 +11528,55 @@ function flashPlus(){
  add.classList.add('okti-arrival-glint');glintTimer=setTimeout(clearGlint,760);
 }
 function removeFlight(){
- if(flight){flight.animation.onfinish=null;flight.animation.cancel();flight.refraction?.cancel();flight.node.remove();flight=null;}
- voiceArea.classList.remove('okti-nav-motion-hidden');
+ if(!flight)return;
+ const old=flight;flight=null;
+ old.animation.onfinish=null;old.animation.cancel();
+ if(old.intoPlus){old.node.remove();return}
+ cancelAnimationFrame(old.frame);
+ voiceArea.classList.remove('okti-nav-returning');
+ mainStage.dispatchEvent(new Event('okti-lens-frame'));
 }
 function moveGlass(intoPlus){
- const end=centerOf(add);const stageCenter=centerOf(mainStage);
- if(!intoPlus&&stageCenter)origin=stageCenter;
  removeFlight();clearGlint();
+ const end=centerOf(add),stageCenter=centerOf(mainStage);
+ if(!intoPlus&&stageCenter)origin=stageCenter;
  if(!origin||!end||motion.matches||document.hidden||typeof add.animate!=='function')return;
- const root=makeGlass('flight');
- const host=owner.open?owner:document.body;host.append(root);
+ // An outbound trip crosses a dialog/iframe boundary with the original
+ // stage already hidden. A return can use the live stage from its first pixel.
+ const root=intoPlus?makeGlass('flight'):mainStage;
+ if(!root||(!intoPlus&&!stageCenter))return;
+ if(intoPlus)(owner.open?owner:document.body).append(root);
+ else voiceArea.classList.add('okti-nav-returning');
  const smooth=p=>p*p*(3-2*p),mix=(a,b,t)=>a+(b-a)*t,frames=[];
- const scale0=origin.w/136;
+ const scale0=intoPlus?origin.w/136:1,baseX=intoPlus?68:origin.x,baseY=intoPlus?69:origin.y;
  for(let f=0;f<=40;f++){
   const t=f/40,v=intoPlus?smooth(t):1-smooth(t);
   const x=mix(origin.x,end.x,v)-8*Math.sin(v*Math.PI),y=mix(origin.y,end.y,v)-22*Math.sin(v*Math.PI);
   const scale=scale0*mix(1,.13,smooth(v*.85+v*v*.15)),squash=1-.18*Math.sin(v*Math.PI*1.1)*v;
   const fade=Math.max(0,Math.min(1,(v-.83)/.17));
-  frames.push({offset:t,transform:`translate(${x-68}px,${y-69}px) scale(${scale},${scale*squash})`,opacity:1-smooth(fade)});
+  frames.push({offset:t,transform:`translate(${x-baseX}px,${y-baseY}px) scale(${scale},${scale*squash})`,opacity:1-smooth(fade)});
  }
  // Wait 500 ms after the section switches, then travel for one second.
  const animation=root.animate(frames,{duration:1000,delay:intoPlus?500:0,fill:'both',easing:'linear'});
- let refraction=null;
- if(!intoPlus){
-  voiceArea.classList.add('okti-nav-motion-hidden');
-  // Bring the actual background into the returning glass during its last
-  // few pixels of travel. Both animations start on the same document tick.
-  const lens=mainStage?.querySelector('.okti-day-lens');
-  if(lens)refraction=lens.animate([{opacity:0},{opacity:0,offset:.84},{opacity:1,offset:.99},{opacity:1}],{duration:1000,fill:'both'});
+ const trip=flight={node:root,animation,intoPlus,frame:0};
+ if(intoPlus){
+  animation.onfinish=()=>{if(flight!==trip)return;removeFlight();flashPlus()};
+  return;
  }
- flight={node:root,animation,intoPlus,refraction};
- animation.onfinish=()=>{if(flight?.animation!==animation)return;removeFlight();if(intoPlus)flashPlus()};
+ // WAAPI still interpolates the original path. Seek it on the same tick
+ // as the SVG sample so a busy compositor cannot run ahead of the optics.
+ animation.pause();animation.currentTime=0;
+ let start=null;
+ const present=now=>{
+  if(flight!==trip)return;
+  if(start===null)start=now;
+  const elapsed=now-start;
+  if(elapsed>=1000){removeFlight();return}
+  animation.currentTime=elapsed;
+  mainStage.dispatchEvent(new Event('okti-lens-frame'));
+  trip.frame=requestAnimationFrame(present);
+ };
+ trip.frame=requestAnimationFrame(present);
 }
 function restoreVoiceHome(){
  if(voiceArea.parentElement!==app)homeMarker.after(voiceArea);
@@ -10875,7 +11606,7 @@ function updateActionSet(){
 }
 function syncContext(){
  const next=compactView(),changed=next!==compact;
- const ownerChanged=flight&&flight.node.parentElement!==(owner.open?owner:document.body);
+ const ownerChanged=flight?.intoPlus&&flight.node.parentElement!==(owner.open?owner:document.body);
  // A rapid section change must never strand a copy in a closed dialog.
  if(ownerChanged)removeFlight();
  if(changed){
@@ -11008,6 +11739,7 @@ let dockDetail=null;
 function fitDetailActions(){
  const detail=detailSheets.find(node=>!node.classList.contains('hidden')||node.classList.contains('okti-event-exiting'))||null;
  if(detail===dockDetail||(!dockDetail&&dock.parentElement!==app))return;
+ if(detail&&flight&&!flight.intoPlus)removeFlight();
  open(false,false,true);
  const tabs=dock.querySelectorAll(':scope>button:not(.phone-add-slot)');
  if(detail)detail.append(dock);else app.append(dock);

@@ -13,7 +13,7 @@ const {dismissInitialPermissions}=require('./permission-fixture.cjs');
   return r.fulfill(r.request().resourceType()==='script'?{body:'',contentType:'application/javascript'}:{json:{requiresAccess:false,protocolVersion:2,apiVersion:'2026.12.04.33.71-test'}});
  });
  await page.goto('https://planner.test/');await dismissInitialPermissions(page);await page.waitForTimeout(300);
- const plus=page.locator('.phone-add-slot'),sheet=page.locator('#phoneAddActions'),original=page.locator('.octi-dock[data-channel=main] .stage'),flight=page.locator('.okti-nav-flight');
+ const plus=page.locator('.phone-add-slot'),sheet=page.locator('#phoneAddActions'),original=page.locator('.octi-dock[data-channel=main] .stage'),flight=page.locator('.okti-nav-flight,.voice-area.okti-nav-returning');
  const keys=()=>sheet.locator(':scope>button').evaluateAll(nodes=>nodes.map(n=>n.dataset.action));
  const near=(a,b)=>Math.abs(a-b)<3;
  assert.deepEqual(await keys(),['keyboard','camera','recorder']);
