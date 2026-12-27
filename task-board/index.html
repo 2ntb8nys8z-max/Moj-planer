@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=587">
+  <link rel="stylesheet" href="routines.css?v=588">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -132,14 +132,20 @@
   <dialog id="r-panel" aria-labelledby="r-title">
     <div class="r-top"><button id="r-close">‹ Zadania</button><strong id="r-title">Rutyny</strong></div>
     <div id="r-scroll">
-      <p class="r-label">Rozmowa z Okti</p>
+      <div class="r-conversation"><p class="r-label">Rozmowa z Okti</p><button id="r-fresh" hidden>Nowa rozmowa</button></div>
       <div id="r-chat" role="log"></div>
+      <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
       <section id="r-preview" hidden>
         <h2>Szkic dnia</h2>
+        <p id="r-repeat" hidden></p>
         <div id="r-list"></div>
+        <p id="r-review" hidden></p>
         <p>Możesz poprawić plan w rozmowie. Zapis dotyczy tylko tego urządzenia. Kalendarz i alarmy pozostaną bez zmian.</p>
-        <button id="r-save">Zapisz szkic</button>
-        <button id="r-reset">Usuń szkic</button>
+        <div class="r-actions">
+          <button id="r-approve" hidden>Zatwierdź wzorzec</button>
+          <button id="r-save">Zapisz szkic</button>
+          <button id="r-reset">Usuń szkic</button>
+        </div>
       </section>
     </div>
     <form id="r-form">
@@ -148,6 +154,6 @@
       <div class="r-controls"><button type="button" id="r-mic">Nagraj</button><button type="button" id="r-cancel" hidden>Anuluj</button><button class="accent" id="r-send">Wyślij</button></div>
     </form>
   </dialog>
-  <script src="routines.js?v=587"></script>
+  <script src="routines.js?v=588"></script>
 </body>
 </html>

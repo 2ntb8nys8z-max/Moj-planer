@@ -44,6 +44,9 @@ try{
   const bad=await worker.fetch(new Request(origin+'/routines',{method:'POST',headers:{Authorization:'Bearer '+env.PLANNER_ACCESS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({text:'Test',operation:'search_entries'})}),env);
   assert.equal(bad.status,400);
   w.saveApiAccess(env.PLANNER_ACCESS_TOKEN);
+  assert.equal(w.oktiRoutineVersion,2);
+  // The original wire contract must still work for earlier clients.
+  w.oktiRoutineVersion=1;
   b.eval(fs.readFileSync('task-board/routines.js','utf8'));
   el('open').click();
   await el('mic').onclick();
@@ -99,6 +102,165 @@ try{
   assert.equal(question(),undefined);
   el('close').click();
   console.log('OK: routines, auth, cancellation, audio → Worker → UI → text, explicit save. Mocked OpenAI & recorder.');
+  // Worker → page → board → next turn. All upstream services are deterministic test doubles.
+  w.oktiRoutineVersion=2;
+  b.confirm=()=>true;
+  el('open').click();
+  el('reset').click();
+  let nextTurn,spoken='Pobudka o 08:00, śniadanie o 09:00, potem angielski, o 12:00 ćwiczenia i później czytanie około trzeciej.';
+  const requests=[];
+  globalThis.fetch=async(url,options)=>{
+    if(url.endsWith('/audio/transcriptions'))return Response.json({text:spoken,usage:{input_tokens:40,output_tokens:25}});
+    assert(url.endsWith('/responses'));
+    const req=JSON.parse(options.body),input=JSON.parse(req.input);
+    requests.push({req,input});
+    const turn={baseRevision:input.plan.revision,memory:'',operations:[],issueUpdates:[],move:review,...nextTurn};
+    return Response.json({status:'completed',model:'gpt-6.2-sol',usage:{input_tokens:100,output_tokens:60,output_tokens_details:{reasoning_tokens:15}},
+      output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(turn)}]}]});
+  };
+  const op=(action,id,data={},date='')=>({action,id,date,changes:Object.entries(data).map(([field,v])=>({field,value:String(Array.isArray(v)?v[0]:v),source:Array.isArray(v)?v[1]:'user'}))});
+  const issue=(id,field,status='open',priority='useful')=>({id,field,status,priority,note:''});
+  const ask=(id,field,question)=>({type:'ask',id,field,question,reply:''});
+  const review={type:'review',id:'plan',field:'other',question:'',reply:'Możesz sprawdzić plan.'};
+  const turn=async(text,operations=[],issueUpdates=[],move=review)=>{
+    nextTurn={operations,issueUpdates,move};
+    await answer(text);
+  };
+  const state=w.oktiRoutineSession;
+  const row=id=>state.draft.items.find(i=>i.id===id);
+  nextTurn={operations:[
+      op('add','r1',{name:'Pobudka',kind:'punkt',start:'08:00'}),
+      op('add','r2',{name:'Śniadanie',kind:'blok',start:'09:00'}),
+      op('add','r3',{name:'Tabletka',kind:'punkt',start:'10:00'}),
+      op('add','r4',{name:'Angielski',kind:'blok',minutes:30,after:'r2'}),
+      op('add','r5',{name:'Ćwiczenia',kind:'blok',minutes:30,start:'12:00'}),
+      op('add','r6',{name:'Czytanie',kind:'blok',minutes:30,timing:['około 15:00','inferred']})],
+      issueUpdates:[issue('r2','duration'),issue('plan','repeat')],move:ask('r2','duration','Ile czasu zajmuje przygotowanie i zjedzenie śniadania?')};
+  await el('mic').onclick();await el('mic').onclick();await wait();
+  assert.equal(el('status').textContent,'');
+  assert.equal(requests[0].req.model,'gpt-6.2-sol');
+  assert.equal(requests[0].req.reasoning.effort,'medium');
+  assert.equal(requests[0].req.store,false);
+  assert.equal(requests[0].req.text.format.name,'routine_plan_turn');
+  assert(requests[0].req.text.format.strict);
+  assert.match(requests[0].req.instructions,/Dygresja/);
+  assert.doesNotMatch(requests[0].req.instructions,/wymaga rozstrzygnięcia/);
+  assert.equal(requests[0].input.source,'audio');
+  assert.match(requests[0].input.text,/08:00/);
+  assert(requests[0].input.timeZone);
+  assert.equal(requests[0].input.plan.revision,0);
+  assert.equal(state.metrics.at(-1).transcription.input,40);
+  assert.equal(state.metrics.at(-1).reasoning,15);
+  assert.equal(state.metrics.at(-1).source,'model');
+  assert(!JSON.stringify(state.metrics).includes('śniadania'));
+  assert.equal(state.draft.items.length,6);
+  assert.match(question(),/śniadania/);
+  assert.match(el('list').textContent,/około 15:00/);
+  assert.match(el('list').textContent,/Z kontekstu/);
+  assert.equal(row('r4').calculated,undefined);
+  assert(el('approve').hidden);
+  assert.equal(saved(),null);
+  await turn('Jeszcze dodaj spacer',[op('add','r7',{name:'Spacer',kind:'blok'})],[issue('r7','duration','deferred'),issue('r7','time','dismissed')],{...review,type:'respond',reply:'Spacer jest w szkicu.'});
+  assert.equal(requests.at(-1).input.plan.active.id,'r2');
+  assert.equal((JSON.stringify(requests.at(-1).input).match(/zjedzenie śniadania/g)||[]).length,1);
+  assert(state.draft.issues.some(x=>x.id==='r2'&&x.status==='open'));
+  await turn('Śniadanie kwadrans, zaraz potem angielski',[op('edit','r2',{minutes:15}),op('edit','r4',{immediateAfter:'r2'})]);
+  assert.match(question(),/dni/);
+  assert.equal(row('r4').calculated,'09:15');
+  assert.equal(row('r5').start,'12:00');
+  assert.equal(state.metrics.at(-1).source,'guard');
+  await turn('Tylko w dni wolne',[op('edit','plan',{repeat:'Dni wolne'})],[issue('plan','repeat','resolved')]);
+  assert.equal(question(),undefined);
+  assert.match(el('repeat').textContent,/Dni wolne/);
+  assert(!el('approve').hidden);
+  el('approve').click();
+  assert.equal(JSON.parse(saved()).approvedRevision,state.draft.revision);
+  assert(!JSON.parse(saved()).recent);
+  assert.match(el('preview').textContent,/Zatwierdzony wzorzec/);
+  const approved=saved();
+  el('fresh').click();
+  assert.equal(state.draft,null);
+  assert.equal(saved(),approved);
+  assert(el('reset').hidden);
+  await turn('Inna próba',[op('add','r1',{name:'Rower',kind:'blok',minutes:15,repeat:'Sobota'})]);
+  b.confirm=()=>false;
+  el('save').click();
+  assert.equal(saved(),approved);
+  b.confirm=()=>true;
+  el('fresh').click();
+  assert.equal(row('r2').name,'Śniadanie');
+  assert(state.approved);
+  assert.equal(saved(),approved);
+  await turn('Pomyłka, śniadanie jednak 40 minut',[op('edit','r2',{minutes:40})]);
+  assert.equal(row('r4').calculated,'09:40');
+  assert.equal(row('r3').start,'10:00');
+  assert.equal(state.draft.conflicts.length,0);
+  assert.equal(saved(),approved);
+  assert(!state.approved);
+  el('undo').click();
+  assert.equal(row('r2').minutes,15);
+  assert(state.approved);
+  await turn('W ten jeden dzień tylko godzina 11',[op('exception','r2',{start:'11:00'},'2027-01-03')]);
+  assert.equal(row('r2').start,'09:00');
+  assert.match(el('list').textContent,/2027-01-03 · 11:00/);
+  await turn('Bez angielskiego',[op('remove','r4')]);
+  assert(!row('r4'));
+  for(let n=0;n<6;n++)await turn('Zostawmy tak.');
+  assert(!row('r4'));
+  assert.equal(state.recent.length,4);
+  assert(requests.at(-1).input.plan.issues.some(x=>x.id==='r7'&&x.status==='deferred'));
+  assert.equal(row('r6').timing,'około 15:00');
+  await turn('Zostaw na później',[],[],{...review,type:'pause',question:'Niechciane pytanie?'});
+  assert.equal(question(),undefined);
+  const before=state.draft;
+  for(const invalid of [{baseRevision:0},{operations:[op('edit','r2',{after:'r2'})]},{operations:[op('edit','r1',{start:'25:00'})]},
+    {operations:[op('edit','r1',{minutes:-1})]},{operations:[op('edit','r1',{after:'r999'})]},{operations:[op('skipDate','r2',{},'2027-02-31')]}]){
+    nextTurn=invalid;
+    el('text').value='Niepoprawne dane';
+    el('text').oninput();el('send').click();await wait();
+    assert.match(el('status').textContent,/bezpiecznie/);
+    assert.equal(state.draft,before);
+    assert.equal(saved(),approved);
+  }
+  await turn('Odpowiem na pytanie o spacer',[],[issue('r7','duration')],ask('r7','duration','Ile czasu chcesz spacerować?'));
+  el('save').click();
+  el('close').click();
+  Object.assign(state,{draft:null,recent:[],stored:null,saved:false});
+  el('open').click();
+  assert.match(question(),/spacerować/);
+  await turn('Kwadrans',[op('edit','r7',{minutes:15})],[issue('r7','duration','resolved')]);
+  assert.equal(requests.at(-1).input.plan.active.id,'r7');
+  assert.equal(row('r7').minutes,15);
+  el('reset').click();
+  await turn('Po nocce',[
+    op('add','r1',{name:'Lektura',kind:'blok',minutes:15,start:'03:00',dayOffset:1,repeat:'Nocki'}),
+    op('add','r2',{name:'Ćwiczenia',kind:'blok',start:'06:45',minutes:30,repeat:'Ranna zmiana'}),
+    op('add','r3',{name:'Wyjście',kind:'warunek',start:'07:00',repeat:'Ranna zmiana'})]);
+  assert.match(el('list').textContent,/następnego dnia/);
+  assert.match(question(),/15 min/);
+  assert.equal(state.draft.conflicts.length,1);
+  assert(el('approve').hidden);
+  await turn('Zmień czas ćwiczeń',[op('edit','r2',{minutes:15})]);
+  assert.equal(state.draft.conflicts.length,0);
+  assert.equal(question(),undefined);
+  assert(!el('approve').hidden);
+  await turn('Zmieniam na 30 minut i wyjście na czytanie',[op('edit','r2',{minutes:30}),op('edit','r3',{kind:'blok',name:'Czytanie',minutes:20})]);
+  assert.match(question(),/15 min/);
+  await turn('Mogą się nakładać',[],[issue('r3','conflict','dismissed')]);
+  assert(!el('approve').hidden);
+  assert.equal(state.draft.conflicts.length,0);
+  await turn('Czytanie o 6:55',[op('edit','r3',{start:'06:55'})]);
+  assert.equal(state.draft.conflicts.length,1);
+  el('reset').click();
+  const legacy={reply:'Zostawiamy otwarte.',memory:'',items:[{name:'Spacer',kind:'blok',timing:'',repeat:'',minutes:null,details:'',proposal:'',skipDuration:true}]};
+  b.localStorage.setItem('okti-routines-v1',JSON.stringify(legacy));
+  el('close').click();el('open').click();
+  await turn('Spacer codziennie',[op('edit','plan',{repeat:'Codziennie'})]);
+  assert.equal(row('r1').name,'Spacer');
+  assert.equal(state.draft.issues[0].status,'deferred');
+  assert.deepEqual(JSON.parse(saved()),legacy);
+  el('close').click();
+  console.log('OK: routines v2, audio and text, issue memory, shifts, dependencies, revision, undo, approval, migration. Mocked OpenAI & recorder.');
 }finally{
   globalThis.fetch=original;
   b.close();

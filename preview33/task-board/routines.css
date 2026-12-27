@@ -23,3 +23,11 @@
 #r-panel button:disabled{opacity:.55}
 #r-panel #r-reset{border:0;padding-inline:8px}
 #r-chat .r-question{display:block;color:var(--pine);font-size:18px;line-height:1.35;margin-top:6px}
+#r-panel [hidden]{display:none!important}
+#r-panel .r-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+#r-panel #r-approve{background:var(--pine);color:white}
+#r-panel .r-conversation{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#r-panel #r-fresh,#r-panel #r-undo{font-size:14px;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+#r-list .r-inferred,#r-review{color:#8a501b;font-size:14px}
+#r-list .r-exception,#r-repeat{color:var(--pine);font-weight:600}
+#r-preview #r-repeat{margin:0 0 10px}
