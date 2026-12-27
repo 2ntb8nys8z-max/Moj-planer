@@ -115,6 +115,71 @@ try {
   await check();
   await pin(null);
   assert.ok(await page.evaluate(()=>!window.testLens.querySelector('.cal-paper')));
+
+  // A short day can start with two events and a pinned note above the
+  // highest position normally reachable by the glass.
+  await page.setViewportSize({width:390,height:814});
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true,configurable:true}));
+  await page.reload();
+  await permissions.dismissInitialPermissions(page);
+  await page.evaluate(()=>{
+    selected=today();
+    selected.setDate(selected.getDate()+1);
+    const date=iso(selected);
+    for(const [id,time,endTime] of [['one','18:30','19:30'],['two','19:40','20:00'],
+      ['three','21:00','21:45'],['four','22:00','23:00']]){
+      const location=['one','three'].includes(id)?'Park Miejski':'';
+      tasks.push({id,title:'Spotkanie',date,time,endTime,location});
+    }
+    saveTasks();
+    const key=oktiTaskBoard.add('Karteczka na jutro','');
+    oktiTaskBoard.schedule(key,{date,time:'20:20',x:.5},true);
+    renderDay();
+    document.getElementById('taskList').scrollTop=0;
+  });
+  await page.waitForFunction(()=>window.testLens?.querySelector('.phone-event[data-event-id="four"]'));
+  // Let startup transitions and card artwork settle before testing the
+  // steady scroll path independently of timeline reconstruction.
+  await page.evaluate(()=>Promise.allSettled(document.getAnimations()
+    .filter(a=>a.effect?.getComputedTiming().endTime<1500).map(a=>a.finished)));
+  await tick();
+  const pull=await page.evaluate(async()=>{
+    const list=document.getElementById('taskList'),clip=testLens.host.parentElement;
+    const rect=node=>node.getBoundingClientRect();
+    const mid=node=>rect(node).top+rect(node).height/2;
+    const selectors=['one','two',null,'three','four'].map(id=>
+      id?'.phone-event[data-event-id="'+id+'"]':'.cal-paper i');
+    const original=selectors.map(s=>list.querySelector(s));
+    const above=original.filter(node=>rect(node).bottom<rect(clip).top-16).length;
+    // Simulate Safari's elastic scroll offset and matching movement of the
+    // real timeline. Avoid DOM mutations, so only the scroll path runs.
+    const style=document.createElement('style');document.head.append(style);
+    style.sheet.insertRule('#taskList>.phone-timeline-scroll{transform:none}',0);
+    let offset=0;
+    Object.defineProperty(list,'scrollTop',{configurable:true,get:()=>offset});
+    const move=async top=>{
+      offset=top;
+      style.sheet.cssRules[0].style.transform='translateY('+(-top)+'px)';
+      list.dispatchEvent(new Event('scroll'));
+      await new Promise(requestAnimationFrame);
+    };
+    const delta=original.map(node=>mid(node)-mid(clip)),samples=[];
+    try{
+      for(const i of [4,3,2,1,0,1,2,3,4]){
+        await move(delta[i]);
+        const mirror=testLens.querySelector(selectors[i]);
+        samples.push({target:selectors[i],offset,error:mirror&&!clip.hidden?
+          Math.max(Math.abs(mid(mirror)-mid(clip)),Math.abs(rect(mirror).x-rect(original[i]).x)):null});
+      }
+    }finally{
+      await move(0);
+      delete list.scrollTop;style.remove();
+    }
+    return {above,range:list.scrollHeight-list.clientHeight,samples};
+  });
+  assert.ok(pull.range>0&&pull.above===3,'Expected a scrollable day with three upper items '+JSON.stringify(pull));
+  assert.ok(pull.samples.every(s=>s.error!==null&&s.error<1),JSON.stringify(pull));
+  console.log('Elastic scroll simulation: all four events and pinned paper aligned in both directions');
   assert.deepEqual(errors,[]);
   console.log('Stable timeline, early/late notes and lens material, filter and alignment passed');
 }finally{await browser.close()}
