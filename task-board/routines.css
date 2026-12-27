@@ -22,3 +22,4 @@
 #r-panel #r-mic[aria-pressed=true]{color:white;background:#943b30}
 #r-panel button:disabled{opacity:.55}
 #r-panel #r-reset{border:0;padding-inline:8px}
+#r-chat .r-question{display:block;color:var(--pine);font-size:18px;line-height:1.35;margin-top:6px}

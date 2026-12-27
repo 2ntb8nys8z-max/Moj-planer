@@ -11,8 +11,11 @@ globalThis.fetch=async(url,options)=>{
   assert(url.endsWith('/responses'));
   const request=JSON.parse(options.body);
   calls.push(request);
-  const item={kind:'blok',name:'Spacer',timing:calls.length===1?'':'20:00',repeat:'',details:'',proposal:'',minutes:null};
-  const draft={reply:calls.length===1?'Rano czy wieczorem?':'Spacer jest w szkicu.',memory:'',items:[item]};
+  const item={kind:'blok',name:'Spacer',timing:calls.length===1?'':'20:00',repeat:'',details:'',proposal:'',skipTiming:false,skipDuration:calls.length===3,minutes:calls.length===4?30:null};
+  const draft={mode:calls.length===5?'pauza':'rozmowa',reply:calls.length===1?'':'Spacer jest w szkicu.',
+    question:calls.length===1?'Rano czy wieczorem?':'',memory:'',items:[item]};
+  if(calls.length===6)Object.assign(item,{kind:'punkt',name:'Budzik',timing:''});
+  if(calls.length===7)Object.assign(item,{kind:'punkt',name:'Budzik',timing:'',skipTiming:true});
   return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(draft)}]}]});
 };
 const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://planner.test',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,ctx=dom.getInternalVMContext(),run=s=>vm.runInContext(s,ctx);
@@ -70,6 +73,30 @@ try{
   assert.equal(saved(),null);
   el('save').click();
   assert.equal(JSON.parse(saved()).items[0].timing,'20:00');
+  const question=()=>el('chat').querySelector('.r-question')?.textContent;
+  assert.equal(question(),'Ile czasu chcesz przeznaczyć na „Spacer”?');
+  assert.equal((el('chat').lastElementChild.textContent.match(/\?/g)||[]).length,1);
+  assert(calls[0].text.format.schema.required.includes('question'));
+  assert(calls[0].text.format.schema.properties.items.items.required.includes('skipDuration'));
+  async function answer(text){
+    el('text').value=text;
+    el('text').oninput();
+    el('send').click();
+    await wait();
+    assert.equal(el('status').textContent,'');
+  }
+  await answer('Na razie nie wiem');
+  assert.equal(question(),undefined);
+  assert.match(JSON.parse(calls[2].input).draft.reply,/Ile czasu/);
+  await answer('Jednak pół godziny');
+  assert.match(el('list').textContent,/30 min/);
+  assert.equal(question(),undefined);
+  await answer('Usuń czas i pokaż tylko szkic');
+  assert.equal(question(),undefined);
+  await answer('Zamiast spaceru chcę budzik');
+  assert.match(question(),/Budzik/);
+  await answer('Godzinę ustalę później');
+  assert.equal(question(),undefined);
   el('close').click();
   console.log('OK: routines, auth, cancellation, audio → Worker → UI → text, explicit save. Mocked OpenAI & recorder.');
 }finally{

@@ -31,6 +31,13 @@
       line(chat,'p',t.reply);
     }
     if(draft&&!recent.length)line(chat,'p',draft.reply);
+    const question=draft?.question;
+    const latest=chat.lastElementChild;
+    if(question && latest?.textContent.endsWith(question)){
+      latest.textContent=latest.textContent.slice(0,-question.length).trim();
+      line(latest,'strong',question,'r-question');
+    }
+    input.placeholder=question?'Twoja odpowiedź…':'Opowiedz o swoim dniu…';
     list.replaceChildren();
     el('preview').hidden=!draft;
     for(const i of draft?.items||[]){
