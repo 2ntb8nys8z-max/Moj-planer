@@ -2,8 +2,9 @@
   'use strict';
   const el=id=>document.getElementById('r-'+id);
   const panel=el('panel'), input=el('text'), mic=el('mic'), status=el('status');
-  const key=(location.pathname.includes('/preview33/')?'planner-preview-33:':'')+'okti-routines-v1';
+  const history=window.OktiRoutineHistory, key=history.prefix,exportChat=history.exporter(el);
   const state=parent.oktiRoutineSession??={draft:null,recent:[],saved:false};
+  state.book??=history.empty();
   let pending=null, recording=null;
   function line(container,tag,text,cls=''){
     const node=document.createElement(tag);
@@ -14,7 +15,8 @@
   }
   function controls(){
     const busy=!!(pending||recording);
-    el('fresh').disabled=input.disabled=el('save').disabled=el('reset').disabled=el('approve').disabled=el('undo').disabled=busy;
+    el('export').hidden=!state.book.turns.length||!!busy;
+    el('history').disabled=el('fresh').disabled=input.disabled=el('save').disabled=el('reset').disabled=el('approve').disabled=el('undo').disabled=busy;
     el('send').disabled=busy||!input.value.trim();
     mic.disabled=!!pending||!!input.value.trim()||!!(recording&&!recording.recorder);
     mic.textContent=recording?'Zakończ i wyślij':'Nagraj';
@@ -43,14 +45,18 @@
     }
   }
   function render(){
-    const {recent,draft}=state,chat=el('chat'),list=el('list');
+    const {book,draft}=state,chat=el('chat'),list=el('list');
     chat.replaceChildren();
+    el('count').textContent=book.turns.length?'Liczba wymian · '+book.turns.length:'Rozmowa z Okti';
+    el('local').hidden=!!book.turns.length;
     if(!draft)line(chat,'p','Jak chciałbyś, żeby wyglądał Twój dzień? Opowiedz po swojemu, nawet jeśli nie znasz jeszcze godzin.');
-    for(const t of recent){
-      line(chat,'p',t.user,'mine');
-      line(chat,'p',t.reply);
+    if(book.initial)line(chat,'p',book.initial);
+    for(const t of book.turns){
+      line(chat,'p',t.user,t.undone?'mine r-reverted':'mine');
+      line(chat,'p',t.reply,t.undone?'r-reverted':'');
+      if(t.undone)line(chat,'p','Cofnięto tę zmianę','r-event');
     }
-    if(draft&&!recent.length)line(chat,'p',draft.reply);
+    if(draft&&(!chat.lastElementChild||book.turns.at(-1)?.undone))line(chat,'p',draft.reply);
     const question=draft?.question;
     const latest=chat.lastElementChild;
     if(question && latest?.textContent.endsWith(question)){
@@ -76,7 +82,7 @@
     review.hidden=!warnings.length;
     review.textContent=warnings.join(' ');
     el('undo').hidden=!state.previous;
-    el('fresh').hidden=!state.stored;
+    el('fresh').hidden=!state.stored&&!book.turns.length;
     el('fresh').textContent=state.fresh?'Wróć do zapisu':'Nowa rozmowa';
     el('reset').hidden=!!state.fresh;
     el('save').hidden=!draft||state.saved||(!hasPlan&&(!state.stored||state.fresh));
@@ -87,32 +93,143 @@
     if(chat.lastElementChild)chat.lastElementChild.scrollIntoView({block:'start'});
     if(!draft)el('scroll').scrollTop=0;
   }
+  function warning(text=''){
+    el('warning').textContent=text;
+    el('warning').hidden=!text;
+  }
+  function persist(){
+    try{
+      history.write(state.book,state.draft);
+      state.atRisk=false;
+      warning();
+    }catch{
+      state.atRisk=true;
+      warning('Nie udało się zapisać historii. Wyeksportuj rozmowę przed zamknięciem.');
+    }
+  }
+  function use(book,draft,saved=false,approved=false,fresh=false){
+    Object.assign(state,{book,draft,saved,approved,fresh,previous:null,atRisk:false,
+      recent:history.recent(book.turns),metrics:book.turns.map(t=>t.metrics).filter(Boolean).slice(-30)});
+    input.value=status.textContent='';
+    warning();
+  }
+  function savedDraft(){
+    const data=JSON.parse(state.stored||'null');
+    if(data&&!Array.isArray(data.items))throw Error();
+    const {approvedRevision,historyId,...draft}=data||{};
+    return {draft:data?draft:null,historyId,approved:data?.format===2&&Number.isInteger(approvedRevision)&&approvedRevision===data.revision};
+  }
+  function resume(record){
+    const {draft,...book}=record;
+    const saved=savedDraft();
+    const same=saved.historyId===book.id;
+    const exact=same&&JSON.stringify(saved.draft)===JSON.stringify(draft);
+    use(book,draft,exact,exact&&saved.approved,!!state.stored&&!same);
+  }
+  function restore(){
+    const {draft,historyId,approved}=savedDraft();
+    const record=history.read(historyId);
+    if(record&&JSON.stringify(record.draft)===JSON.stringify(draft))resume(record);
+    else use(history.empty(draft?.reply),draft,!!draft,approved);
+  }
+  function choose(){
+    try{history.select(state.book.stamp?state.book.id:state.fresh?'new':'saved')}
+    catch{warning('Nie udało się zapamiętać wyboru rozmowy.')}
+  }
   el('open').onclick=()=>{
     panel.showModal();
     status.textContent='';
-    if(!state.fresh&&(!state.draft||state.saved))try{
+    if(!state.initialized||(!state.fresh&&(!state.draft||state.saved)))try{
       const stored=localStorage.getItem(key);
-      const data=JSON.parse(stored);
-      if(stored!==state.stored){
-        if(data&&!Array.isArray(data.items))throw Error();
-        const {approvedRevision,...draft}=data||{};
-        Object.assign(state,{draft:data?draft:null,saved:!!data,recent:[],stored,previous:null,
-          approved:data?.format===2&&Number.isInteger(approvedRevision)&&approvedRevision===data.revision});
+      if(!state.initialized||stored!==state.stored){
+        state.stored=stored;
+        const active=history.active(),record=history.read(active);
+        if(record)resume(record);
+        else if(active==='new'&&stored)use(history.empty(),null,false,false,true);
+        else restore();
+        state.initialized=true;
       }
-    }catch{status.textContent='Nie udało się odczytać zapisu.'}
+    }catch{warning('Nie udało się odczytać ostatniej rozmowy. Sprawdź Historię.')}
     render();
   };
+  function canLeave(){
+    return !pending&&!recording&&(!state.atRisk||confirm('Rozmowa nie jest zapisana. Opuścić ją bez eksportu?'))&&
+      (!input.value.trim()||confirm('Pominąć niewysłaną wiadomość?'));
+  }
+  function newChat(){
+    if(!canLeave())return;
+    use(history.empty(),null,false,false,!!state.stored);
+    choose();
+    if(el('archive').open)el('archive').close();
+    if(!state.atRisk)status.textContent=state.stored?'Poprzedni zapis zostaje na urządzeniu.':'Nowa rozmowa.';
+    render();
+  }
+  el('new').onclick=newChat;
   el('fresh').onclick=()=>{
-    if(pending||recording||!state.stored)return;
-    if((state.draft&&!state.saved||input.value.trim())&&!confirm('Opuścić rozmowę bez zapisywania ostatnich zmian?'))return;
-    const fresh=!state.fresh;
-    const {approvedRevision,...saved}=JSON.parse(state.stored);
-    Object.assign(state,{draft:fresh?null:saved,fresh,recent:[],previous:null,saved:!fresh,
-      approved:!fresh&&saved.format===2&&approvedRevision===saved.revision,metrics:[]});
-    input.value='';
-    status.textContent=fresh?'Poprzedni zapis zostaje na urządzeniu.':'Przywrócono zapis.';
-    render();
+    if(!state.fresh)return newChat();
+    if(!canLeave())return;
+    try{
+      if(!writable())return;
+      restore();
+      choose();
+      status.textContent='Przywrócono zapis.';
+      render();
+    }catch{status.textContent='Nie udało się przywrócić zapisu.'}
   };
+  el('export').onclick=()=>exportChat(state.book,state.draft);
+  el('back').onclick=()=>el('archive').close();
+  function showArchive(){
+    const archive=el('archive'),records=el('records');
+    records.replaceChildren();
+    function button(container,text,action,cls=''){
+      const b=line(container,'button',text,cls);
+      b.type='button';
+      b.onclick=action;
+    }
+    try{
+      const logs=history.all().filter(r=>r.id!==state.book.id);
+      if(state.book.turns.length)logs.unshift({...state.book,draft:state.draft});
+      if(!logs.length)line(records,'p','Nie masz jeszcze rozmów.');
+      for(const record of logs){
+        if(record.damaged){line(records,'p','Nie można odczytać jednej z rozmów.');continue}
+        const active=record.id===state.book.id,card=line(records,'article','');
+        line(card,'strong',(active?'Teraz · ':'')+history.date(record.updated||Date.now()));
+        const first=record.turns[0]?.user||'';
+        line(card,'p',first.slice(0,84)+(first.length>84?'…':''));
+        line(card,'span','Liczba wymian · '+record.turns.length,'r-label');
+        const actions=line(card,'div','','r-actions');
+        button(actions,active?'Wróć':'Otwórz',()=>{
+          if(active){archive.close();return}
+          if(!canLeave())return;
+          try{
+            if(!writable())return;
+            const current=history.read(record.id);
+            if(!current){showArchive();return}
+            resume(current);
+            choose();
+            archive.close();
+            render();
+          }catch{line(card,'p','Nie udało się otworzyć rozmowy.')}
+        });
+        button(actions,'Eksportuj',()=>exportChat(record,record.draft));
+        button(actions,'Usuń',()=>{
+          if(!confirm('Usunąć tekst tej rozmowy i statystyki z urządzenia? Osobno zapisany szkic lub wzorzec pozostanie.'))return;
+          try{
+            history.remove(record);
+            if(active){
+              restore();
+              choose();
+              render();
+            }
+            showArchive();
+          }catch{line(card,'p','Nie udało się usunąć rozmowy. Odśwież historię.')}
+        },'r-remove');
+      }
+    }catch{line(records,'p','Nie udało się odczytać historii na tym urządzeniu.')}
+    if(!archive.open)archive.showModal();
+    archive.scrollTop=0;
+  }
+  el('history').onclick=showArchive;
   function writable(){
     parent.PlannerData.assertWritable();
     if(localStorage.getItem(key)!==(state.stored??null)){
@@ -126,7 +243,10 @@
     try{
       if(!writable())return;
       if(state.fresh&&!confirm('Zastąpić poprzedni zapis nowym planem?'))return;
-      const data=approve?{...state.draft,approvedRevision:state.draft.revision}:state.draft;
+      if(state.atRisk)persist();
+      const data={...state.draft};
+      if(approve)data.approvedRevision=state.draft.revision;
+      if(state.book.stamp&&!state.atRisk)data.historyId=state.book.id;
       const stored=JSON.stringify(data);
       localStorage.setItem(key,stored);
       Object.assign(state,{saved:true,stored,approved:approve,fresh:false});
@@ -141,6 +261,8 @@
     const old=state.previous;
     Object.assign(state,{draft:old.draft,recent:old.recent,previous:null,saved:old.stored===state.stored&&old.saved,
       approved:old.stored===state.stored&&old.approved});
+    state.book.turns.at(-1).undone=true;
+    persist();
     render();
     status.textContent='Cofnięto ostatnią zmianę w rozmowie.';
   };
@@ -149,8 +271,10 @@
     if(!confirm('Usunąć rozmowę i zapisany na tym urządzeniu szkic rutyn?'))return;
     try{
       if(!writable())return;
+      history.remove(state.book);
       localStorage.removeItem(key);
-      Object.assign(state,{draft:null,recent:[],saved:false,previous:null,stored:null,approved:false,metrics:[]});
+      state.stored=null;
+      use(history.empty(),null);
       input.value=status.textContent='';
       render();
     }catch{status.textContent='Nie udało się usunąć szkicu.'}
@@ -174,13 +298,14 @@
       state.previous=base?{draft:base,recent:state.recent.slice(),saved:state.saved,stored:state.stored,approved:state.approved}:null;
       state.draft=draft;
       state.saved=state.approved=false;
-      state.recent.push({user:transcription,reply:draft.reply});
-      while(state.recent.length>4||JSON.stringify(state.recent).length>12000)state.recent.shift();
+      const timing=metrics?{...metrics,clientMs:Date.now()-started}:null;
+      state.book.turns.push({at:Date.now(),user:transcription,reply:draft.reply,voice:!!blob,metrics:timing});
+      // This bounded context is the only conversation text sent back to the model.
+      state.recent=history.recent(state.book.turns);
+      if(timing)state.metrics=[...(state.metrics||[]),timing].slice(-30);
+      persist();
       input.value=status.textContent='';
       render();
-      if(metrics){
-        state.metrics=[...(state.metrics||[]),{...metrics,clientMs:Date.now()-started}].slice(-30);
-      }
     }catch(e){
       if(job!==pending)return;
       if(blob&&e.transcription)input.value=e.transcription;

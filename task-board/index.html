@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=588">
+  <link rel="stylesheet" href="routines.css?v=591">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -130,9 +130,12 @@
   <script src="szczegoly.js?v=33-548"></script>
   <script src="board.js?v=33-547"></script>
   <dialog id="r-panel" aria-labelledby="r-title">
-    <div class="r-top"><button id="r-close">‹ Zadania</button><strong id="r-title">Rutyny</strong></div>
+    <div class="r-top"><button id="r-close">‹ Zadania</button><strong id="r-title">Rutyny</strong>
+      <button id="r-history" aria-haspopup="dialog">Historia</button>
+    </div>
     <div id="r-scroll">
-      <div class="r-conversation"><p class="r-label">Rozmowa z Okti</p><button id="r-fresh" hidden>Nowa rozmowa</button></div>
+      <div class="r-conversation"><span id="r-count" class="r-label">Rozmowa z Okti</span><button id="r-fresh" hidden>Nowa rozmowa</button></div>
+      <p class="r-label" id="r-local">Tekst rozmowy zapisuje się na tym urządzeniu. Nagrania nie są zachowywane.</p>
       <div id="r-chat" role="log"></div>
       <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
       <section id="r-preview" hidden>
@@ -149,11 +152,29 @@
       </section>
     </div>
     <form id="r-form">
+      <div id="r-warning" role="alert" hidden></div>
       <div id="r-status" role="status"></div>
       <textarea id="r-text" rows="2" maxlength="4000" aria-label="Wiadomość do Okti" placeholder="Opowiedz o swoim dniu…"></textarea>
-      <div class="r-controls"><button type="button" id="r-mic">Nagraj</button><button type="button" id="r-cancel" hidden>Anuluj</button><button class="accent" id="r-send">Wyślij</button></div>
+      <div class="r-controls"><button type="button" id="r-mic">Nagraj</button><button type="button" id="r-cancel" hidden>Anuluj</button><button type="button" id="r-export" hidden>Eksportuj</button><button class="accent" id="r-send">Wyślij</button></div>
     </form>
   </dialog>
-  <script src="routines.js?v=588"></script>
+  <dialog id="r-archive" aria-labelledby="r-archive-title">
+    <div class="r-top"><strong id="r-archive-title">Historia rozmów</strong><button id="r-back">Wróć</button></div>
+    <div class="r-library">
+      <button id="r-new">Nowa rozmowa</button>
+      <p class="r-label">Rozmowy są przechowywane tylko na tym urządzeniu. Eksport zawiera treść, szkic i statystyki. Przed udostępnieniem sprawdź, komu wysyłasz plik.</p>
+      <div id="r-records"></div>
+    </div>
+  </dialog>
+  <dialog id="r-output" aria-labelledby="r-output-title">
+    <div class="r-top"><strong id="r-output-title">Eksport rozmowy</strong><button id="r-done">Wróć</button></div>
+    <div class="r-library">
+      <p id="r-export-note" class="r-label" role="status">Możesz skopiować rozmowę lub pobrać ją jako plik tekstowy.</p>
+      <textarea id="r-transcript" readonly aria-label="Treść eksportu"></textarea>
+      <div class="r-actions"><button id="r-copy">Kopiuj tekst</button><button id="r-download">Pobierz .txt</button></div>
+    </div>
+  </dialog>
+  <script src="routine-history.js?v=591"></script>
+  <script src="routines.js?v=591"></script>
 </body>
 </html>

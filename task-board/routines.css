@@ -31,3 +31,26 @@
 #r-list .r-inferred,#r-review{color:#8a501b;font-size:14px}
 #r-list .r-exception,#r-repeat{color:var(--pine);font-weight:600}
 #r-preview #r-repeat{margin:0 0 10px}
+#r-panel .r-top,#r-archive .r-top,#r-output .r-top{justify-content:space-between;gap:6px;padding-inline:16px}
+#r-panel .r-conversation{margin:14px 0 6px;flex-wrap:wrap}
+#r-panel #r-local{font-size:13px;margin:6px 0 16px}
+#r-panel #r-warning{font-size:14px;color:#8a3d20}
+#r-chat{user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#r-chat p.r-reverted{color:#746f64;text-decoration:line-through}
+#r-chat p.r-event{font-size:13px;text-align:center;margin:8px auto;color:#685232}
+#r-panel #r-export{border:0;padding:10px 6px;text-decoration:underline;text-underline-offset:3px;margin:auto}
+#r-panel #r-export:not([hidden])+#r-send{margin:0}
+#r-archive,#r-output{margin:auto;padding:0;width:min(100%,520px);max-width:100%;max-height:92dvh;background:var(--ivory);color:var(--board-ink);border:0;border-radius:20px;overscroll-behavior:contain}
+#r-archive::backdrop,#r-output::backdrop{background:#26331d94}
+#r-archive .r-top,#r-output .r-top{position:sticky;top:0;background:var(--ivory);padding:14px 18px;font-size:19px}
+#r-archive button,#r-output button{font:600 15px var(--okti-font);padding:9px 13px;border:1px solid var(--control-edge);border-radius:24px;background:var(--ivory);color:var(--pine)}
+#r-archive #r-new,#r-output #r-copy{background:var(--pine);color:white}
+.r-library{padding:16px 18px max(18px,env(safe-area-inset-bottom));line-height:1.45}
+.r-library .r-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#r-records article{padding:15px 0;border-top:1px solid #d5dacd;overflow-wrap:anywhere}
+#r-records article p{margin:4px 0;font-size:15px}
+#r-records .r-remove{color:#963d27;border:0;margin-inline-start:auto}
+#r-output #r-transcript{display:block;width:100%;height:44dvh;font:16px/1.45 var(--okti-font);padding:10px;resize:none;background:#fffdf6;border:1px solid #aaa995;border-radius:12px;user-select:text;-webkit-user-select:text}
+@media(max-width:365px){#r-panel .r-top,#r-panel #r-form{padding-inline:10px}#r-panel button,#r-panel #r-mic{padding-inline:10px}#r-title{font-size:19px}#r-panel #r-export{font-size:14px}}
+/* The phone host overlays a 44px settings target 10px from the right. */
+@media(max-width:740px){#r-panel .r-top,#r-archive .r-top,#r-output .r-top{padding-right:58px}}
