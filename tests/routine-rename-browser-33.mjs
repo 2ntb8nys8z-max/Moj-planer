@@ -89,7 +89,11 @@ try{
     'The edited row should already be visible and tappable without scrolling. '+JSON.stringify(after));
   assert.equal(await board.locator('#r-list .r-item').count(),items.length);
   assert.equal(await target.locator('strong').innerText(),renamed);
-  assert(await board.locator('#r-approve').isHidden(),'An approved plan must not need a second confirmation');
+  const checkControls=async()=>{
+    assert.equal(await board.locator('#r-approve,#r-save,.r-summary').count(),0);
+    assert.doesNotMatch(await board.locator('#r-panel').innerText(),/szkic|wzorzec|wzorca/i);
+  };
+  await checkControls();
   const result=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
   assert.equal(result.approvedRevision,result.revision);
   assert.deepEqual(result.items,items.map((item,i)=>i===12?{...item,name:renamed,sources:result.items[i].sources}:item));
@@ -97,8 +101,33 @@ try{
   await permissions.dismissInitialPermissions(page);
   await open();
   assert.equal(await target.locator('strong').innerText(),renamed);
-  assert(await board.locator('#r-approve').isHidden());
+  await checkControls();
+  await target.tap();
+  await board.locator('#r-days button').nth(2).tap();
+  await board.locator('#r-clock').fill('18:15');
+  await board.locator('#r-apply').tap();
+  await checkControls();
+  const readItem=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items.find(i=>i.id==='r13'),key);
+  assert.equal((await readItem()).repeat,'poniedziałek, wtorek, środa');
+  assert.equal((await readItem()).start,'18:15');
+  await target.tap();
+  await board.locator('#r-enabled').tap();
+  await board.locator('#r-apply').tap();
+  assert.equal((await readItem()).paused,true);
+  await page.reload();
+  await permissions.dismissInitialPermissions(page);
+  await open();
+  await checkControls();
+  assert.match(await target.innerText(),/Wyłączona/);
+  await target.tap();
+  assert.equal(await board.locator('#r-days [aria-pressed=true]').count(),3);
+  assert.equal(await board.locator('#r-clock').inputValue(),'18:15');
+  await board.locator('#r-enabled').tap();
+  await board.locator('#r-apply').tap();
+  assert.equal((await readItem()).paused,false);
+  await board.locator('#r-undo').tap();
+  assert.equal((await readItem()).paused,true);
   assert.deepEqual(calls,[]);
   assert.deepEqual(errors,[]);
-  console.log('Routine rename: keyboard viewport recovery, scrolled row, one-tap save, approved status, reload, no AI requests.',after);
+  console.log('Routines: keyboard recovery, scrolled row, rename, time, weekdays, pause, reload, resume, undo, no extra confirmation or AI requests.',after);
 }finally{await browser.close()}

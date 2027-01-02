@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=594">
+  <link rel="stylesheet" href="routines.css?v=595">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -139,15 +139,11 @@
         <h2>Opowiedz mi<br>o swoim dniu</h2>
         <p>Możesz zacząć od jednej czynności. Godziny ustalimy po drodze.</p>
       </div>
-      <section id="r-preview" hidden>
-        <div class="r-summary"><p id="r-repeat" hidden></p><h2>Szkic dnia</h2></div>
+      <section id="r-preview" aria-label="Moje rutyny" hidden>
+        <p id="r-repeat" hidden></p>
         <div id="r-list"></div>
         <p id="r-review" hidden></p>
-        <div class="r-actions r-plan-actions">
-          <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
-          <button id="r-save">Zapisz szkic</button>
-          <button type="button" id="r-approve" hidden>Zatwierdź wzorzec</button>
-        </div>
+        <button type="button" id="r-undo" hidden>Cofnij ostatnią zmianę</button>
       </section>
       <details id="r-log" hidden>
         <summary>Rozmowa i opcje</summary>
@@ -155,7 +151,7 @@
         <div id="r-chat" role="log"></div>
         <div class="r-actions">
           <button id="r-export" hidden>Eksportuj</button>
-          <button id="r-reset">Usuń szkic</button>
+          <button id="r-reset">Usuń wszystkie rutyny</button>
         </div>
       </details>
     </div>
@@ -209,7 +205,7 @@
     <div class="r-top"><strong id="r-archive-title">Historia rozmów</strong><button id="r-back">Wróć</button></div>
     <div class="r-library">
       <button id="r-new">Nowa rozmowa</button>
-      <p class="r-label">Rozmowy są przechowywane tylko na tym urządzeniu. Eksport zawiera treść, szkic i statystyki. Przed udostępnieniem sprawdź, komu wysyłasz plik.</p>
+      <p class="r-label">Rozmowy są przechowywane tylko na tym urządzeniu. Eksport zawiera treść rozmowy, rutyny i statystyki. Przed udostępnieniem sprawdź, komu wysyłasz plik.</p>
       <div id="r-records"></div>
     </div>
   </dialog>
@@ -221,9 +217,9 @@
       <div class="r-actions"><button id="r-copy">Kopiuj tekst</button><button id="r-download">Pobierz .txt</button></div>
     </div>
   </dialog>
-  <script src="routine-history.js?v=594"></script>
-  <script src="routine-core.js?v=594"></script>
-  <script src="routine-view.js?v=594"></script>
-  <script src="routines.js?v=594"></script>
+  <script src="routine-history.js?v=595"></script>
+  <script src="routine-core.js?v=595"></script>
+  <script src="routine-view.js?v=595"></script>
+  <script src="routines.js?v=595"></script>
 </body>
 </html>

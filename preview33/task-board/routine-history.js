@@ -34,15 +34,15 @@ window.OktiRoutineHistory=(()=>{
     localStorage.setItem(activeKey,name||'new');
   }
   function active(){return localStorage.getItem(activeKey)}
-  function write(book,draft){
+  function write(book,draft,activate=true){
     parent.PlannerData.assertWritable();
     const previous=read(book.id);
     // Keep a separate copy if another window continued or removed this one.
-    if((previous?.stamp??null)!==book.stamp)book.id=id();
+    if(!activate||(previous?.stamp??null)!==book.stamp)book.id=id();
     const stamp=id(),updated=Date.now();
     localStorage.setItem(key+book.id,JSON.stringify({...book,draft,stamp,updated}));
     Object.assign(book,{stamp,updated});
-    select(book.id);
+    if(activate)select(book.id);
   }
   function remove(book){
     parent.PlannerData.assertWritable();
@@ -63,7 +63,7 @@ window.OktiRoutineHistory=(()=>{
   function format(book,draft){
     const {turns}=book;
     const rows=['Okti · Rutyny','Rozmowa z '+date(turns[0].at),'Liczba wymian · '+turns.length,''];
-    if(book.initial)rows.push('Kontynuacja starszego szkicu. Wcześniejsza rozmowa jest niedostępna.','Okti — '+book.initial,'');
+    if(book.initial)rows.push('Kontynuacja wcześniejszej listy rutyn. Wcześniejsza rozmowa jest niedostępna.','Okti — '+book.initial,'');
     for(const [i,t] of turns.entries()){
       rows.push((i+1)+'. '+date(t.at)+' · '+(t.local?'edycja ręczna':t.voice?'głos po transkrypcji':'tekst')+(t.undone?' · zmiana cofnięta':''),
         'Ty — '+t.user,'Okti — '+t.reply,'');
@@ -125,7 +125,7 @@ window.OktiRoutineHistory=(()=>{
           return;
         }
       }catch(e){if(e.name==='AbortError')return}
-      note.textContent='Plik zawiera rozmowę, szkic i statystyki. Udostępnij go tylko wybranej osobie.';
+      note.textContent='Plik zawiera rozmowę, rutyny i statystyki. Udostępnij go tylko wybranej osobie.';
       area.value=text;
       if(!output.open)output.showModal();
       area.scrollTop=0;

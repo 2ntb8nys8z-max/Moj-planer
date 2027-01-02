@@ -16,7 +16,7 @@
   function controls(){
     const busy=!!(pending||recording);
     el('export').hidden=!state.book.turns.length||!!busy;
-    el('history').disabled=el('fresh').disabled=input.disabled=el('save').disabled=el('reset').disabled=el('approve').disabled=el('undo').disabled=busy;
+    el('history').disabled=el('fresh').disabled=input.disabled=el('reset').disabled=el('undo').disabled=busy;
     el('send').disabled=busy||!input.value.trim();
     mic.disabled=!!pending||!!input.value.trim()||!!(recording&&!recording.recorder);
     el('mic-label').textContent=recording?'Zakończ i wyślij':state.draft?'Odpowiedz':'Dotknij i mów';
@@ -41,24 +41,15 @@
     if(!el('compose').hidden)input.focus();
   };
   function remember(){
-    return state.draft?{draft:state.draft,recent:state.recent.slice(),saved:state.saved,stored:state.stored,approved:state.approved}:null;
+    return state.draft?{draft:state.draft,recent:state.recent.slice(),approved:state.approved}:null;
   }
   function applyTouch(base,draft,user,edit=null){
-    if(state.draft!==base||pending||recording)throw Error('Nieaktualny szkic');
-    // A rename of the current saved plan is complete. Never promote a new conversation
-    // or overwrite an unrelated saved plan with unreviewed changes from a draft.
-    const updateSaved=edit?.renameOnly&&state.saved&&state.stored&&!state.fresh;
+    if(state.draft!==base||pending||recording)throw Error('Lista rutyn uległa zmianie');
     state.previous=remember();
-    state.book.turns.push({at:Date.now(),user,reply:draft.reply,local:true,renamed:edit?.renameOnly});
-    Object.assign(state,{draft,saved:false,approved:false,recent:history.recent(state.book.turns)});
+    state.book.turns.push({at:Date.now(),user,reply:draft.reply,local:true});
+    Object.assign(state,{draft,recent:history.recent(state.book.turns)});
     status.textContent='';
-    persist();
-    if(updateSaved)try{
-      if(writable()){
-        storePlan(state.previous.approved);
-        state.previous.autoStored=state.stored;
-      }
-    }catch{status.textContent='Nie udało się zapisać nazwy w planie. Spróbuj ponownie.'}
+    persist(edit?.renameOnly&&state.previous.approved);
     if(!edit)return render(true);
     // Let the browser return focus to the existing opener before replacing the list.
     el('edit').close();
@@ -82,7 +73,10 @@
     el('log').hidden=!draft&&!state.stored;
     if(!draft)el('log').open=false;
     el('later').hidden=!draft?.active||!draft.question||draft.active.field==='conflict';
-    el('say').textContent=draft?.question||draft?.reply||'';
+    const last=book.turns.at(-1),reply=draft?.reply||'';
+    // Keep the original transcript intact, including old messages about retired controls.
+    const obsolete=/\b(?:szkic\w*|wzorzec|wzorc\w*)\b/i.test(reply);
+    el('say').textContent=draft?.question||((last?.local&&!last.undone)||obsolete?'':reply);
     if(!draft)line(chat,'p','Jak chciałbyś, żeby wyglądał Twój dzień? Opowiedz po swojemu, nawet jeśli nie znasz jeszcze godzin.');
     if(book.initial)line(chat,'p',book.initial);
     for(const t of book.turns){
@@ -100,7 +94,7 @@
     input.placeholder=question?'Twoja odpowiedź…':'Opowiedz o swoim dniu…';
 
     el('preview').hidden=!draft;
-    const hasPlan=!!draft?.items?.length,approved=state.approved&&state.saved;
+    const hasPlan=!!draft?.items?.length;
     const conflicts=draft?.conflicts||[];
     el('repeat').hidden=!draft?.repeat;
     el('repeat').textContent=(draft?.sources?.repeat?.source==='inferred'?'Z kontekstu · ':'')+(draft?.repeat||'');
@@ -114,21 +108,13 @@
       const name=id=>draft.items.find(i=>i.id===id)?.name;
       warnings.push('Sprawdź godziny · '+name(x.other)+' i '+name(x.id)+' ('+x.minutes+' min).');
     }
-    if(hasPlan&&!question&&!approved&&draft.format===2&&!draft.repeat&&draft.items.some(i=>!i.paused&&!i.repeat))warnings.push('Dotknij czynności, aby wybrać dni tygodnia.');
+    if(hasPlan&&!question&&draft.format===2&&!draft.repeat&&draft.items.some(i=>!i.paused&&!i.repeat))warnings.push('Dotknij czynności, aby wybrać dni tygodnia.');
     review.hidden=!warnings.length;
     review.textContent=warnings.join(' ');
     el('undo').hidden=!state.previous;
     el('fresh').hidden=!state.stored&&!book.turns.length;
-    el('fresh').textContent=state.fresh?'Wróć do zapisu':'Nowa rozmowa';
+    el('fresh').textContent=state.fresh?'Wróć do moich rutyn':'Nowa rozmowa';
     el('reset').hidden=!!state.fresh||!draft;
-    el('save').hidden=!draft||state.saved||(!hasPlan&&(!state.stored||state.fresh));
-    el('approve').hidden=!hasPlan||!!approved||draft.format!==2||!!question||!!conflicts.length||
-      (draft.issues||[]).some(x=>x.priority==='required'&&x.status==='open'&&!draft.items.find(i=>i.id===x.id)?.paused)||
-      draft.items.some(i=>!i.paused&&i.proposal);
-    el('preview').querySelector('h2').textContent=approved?'Zatwierdzony wzorzec':state.saved?'Zapisany szkic':!hasPlan?'Rozmowa':draft.repeat?'Szkic':'Szkic dnia';
-    if(approved)el('say').textContent='Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.';
-    const last=book.turns.at(-1);
-    if(last?.renamed&&!last.undone&&!question)el('say').textContent='';
     controls();
     if(editedId){
       scroll.scrollTop=oldTop;
@@ -149,14 +135,40 @@
     el('warning').textContent=text;
     el('warning').hidden=!text;
   }
-  function persist(){
+  function storeList(keepLegacyApproval=false){
+    const data={...state.draft};
+    // Keep an existing approval only for clients still on the previous release.
+    if(keepLegacyApproval)data.approvedRevision=data.revision;
+    if(state.book.stamp&&!state.atRisk)data.historyId=state.book.id;
+    const stored=JSON.stringify(data);
+    localStorage.setItem(key,stored);
+    Object.assign(state,{saved:true,stored,approved:keepLegacyApproval});
+  }
+  function persist(keepLegacyApproval=false){
+    // An explicitly separate conversation lives in its own history entry. Opening it or
+    // starting a new one must never silently replace the user's existing routine list.
+    const updateList=!state.fresh&&(state.draft.items.length>0||!!state.stored);
+    state.saved=state.approved=false;
+    let current=false;
     try{
-      history.write(state.book,state.draft);
+      current=writable();
+      history.write(state.book,state.draft,current);
       state.atRisk=false;
       warning();
     }catch{
       state.atRisk=true;
       warning('Nie udało się zapisać historii. Wyeksportuj rozmowę przed zamknięciem.');
+    }
+    if(!current||!updateList)return;
+    try{
+      storeList(keepLegacyApproval);
+    }catch{
+      status.textContent=state.atRisk?'Nie udało się zapisać rutyn. Wyeksportuj rozmowę przed zamknięciem.':'Zmiana jest tylko w historii rozmowy. Sprawdź wolne miejsce na urządzeniu.';
+      return;
+    }
+    // If only the smaller list fits, don't re-open a stale transcript next time.
+    if(state.atRisk)try{history.select('saved')}catch{
+      warning('Lista zapisana. Nie udało się zapamiętać ostatniej rozmowy. Wyeksportuj ją przed zamknięciem.');
     }
   }
   function use(book,draft,saved=false,approved=false,fresh=false){
@@ -214,7 +226,7 @@
     use(history.empty(),null,false,false,!!state.stored);
     choose();
     if(el('archive').open)el('archive').close();
-    if(!state.atRisk)status.textContent=state.stored?'Poprzedni zapis zostaje na urządzeniu.':'Nowa rozmowa.';
+    if(!state.atRisk)status.textContent=state.stored?'Twoje dotychczasowe rutyny pozostają bez zmian.':'Nowa rozmowa.';
     render();
   }
   el('new').onclick=newChat;
@@ -225,9 +237,9 @@
       if(!writable())return;
       restore();
       choose();
-      status.textContent='Przywrócono zapis.';
+      status.textContent='';
       render();
-    }catch{status.textContent='Nie udało się przywrócić zapisu.'}
+    }catch{status.textContent='Nie udało się wczytać rutyn.'}
   };
   el('export').onclick=()=>exportChat(state.book,state.draft);
   el('back').onclick=()=>el('archive').close();
@@ -266,8 +278,14 @@
         });
         button(actions,'Eksportuj',()=>exportChat(record,record.draft));
         button(actions,'Usuń',()=>{
-          if(!confirm('Usunąć tekst tej rozmowy i statystyki z urządzenia? Osobno zapisany szkic lub wzorzec pozostanie.'))return;
+          const mine=active&&!state.fresh;
+          if(!confirm(mine?'Usunąć rozmowę i statystyki? Twoje rutyny zostaną.':'Usunąć z historii tę rozmowę wraz z jej listą rutyn i statystykami?'))return;
           try{
+            // Older versions could keep the only up-to-date list inside the conversation.
+            if(mine&&!state.saved&&state.draft?.items.length){
+              if(!writable()){line(card,'p',status.textContent);return}
+              storeList();
+            }
             history.remove(record);
             if(active){
               restore();
@@ -286,50 +304,24 @@
   function writable(){
     parent.PlannerData.assertWritable();
     if(localStorage.getItem(key)!==(state.stored??null)){
-      status.textContent='Szkic zmienił się w innym oknie. Otwórz ponownie Okti przed zapisem.';
+      status.textContent='Rutyny zmieniły się w innym oknie. Otwórz ponownie Okti, aby zobaczyć aktualną listę.';
       return false;
     }
     return true;
   }
-  function storePlan(approve){
-    const data={...state.draft};
-    if(approve)data.approvedRevision=state.draft.revision;
-    if(state.book.stamp&&!state.atRisk)data.historyId=state.book.id;
-    const stored=JSON.stringify(data);
-    localStorage.setItem(key,stored);
-    Object.assign(state,{saved:true,stored,approved:approve,fresh:false});
-  }
-  function save(approve){
-    if(!state.draft||recording||pending||(approve&&el('approve').hidden))return;
-    try{
-      if(!writable())return;
-      if(state.fresh&&!confirm('Zastąpić poprzedni zapis nowym planem?'))return;
-      if(state.atRisk)persist();
-      storePlan(approve);
-      render();
-      status.textContent=approve?'Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.':'Szkic zapisany na tym urządzeniu.';
-    }catch{status.textContent='Nie udało się zapisać szkicu.'}
-  }
-  el('save').onclick=()=>save(false);
-  el('approve').onclick=()=>save(true);
   el('undo').onclick=()=>{
     if(!state.previous||pending||recording)return;
     const old=state.previous;
-    if(old.autoStored&&old.autoStored===state.stored)try{
-      if(!writable())return;
-      localStorage.setItem(key,old.stored);
-      state.stored=old.stored;
-    }catch{status.textContent='Nie udało się przywrócić poprzedniej nazwy.';return}
-    Object.assign(state,{draft:old.draft,recent:old.recent,previous:null,saved:old.stored===state.stored&&old.saved,
-      approved:old.stored===state.stored&&old.approved});
+    Object.assign(state,{draft:old.draft,recent:old.recent,previous:null});
     state.book.turns.at(-1).undone=true;
-    persist();
+    status.textContent='';
+    persist(old.approved);
     render();
-    status.textContent='Cofnięto ostatnią zmianę w rozmowie.';
+    if(!status.textContent&&!state.atRisk)status.textContent='Cofnięto ostatnią zmianę.';
   };
   el('reset').onclick=()=>{
     if(state.fresh)return;
-    if(!confirm('Usunąć rozmowę i zapisany na tym urządzeniu szkic rutyn?'))return;
+    if(!confirm('Usunąć wszystkie rutyny i bieżącą rozmowę z tego urządzenia?'))return;
     try{
       if(!writable())return;
       history.remove(state.book);
@@ -338,7 +330,7 @@
       use(history.empty(),null);
       input.value=status.textContent='';
       render();
-    }catch{status.textContent='Nie udało się usunąć szkicu.'}
+    }catch{status.textContent='Nie udało się usunąć rutyn.'}
   };
   async function send(blob){
     const text=input.value.trim();
@@ -354,18 +346,17 @@
       if(job!==pending||state.draft!==base)return;
       if(routineVersion===2&&(draft?.format!==2||draft.revision!==(base?.revision||0)+1||!Array.isArray(draft.items)||!Array.isArray(draft.issues))){
         if(blob)input.value=transcription||'';
-        throw Error('Odpowiedź nie pasuje do tej wersji szkicu. Spróbuj ponownie.');
+        throw Error('Odpowiedź nie pasuje do obecnej listy rutyn. Spróbuj ponownie.');
       }
       state.previous=remember();
       state.draft=draft;
-      state.saved=state.approved=false;
       const timing=metrics?{...metrics,clientMs:Date.now()-started}:null;
       state.book.turns.push({at:Date.now(),user:transcription,reply:draft.reply,voice:!!blob,metrics:timing});
       // This bounded context is the only conversation text sent back to the model.
       state.recent=history.recent(state.book.turns);
       if(timing)state.metrics=[...(state.metrics||[]),timing].slice(-30);
-      persist();
       input.value=status.textContent='';
+      persist();
       compose(false);el('log').open=false;
       render(true);
     }catch(e){

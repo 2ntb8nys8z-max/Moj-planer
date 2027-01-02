@@ -72,7 +72,7 @@ function routineInitial(draft){
     for(const field of ['name','kind','timing','minutes','repeat','details','proposal'])row[field]=old[field];
     plan.items.push(row);
     for(const [field,skip] of [['duration',old.skipDuration],['time',old.skipTiming]]){
-      if(skip)plan.issues.push({id:row.id,field,status:'deferred',priority:'useful',note:'Pozostawione otwarte w poprzednim szkicu'});
+      if(skip)plan.issues.push({id:row.id,field,status:'deferred',priority:'useful',note:'Pozostawione otwarte na wcześniejszej liście'});
     }
   }
   return plan;
@@ -358,7 +358,7 @@ function routineApply(context,turn){
   const question=selected?.question||'';
   const mode=selected?'ask':move.type==='ask'?'review':move.type;
   const introductory=source==='guard'?'':lead;
-  const reply=[introductory,question].filter(Boolean).join(' ')||(plan.items.length?'Możesz sprawdzić szkic poniżej.':'Możemy wrócić do tego później.');
+  const reply=[introductory,question].filter(Boolean).join(' ')||(plan.items.length?'Oto Twoje rutyny.':'Możemy wrócić do tego później.');
   routineCheck(reply.length<=2000);
   routineValidatePlan(plan);
   return {draft:{...plan,reply,question,mode,conflicts:conflicts.slice(0,60)},source};

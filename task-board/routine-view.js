@@ -145,14 +145,14 @@ window.OktiRoutineView=(()=>{
     const renameOnly=changed.length===1&&changed[0]==='name';
     const preserve=active&&!answered&&active.field!=='conflict';
     const turn={baseRevision:plan.revision,memory:plan.memory,operations,issueUpdates,
-      move:{type:preserve?'respond':base.mode==='pause'?'pause':renameOnly?'respond':'review',id:'plan',field:'other',question:'',reply:'Zmiana uwzględniona w szkicu.'}};
+      move:{type:preserve?'respond':base.mode==='pause'?'pause':renameOnly?'respond':'review',id:'plan',field:'other',question:'',reply:'Rutyna zmieniona.'}};
     const {draft}=window.OktiRoutineCore.apply({plan},turn);
     if(preserve){
       draft.active=active;
       draft.question=active.question;
       draft.mode='ask';
       draft.reply=active.question;
-    }else if(!draft.question)draft.reply=postpone?'Wrócimy do tego później.':renameOnly?'Nazwa zmieniona.':'Zmiana uwzględniona w szkicu.';
+    }else if(!draft.question)draft.reply=postpone?'Wrócimy do tego później.':renameOnly?'Nazwa zmieniona.':'Rutyna zmieniona.';
     return draft;
   }
   function editor(el,apply){

@@ -2,7 +2,7 @@
 .routine-entry{margin-top:14px}
 .routine-entry h1{margin:0}
 #r-open,#r-panel button{font:600 15px var(--okti-font);padding:9px 16px;border:1px solid var(--control-edge);border-radius:24px;background:var(--ivory);color:var(--pine)}
-#r-open,#r-panel #r-save{background:#e2ebdb;border-color:#94a58a}
+#r-open{background:#e2ebdb;border-color:#94a58a}
 #r-panel{margin:auto;padding:0;width:min(100%,660px);max-width:100%;height:100dvh;max-height:100%;border:0;background:var(--ivory);color:var(--board-ink);font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 #r-panel[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #r-panel::backdrop{background:#26331db3}
@@ -21,7 +21,6 @@
 #r-chat .r-question{display:block;color:var(--pine);font-size:18px;line-height:1.35;margin-top:6px}
 #r-panel [hidden]{display:none!important}
 #r-panel .r-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
-#r-panel #r-approve{background:var(--pine);color:white}
 #r-panel .r-conversation{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #r-panel #r-fresh,#r-panel #r-undo{font-size:14px;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 #r-list .r-inferred,#r-review{color:#8a501b;font-size:14px}
@@ -107,9 +106,8 @@
 #r-compose{display:flex;align-items:center;gap:8px}
 #r-log{padding:10px 0;color:var(--pine)}
 #r-log summary{padding:10px 0;font-weight:600;cursor:pointer}
-.r-summary{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;gap:8px}
-#r-panel #r-repeat{margin:0;font-size:18px}
-.r-summary h2{margin:0;font-size:14px;padding:4px 11px;background:#e4ebdc;border-radius:16px;white-space:nowrap;color:var(--pine)}
+#r-preview{padding-top:8px}
+#r-panel #r-repeat{margin:8px 0;font-size:18px}
 #r-list{--slot:55px;--space:8px;--art:54px}
 #r-panel #r-list .r-item{display:grid;grid-template-columns:var(--slot) 11px var(--art) minmax(0,1fr) 12px;gap:var(--space);align-items:center;min-height:68px;width:100%;border:0;border-radius:11px;position:relative;text-align:left;background:none;padding:6px 0;color:var(--board-ink)}
 #r-panel #r-list button:active{background:#66854512}
@@ -134,7 +132,7 @@
 .r-description strong{font-size:16px}
 .r-description small,.r-description em,.r-hour small{display:block;font-size:13px;font-weight:500;line-height:1.35;color:#53634d}
 .r-chevron{font-size:22px;color:#778469}
-#r-panel .r-plan-actions{margin-top:16px;justify-content:space-between}
+#r-panel #r-undo{margin:8px 0;min-height:44px}
 #r-edit{margin:auto;padding:0;width:min(94%,440px);max-width:calc(100% - 12px);max-height:calc(100dvh - 16px);background:var(--ivory);color:var(--board-ink);border:0;border-radius:20px}
 #r-edit::backdrop{background:#26331d94}
 #r-edit .r-top{justify-content:space-between}

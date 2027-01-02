@@ -76,8 +76,15 @@ try{
   assert.equal(next.draft.reply,'Rano czy wieczorem?');
   assert.match(el('list').textContent,/20:00/);
   const saved=()=>b.localStorage.getItem('okti-routines-v1');
-  assert.equal(saved(),null);
-  el('save').click();
+  const checkList=()=>{
+    assert.equal(b.document.querySelector('#r-approve,#r-save,.r-summary'),null);
+    assert.doesNotMatch(el('preview').textContent+el('say').textContent,/szkic|wzorzec|wzorca/i);
+    const stored=JSON.parse(saved());
+    assert.equal(stored.revision,w.oktiRoutineSession.draft.revision);
+    assert.deepEqual(stored.items,JSON.parse(JSON.stringify(w.oktiRoutineSession.draft.items)));
+    assert.equal(stored.approvedRevision,undefined);
+  };
+  checkList();
   assert.equal(JSON.parse(saved()).items[0].timing,'20:00');
   const question=()=>el('chat').querySelector('.r-question')?.textContent;
   assert.equal(question(),'Ile czasu chcesz przeznaczyć na „Spacer”?');
@@ -104,7 +111,7 @@ try{
   await answer('Godzinę ustalę później');
   assert.equal(question(),undefined);
   el('close').click();
-  console.log('OK: routines, auth, cancellation, audio → Worker → UI → text, explicit save. Mocked OpenAI & recorder.');
+  console.log('OK: routines, auth, cancellation, audio → Worker → UI → text, autosave. Mocked OpenAI & recorder.');
   // Worker → page → board → next turn. All upstream services are deterministic test doubles.
   w.oktiRoutineVersion=2;
   b.confirm=()=>true;
@@ -161,8 +168,9 @@ try{
   assert.match(el('list').textContent,/około 15:00/);
   assert.match(el('list').textContent,/Z kontekstu/);
   assert.equal(row('r4').calculated,undefined);
-  assert(el('approve').hidden);
-  assert.equal(saved(),null);
+  checkList();
+  assert.equal(JSON.parse(saved()).active.id,'r2');
+  assert.match(requests[0].req.instructions,/Nie proś o zapisanie ani zatwierdzenie listy/);
   await turn('Jeszcze dodaj spacer',[op('add','r7',{name:'Spacer',kind:'blok'})],[issue('r7','duration','deferred'),issue('r7','time','dismissed')],{...review,type:'respond',reply:'Spacer jest w szkicu.'});
   assert.equal(requests.at(-1).input.plan.active.id,'r2');
   assert.equal((JSON.stringify(requests.at(-1).input).match(/zjedzenie śniadania/g)||[]).length,1);
@@ -175,34 +183,29 @@ try{
   await turn('Tylko w dni wolne',[op('edit','plan',{repeat:'Dni wolne'})],[issue('plan','repeat','resolved')]);
   assert.equal(question(),undefined);
   assert.match(el('repeat').textContent,/Dni wolne/);
-  assert(!el('approve').hidden);
-  el('approve').click();
-  assert.equal(JSON.parse(saved()).approvedRevision,state.draft.revision);
+  checkList();
   assert(!JSON.parse(saved()).recent);
-  assert.match(el('preview').textContent,/Zatwierdzony wzorzec/);
-  const approved=saved();
+  const originalList=saved();
   el('fresh').click();
   assert.equal(state.draft,null);
-  assert.equal(saved(),approved);
+  assert.equal(saved(),originalList);
   assert(el('reset').hidden);
   await turn('Inna próba',[op('add','r1',{name:'Rower',kind:'blok',minutes:15,repeat:'Sobota'})]);
-  b.confirm=()=>false;
-  el('save').click();
-  assert.equal(saved(),approved);
-  b.confirm=()=>true;
+  assert.equal(saved(),originalList);
+  assert.equal(b.OktiRoutineHistory.read(state.book.id).draft.items[0].name,'Rower');
   el('fresh').click();
   assert.equal(row('r2').name,'Śniadanie');
-  assert(state.approved);
-  assert.equal(saved(),approved);
+  checkList();
+  assert.equal(saved(),originalList);
   await turn('Pomyłka, śniadanie jednak 40 minut',[op('edit','r2',{minutes:40})]);
   assert.equal(row('r4').calculated,'09:40');
   assert.equal(row('r3').start,'10:00');
   assert.equal(state.draft.conflicts.length,0);
-  assert.equal(saved(),approved);
-  assert(!state.approved);
+  checkList();
+  assert.equal(JSON.parse(saved()).items[1].minutes,40);
   el('undo').click();
   assert.equal(row('r2').minutes,15);
-  assert(state.approved);
+  assert.equal(saved(),originalList);
   await turn('W ten jeden dzień tylko godzina 11',[op('exception','r2',{start:'11:00'},'2027-01-03')]);
   assert.equal(row('r2').start,'09:00');
   assert.match(el('list').textContent,/2027-01-03 · 11:00/);
@@ -216,6 +219,7 @@ try{
   await turn('Zostaw na później',[],[],{...review,type:'pause',question:'Niechciane pytanie?'});
   assert.equal(question(),undefined);
   const before=state.draft;
+  const beforeInvalid=saved();
   for(const invalid of [{baseRevision:0},{operations:[op('edit','r2',{after:'r2'})]},{operations:[op('edit','r1',{start:'25:00'})]},
     {operations:[op('edit','r1',{minutes:-1})]},{operations:[op('edit','r1',{after:'r999'})]},{operations:[op('skipDate','r2',{},'2027-02-31')]}]){
     nextTurn=invalid;
@@ -223,10 +227,10 @@ try{
     el('text').oninput();el('send').click();await wait();
     assert.match(el('status').textContent,/bezpiecznie/);
     assert.equal(state.draft,before);
-    assert.equal(saved(),approved);
+    assert.equal(saved(),beforeInvalid);
   }
   await turn('Odpowiem na pytanie o spacer',[],[issue('r7','duration')],ask('r7','duration','Ile czasu chcesz spacerować?'));
-  el('save').click();
+  checkList();
   el('close').click();
   Object.assign(state,{draft:null,recent:[],stored:null,saved:false});
   el('open').click();
@@ -242,15 +246,16 @@ try{
   assert.match(el('list').textContent,/następnego dnia/);
   assert.match(question(),/15 min/);
   assert.equal(state.draft.conflicts.length,1);
-  assert(el('approve').hidden);
+  checkList();
+  assert.equal(JSON.parse(saved()).conflicts.length,1);
   await turn('Zmień czas ćwiczeń',[op('edit','r2',{minutes:15})]);
   assert.equal(state.draft.conflicts.length,0);
   assert.equal(question(),undefined);
-  assert(!el('approve').hidden);
+  checkList();
   await turn('Zmieniam na 30 minut i wyjście na czytanie',[op('edit','r2',{minutes:30}),op('edit','r3',{kind:'blok',name:'Czytanie',minutes:20})]);
   assert.match(question(),/15 min/);
   await turn('Mogą się nakładać',[],[issue('r3','conflict','dismissed')]);
-  assert(!el('approve').hidden);
+  checkList();
   assert.equal(state.draft.conflicts.length,0);
   await turn('Czytanie o 6:55',[op('edit','r3',{start:'06:55'})]);
   assert.equal(state.draft.conflicts.length,1);
@@ -274,7 +279,7 @@ try{
   assert.equal(row('r1').minutes,45);
   assert.equal(row('r2').calculated,undefined);
   assert(!state.draft.issues.some(x=>x.status==='open'));
-  assert(!el('approve').hidden);
+  checkList();
   await turn('Telefon zaraz po pływaniu.',[op('edit','r2',{immediateAfter:'r1'})]);
   assert.equal(requests.at(-1).input.plan.active,null);
   assert.equal(row('r2').calculated,'14:45');
@@ -287,7 +292,7 @@ try{
   assert.equal(row('r1').details,'45 minut pływania');
   assert.equal(row('r2').calculated,'15:00');
   assert.equal(question(),undefined);
-  assert(!el('approve').hidden);
+  checkList();
   el('reset').click();
   // Missing duration really does matter here, so one general question is still needed.
   await turn('W dni wolne o 10:00 próba, zaraz po niej pół godziny lektury.',[
@@ -307,9 +312,11 @@ try{
   await turn('Spacer codziennie',[op('edit','plan',{repeat:'Codziennie'})]);
   assert.equal(row('r1').name,'Spacer');
   assert.equal(state.draft.issues[0].status,'deferred');
-  assert.deepEqual(JSON.parse(saved()),legacy);
+  checkList();
+  assert.equal(JSON.parse(saved()).items[0].name,legacy.items[0].name);
+  assert.equal(JSON.parse(saved()).repeat,'Codziennie');
   el('close').click();
-  // Archive is local, durable and independent of both the explicit plan and the 4-turn context.
+  // Archive is local, durable and independent of both the routine list and the 4-turn context.
   el('open').click();
   el('reset').click();
   const previousChats=b.OktiRoutineHistory.all();
@@ -324,7 +331,7 @@ try{
   assert(!el('chat').querySelector('b'));
   assert.equal(state.book.turns.length,35);
   assert.equal(state.recent.length,4);
-  assert.equal(saved(),null);
+  checkList();
   const last=requests.at(-1);
   assert.deepEqual(last.input.recent.map(x=>x.user),[31,32,33,34].map(n=>'Wymiana numer '+n));
   assert(!JSON.stringify(last.input).includes('Pierwsza'));
@@ -389,7 +396,7 @@ try{
   assert.match(el('chat').textContent,/Cofnięto tę zmianę/);
   await turn('Kontynuuję');
   assert(!JSON.stringify(requests.at(-1).input.recent).includes('poprawka cofnięta'));
-  el('save').click();
+  checkList();
   assert(!saved().includes('Pierwsza'));
   const longId=again.book.id;
   el('fresh').click();
@@ -415,6 +422,8 @@ try{
   };
   await turn('Tylko w pamięci');
   assert(!el('warning').hidden);
+  assert.equal(b.OktiRoutineHistory.active(),'saved');
+  checkList();
   assert(!el('export').hidden);
   el('export').click();
   assert(el('transcript').value.includes('Tylko w pamięci'));
@@ -478,7 +487,14 @@ try{
   assert.equal(selected().length,7);
   el('dismiss').click();
   assert.equal(draftNow().items[0].repeat,'');
-  el('history').click();el('new').click();
+  const previousPlan=saved();
+  edit('r1');el('name').value='Śniadanie z kawą';el('apply').click();
+  assert.equal(reload().draft.items[0].name,'Śniadanie z kawą');
+  assert.equal(saved(),previousPlan);
+  el('fresh').click();
+  assert.equal(saved(),previousPlan);
+  el('reset').click();
+  assert.equal(saved(),null);
   spoken='Ćwiczenia o 08:00 i czytanie około 15:00.';
   nextTurn={operations:[
     op('add','r1',{name:'Ćwiczenia',kind:'blok',minutes:30,start:'08:00'}),
@@ -497,31 +513,29 @@ try{
   edit('r1');day(2).click();el('apply').click();
   assert.equal(draftNow().active,null);
   assert.equal(draftNow().repeat,'');
-  assert(!el('approve').hidden);
-  // Renaming in a new draft must survive reopening without replacing a different plan.
-  const previousPlan=saved();
+  checkList();
+  // A new list and each change must survive reopening with no additional confirmation.
   edit('r2');el('name').value='Lektura';el('apply').click();
   assert(!el('edit').open);
-  assert(!el('response').contains(el('approve')));
-  assert.equal(saved(),previousPlan);
+  checkList();
   assert.equal(reload().draft.items[1].name,'Lektura');
   assert.equal(draftNow().active,null);
-  assert(!el('approve').hidden);
-  el('approve').click();
+  checkList();
   assert.equal(JSON.parse(saved()).items[0].repeat,'środa');
   const beforeRename=saved();
   edit('r2');el('name').value='Czytanie przed snem';el('apply').click();
   const updated=JSON.parse(saved());
-  assert.equal(updated.approvedRevision,updated.revision);
+  assert.equal(updated.approvedRevision,undefined);
   assert.equal(updated.items[1].name,'Czytanie przed snem');
   assert.equal(updated.items[1].repeat,'poniedziałek, wtorek');
   assert.deepEqual(updated.items[0],JSON.parse(beforeRename).items[0]);
-  assert(!el('edit').open&&el('approve').hidden&&el('save').hidden);
+  assert(!el('edit').open);
+  checkList();
   assert.equal(b.document.activeElement,el('list').querySelector('[data-id="r2"]'));
   el('undo').click();
   assert.equal(saved(),beforeRename);
   assert.equal(reload().draft.items[1].name,'Lektura');
-  assert(el('approve').hidden);
+  checkList();
   edit('r2');
   assert.deepEqual(selected(),['Pn','Wt']);
   day(0).click();day(1).click();
@@ -532,9 +546,9 @@ try{
   assert.equal(draftNow().items[1].paused,true);
   assert.match(el('list').textContent,/Wyłączona/);
   assert.equal(requests.length,beforeDays);
-  el('save').click();
+  checkList();
   reload();
-  // A saved, unapproved draft stays unapproved, including when renaming a paused item.
+  // Renaming a paused routine keeps its settings.
   edit('r2');el('name').value='Czytanie książki';el('apply').click();
   assert.equal(JSON.parse(saved()).items[1].name,'Czytanie książki');
   assert.equal(JSON.parse(saved()).approvedRevision,undefined);
@@ -565,7 +579,7 @@ try{
   assert.equal(draftNow().conflicts.length,1);
   edit('r2');el('enabled').click();el('apply').click();
   assert.equal(draftNow().conflicts.length,0);
-  assert(!el('approve').hidden);
+  checkList();
   edit('r2');el('enabled').click();el('daily').click();el('apply').click();
   assert.equal(draftNow().items[1].repeat,'codziennie');
   assert.equal(draftNow().conflicts.length,1);
@@ -580,11 +594,36 @@ try{
   assert(el('list').querySelector('.r-art-0'));
   edit('r2');day(6).click();el('apply').click();
   assert.equal(draftNow().items[1].repeat,'niedziela');
-  assert.deepEqual(JSON.parse(saved()),oldPlan);
+  checkList();
+  assert.equal(JSON.parse(saved()).items[1].repeat,'niedziela');
+  assert.deepEqual(JSON.parse(saved()).items.map(i=>i.name),oldPlan.items.map(i=>i.name));
+  assert.equal(reload().draft.items[1].repeat,'niedziela');
+  // The main list and the active conversation selected by a second tab must both survive.
+  const other=JSON.parse(saved());
+  other.items[1].name='Nowsza nazwa';
+  const otherKey='okti-routines-v1';
+  b.localStorage.setItem(otherKey,JSON.stringify(other));
+  b.localStorage.setItem(otherKey+':current','saved');
+  edit('r2');el('name').value='Starsza nazwa';el('apply').click();
+  assert.match(el('status').textContent,/innym oknie/);
+  assert.deepEqual(JSON.parse(saved()),other);
+  assert.equal(b.localStorage.getItem(otherKey+':current'),'saved');
+  assert.equal(reload().draft.items[1].name,'Nowsza nazwa');
+  // Only a conversation was saved on a pre-autosave device. Removing the transcript
+  // must now preserve the visible list separately, even before the first edit.
+  const record=b.OktiRoutineHistory.all().find(r=>r.draft.items[1]?.name==='Starsza nazwa');
+  b.localStorage.removeItem(otherKey);
+  b.OktiRoutineHistory.select(record.id);
+  assert.equal(reload().draft.items[1].name,'Starsza nazwa');
+  el('history').click();
+  el('records').querySelector('.r-remove').click();
+  assert.equal(b.OktiRoutineHistory.read(record.id),null);
+  assert.equal(JSON.parse(saved()).items[1].name,'Starsza nazwa');
+  assert.equal(reload().draft.items[1].name,'Starsza nazwa');
   console.log('OK: weekdays, pause, restore, undo, export, legacy clock order, overlaps, touch → next audio/Worker turn (mocked AI).');
   console.log('OK: voice → illustrated plan → defer and undo → local edit → next turn → reload.');
   console.log('OK: full device history, text export, per-turn metrics, audio, undo, old drafts, quota failure, restore and clean sessions.');
-  console.log('OK: routines v2, audio and text, issue memory, shifts, dependencies, revision, undo, approval, migration. Mocked OpenAI & recorder.');
+  console.log('OK: routines v2, audio and text, issue memory, shifts, dependencies, revision, undo, autosave, migration and concurrent edits. Mocked OpenAI & recorder.');
 }finally{
   globalThis.fetch=original;
   b.close();
