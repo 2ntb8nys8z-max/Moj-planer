@@ -477,6 +477,10 @@ try{
   assert.equal(week('co drugi wtorek'),0);
   assert.equal(week('Dni wolne'),0);
   const edit=id=>el('list').querySelector('[data-id="'+id+'"]').click();
+  const strip=id=>el('list').querySelector('[data-id="'+id+'"] .r-weekdays');
+  const visibleWeek=id=>Array.from(strip(id).children,d=>d.textContent||'_').join(' ');
+  assert.equal(strip('r1'),null);
+  assert.match(el('list').querySelector('[data-id="r1"] .r-repeat-rule').textContent,/Dni wolne/);
   const day=n=>el('days').children[n];
   const selected=()=>Array.from(el('days').children).filter(d=>d.getAttribute('aria-pressed')==='true').map(d=>d.textContent);
   const draftNow=()=>w.oktiRoutineSession.draft;
@@ -502,11 +506,15 @@ try{
     move:ask('plan','repeat','W które dni?')};
   await el('mic').onclick();await el('mic').onclick();await wait();
   const beforeDays=requests.length;
+  assert.equal(visibleWeek('r2'),'_ _ _ _ _ _ _');
+  assert.equal(strip('r2').getAttribute('aria-label'),'Dni tygodnia do ustalenia');
   assert(el('list').querySelector('.r-art-6'));
   assert(el('list').querySelector('.r-art-5'));
   edit('r2');
   day(0).click();day(1).click();el('apply').click();
   assert.equal(draftNow().items[1].repeat,'poniedziałek, wtorek');
+  assert.equal(visibleWeek('r2'),'Pn Wt _ _ _ _ _');
+  assert.equal(strip('r2').getAttribute('aria-label'),'poniedziałek, wtorek');
   assert.equal(draftNow().items[1].timing,'około 15:00');
   assert.equal(draftNow().items[1].start,'');
   assert.equal(draftNow().items[0].repeat,'');
@@ -522,6 +530,7 @@ try{
   assert.equal(draftNow().active,null);
   checkList();
   assert.equal(JSON.parse(saved()).items[0].repeat,'środa');
+  assert.equal(visibleWeek('r1'),'_ _ Śr _ _ _ _');
   const beforeRename=saved();
   edit('r2');el('name').value='Czytanie przed snem';el('apply').click();
   const updated=JSON.parse(saved());
@@ -553,6 +562,7 @@ try{
   assert.equal(JSON.parse(saved()).items[1].name,'Czytanie książki');
   assert.equal(JSON.parse(saved()).approvedRevision,undefined);
   assert.equal(reload().draft.items[1].paused,true);
+  assert.equal(visibleWeek('r2'),'Pn Wt _ _ _ _ _');
   edit('r2');assert(day(0).disabled);
   assert.deepEqual(selected(),['Pn','Wt']);
   el('dismiss').click();
@@ -582,6 +592,7 @@ try{
   checkList();
   edit('r2');el('enabled').click();el('daily').click();el('apply').click();
   assert.equal(draftNow().items[1].repeat,'codziennie');
+  assert.equal(visibleWeek('r2'),'Pn Wt Śr Cz Pt So Nd');
   assert.equal(draftNow().conflicts.length,1);
   // Render the pre-v2 text fields chronologically and allow the first manual edit without a model call.
   el('reset').click();
@@ -598,6 +609,7 @@ try{
   assert.equal(JSON.parse(saved()).items[1].repeat,'niedziela');
   assert.deepEqual(JSON.parse(saved()).items.map(i=>i.name),oldPlan.items.map(i=>i.name));
   assert.equal(reload().draft.items[1].repeat,'niedziela');
+  assert.equal(visibleWeek('r2'),'_ _ _ _ _ _ Nd');
   // The main list and the active conversation selected by a second tab must both survive.
   const other=JSON.parse(saved());
   other.items[1].name='Nowsza nazwa';

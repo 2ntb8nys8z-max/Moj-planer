@@ -13,12 +13,7 @@ window.OktiRoutineView=(()=>{
   ];
   const core=window.OktiRoutineCore;
   const shortDays=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
-  const daysText=(mask,labels)=>labels.filter((_,i)=>mask&(1<<i)).join(', ');
-  const repeatText=mask=>mask===127?'codziennie':daysText(mask,core.weekdays);
-  const shortWeek=text=>{
-    const mask=core.week(text);
-    return mask===127?'Codziennie':mask===31?'Pn–Pt':mask===96?'Weekend':mask?daysText(mask,shortDays):text;
-  };
+  const repeatText=mask=>mask===127?'codziennie':core.weekdays.filter((_,i)=>mask&(1<<i)).join(', ');
   // Older drafts kept even exact clock times in the free-text timing field.
   // Use only an unambiguous single clock for ordering. Never overwrite the original timing.
   function displayTime(item){
@@ -50,6 +45,19 @@ window.OktiRoutineView=(()=>{
     if(value!=null)el.textContent=value;
     return el;
   }
+  function weekdayStrip(rule){
+    const mask=core.week(rule);
+    // A shift such as "po nocce" can't be expressed as a fixed weekly schedule.
+    if(!mask&&rule?.trim())return node('small','r-repeat-rule',rule);
+    const strip=node('span','r-weekdays');
+    strip.setAttribute('role','img');
+    strip.setAttribute('aria-label',mask?repeatText(mask):'Dni tygodnia do ustalenia');
+    shortDays.forEach((name,i)=>{
+      const selected=mask&(1<<i);
+      strip.append(node('span',selected?'r-on-day':'r-free-day',selected?name:''));
+    });
+    return strip;
+  }
   function paint(list,draft,onEdit,animate){
     const old=new Map([...list.children].map(row=>[row.dataset.id,{y:row.getBoundingClientRect().top,text:row.textContent}]));
     list.replaceChildren();
@@ -79,14 +87,17 @@ window.OktiRoutineView=(()=>{
       const image=node('span','r-paint '+(art<0?'r-general':'r-art-'+art),art<0?[...item.name.trim()][0]?.toLocaleUpperCase('pl'):null);
       image.setAttribute('aria-hidden','true');
       const body=node('span','r-description');
-      body.append(node('strong','',item.name));
+      const heading=node('span','r-name-line');
+      heading.append(node('strong','',item.name));
+      if(item.minutes)heading.append(node('span','r-duration',item.minutes+' min'));
+      body.append(heading,weekdayStrip(item.repeat||plan.repeat));
       const prev=plan.items.find(p=>p.id&&(p.id===item.immediateAfter||p.id===item.after));
       const relation=prev?(item.immediateAfter?'zaraz po ':'po ')+'„'+prev.name+'”':'';
       const nextDay=item.calculated?.match(/\(\+(\d+) d\.\)/)?.[1]||item.dayOffset;
       const duration=questions.find(q=>q.id===item.id&&q.field==='duration');
       const missing=item.kind==='blok'&&!item.minutes&&!['dismissed','deferred'].includes(duration?.status);
       const info=[(!time||item.calculated)&&item.timing,nextDay&&(Number(nextDay)===1?'następnego dnia':'+'+nextDay+' dni'),
-        item.minutes&&item.minutes+' min',relation,shortWeek(item.repeat||plan.repeat),item.details].filter(Boolean);
+        relation,item.details].filter(Boolean);
       if(info.length)body.append(node('small','',info.join(' · ')));
       if(item.paused)body.append(node('small','r-off','Wyłączona'));
       else if(missing)body.append(node('small','r-inferred',draft.active&&draft.active.id===item.id&&draft.active.field==='duration'?'Ile minut?':'Czas do ustalenia'));

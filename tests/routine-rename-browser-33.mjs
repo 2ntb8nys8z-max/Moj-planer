@@ -13,7 +13,7 @@ const renamed='Wieczorna lektura';
 const items=Array.from({length:16},(_,i)=>({
   id:'r'+(i+1),name:i===12?'Czytanie książki':'Czynność '+(i+1),kind:'blok',
   start:String(i+6).padStart(2,'0')+':00',timing:'',minutes:30,dayOffset:0,
-  repeat:i===12?'poniedziałek, wtorek':'',after:'',immediateAfter:'',
+  repeat:i===12?'poniedziałek, wtorek':i===1?'Pn, Wt, Cz, Pt, So, Nd':i===2?'weekend':'',after:'',immediateAfter:'',
   details:'',proposal:'',sources:{},exceptions:[]
 }));
 const saved={format:2,revision:3,approvedRevision:3,nextId:17,items,issues:[],active:null,
@@ -57,6 +57,22 @@ try{
   });
   await open();
   const target=board.locator('#r-list [data-id="r13"]');
+  // Columns stay in place even when Wednesday is free or only the weekend is selected.
+  const week=async id=>board.locator('#r-list [data-id="'+id+'"] .r-weekdays').evaluate(strip=>
+    Array.from(strip.children,cell=>{
+      const rect=cell.getBoundingClientRect(),css=getComputedStyle(cell),bar=getComputedStyle(cell,'::before');
+      return {day:cell.textContent,x:rect.x,ink:css.color,background:css.backgroundColor,
+        dash:bar.content!=='none'&&parseFloat(bar.width)>parseFloat(bar.height)&&parseFloat(bar.height)>0};
+    }));
+  const all=await week('r1');
+  assert.deepEqual(all.map(c=>c.day),['Pn','Wt','Śr','Cz','Pt','So','Nd']);
+  assert.equal(new Set(all.map(c=>c.ink+c.background)).size,1);
+  for(const [id,days] of [['r2',['Pn','Wt','','Cz','Pt','So','Nd']],['r3',['','','','','','So','Nd']]]){
+    const cells=await week(id);
+    assert.deepEqual(cells.map(c=>c.day),days);
+    assert.deepEqual(cells.map(c=>c.x),all.map(c=>c.x));
+    assert.deepEqual(cells.map(c=>c.dash),days.map(d=>!d));
+  }
   await target.evaluate(row=>row.scrollIntoView({block:'center'}));
   const before=await measure();
   assert(before.inView&&before.scroll>0&&Math.abs(before.gap)<=1);
@@ -109,6 +125,7 @@ try{
   await checkControls();
   const readItem=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items.find(i=>i.id==='r13'),key);
   assert.equal((await readItem()).repeat,'poniedziałek, wtorek, środa');
+  assert.deepEqual((await week('r13')).map(c=>c.day),['Pn','Wt','Śr','','','','']);
   assert.equal((await readItem()).start,'18:15');
   await target.tap();
   await board.locator('#r-enabled').tap();
@@ -119,6 +136,7 @@ try{
   await open();
   await checkControls();
   assert.match(await target.innerText(),/Wyłączona/);
+  assert.deepEqual((await week('r13')).map(c=>c.day),['Pn','Wt','Śr','','','','']);
   await target.tap();
   assert.equal(await board.locator('#r-days [aria-pressed=true]').count(),3);
   assert.equal(await board.locator('#r-clock').inputValue(),'18:15');
