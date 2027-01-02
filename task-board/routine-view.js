@@ -142,16 +142,17 @@ window.OktiRoutineView=(()=>{
     if(answered&&!postpone&&!pausedHere&&active.field!=='conflict'){
       issueUpdates.push({id:active.id,field:active.field,status:'resolved',priority:'useful',note:'Ustalono ręcznie.'});
     }
+    const renameOnly=changed.length===1&&changed[0]==='name';
     const preserve=active&&!answered&&active.field!=='conflict';
     const turn={baseRevision:plan.revision,memory:plan.memory,operations,issueUpdates,
-      move:{type:preserve?'respond':base.mode==='pause'?'pause':'review',id:'plan',field:'other',question:'',reply:'Zmiana uwzględniona w szkicu.'}};
+      move:{type:preserve?'respond':base.mode==='pause'?'pause':renameOnly?'respond':'review',id:'plan',field:'other',question:'',reply:'Zmiana uwzględniona w szkicu.'}};
     const {draft}=window.OktiRoutineCore.apply({plan},turn);
     if(preserve){
       draft.active=active;
       draft.question=active.question;
       draft.mode='ask';
       draft.reply=active.question;
-    }else if(!draft.question)draft.reply=postpone?'Wrócimy do tego później.':'Zmiana uwzględniona w szkicu.';
+    }else if(!draft.question)draft.reply=postpone?'Wrócimy do tego później.':renameOnly?'Nazwa zmieniona.':'Zmiana uwzględniona w szkicu.';
     return draft;
   }
   function editor(el,apply){
@@ -219,8 +220,12 @@ window.OktiRoutineView=(()=>{
       if(Object.keys(values).length){
         const summary=[values.name&&'nazwa „'+label+'”',values.start&&'godzina '+at,values.minutes&&len+' min',
           values.repeat,values.paused!==undefined&&(paused?'wyłączam rutynę':'wznawiam rutynę')].filter(Boolean).join(', ');
-        try{apply(base,revise(base,item,values),'Zmieniam „'+item.name+'” — '+summary)}
+        try{
+          const draft=revise(base,item,values);
+          apply(base,draft,'Zmieniam „'+item.name+'” — '+summary,{id:item.id,renameOnly:!!values.name&&Object.keys(values).length===1});
+        }
         catch{return error('Nie udało się zastosować zmiany. Sprawdź dane i spróbuj ponownie.')}
+        return;
       }
       dialog.close();
     };

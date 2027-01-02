@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=593">
+  <link rel="stylesheet" href="routines.css?v=594">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -146,6 +146,7 @@
         <div class="r-actions r-plan-actions">
           <button id="r-undo" hidden>Cofnij ostatnią zmianę</button>
           <button id="r-save">Zapisz szkic</button>
+          <button type="button" id="r-approve" hidden>Zatwierdź wzorzec</button>
         </div>
       </section>
       <details id="r-log" hidden>
@@ -169,7 +170,6 @@
         <div id="r-response" hidden>
           <div id="r-say" aria-live="polite"></div>
           <button type="button" id="r-later" hidden>Ustalę później</button>
-          <button type="button" id="r-approve" hidden>Zatwierdź wzorzec</button>
         </div>
         <button type="button" id="r-keyboard" aria-controls="r-compose" aria-expanded="false" aria-label="Wpisz wiadomość">
           <svg width="25" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h16M5 10.5h16" stroke-dasharray="2 1.5"/><path d="M8 14h10"/></svg>
@@ -221,9 +221,9 @@
       <div class="r-actions"><button id="r-copy">Kopiuj tekst</button><button id="r-download">Pobierz .txt</button></div>
     </div>
   </dialog>
-  <script src="routine-history.js?v=593"></script>
-  <script src="routine-core.js?v=593"></script>
-  <script src="routine-view.js?v=593"></script>
-  <script src="routines.js?v=593"></script>
+  <script src="routine-history.js?v=594"></script>
+  <script src="routine-core.js?v=594"></script>
+  <script src="routine-view.js?v=594"></script>
+  <script src="routines.js?v=594"></script>
 </body>
 </html>

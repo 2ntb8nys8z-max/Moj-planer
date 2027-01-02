@@ -498,9 +498,30 @@ try{
   assert.equal(draftNow().active,null);
   assert.equal(draftNow().repeat,'');
   assert(!el('approve').hidden);
+  // Renaming in a new draft must survive reopening without replacing a different plan.
+  const previousPlan=saved();
+  edit('r2');el('name').value='Lektura';el('apply').click();
+  assert(!el('edit').open);
+  assert(!el('response').contains(el('approve')));
+  assert.equal(saved(),previousPlan);
+  assert.equal(reload().draft.items[1].name,'Lektura');
+  assert.equal(draftNow().active,null);
+  assert(!el('approve').hidden);
   el('approve').click();
   assert.equal(JSON.parse(saved()).items[0].repeat,'środa');
-  reload();
+  const beforeRename=saved();
+  edit('r2');el('name').value='Czytanie przed snem';el('apply').click();
+  const updated=JSON.parse(saved());
+  assert.equal(updated.approvedRevision,updated.revision);
+  assert.equal(updated.items[1].name,'Czytanie przed snem');
+  assert.equal(updated.items[1].repeat,'poniedziałek, wtorek');
+  assert.deepEqual(updated.items[0],JSON.parse(beforeRename).items[0]);
+  assert(!el('edit').open&&el('approve').hidden&&el('save').hidden);
+  assert.equal(b.document.activeElement,el('list').querySelector('[data-id="r2"]'));
+  el('undo').click();
+  assert.equal(saved(),beforeRename);
+  assert.equal(reload().draft.items[1].name,'Lektura');
+  assert(el('approve').hidden);
   edit('r2');
   assert.deepEqual(selected(),['Pn','Wt']);
   day(0).click();day(1).click();
@@ -513,6 +534,11 @@ try{
   assert.equal(requests.length,beforeDays);
   el('save').click();
   reload();
+  // A saved, unapproved draft stays unapproved, including when renaming a paused item.
+  edit('r2');el('name').value='Czytanie książki';el('apply').click();
+  assert.equal(JSON.parse(saved()).items[1].name,'Czytanie książki');
+  assert.equal(JSON.parse(saved()).approvedRevision,undefined);
+  assert.equal(reload().draft.items[1].paused,true);
   edit('r2');assert(day(0).disabled);
   assert.deepEqual(selected(),['Pn','Wt']);
   el('dismiss').click();

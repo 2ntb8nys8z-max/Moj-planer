@@ -43,21 +43,36 @@
   function remember(){
     return state.draft?{draft:state.draft,recent:state.recent.slice(),saved:state.saved,stored:state.stored,approved:state.approved}:null;
   }
-  function applyTouch(base,draft,user){
+  function applyTouch(base,draft,user,edit=null){
     if(state.draft!==base||pending||recording)throw Error('Nieaktualny szkic');
+    // A rename of the current saved plan is complete. Never promote a new conversation
+    // or overwrite an unrelated saved plan with unreviewed changes from a draft.
+    const updateSaved=edit?.renameOnly&&state.saved&&state.stored&&!state.fresh;
     state.previous=remember();
-    state.book.turns.push({at:Date.now(),user,reply:draft.reply,local:true});
+    state.book.turns.push({at:Date.now(),user,reply:draft.reply,local:true,renamed:edit?.renameOnly});
     Object.assign(state,{draft,saved:false,approved:false,recent:history.recent(state.book.turns)});
     status.textContent='';
     persist();
-    render(true);
+    if(updateSaved)try{
+      if(writable()){
+        storePlan(state.previous.approved);
+        state.previous.autoStored=state.stored;
+      }
+    }catch{status.textContent='Nie udało się zapisać nazwy w planie. Spróbuj ponownie.'}
+    if(!edit)return render(true);
+    // Let the browser return focus to the existing opener before replacing the list.
+    el('edit').close();
+    el('log').open=false;
+    compose(false);
+    render(false,edit.id);
   }
   el('later').onclick=()=>{
     try{applyTouch(state.draft,view.postpone(state.draft),'Ustalę później.')}
     catch{status.textContent='Nie udało się odłożyć pytania. Spróbuj odpowiedzieć głosowo.'}
   };
-  function render(animate=false){
+  function render(animate=false,editedId=null){
     const {book,draft}=state,chat=el('chat'),list=el('list');
+    const scroll=el('scroll'),oldTop=scroll.scrollTop;
     chat.replaceChildren();
     el('count').textContent=book.turns.length?'Liczba wymian · '+book.turns.length:'Rozmowa z Okti';
     panel.classList.toggle('r-welcome',!draft);
@@ -112,8 +127,23 @@
       draft.items.some(i=>!i.paused&&i.proposal);
     el('preview').querySelector('h2').textContent=approved?'Zatwierdzony wzorzec':state.saved?'Zapisany szkic':!hasPlan?'Rozmowa':draft.repeat?'Szkic':'Szkic dnia';
     if(approved)el('say').textContent='Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.';
+    const last=book.turns.at(-1);
+    if(last?.renamed&&!last.undone&&!question)el('say').textContent='';
     controls();
-    if(!draft||!animate||!state.previous)el('scroll').scrollTop=0;
+    if(editedId){
+      scroll.scrollTop=oldTop;
+      const row=[...list.children].find(r=>r.dataset.id===editedId);
+      if(row){
+        row.focus({preventScroll:true});
+        const reveal=()=>{
+          if(!row.isConnected||!panel.open||document.activeElement!==row)return;
+          const box=row.getBoundingClientRect(),clip=scroll.getBoundingClientRect();
+          if(box.top<clip.top||box.height>=clip.height)scroll.scrollTop+=box.top-clip.top;
+          else if(box.bottom>clip.bottom)scroll.scrollTop+=box.bottom-clip.bottom;
+        };
+        window.requestAnimationFrame?.(reveal);
+      }
+    }else if(!draft||!animate||!state.previous)scroll.scrollTop=0;
   }
   function warning(text=''){
     el('warning').textContent=text;
@@ -146,8 +176,8 @@
     const {draft,...book}=record;
     const saved=savedDraft();
     const same=saved.historyId===book.id;
-    const exact=same&&JSON.stringify(saved.draft)===JSON.stringify(draft);
-    use(book,draft,exact,exact&&saved.approved,!!state.stored&&!same);
+    const exact=(same||!saved.historyId)&&JSON.stringify(saved.draft)===JSON.stringify(draft);
+    use(book,draft,exact,exact&&saved.approved,!!state.stored&&!same&&!exact);
   }
   function restore(){
     const {draft,historyId,approved}=savedDraft();
@@ -261,18 +291,21 @@
     }
     return true;
   }
+  function storePlan(approve){
+    const data={...state.draft};
+    if(approve)data.approvedRevision=state.draft.revision;
+    if(state.book.stamp&&!state.atRisk)data.historyId=state.book.id;
+    const stored=JSON.stringify(data);
+    localStorage.setItem(key,stored);
+    Object.assign(state,{saved:true,stored,approved:approve,fresh:false});
+  }
   function save(approve){
     if(!state.draft||recording||pending||(approve&&el('approve').hidden))return;
     try{
       if(!writable())return;
       if(state.fresh&&!confirm('Zastąpić poprzedni zapis nowym planem?'))return;
       if(state.atRisk)persist();
-      const data={...state.draft};
-      if(approve)data.approvedRevision=state.draft.revision;
-      if(state.book.stamp&&!state.atRisk)data.historyId=state.book.id;
-      const stored=JSON.stringify(data);
-      localStorage.setItem(key,stored);
-      Object.assign(state,{saved:true,stored,approved:approve,fresh:false});
+      storePlan(approve);
       render();
       status.textContent=approve?'Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.':'Szkic zapisany na tym urządzeniu.';
     }catch{status.textContent='Nie udało się zapisać szkicu.'}
@@ -282,6 +315,11 @@
   el('undo').onclick=()=>{
     if(!state.previous||pending||recording)return;
     const old=state.previous;
+    if(old.autoStored&&old.autoStored===state.stored)try{
+      if(!writable())return;
+      localStorage.setItem(key,old.stored);
+      state.stored=old.stored;
+    }catch{status.textContent='Nie udało się przywrócić poprzedniej nazwy.';return}
     Object.assign(state,{draft:old.draft,recent:old.recent,previous:null,saved:old.stored===state.stored&&old.saved,
       approved:old.stored===state.stored&&old.approved});
     state.book.turns.at(-1).undone=true;
