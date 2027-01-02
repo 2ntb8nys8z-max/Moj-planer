@@ -82,12 +82,13 @@ Przykłady interpretacji, nie dane do wpisania. W opisie od rana, „w południe
 Zwróć wyłącznie routine_plan_turn. Nie pokazuj toku rozumowania ani nazw pól użytkownikowi.
 • baseRevision przepisz z plan.revision. operations obejmuje tylko zmiany. Zachowuj istniejące ID. Nowe pozycje add dostają kolejne r1, r2 itd. od plan.nextId. edit zmienia jedynie wymienione pola. remove usuwa pozycję wyłącznie na wyraźne życzenie. changes to lista pól, value zawsze tekst, pusty usuwa wartość. Źródło user = wypowiedź, inferred = wniosek, confirmed = wyraźne potwierdzenie. Niepewne propozycje tylko w proposal, usuń je po rozstrzygnięciu.
 • Każde add wymaga name i kind (punkt, blok lub warunek). minutes to dodatnia liczba minut jako tekst (kwadrans 15, pół godziny 30). start to ścisłe HH:MM, dla warunku oznacza termin do. Dla godziny przybliżonej, zakresu lub samej pory zamiast start użyj timing, np. „około 15:00”. dayOffset=1 oznacza następny dzień względem początku zmiany. details zachowuje istotne uzupełnienia, np. zakres długości. Nie powtarzaj czasu, zależności i dni w details. repeat to dni, wariant lub warunek powtarzania. Wspólny zakres zmień przez edit z id plan i polem repeat. Indywidualne repeat ma pierwszeństwo. Różne warianty zachowaj oddzielnie. Nie nadawaj codzienności ani nieznanych dat.
+• Przy konkretnych dniach tygodnia w repeat wpisuj nazwy po przecinkach, np. „poniedziałek, środa”, lub „codziennie”. Zachowaj nieregularne warunki użytkownika. Nie pytaj o datę końcową. Nie zmieniaj ustalonych dni przy korekcie innego pola. Tylko na wyraźne polecenie wyłączenia lub wznowienia ustaw paused odpowiednio na tekst „true” lub „false”. Wyłączoną pozycję zachowaj wraz z jej dniami, pomiń przy układaniu planu i nie dopytuj o nią.
 • after zawiera ID poprzednika tylko przy celowej zależności, immediateAfter przy „zaraz po”. Nie obliczaj wtedy start. Przy jednorazowym odstępstwie daj exception z datą YYYY-MM-DD i zmianą start, timing, minutes lub details. skipDate pomija tylko ten dzień, restoreDate cofa wyjątek. Dla zwykłych operacji date jest puste.
 • Podany czas zapisz w minutes. Pytania o czas trwania zawsze przypisuj do duration. Zamknij wcześniejsze pytania o domniemane dodatki do czasu czynności. Jeśli rozmówca sam poda nowy łączny czas bloku i czas samej aktywności, zapisz łączny czas w minutes, a czas aktywności w details.
 • issueUpdates to tylko zmienione sprawy, rozpoznawane przez id pozycji (lub plan) i field. Stan open = nadal potrzebna odpowiedź, deferred = świadome odłożenie, dismissed = niewymagane, resolved = ustalone. note krótko opisuje sprawę lub warunek powrotu. priority określa wagę. Zaktualizuj także pozostałe istotne sprawy, o które nie pytasz w tej turze. Przy odpowiedzi na active zaktualizuj stan tej sprawy. Dwa bloki mogą trwać równocześnie, jeśli użytkownik tak chce. Wtedy oznacz conflict drugiego bloku jako dismissed. Nie odkładaj jej z powodu dygresji, nie wracaj do odroczonych bez sygnału. memory to zwięzłe bieżące fakty, cele i ograniczenia spoza pól planu.
 • move: ask dla jednej istotnej decyzji, review dla gotowego planu, pause na wyraźną prośbę o sam szkic, przerwę lub brak pytań, respond przy odpowiedzi na wątek poboczny. reply to najwyżej jedno krótkie zdanie oznajmujące lub pusty tekst. Tylko przy ask podaj id i field sprawy oraz jedno naturalne, samodzielne question. Nie powtarzaj ostatniego pytania bez potrzeby. Przy pozostałych ruchach question jest puste. Gdy świadomie zostawiasz elastyczny blok lub nieistotną lukę, oznacz odpowiednią sprawę dismissed. Nie sugeruj, że cokolwiek zostało zapisane.`;
 
-const routineFields=['name','kind','start','timing','minutes','dayOffset','repeat','after','immediateAfter','details','proposal'];
+const routineFields=['name','kind','start','timing','minutes','dayOffset','repeat','after','immediateAfter','details','proposal','paused'];
 const routineTopics=['duration','time','repeat','activity','dependency','conflict','goal','other'];
 const routineActions=['add','edit','remove','exception','skipDate','restoreDate'];
 const routineOrigins=['user','inferred','confirmed'];
@@ -117,6 +118,39 @@ function routineCheck(ok){
 function routineBlank(id){
   return {id,name:'',kind:'',start:'',timing:'',minutes:null,dayOffset:0,repeat:'',after:'',immediateAfter:'',details:'',proposal:'',sources:{},exceptions:[]};
 }
+// Only parse a complete weekly rule. Never turn e.g. a shift or every other Tuesday into a fixed week.
+const routineWeekdays=['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'];
+const routineDayForms=[
+  ['pn','pon','poniedziałek','poniedziałki','poniedziałku'],
+  ['wt','wto','wtorek','wtorki','wtorku'],
+  ['śr','środa','środę','środy'],
+  ['cz','czw','czwartek','czwartki','czwartku'],
+  ['pt','piątek','piątki','piątku'],
+  ['sb','so','sob','sobota','sobotę','soboty'],
+  ['nd','ndz','niedz','niedziela','niedzielę','niedziele','niedzieli']
+];
+function routineWeek(text){
+  const s=(text||'').trim().toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').replace(/^(?:w|we) /,'');
+  if(/^(?:codziennie|każdego dnia|każdy dzień|wszystkie dni(?: tygodnia)?|cały tydzień)$/.test(s))return 127;
+  if(/^(?:weekend|weekendy|każdy weekend)$/.test(s))return 96;
+  if(/^(?:dni powszednie|dni robocze|tygodniu)$/.test(s))return 31;
+  const day=value=>routineDayForms.findIndex(forms=>forms.includes(value));
+  const range=s.match(/^(?:od )?(\S+?)\s*(?:[-–—]| do )\s*(\S+)$/);
+  if(range){
+    const first=day(range[1]),last=day(range[2]);
+    if(first<0||last<0)return 0;
+    let mask=1<<last;
+    for(let i=first;i!==last;i=(i+1)%7)mask|=1<<i;
+    return mask;
+  }
+  let mask=0;
+  for(const token of s.split(/\s*[,;/]\s*| (?:i|oraz) /)){
+    const index=day(token.replace(/^(?:(?:we?|co|każd[yaą]) )+/,''));
+    if(index<0)return 0;
+    mask|=1<<index;
+  }
+  return mask;
+}
 function routineInitial(draft){
   const plan={format:2,revision:0,nextId:1,items:[],issues:[],active:null,memory:'',repeat:'',sources:{}};
   if(!draft)return plan;
@@ -143,6 +177,7 @@ function routineValidatePlan(p){
   const items=new Map(p.items.map(i=>[i.id,i]));
   routineCheck(items.size===p.items.length);
   for(const i of p.items){
+    routineCheck(i.paused===undefined||typeof i.paused==='boolean');
     routineCheck(routineId(i.id)&&Number(i.id.slice(1))<p.nextId&&['punkt','blok','warunek'].includes(i.kind));
     routineCheck(['name','start','timing','repeat','details','proposal','after','immediateAfter'].every(f=>routineString(i[f]))&&i.name.trim());
     routineCheck(i.minutes===null||Number.isSafeInteger(i.minutes)&&i.minutes>0);
@@ -197,6 +232,10 @@ function routineSet(row,changes,allowed,revision){
     routineCheck(allowed.includes(field)&&!touched.has(field)&&routineOrigins.includes(source)&&routineString(value));
     touched.add(field);
     let next=value.trim();
+    if(field==='paused'){
+      routineCheck(['true','false'].includes(next));
+      next=next==='true';
+    }
     if(field==='minutes'){
       routineCheck(!next||/^[1-9]\d{0,5}$/.test(next));
       next=next?Number(next):null;
@@ -280,13 +319,21 @@ function routinePutIssue(plan,update){
 // Recompute clock facts from the current revision. A loose "after" never becomes a fixed time.
 function routineFacts(plan){
   const rows=new Map(plan.items.map(r=>[r.id,r]));
+  const weeks=new Map(plan.items.map(r=>[r.id,routineWeek(r.repeat||plan.repeat)]));
+  function sameDay(a,b){
+    if(a.paused||b.paused)return false;
+    const left=weeks.get(a.id),right=weeks.get(b.id);
+    if(left&&right)return !!(left&right);
+    return (a.repeat||plan.repeat)===(b.repeat||plan.repeat);
+  }
   const starts=new Map(), conflicts=[];
   const minutes=r=>Number(r.start.slice(0,2))*60+Number(r.start.slice(3))+r.dayOffset*1440;
   function start(row){
     if(starts.has(row.id))return starts.get(row.id);
     let at=row.start?minutes(row):null;
     const before=rows.get(row.immediateAfter);
-    if(before&&!row.timing&&before.minutes&&start(before)!==null)at=start(before)+before.minutes;
+    if(before&&!before.paused&&!row.timing&&before.minutes&&start(before)!==null&&
+       (!weeks.get(row.id)||!weeks.get(before.id)||sameDay(row,before)))at=start(before)+before.minutes;
     starts.set(row.id,at);
     return at;
   }
@@ -295,7 +342,7 @@ function routineFacts(plan){
     delete row.calculated;
     if(t!==null&&!row.start)row.calculated=(Math.floor(t/60)%24+'').padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(t>=1440?' (+'+Math.floor(t/1440)+' d.)':'');
     const before=rows.get(row.after);
-    if(before&&t!==null&&start(before)!==null&&t<start(before)+(before.minutes||0)){
+    if(before&&sameDay(row,before)&&t!==null&&start(before)!==null&&t<start(before)+(before.minutes||0)){
       conflicts.push({id:row.id,other:before.id,minutes:start(before)+(before.minutes||0)-t});
     }
   }
@@ -303,7 +350,7 @@ function routineFacts(plan){
   for(const a of plan.items){
     if(a.kind!=='blok'||!a.minutes||start(a)===null)continue;
     for(const b of plan.items){
-      if(a===b||b.kind==='punkt'||start(b)===null||(a.repeat||plan.repeat)!==(b.repeat||plan.repeat))continue;
+      if(a===b||b.kind==='punkt'||start(b)===null||!sameDay(a,b))continue;
       if(start(a)>start(b)||start(a)+a.minutes<=start(b))continue;
       if(start(a)===start(b)&&b.kind==='blok'&&a.id>b.id)continue;
       const overlap=Math.min(start(a)+a.minutes-start(b),b.kind==='blok'&&b.minutes?b.minutes:Infinity);
@@ -325,8 +372,9 @@ function routineNeeds(plan,conflicts){
     const a=byId.get(x.other),b=byId.get(x.id);
     add(x.id,'conflict',100,'Jak pogodzić '+label(a)+' i '+label(b)+', skoro ich godziny nakładają się o '+x.minutes+' min?');
   }
-  for(const i of plan.items){
-    const next=plan.items.find(j=>j.immediateAfter===i.id||j.after===i.id);
+  const enabled=plan.items.filter(i=>!i.paused);
+  for(const i of enabled){
+    const next=enabled.find(j=>j.immediateAfter===i.id||j.after===i.id);
     if(i.kind==='blok'&&i.minutes===null){
       add(i.id,'duration',next?85:50,next?'Ile czasu zajmuje Ci zwykle '+label(i)+', żeby dało się zaplanować '+label(next)+'?':'Ile czasu chcesz przeznaczyć na '+label(i)+'?');
     }
@@ -335,11 +383,12 @@ function routineNeeds(plan,conflicts){
         i.kind==='warunek'?'Do której godziny trzeba uwzględnić '+label(i)+'?':'Kiedy najlepiej pasuje Ci '+label(i)+'?');
     }
   }
-  if(plan.items.length&&!plan.repeat&&plan.items.every(i=>!i.repeat)){
+  if(enabled.length&&!plan.repeat&&enabled.every(i=>!i.repeat)){
     add('plan','repeat',70,'W jakie dni ten układ ma się powtarzać?');
   }
   for(const issue of plan.issues){
     const i=byId.get(issue.id),k=routineKey(issue);
+    if(i?.paused)continue;
     if(issue.status==='resolved'&&needs.has(k)&&!['dependency','other','activity','goal'].includes(issue.field)){
       issue.status='open';
     }
@@ -348,7 +397,7 @@ function routineNeeds(plan,conflicts){
       continue;
     }
     if(issue.field==='duration'&&i?.minutes||issue.field==='time'&&i?.start&&i.sources.start?.source!=='inferred'||
-       issue.field==='repeat'&&(i?.repeat||plan.repeat||!i&&plan.items.length&&plan.items.every(r=>r.repeat))){
+       issue.field==='repeat'&&(i?.repeat||plan.repeat||!i&&enabled.every(r=>r.repeat))){
       issue.status='resolved';
       needs.delete(k);
       continue;
@@ -383,7 +432,7 @@ function routineApply(context,turn){
     const current=detected.filter(x=>x.id===item.id);
     const signature=JSON.stringify(current.map(x=>[x.other,x.minutes,...[x.id,x.other].map(id=>{
       const row=plan.items.find(i=>i.id===id);
-      return [row.start||row.calculated,row.dayOffset,row.minutes,row.repeat];
+      return [row.start||row.calculated,row.dayOffset,row.minutes,row.repeat||plan.repeat];
     })]));
     if(!current.length&&item.signature)item.status='resolved';
     else if(current.length&&item.signature&&item.signature!==signature)item.status='open';
@@ -399,8 +448,8 @@ function routineApply(context,turn){
   const ref=routineKey(move);
   const issue=plan.issues.find(x=>routineKey(x)===ref);
   const target=plan.items.find(i=>i.id===move.id);
-  const known=move.field==='duration'&&target?.minutes||move.field==='time'&&target?.start&&target.sources.start?.source!=='inferred'||
-    move.field==='repeat'&&(target?.repeat||move.id==='plan'&&plan.repeat);
+  const known=target?.paused||move.field==='duration'&&target?.minutes||move.field==='time'&&target?.start&&target.sources.start?.source!=='inferred'||
+    move.field==='repeat'&&(target?.repeat||plan.repeat||move.id==='plan'&&plan.items.length&&plan.items.every(i=>i.paused||i.repeat));
   const allowed=!known&&(!issue||issue.status==='open')&&(move.id==='plan'||plan.items.some(i=>i.id===move.id))&&routineTopics.includes(move.field);
   const repeated=old&&routineKey(old)===ref&&old.question===ask;
   const sorted=[...needs.values()].sort((a,b)=>b.rank-a.rank);

@@ -99,7 +99,7 @@
       const name=id=>draft.items.find(i=>i.id===id)?.name;
       warnings.push('Sprawdź godziny · '+name(x.other)+' i '+name(x.id)+' ('+x.minutes+' min).');
     }
-    if(hasPlan&&!question&&!approved&&draft.format===2&&!draft.repeat&&!draft.items.some(i=>i.repeat))warnings.push('Dni pozostają otwarte.');
+    if(hasPlan&&!question&&!approved&&draft.format===2&&!draft.repeat&&draft.items.some(i=>!i.paused&&!i.repeat))warnings.push('Dotknij czynności, aby wybrać dni tygodnia.');
     review.hidden=!warnings.length;
     review.textContent=warnings.join(' ');
     el('undo').hidden=!state.previous;
@@ -108,7 +108,8 @@
     el('reset').hidden=!!state.fresh||!draft;
     el('save').hidden=!draft||state.saved||(!hasPlan&&(!state.stored||state.fresh));
     el('approve').hidden=!hasPlan||!!approved||draft.format!==2||!!question||!!conflicts.length||
-      (draft.issues||[]).some(x=>x.priority==='required'&&x.status==='open')||draft.items.some(i=>i.proposal);
+      (draft.issues||[]).some(x=>x.priority==='required'&&x.status==='open'&&!draft.items.find(i=>i.id===x.id)?.paused)||
+      draft.items.some(i=>!i.paused&&i.proposal);
     el('preview').querySelector('h2').textContent=approved?'Zatwierdzony wzorzec':state.saved?'Zapisany szkic':!hasPlan?'Rozmowa':draft.repeat?'Szkic':'Szkic dnia';
     if(approved)el('say').textContent='Wzorzec zatwierdzony na tym urządzeniu. Kalendarz bez zmian.';
     controls();

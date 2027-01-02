@@ -147,8 +147,11 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
   w.document.querySelector('#phoneWeatherButton').click();assert.equal(w.document.querySelector('#dayWeatherModal').open,false,'The synthetic click after a header swipe does not open the weather');now+=500;
   assert.match(html,/#dayWeatherModal \.okti-weather-x:focus-visible\{outline:2px solid #5294b4/,'Keyboard focus remains visible without a filled square');
   w.matchMedia=()=>({matches:false});w.document.querySelector('#phoneWeatherButton').click();
-  run("selected=new Date('2026-12-31T12:00:00');renderDay()");
-  swipe(w.document.querySelector('#dayWeatherModal header'));assert.equal(run('iso(selected)'),'2027-01-01','Weather swipe crosses the year boundary');assert.match(w.document.querySelector('#dayWeatherBody').textContent,/Brak prognozy/,'Unavailable forecasts are explicit rather than reusing the previous day');assert.equal(w.document.querySelector('#dayWeatherModal').open,true);now+=500;
+  // This boundary must be outside the moving yesterday/today/tomorrow forecast fixture.
+  const yearEnd=(date.getFullYear()+1)+'-12-31',yearStart=(date.getFullYear()+2)+'-01-01';
+  assert(!hourly.time.some(t=>t.startsWith(yearStart)));
+  run("selected=new Date('"+yearEnd+"T12:00:00');renderDay()");
+  swipe(w.document.querySelector('#dayWeatherModal header'));assert.equal(run('iso(selected)'),yearStart,'Weather swipe crosses the year boundary');assert.match(w.document.querySelector('#dayWeatherBody').textContent,/Brak prognozy/,'Unavailable forecasts are explicit rather than reusing the previous day');assert.equal(w.document.querySelector('#dayWeatherModal').open,true);now+=500;
   const weatherTrack=w.document.querySelector('.okti-weather-day-track'),weatherViewport=w.document.querySelector('.okti-weather-day-viewport'),slide=animations.findLast(animation=>animation.element===weatherTrack);
   assert.equal(weatherTrack.children.length,2,'Both complete weather pages remain present during the transition');
   assert.equal(slide.frames[0].transform,'translateX(0)');assert.equal(slide.frames[1].transform,'translateX(-100%)','The outgoing day travels a full page width');assert(slide.options.duration>=600,'The day movement is long enough to follow');
@@ -156,8 +159,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
   assert(weatherTrack.children[0].inert);assert.equal(weatherTrack.children[0].getAttribute('aria-hidden'),'true');assert(weatherTrack.children[1].contains(w.document.querySelector('#dayWeatherTitle')),'The day heading shares the same moving track as the forecast');
   assert.equal(weatherTrack.querySelector('.okti-weather-x'),null,'The close control stays outside the moving pages');
   const weatherIds=[...w.document.querySelectorAll('#dayWeatherModal [id]')].map(n=>n.id);assert.equal(new Set(weatherIds).size,weatherIds.length,'Outgoing and incoming SVG clips and headings have no duplicate IDs');
-  swipe(w.document.querySelector('#dayWeatherTitle'),[100,200],[240,205]);assert.equal(run('iso(selected)'),'2027-01-01','A rapid reverse gesture waits for the current transition');assert.equal(weatherTrack.children.length,2,'Rapid gestures do not stack extra pages');
-  slide.finish();assert.equal(run('iso(selected)'),'2026-12-31','The queued reverse gesture is applied after the first slide settles');
+  swipe(w.document.querySelector('#dayWeatherTitle'),[100,200],[240,205]);assert.equal(run('iso(selected)'),yearStart,'A rapid reverse gesture waits for the current transition');assert.equal(weatherTrack.children.length,2,'Rapid gestures do not stack extra pages');
+  slide.finish();assert.equal(run('iso(selected)'),yearEnd,'The queued reverse gesture is applied after the first slide settles');
   const reverseWeather=animations.findLast(animation=>animation.element===weatherTrack);assert.notEqual(reverseWeather,slide);assert.equal(reverseWeather.frames[0].transform,'translateX(-100%)');assert.equal(reverseWeather.frames[1].transform,'translateX(0)');
   reverseWeather.finish();assert.equal(weatherTrack.children.length,1);assert.equal(weatherTrack.style.transform,'');assert.equal(weatherViewport.style.height,'','A settled slide releases its fixed height');
   swipe(w.document.querySelector('#dayWeatherTitle'));now+=500;

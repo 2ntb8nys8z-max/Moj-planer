@@ -73,7 +73,7 @@ window.OktiRoutineHistory=(()=>{
       const prev=draft.items.find(p=>p.id&&(p.id===item.after||p.id===item.immediateAfter));
       const relation=prev?(item.immediateAfter?'zaraz po ':'po ')+prev.name:'';
       rows.push('• '+[item.name,item.start||item.timing||item.calculated,item.dayOffset?'następnego dnia':'',
-        item.minutes&&item.minutes+' min',relation,item.repeat,item.details,item.proposal&&'propozycja '+item.proposal].filter(Boolean).join(' · '));
+        item.minutes&&item.minutes+' min',relation,item.repeat||draft.repeat,item.paused&&'Wyłączona',item.details,item.proposal&&'propozycja '+item.proposal].filter(Boolean).join(' · '));
       for(const ex of item.exceptions||[])rows.push('  '+ex.date+' · '+(ex.skip?'pomiń':[ex.start||ex.timing,ex.minutes&&ex.minutes+' min',ex.details].filter(Boolean).join(' · ')));
     }
     for(const item of draft.issues||[]){

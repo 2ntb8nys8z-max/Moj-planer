@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf6e9">
   <title>Zadania · Okti</title>
   <link rel="stylesheet" href="board.css?v=33-548">
-  <link rel="stylesheet" href="routines.css?v=592">
+  <link rel="stylesheet" href="routines.css?v=593">
 </head>
 <body class="adhesive">
   <template id="task-paper-card">
@@ -184,12 +184,23 @@
     </form>
   </dialog>
   <dialog id="r-edit" aria-labelledby="r-edit-title">
-    <div class="r-top"><strong id="r-edit-title">Zmień czynność</strong><button id="r-dismiss">Wróć</button></div>
+    <div class="r-top"><strong id="r-edit-title">Zmień czynność</strong><button id="r-dismiss" autofocus>Wróć</button></div>
     <form class="r-library" id="r-changes">
       <label>Nazwa<input id="r-name" maxlength="2000" required autocomplete="off"></label>
       <label id="r-bound"><input type="checkbox" id="r-keep"><span id="r-relation"></span></label>
-      <label id="r-clock-field">Godzina<input type="time" id="r-clock"></label>
+      <label id="r-clock-field">Godzina<input type="time" id="r-clock"><small id="r-clock-hint"></small></label>
       <label id="r-duration-field">Czas w minutach<input type="number" id="r-duration" min="1" max="999999" step="1" inputmode="numeric" placeholder="Nieustalony"></label>
+      <section id="r-week" aria-labelledby="r-week-title">
+        <div class="r-week-head">
+          <strong id="r-week-title">Dni tygodnia</strong>
+          <button type="button" id="r-enabled" role="switch" aria-label="Rutyna aktywna" aria-checked="true"><span>Aktywna</span><i aria-hidden="true"></i></button>
+        </div>
+        <div id="r-days" role="group" aria-labelledby="r-week-title"></div>
+        <div class="r-week-head">
+          <span id="r-week-info" aria-live="polite"></span>
+          <button id="r-daily" type="button">Codziennie</button>
+        </div>
+      </section>
       <div id="r-edit-error" role="alert"></div>
       <button type="submit" id="r-apply">Zastosuj</button>
     </form>
@@ -210,9 +221,9 @@
       <div class="r-actions"><button id="r-copy">Kopiuj tekst</button><button id="r-download">Pobierz .txt</button></div>
     </div>
   </dialog>
-  <script src="routine-history.js?v=592"></script>
-  <script src="routine-core.js?v=592"></script>
-  <script src="routine-view.js?v=592"></script>
-  <script src="routines.js?v=592"></script>
+  <script src="routine-history.js?v=593"></script>
+  <script src="routine-core.js?v=593"></script>
+  <script src="routine-view.js?v=593"></script>
+  <script src="routines.js?v=593"></script>
 </body>
 </html>
